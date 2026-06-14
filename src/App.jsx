@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v24";
+const APP_VERSION = "v25";
 
 // =====================
 // データ
@@ -569,16 +569,29 @@ function Section({ title, color, textColor, children, highlight }) {
   );
 }
 
-// 分野マトリクス：判事 × 分野で個別意見の集中を可視化
-function DissentMatrix({ onJudgeClick }) {
+// 分野マトリクス：判事 × 分野で個別意見の集中を可視化（実データ）
+const MFIELDS = [
+  { key: "刑事", short: "刑事" },
+  { key: "民事", short: "民事" },
+  { key: "行政", short: "行政" },
+];
+function DissentMatrix({ onJudgeClick, appData, judges }) {
   const [hover, setHover] = useState({ row: null, col: null });
 
-  const rows = JUDGES
+  const ji = (appData && appData.judgeIndex) || {};
+  const byId = (appData && appData.casesById) || new Map();
+  const roster = (judges || []).filter((j) => j.status === "active"); // 現職
+
+  const rows = roster
     .map((j) => {
-      const ops = individualOpinionsOf(j.id);
+      const nn = j.nameNormalized || normJ(j.name);
+      const ops = ji[nn] || [];
       const byField = {};
-      FIELDS.forEach((f) => {
-        byField[f.key] = ops.filter((o) => o.field === f.key).length;
+      MFIELDS.forEach((f) => { byField[f.key] = 0; });
+      ops.forEach((o) => {
+        const c = byId.get(o.id);
+        const f = c && c.field;
+        if (f && byField[f] !== undefined) byField[f] += 1;
       });
       return { judge: j, byField, total: ops.length };
     })
@@ -586,7 +599,7 @@ function DissentMatrix({ onJudgeClick }) {
     .sort((a, b) => b.total - a.total);
 
   const fieldTotals = {};
-  FIELDS.forEach((f) => {
+  MFIELDS.forEach((f) => {
     fieldTotals[f.key] = rows.reduce((s, r) => s + r.byField[f.key], 0);
   });
   const grand = rows.reduce((s, r) => s + r.total, 0);
@@ -608,7 +621,7 @@ function DissentMatrix({ onJudgeClick }) {
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>分野マトリクスとは？</div>
           <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7 }}>
-            どの判事がどの法律分野で個別意見（反対意見・意見・補足意見）を述べているかを集計したものです。色が濃い（赤い）ほど件数が多く、判事ごとの関心や judicial philosophy が読み取れます。セルをタップすると行・列がハイライトされ、判事名をタップすると詳細を表示します。
+            どの判事がどの法律分野で個別意見（反対意見・意見・補足意見）を述べているかを集計したものです。色が濃い（赤い）ほど件数が多く、判事ごとの関心の所在が読み取れます。セルをタップすると行・列がハイライトされ、判事名をタップすると詳細を表示します。
           </div>
         </div>
       </div>
@@ -627,12 +640,12 @@ function DissentMatrix({ onJudgeClick }) {
         }}>
           <div style={{
             display: "grid",
-            gridTemplateColumns: `92px repeat(${FIELDS.length}, minmax(40px, 1fr)) 40px`,
+            gridTemplateColumns: `92px repeat(${MFIELDS.length}, minmax(40px, 1fr)) 40px`,
             gap: 3, alignItems: "stretch", minWidth: 520,
           }}>
             {/* ヘッダー行 */}
             <div />
-            {FIELDS.map((f, ci) => (
+            {MFIELDS.map((f, ci) => (
               <div key={f.key} style={{
                 ...headBase,
                 color: hover.col === ci ? "#0f172a" : "#94a3b8",
@@ -654,7 +667,7 @@ function DissentMatrix({ onJudgeClick }) {
 
             {/* 分野計 */}
             <div style={{ display: "flex", alignItems: "center", fontSize: 11, color: "#94a3b8", paddingTop: 6 }}>分野計</div>
-            {FIELDS.map((f) => (
+            {MFIELDS.map((f) => (
               <div key={f.key} style={{
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 12, fontWeight: 700, color: "#64748b", paddingTop: 6,
@@ -682,7 +695,7 @@ function DissentMatrix({ onJudgeClick }) {
         background: "#fffbeb", border: "1px solid #fcd34d",
         fontSize: 11, color: "#92400e", lineHeight: 1.7,
       }}>
-        ⚠️ 空欄はその分野で個別意見がないことを示し、賛成を意味しません（そもそも該当事件が来ていない場合を含む）。複数分野にまたがる事件は主たる争点で1分類に集計しています。現在はサンプルデータのため、スクレイパーによる全判事データ収集後に本領を発揮します。
+        ⚠️ 空欄はその分野で個別意見がないことを示し、賛成を意味しません（そもそも該当事件が来ていない場合を含む）。複数分野にまたがる事件は主たる争点で1分類に集計しています。現職裁判官の全個別意見（全判決データ）から集計しています。分野は刑事・民事・行政の3区分です。
       </div>
     </div>
   );
@@ -709,7 +722,7 @@ function RowFragment({ r, hover, setHover, onJudgeClick }) {
         }}>{judge.name}</span>
         <span style={{ fontSize: 10, color: "#94a3b8" }}>{judge.appointed}就任</span>
       </div>
-      {FIELDS.map((f, ci) => {
+      {MFIELDS.map((f, ci) => {
         const v = byField[f.key];
         const s = matrixCellStyle(v);
         const isActive = hover.row === judge.id && hover.col === ci;
@@ -750,11 +763,13 @@ function RowFragment({ r, hover, setHover, onJudgeClick }) {
 function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
   const [showOnlyOpinions, setShowOnlyOpinions] = useState(false);
   const bs = BG_STYLE[judge.background] || BG_STYLE["裁判官"];
+  const nn = judge.nameNormalized || normJ(judge.name);
+  const backgrounds = judge.backgrounds && judge.backgrounds.length ? judge.backgrounds : [judge.background];
 
-  // この裁判官の注目意見（静的データ・読み物）
-  const myOpinions = NOTABLE_OPINIONS.filter(o => o.judgeId === judge.id);
+  // 注目意見（解説記事）は氏名で名寄せ
+  const myOpinions = NOTABLE_OPINIONS.filter(o => normJ(o.judgeName) === nn);
   // 実データ（全判決から）の個別意見
-  const realOps = (appData && appData.judgeIndex && appData.judgeIndex[normJ(judge.name)]) || [];
+  const realOps = (appData && appData.judgeIndex && appData.judgeIndex[nn]) || [];
   const hasReal = realOps.length > 0;
   const totalIndiv = hasReal ? realOps.length : myOpinions.filter(isIndividualOpinion).length;
   const dissentCount = hasReal
@@ -763,7 +778,6 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
   const supplementCount = hasReal
     ? realOps.filter(o => (o.type || "").includes("補足")).length
     : myOpinions.filter(o => o.opinionType === "補足意見").length;
-  // 分野集計：実データがあれば判例の分野(刑事/民事/行政)から、無ければ注目意見の field から
   const fieldTally = {};
   if (hasReal && appData.casesById) {
     realOps.forEach(o => { const c = appData.casesById.get(o.id); const f = c && c.field; if (f) fieldTally[f] = (fieldTally[f] || 0) + 1; });
@@ -771,6 +785,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
     myOpinions.forEach(o => { if (o.field) fieldTally[o.field] = (fieldTally[o.field] || 0) + 1; });
   }
   const maxField = Math.max(1, ...Object.values(fieldTally));
+  const hasCareer = Array.isArray(judge.career) && judge.career.length > 0 && typeof judge.career[0] === "object";
 
   // 絞り込み条件は isIndividualOpinion に統一（単一ソース化）
   const cases = showOnlyOpinions ? myOpinions.filter(isIndividualOpinion) : myOpinions;
@@ -789,12 +804,15 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <span style={{ fontSize: 22, fontWeight: 700, color: "#0f172a" }}>{judge.name}</span>
               {judge.court === "長官" && <span style={{ fontSize: 10, background: "#0f172a", color: "white", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>長官</span>}
-              <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: bs.bg, color: bs.text, fontWeight: 600 }}>{judge.background}出身</span>
+              {backgrounds.filter(Boolean).map((b) => {
+                const st = BG_STYLE[b] || { bg: "#f1f5f9", text: "#475569" };
+                return <span key={b} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: st.bg, color: st.text, fontWeight: 600 }}>{b}</span>;
+              })}
               {judge.status === "retired" && <span style={{ fontSize: 10, background: "#e2e8f0", color: "#475569", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>退任</span>}
             </div>
-            <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{judge.court}</div>
+            <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{judge.reading ? judge.reading + "　" : ""}{judge.court}</div>
             <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
-              {judge.appointed}就任{judge.termEnd ? ` 〜 ${judge.termEnd}退任` : ""}
+              {judge.appointed}就任{judge.termEnd ? ` 〜 ${judge.termEnd}退任` : ""}{judge.birthYear ? `　/　${judge.birthYear}年生` : ""}
             </div>
           </div>
         </div>
@@ -830,15 +848,26 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
         </div>
       )}
 
-      {(judge.education.length > 0 || judge.career.length > 0) && (
+      {(hasCareer || judge.previousPost || judge.note) && (
         <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 16 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>経歴</div>
-          {judge.birthYear && <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>生年: {judge.birthYear}年</div>}
-          {judge.education.length > 0 && <div style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>学歴: {judge.education.join(" / ")}</div>}
-          {judge.career.length > 0 && <div style={{ fontSize: 12, color: "#334155" }}>主な歴任: {judge.career.join(" → ")}</div>}
+          {judge.note && <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>{judge.note}</div>}
+          {judge.previousPost && <div style={{ fontSize: 12, color: "#334155", marginBottom: 8 }}>前職: {judge.previousPost}</div>}
+          {hasCareer && (
+            <div style={{ borderLeft: "2px solid #e2e8f0", paddingLeft: 14 }}>
+              {judge.career.map((c, i) => (
+                <div key={i} style={{ position: "relative", marginBottom: 8 }}>
+                  <span style={{ position: "absolute", left: -19, top: 4, width: 7, height: 7, borderRadius: "50%", background: judge.color }} />
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{c.date}</div>
+                  <div style={{ fontSize: 12, color: "#334155", lineHeight: 1.6 }}>{c.event}</div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
+      {myOpinions.length > 0 && (<>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>注目の判例（解説つき）</div>
         <label style={{ fontSize: 12, color: "#64748b", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
@@ -865,7 +894,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
           </div>
         );
       })}
-      {cases.length === 0 && <div style={{ fontSize: 13, color: "#94a3b8", padding: "12px 0" }}>該当する判例がありません。</div>}
+      </>)}
 
       {/* v24: 実データ（全判決）からの個別意見一覧 */}
       <div style={{ marginTop: 24 }}>
@@ -924,6 +953,36 @@ const normJ = (s) => (s || "").replace(/\s+/g, "").replace(/[邉邊惠眞槇德�
 const APP_JUDGE_BY_NAME = new Map(JUDGES.map((j) => [normJ(j.name), j]));
 const resolveAppJudge = (name) => APP_JUDGE_BY_NAME.get(normJ(name));
 
+// 出身（枠）→ アバター色
+const BG_COLOR = { 裁判官: "#1e3a8a", 弁護士: "#4c1d95", 検察官: "#166534", 行政官: "#7f1d1d", 学者: "#78350f" };
+const bgColorOf = (b) => BG_COLOR[b] || "#334155";
+// 退官者日付 "1950/03/03" → "1950年3月"
+const fmtSlashDate = (s) => {
+  if (!s) return null;
+  const m = String(s).match(/(\d+)\/(\d+)/);
+  return m ? `${parseInt(m[1])}年${parseInt(m[2])}月` : s;
+};
+// app-data の判事(enriched) → UI形
+const mapJudge = (j) => ({
+  id: j.judgeId,
+  name: j.name,
+  nameNormalized: j.nameNormalized || normJ(j.name),
+  background: j.background || "—",
+  backgrounds: (j.backgrounds && j.backgrounds.length) ? j.backgrounds : (j.background ? [j.background] : ["—"]),
+  court: j.role === "長官" ? "長官" : (j.division || "—"),
+  role: j.role || "判事",
+  appointed: j.appointedDisp || "",
+  appointedSort: j.appointedSort || 0,
+  status: j.isActive ? "active" : "retired",
+  termEnd: fmtSlashDate(j.retired),
+  birthYear: j.birthYear || null,
+  reading: j.reading || "",
+  career: j.career || [],
+  previousPost: j.previousPost || null,
+  note: j.note || null,
+  color: bgColorOf(j.background),
+});
+
 // 判例検索の結果カード（cases_index の軽い項目だけで描画）
 function CaseCard({ c, onClick }) {
   const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["棄却"];
@@ -952,7 +1011,8 @@ function CaseCard({ c, onClick }) {
 }
 
 // 判例詳細（シャードから取得した本文を表示）
-function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, pdfUrl, courtsUrl }) {
+function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJudge, pdfUrl, courtsUrl }) {
+  const resolve = resolveJudge || resolveAppJudge;
   return (
     <div style={{ background: "white", borderRadius: 20, border: "2px solid #0f172a", overflow: "hidden" }}>
       <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", padding: "24px 28px", position: "relative" }}>
@@ -1007,7 +1067,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, pdfUrl, co
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {data.individualOpinions.map((o, i) => {
                     const st = pipeOpStyle(o.opinionType);
-                    const jd = resolveAppJudge(o.judge);
+                    const jd = resolve(o.judge);
                     const go = () => { if (jd && onOpenJudge) onOpenJudge(jd); };
                     return (
                       <div key={i} onClick={go}
@@ -1039,7 +1099,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, pdfUrl, co
                 <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>裁判体</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {data.panel.map((p, i) => {
-                    const jd = resolveAppJudge(p.name);
+                    const jd = resolve(p.name);
                     const go = () => { if (jd && onOpenJudge) onOpenJudge(jd); };
                     return (
                       <span key={i} onClick={go}
@@ -1079,7 +1139,7 @@ export default function App() {
   const [query, setQuery] = useState(""); // 全体横断検索（裁判官名・事件名・事件番号）
 
   // ---- v24: app-data（パイプライン実データ）----
-  const [appData, setAppData] = useState({ loaded: false, error: null, meta: null, judgeIndex: {}, casesIndex: [], casesById: new Map() });
+  const [appData, setAppData] = useState({ loaded: false, error: null, meta: null, judges: [], judgeIndex: {}, casesIndex: [], casesById: new Map() });
   const shardCache = useRef(new Map());
   const [selectedCase, setSelectedCase] = useState(null); // { id, loading, data, error }
   const [caseField, setCaseField] = useState("全て");
@@ -1092,20 +1152,32 @@ export default function App() {
     let alive = true;
     (async () => {
       try {
-        const [meta, ji, ci] = await Promise.all([
+        const [meta, jd, ji, ci] = await Promise.all([
           fetch(`${DATA_BASE}/meta.json`).then(r => r.json()),
+          fetch(`${DATA_BASE}/judges.json`).then(r => r.json()),
           fetch(`${DATA_BASE}/judge_index.json`).then(r => r.json()),
           fetch(`${DATA_BASE}/cases_index.json`).then(r => r.json()),
         ]);
         if (!alive) return;
         const byId = new Map(ci.map(c => [c.id, c]));
-        setAppData({ loaded: true, error: null, meta, judgeIndex: ji, casesIndex: ci, casesById: byId });
+        setAppData({ loaded: true, error: null, meta, judges: jd, judgeIndex: ji, casesIndex: ci, casesById: byId });
       } catch (e) {
         if (alive) setAppData(d => ({ ...d, loaded: false, error: String(e) }));
       }
     })();
     return () => { alive = false; };
   }, []);
+
+  // 実判事リスト（app-data未読込時は静的JUDGESにフォールバック）
+  const liveJudges = useMemo(
+    () => (appData.judges && appData.judges.length ? appData.judges.map(mapJudge) : JUDGES),
+    [appData.judges]
+  );
+  const liveByName = useMemo(() => {
+    const m = new Map();
+    liveJudges.forEach(j => m.set(j.nameNormalized || normJ(j.name), j));
+    return m;
+  }, [liveJudges]);
 
   const pdfUrl = (id) => `${(appData.meta && appData.meta.pdfBase) || "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-"}${id}.pdf`;
   const courtsUrl = (id) => `${(appData.meta && appData.meta.detailBase) || "https://www.courts.go.jp/hanrei/"}${id}/detail2/index.html`;
@@ -1132,9 +1204,10 @@ export default function App() {
   };
   const openJudge = (jd) => {
     if (!jd) return;
+    const live = liveByName.get(jd.nameNormalized || normJ(jd.name)) || jd;
     setSelectedCase(null);
     setSelectedOpinion(null);
-    setSelectedJudge(jd);
+    setSelectedJudge(live);
     setTab("judges");
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
   };
@@ -1190,16 +1263,17 @@ export default function App() {
     .filter(o => filterType === "全て" || o.opinionType === filterType)
     .filter(opinionMatchesQuery);
 
-  const activeCount = JUDGES.filter(j => j.status === "active").length;
-  const retiredCount = JUDGES.filter(j => j.status === "retired").length;
+  const activeCount = liveJudges.filter(j => j.status === "active").length;
+  const retiredCount = liveJudges.filter(j => j.status === "retired").length;
 
-  // "2020年2月" → 202002 の数値に（ソート用）
   const ymNum = (s) => {
     if (!s) return 0;
     const m = s.match(/(\d+)年(\d+)月/);
     return m ? parseInt(m[1]) * 100 + parseInt(m[2]) : 0;
   };
-  const indivCount = (id) => individualOpinionsOf(id).length;
+  // 個別意見数：実データ（judge_index）を氏名で参照
+  const indivCount = (j) => (appData.judgeIndex[j.nameNormalized || normJ(j.name)] || []).length;
+  const sortNum = (j) => j.appointedSort || ymNum(j.appointed);
 
   const SORT_OPTIONS = [
     { key: "appointed_desc", label: "就任日（新しい順）" },
@@ -1212,33 +1286,32 @@ export default function App() {
   const sortJudges = (arr) => {
     const a = [...arr];
     switch (sortKey) {
-      case "appointed_asc":  return a.sort((x, y) => ymNum(x.appointed) - ymNum(y.appointed));
-      case "opinions_desc":  return a.sort((x, y) => indivCount(y.id) - indivCount(x.id) || ymNum(y.appointed) - ymNum(x.appointed));
-      case "background":     return a.sort((x, y) => x.background.localeCompare(y.background, "ja") || ymNum(y.appointed) - ymNum(x.appointed));
+      case "appointed_asc":  return a.sort((x, y) => sortNum(x) - sortNum(y));
+      case "opinions_desc":  return a.sort((x, y) => indivCount(y) - indivCount(x) || sortNum(y) - sortNum(x));
+      case "background":     return a.sort((x, y) => x.background.localeCompare(y.background, "ja") || sortNum(y) - sortNum(x));
       case "name":           return a.sort((x, y) => x.name.localeCompare(y.name, "ja"));
       case "appointed_desc":
-      default:               return a.sort((x, y) => ymNum(y.appointed) - ymNum(x.appointed));
+      default:               return a.sort((x, y) => sortNum(y) - sortNum(x));
     }
   };
 
   const judgeMatchesQuery = (j) => {
     if (!q) return true;
-    if (j.name.toLowerCase().includes(q) || j.background.toLowerCase().includes(q)) return true;
-    // 担当した事件名・事件番号でもヒットさせる
-    return NOTABLE_OPINIONS.some(o => o.judgeId === j.id &&
-      [o.caseName, o.caseNumber].filter(Boolean).some(v => v.toLowerCase().includes(q)));
+    if (j.name.toLowerCase().includes(q)) return true;
+    if ((j.backgrounds || [j.background]).some(b => (b || "").toLowerCase().includes(q))) return true;
+    if ((j.reading || "").toLowerCase().includes(q)) return true;
+    return false;
   };
 
   const judgeMatchesStatus = (j) =>
     judgeStatus === "全て" ? true : judgeStatus === "現職" ? j.status === "active" : j.status === "retired";
 
   const visibleJudges = sortJudges(
-    JUDGES.filter(judgeMatchesStatus).filter(judgeMatchesQuery)
+    liveJudges.filter(judgeMatchesStatus).filter(judgeMatchesQuery)
   );
 
-  // 検索ヒットがステータスフィルターで隠れている件数（ヒント表示用）
   const hiddenMatchCount = q && judgeStatus !== "全て"
-    ? JUDGES.filter(j => !judgeMatchesStatus(j) && judgeMatchesQuery(j)).length
+    ? liveJudges.filter(j => !judgeMatchesStatus(j) && judgeMatchesQuery(j)).length
     : 0;
 
   const goToJudge = (id) => {
@@ -1383,7 +1456,7 @@ export default function App() {
         {tab === "opinions" && (
           <div>
             {selectedOpinion ? (
-              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); setSelectedJudge(jd); changeTab("judges"); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }} />
+              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
                 {/* フィルター */}
@@ -1543,8 +1616,11 @@ export default function App() {
             )}
             {visibleJudges.map(judge => {
               const bs = BG_STYLE[judge.background] || BG_STYLE["裁判官"];
-              const judgeOpinions = NOTABLE_OPINIONS.filter(o => o.judgeId === judge.id);
-              const individualCount = judgeOpinions.filter(isIndividualOpinion).length;
+              const bgs = judge.backgrounds && judge.backgrounds.length ? judge.backgrounds : [judge.background];
+              const nn = judge.nameNormalized || normJ(judge.name);
+              const realList = appData.judgeIndex[nn] || [];
+              const individualCount = realList.length;
+              const hasCareer = Array.isArray(judge.career) && judge.career.length > 0 && typeof judge.career[0] === "object";
               const isOpen = openJudges.has(judge.id);
               return (
                 <div key={judge.id}
@@ -1589,7 +1665,7 @@ export default function App() {
                         )}
                       </div>
                       <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
-                        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: bs.bg, color: bs.text, fontWeight: 600 }}>{judge.background}出身</span>
+                        {bgs.filter(Boolean).map((b) => { const st = BG_STYLE[b] || { bg: "#f1f5f9", text: "#475569" }; return <span key={b} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: st.bg, color: st.text, fontWeight: 600 }}>{b}</span>; })}
                         <span style={{ fontSize: 11, color: "#94a3b8" }}>{judge.court}</span>
                         <span style={{ fontSize: 11, color: "#94a3b8" }}>
                           {judge.appointed}就任{judge.termEnd ? ` 〜 ${judge.termEnd}退任` : ""}
@@ -1602,64 +1678,41 @@ export default function App() {
                   {isOpen && (
                     <div style={{ marginTop: 16, paddingLeft: 8 }}>
                       <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10, letterSpacing: 1 }}>📚 経歴</div>
-                      {(judge.education.length > 0 || judge.career.length > 0) ? (
-                        <div style={{ background: "#f8fafc", borderRadius: 8, padding: "12px 14px", border: "1px solid #e2e8f0", marginBottom: 16 }}>
-                          {judge.birthYear && (
-                            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>生年: {judge.birthYear}年</div>
-                          )}
-                          {judge.education.length > 0 && (
-                            <div style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>学歴: {judge.education.join(" / ")}</div>
-                          )}
-                          {judge.career.length > 0 && (
-                            <div style={{ fontSize: 12, color: "#334155" }}>主な歴任: {judge.career.join(" → ")}</div>
-                          )}
-                          {judge.endReason && (
-                            <div style={{ fontSize: 12, color: "#64748b", marginTop: 6 }}>退任事由: {judge.endReason}</div>
-                          )}
-                        </div>
-                      ) : (
-                        <div style={{
-                          background: "#f8fafc", borderRadius: 8, padding: "14px",
-                          border: "1px dashed #cbd5e1", marginBottom: 16,
-                          fontSize: 12, color: "#94a3b8", textAlign: "center",
-                        }}>
-                          経歴データは courts.go.jp から自動取得予定（scraper連携）
-                        </div>
-                      )}
+                      <div style={{ background: "#f8fafc", borderRadius: 8, padding: "12px 14px", border: "1px solid #e2e8f0", marginBottom: 16 }}>
+                        {judge.birthYear && <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>{judge.birthYear}年生</div>}
+                        {hasCareer && <div style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>{judge.career[0].event}</div>}
+                        {judge.previousPost && <div style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>前職: {judge.previousPost}</div>}
+                        {judge.note && <div style={{ fontSize: 12, color: "#64748b" }}>{judge.note}</div>}
+                        {!hasCareer && !judge.previousPost && !judge.note && !judge.birthYear && <div style={{ fontSize: 12, color: "#94a3b8" }}>経歴データなし</div>}
+                        {hasCareer && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>全経歴は「この裁判官の詳細を見る」から</div>}
+                      </div>
                     </div>
                   )}
 
-                  {isOpen && judgeOpinions.length > 0 && (
-                    <div style={{ marginTop: 0, paddingLeft: 8 }}>
-                      <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10, letterSpacing: 1 }}>掲載中の注目意見</div>
-                      {judgeOpinions.map(op => (
-                        <div key={op.id}
-                          onClick={(e) => { e.stopPropagation(); opinionListScrollY.current = 0; setSelectedOpinion(op); changeTab("opinions"); }}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={keyActivate((e) => { e.stopPropagation(); opinionListScrollY.current = 0; setSelectedOpinion(op); changeTab("opinions"); })}
-                          style={{
-                            padding: "10px 14px", borderRadius: 8, marginBottom: 8,
-                            background: "#f8fafc", border: "1px solid #e2e8f0",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <div style={{ display: "flex", gap: 6, marginBottom: 4 }}>
-                            <span style={{
-                              fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10,
-                              background: OPINION_TYPE_STYLE[op.opinionType]?.bg || "#fee2e2",
-                              color: OPINION_TYPE_STYLE[op.opinionType]?.text || "#991b1b",
-                            }}>{op.opinionType}</span>
+                  {isOpen && individualCount > 0 && (
+                    <div style={{ paddingLeft: 8 }}>
+                      <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10, letterSpacing: 1 }}>個別意見（全データ・新しい順）</div>
+                      {realList.slice(0, 5).map(o => {
+                        const c = appData.casesById ? appData.casesById.get(o.id) : null;
+                        const st = pipeOpStyle(o.type);
+                        const go = (e) => { e.stopPropagation(); openCase(o.id); };
+                        return (
+                          <div key={o.id} onClick={go} role="button" tabIndex={0} onKeyDown={keyActivate(go)}
+                            style={{ padding: "10px 14px", borderRadius: 8, marginBottom: 8, background: "#f8fafc", border: "1px solid #e2e8f0", cursor: "pointer" }}>
+                            <div style={{ display: "flex", gap: 6, marginBottom: 4 }}>
+                              <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: st.bg, color: st.text }}>{o.type}</span>
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>{c ? c.name : `判例 ${o.id}`}</div>
+                            <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{c ? c.date : ""} — 詳細を読む →</div>
                           </div>
-                          <div style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>{op.caseName}</div>
-                          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{op.date} — 詳細を読む →</div>
-                        </div>
-                      ))}
+                        );
+                      })}
+                      {individualCount > 5 && <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 4 }}>ほか {individualCount - 5} 件（詳細ページで全件）</div>}
                     </div>
                   )}
-                  {isOpen && judgeOpinions.length === 0 && (
-                    <div style={{ marginTop: 14, paddingLeft: 8, fontSize: 12, color: "#94a3b8" }}>
-                      個別意見データは収集中です
+                  {isOpen && individualCount === 0 && (
+                    <div style={{ marginTop: 0, paddingLeft: 8, fontSize: 12, color: "#94a3b8" }}>
+                      {appData.loaded ? "この裁判官の個別意見は記録にありません" : "実データを読み込み中…"}
                     </div>
                   )}
                   {isOpen && (
@@ -1695,6 +1748,7 @@ export default function App() {
                 error={selectedCase.error}
                 onClose={() => { setSelectedCase(null); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
                 onOpenJudge={openJudge}
+                resolveJudge={(name) => liveByName.get(normJ(name))}
                 pdfUrl={pdfUrl}
                 courtsUrl={courtsUrl}
               />
@@ -1749,7 +1803,7 @@ export default function App() {
 
         {/* 分野マトリクスタブ */}
         {tab === "matrix" && (
-          <DissentMatrix onJudgeClick={goToJudge} />
+          <DissentMatrix onJudgeClick={goToJudge} appData={appData} judges={liveJudges} />
         )}
 
         <div style={{ marginTop: 40, padding: "16px 0", borderTop: "1px solid #e2e8f0", fontSize: 11, color: "#94a3b8", lineHeight: 1.8 }}>
