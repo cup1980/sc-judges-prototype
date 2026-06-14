@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v25";
+const APP_VERSION = "v26";
 
 // =====================
 // データ
@@ -631,7 +631,7 @@ function DissentMatrix({ onJudgeClick, appData, judges }) {
           background: "white", borderRadius: 12, padding: "40px 24px",
           textAlign: "center", color: "#94a3b8", fontSize: 13, border: "1px solid #e2e8f0",
         }}>
-          個別意見データを収集中です。データが追加されると自動的にマトリクスが生成されます。
+          現職裁判官の個別意見データを読み込み中です（全判決から集計します）。
         </div>
       ) : (
         <div style={{
@@ -1388,7 +1388,7 @@ export default function App() {
             <span style={{ fontSize: 14, fontWeight: 400, color: "#94a3b8" }}>裁判官データベース</span>
           </h1>
           <p style={{ fontSize: 12, color: "#64748b", margin: "10px 0 24px", lineHeight: 1.8 }}>
-            現職{activeCount}名の裁判官の経歴・反対意見・国民審査情報を公開情報から整理しています
+            現職{activeCount}名・退官{retiredCount}名の裁判官と、最高裁の全判例を公開情報から整理しています
           </p>
         </div>
       </div>
@@ -1511,13 +1511,13 @@ export default function App() {
                   )}
                 </div>
 
-                {/* データ収集中バナー */}
+                {/* 編集記事レイヤーの説明 */}
                 <div style={{
                   marginTop: 24, padding: "14px 18px", borderRadius: 12,
-                  background: "#fffbeb", border: "1px solid #fcd34d",
-                  fontSize: 12, color: "#92400e", lineHeight: 1.7,
+                  background: "#eff6ff", border: "1px solid #bfdbfe",
+                  fontSize: 12, color: "#1e40af", lineHeight: 1.7,
                 }}>
-                  ⚠️ 現在は三浦守・林道晴・宇賀克也（退任）各判事の主要意見を掲載しています。スクレイパーによる全判事データ収集後、順次追加予定です。
+                  📝 ここは背景や意義の解説をつけた「注目の個別意見」です（編集記事）。最高裁の全判例と全裁判官の個別意見は「🔎 判例を探す」「👤 裁判官一覧」から確認できます。
                 </div>
               </>
             )}
