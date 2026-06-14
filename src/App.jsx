@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v26";
+const APP_VERSION = "v27";
 
 // =====================
 // データ
@@ -569,44 +569,44 @@ function Section({ title, color, textColor, children, highlight }) {
   );
 }
 
-// 分野マトリクス：判事 × 分野で個別意見の集中を可視化（実データ）
-const MFIELDS = [
-  { key: "刑事", short: "刑事" },
-  { key: "民事", short: "民事" },
-  { key: "行政", short: "行政" },
-];
-function DissentMatrix({ onJudgeClick, appData, judges }) {
+// 分野マトリクス：判事 × トピックで個別意見の集中を可視化（実データ）
+// トピック＝AI要約タグ(12種)。未タグは刑事(field)→「刑事」、それ以外→「その他」。
+const topicOf = (c) => {
+  if (!c) return "その他";
+  if (c.tags && c.tags.length) return c.tags[0];
+  if (c.field === "刑事") return "刑事";
+  return "その他";
+};
+const TOPIC_SHORT = { "損害賠償・交通": "損賠/交通", "不動産・借地借家": "不動産", "倒産・債権": "倒産/債権", "選挙": "選挙", "税務": "税務", "憲法・人権": "人権", "家族法": "家族", "労働": "労働", "消費者": "消費", "出入国・難民": "出入国", "知的財産": "知財", "社会保障": "社保", "刑事": "刑事", "その他": "その他" };
+function DissentMatrix({ onJudge, appData, judges }) {
   const [hover, setHover] = useState({ row: null, col: null });
 
   const ji = (appData && appData.judgeIndex) || {};
   const byId = (appData && appData.casesById) || new Map();
   const roster = (judges || []).filter((j) => j.status === "active"); // 現職
 
-  const rows = roster
-    .map((j) => {
-      const nn = j.nameNormalized || normJ(j.name);
-      const ops = ji[nn] || [];
-      const byField = {};
-      MFIELDS.forEach((f) => { byField[f.key] = 0; });
-      ops.forEach((o) => {
-        const c = byId.get(o.id);
-        const f = c && c.field;
-        if (f && byField[f] !== undefined) byField[f] += 1;
-      });
-      return { judge: j, byField, total: ops.length };
-    })
-    .filter((r) => r.total > 0)
-    .sort((a, b) => b.total - a.total);
-
-  const fieldTotals = {};
-  MFIELDS.forEach((f) => {
-    fieldTotals[f.key] = rows.reduce((s, r) => s + r.byField[f.key], 0);
+  // 各判事のトピック別件数を集計し、出現トピックを総数降順で列に
+  const topicTotals = {};
+  const rowsRaw = roster.map((j) => {
+    const nn = j.nameNormalized || normJ(j.name);
+    const ops = ji[nn] || [];
+    const byTopic = {};
+    ops.forEach((o) => {
+      const t = topicOf(byId.get(o.id));
+      byTopic[t] = (byTopic[t] || 0) + 1;
+      topicTotals[t] = (topicTotals[t] || 0) + 1;
+    });
+    return { judge: j, byTopic, total: ops.length };
   });
+  const topics = Object.keys(topicTotals).sort((a, b) => topicTotals[b] - topicTotals[a]);
+
+  const rows = rowsRaw.filter((r) => r.total > 0).sort((a, b) => b.total - a.total);
+  const fieldTotals = topicTotals;
   const grand = rows.reduce((s, r) => s + r.total, 0);
 
   const headBase = {
     display: "flex", alignItems: "flex-end", justifyContent: "center",
-    padding: "4px 0", fontSize: 12, transition: "color 0.1s",
+    padding: "4px 2px", fontSize: 11, transition: "color 0.1s",
   };
 
   return (
@@ -621,7 +621,7 @@ function DissentMatrix({ onJudgeClick, appData, judges }) {
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>分野マトリクスとは？</div>
           <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7 }}>
-            どの判事がどの法律分野で個別意見（反対意見・意見・補足意見）を述べているかを集計したものです。色が濃い（赤い）ほど件数が多く、判事ごとの関心の所在が読み取れます。セルをタップすると行・列がハイライトされ、判事名をタップすると詳細を表示します。
+            どの判事がどのトピックで個別意見（反対意見・意見・補足意見）を述べているかを集計したものです。色が濃い（赤い）ほど件数が多く、判事ごとの関心の所在が読み取れます。判事名をタップすると詳細、セルの数字をタップするとその判事のそのトピックの意見一覧へ移動します。
           </div>
         </div>
       </div>
@@ -640,17 +640,17 @@ function DissentMatrix({ onJudgeClick, appData, judges }) {
         }}>
           <div style={{
             display: "grid",
-            gridTemplateColumns: `92px repeat(${MFIELDS.length}, minmax(40px, 1fr)) 40px`,
-            gap: 3, alignItems: "stretch", minWidth: 520,
+            gridTemplateColumns: `92px repeat(${topics.length}, minmax(44px, 1fr)) 40px`,
+            gap: 3, alignItems: "stretch", minWidth: Math.max(520, 132 + topics.length * 48),
           }}>
             {/* ヘッダー行 */}
             <div />
-            {MFIELDS.map((f, ci) => (
-              <div key={f.key} style={{
+            {topics.map((t, ci) => (
+              <div key={t} style={{
                 ...headBase,
                 color: hover.col === ci ? "#0f172a" : "#94a3b8",
                 fontWeight: hover.col === ci ? 700 : 400,
-              }}>{f.short}</div>
+              }}>{TOPIC_SHORT[t] || t}</div>
             ))}
             <div style={{ ...headBase, color: "#94a3b8" }}>計</div>
 
@@ -659,19 +659,20 @@ function DissentMatrix({ onJudgeClick, appData, judges }) {
               <RowFragment
                 key={r.judge.id}
                 r={r}
+                topics={topics}
                 hover={hover}
                 setHover={setHover}
-                onJudgeClick={onJudgeClick}
+                onJudge={onJudge}
               />
             ))}
 
-            {/* 分野計 */}
-            <div style={{ display: "flex", alignItems: "center", fontSize: 11, color: "#94a3b8", paddingTop: 6 }}>分野計</div>
-            {MFIELDS.map((f) => (
-              <div key={f.key} style={{
+            {/* トピック計 */}
+            <div style={{ display: "flex", alignItems: "center", fontSize: 11, color: "#94a3b8", paddingTop: 6 }}>計</div>
+            {topics.map((t) => (
+              <div key={t} style={{
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 12, fontWeight: 700, color: "#64748b", paddingTop: 6,
-              }}>{fieldTotals[f.key]}</div>
+              }}>{fieldTotals[t]}</div>
             ))}
             <div style={{
               display: "flex", alignItems: "center", justifyContent: "center",
@@ -695,15 +696,15 @@ function DissentMatrix({ onJudgeClick, appData, judges }) {
         background: "#fffbeb", border: "1px solid #fcd34d",
         fontSize: 11, color: "#92400e", lineHeight: 1.7,
       }}>
-        ⚠️ 空欄はその分野で個別意見がないことを示し、賛成を意味しません（そもそも該当事件が来ていない場合を含む）。複数分野にまたがる事件は主たる争点で1分類に集計しています。現職裁判官の全個別意見（全判決データ）から集計しています。分野は刑事・民事・行政の3区分です。
+        ⚠️ 空欄はそのトピックで個別意見がないことを示し、賛成を意味しません。トピックはAI要約の分類（12種）で、未分類は刑事・その他に振り分けています。1件の判例は主たるトピック1つに集計。現職裁判官の全個別意見（全判決データ）から集計しています。
       </div>
     </div>
   );
 }
 
-function RowFragment({ r, hover, setHover, onJudgeClick }) {
-  const { judge, byField, total } = r;
-  const goDetail = () => onJudgeClick(judge.id);
+function RowFragment({ r, topics, hover, setHover, onJudge }) {
+  const { judge, byTopic, total } = r;
+  const goDetail = () => onJudge(judge, null);
   return (
     <>
       <div
@@ -719,20 +720,21 @@ function RowFragment({ r, hover, setHover, onJudgeClick }) {
         <span style={{
           fontSize: 13, fontWeight: 700,
           color: hover.row === judge.id ? "#0891b2" : "#0f172a",
-        }}>{judge.name}</span>
+        }}>{judge.name}<span style={{ fontSize: 8, color: "#94a3b8", marginLeft: 4 }}>▶</span></span>
         <span style={{ fontSize: 10, color: "#94a3b8" }}>{judge.appointed}就任</span>
       </div>
-      {MFIELDS.map((f, ci) => {
-        const v = byField[f.key];
+      {topics.map((t, ci) => {
+        const v = byTopic[t] || 0;
         const s = matrixCellStyle(v);
         const isActive = hover.row === judge.id && hover.col === ci;
-        // タップ（クリック）でハイライトをトグル。ホバーも併用（PC向け）
-        const toggle = () =>
-          setHover((h) => (h.row === judge.id && h.col === ci ? { row: null, col: null } : { row: judge.id, col: ci }));
+        const go = () => { if (v > 0) onJudge(judge, t); };
         return (
           <div
-            key={f.key}
-            onClick={toggle}
+            key={t}
+            onClick={go}
+            role={v > 0 ? "button" : undefined}
+            tabIndex={v > 0 ? 0 : undefined}
+            onKeyDown={v > 0 ? keyActivate(go) : undefined}
             onMouseEnter={() => setHover({ row: judge.id, col: ci })}
             onMouseLeave={() => setHover({ row: null, col: null })}
             style={{
@@ -741,7 +743,7 @@ function RowFragment({ r, hover, setHover, onJudgeClick }) {
               background: s.bg, color: s.color,
               outline: isActive ? "2px solid #0891b2" : "none",
               outlineOffset: -2,
-              cursor: "pointer",
+              cursor: v > 0 ? "pointer" : "default",
             }}
           >{v === 0 ? "·" : v}</div>
         );
@@ -760,7 +762,7 @@ function RowFragment({ r, hover, setHover, onJudgeClick }) {
 // 裁判官詳細ページ（v20デザイン準拠）
 // 静的データ（JUDGES / NOTABLE_OPINIONS）から集計してUIを表示。
 // 本番では judge_index.json を渡して idx を差し替える。
-function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
+function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFilter, onClearTopic }) {
   const [showOnlyOpinions, setShowOnlyOpinions] = useState(false);
   const bs = BG_STYLE[judge.background] || BG_STYLE["裁判官"];
   const nn = judge.nameNormalized || normJ(judge.name);
@@ -896,29 +898,44 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase }) {
       })}
       </>)}
 
-      {/* v24: 実データ（全判決）からの個別意見一覧 */}
+      {/* 実データ（全判決）からの個別意見一覧（トピック絞り込み対応） */}
       <div style={{ marginTop: 24 }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>個別意見（全判決データ）</div>
-        <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>
-          {hasReal
-            ? `この裁判官が書いた反対意見・補足意見・意見 ${realOps.length}件（新しい順）`
-            : (appData && appData.loaded ? "全データ中に個別意見は見つかりませんでした" : "実データを読み込み中…")}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>個別意見（全判決データ）</div>
+          {topicFilter && (
+            <span onClick={onClearTopic} role="button" tabIndex={0} onKeyDown={keyActivate(onClearTopic)}
+              style={{ fontSize: 11, fontWeight: 700, color: "#1e40af", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 14, padding: "3px 10px", cursor: "pointer" }}>
+              絞り込み: {topicFilter} ✕
+            </span>
+          )}
         </div>
-        {hasReal && realOps.map((o) => {
-          const c = appData.casesById ? appData.casesById.get(o.id) : null;
-          const st = pipeOpStyle(o.type);
-          const open = () => openCase && openCase(o.id);
-          return (
-            <div key={o.id} onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
-              style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px", marginBottom: 8, cursor: "pointer" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>{c ? c.name : `判例 ${o.id}`}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></span>
-                <span style={{ fontSize: 11, background: st.bg, color: st.text, border: `1px solid ${st.border}`, padding: "2px 8px", borderRadius: 4, whiteSpace: "nowrap", height: "fit-content" }}>{o.type}</span>
-              </div>
-              <div style={{ fontSize: 11, color: "#94a3b8" }}>{c ? `${c.date} ・ ${c.div}${c.field ? " ・ " + c.field : ""}` : ""}</div>
+        {(() => {
+          const filtered = topicFilter
+            ? realOps.filter(o => topicOf(appData.casesById && appData.casesById.get(o.id)) === topicFilter)
+            : realOps;
+          return (<>
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>
+              {hasReal
+                ? (topicFilter ? `「${topicFilter}」の個別意見 ${filtered.length}件（新しい順）` : `この裁判官が書いた反対意見・補足意見・意見 ${realOps.length}件（新しい順）`)
+                : (appData && appData.loaded ? "全データ中に個別意見は見つかりませんでした" : "実データを読み込み中…")}
             </div>
-          );
-        })}
+            {filtered.map((o) => {
+              const c = appData.casesById ? appData.casesById.get(o.id) : null;
+              const st = pipeOpStyle(o.type);
+              const open = () => openCase && openCase(o.id);
+              return (
+                <div key={o.id} onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
+                  style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px", marginBottom: 8, cursor: "pointer" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>{c ? c.name : `判例 ${o.id}`}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></span>
+                    <span style={{ fontSize: 11, background: st.bg, color: st.text, border: `1px solid ${st.border}`, padding: "2px 8px", borderRadius: 4, whiteSpace: "nowrap", height: "fit-content" }}>{o.type}</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{c ? `${c.date} ・ ${c.div}${c.tags && c.tags.length ? " ・ " + c.tags[0] : ""}` : ""}</div>
+                </div>
+              );
+            })}
+          </>);
+        })()}
       </div>
     </div>
   );
@@ -1135,6 +1152,7 @@ export default function App() {
   const [scrollTarget, setScrollTarget] = useState(null); // マトリクスから来た時の一度きりのスクロール対象
   const [openJudges, setOpenJudges] = useState(() => new Set()); // 開いているカード（複数可）
   const [selectedJudge, setSelectedJudge] = useState(null); // 詳細ページ表示中の裁判官
+  const [judgeTopicFilter, setJudgeTopicFilter] = useState(null); // 判事詳細の意見をトピックで絞る
   const judgeListScrollY = useRef(0); // 裁判官詳細を開く前の一覧位置を記憶
   const [query, setQuery] = useState(""); // 全体横断検索（裁判官名・事件名・事件番号）
 
@@ -1202,11 +1220,12 @@ export default function App() {
       setSelectedCase({ id, loading: false, data: null, error: String(e) });
     }
   };
-  const openJudge = (jd) => {
+  const openJudge = (jd, topic = null) => {
     if (!jd) return;
     const live = liveByName.get(jd.nameNormalized || normJ(jd.name)) || jd;
     setSelectedCase(null);
     setSelectedOpinion(null);
+    setJudgeTopicFilter(topic);
     setSelectedJudge(live);
     setTab("judges");
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
@@ -1530,7 +1549,9 @@ export default function App() {
             judge={selectedJudge}
             appData={appData}
             openCase={openCase}
-            onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}
+            topicFilter={judgeTopicFilter}
+            onClearTopic={() => setJudgeTopicFilter(null)}
+            onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); setJudgeTopicFilter(null); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}
             onOpinionClick={(c) => {
               const op = NOTABLE_OPINIONS.find(o => o.id === c.id) || c;
               setSelectedJudge(null);
@@ -1803,7 +1824,7 @@ export default function App() {
 
         {/* 分野マトリクスタブ */}
         {tab === "matrix" && (
-          <DissentMatrix onJudgeClick={goToJudge} appData={appData} judges={liveJudges} />
+          <DissentMatrix onJudge={openJudge} appData={appData} judges={liveJudges} />
         )}
 
         <div style={{ marginTop: 40, padding: "16px 0", borderTop: "1px solid #e2e8f0", fontSize: 11, color: "#94a3b8", lineHeight: 1.8 }}>
