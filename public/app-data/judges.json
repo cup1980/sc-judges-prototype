@@ -85,7 +85,16 @@
         "date": "令和6年8月16日",
         "event": "最高裁判所長官 この度最高裁判所長官に任命されました。就任に際しての私の思いについては、 「就任談話（令和6年8月16日）」 として述べたとおりです。"
       }
-    ]
+    ],
+    "backgrounds": [
+      "裁判官",
+      "行政官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "令和6年8月16日",
+    "appointedSort": 20240816,
+    "birthYear": 1957,
+    "isActive": true
   },
   {
     "judgeId": "miura",
@@ -169,7 +178,15 @@
         "date": "平成30年2月26日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "平成30年2月26日",
+    "appointedSort": 20180226,
+    "birthYear": 1956,
+    "isActive": true
   },
   {
     "judgeId": "hayashi_m",
@@ -261,7 +278,16 @@
         "date": "令和元年9月2日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "裁判官",
+      "行政官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "令和元年9月2日",
+    "appointedSort": 20190902,
+    "birthYear": 1957,
+    "isActive": true
   },
   {
     "judgeId": "Okamura",
@@ -345,7 +371,16 @@
         "date": "令和元年10月2日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "弁護士",
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "令和元年10月2日",
+    "appointedSort": 20191002,
+    "birthYear": 1957,
+    "isActive": true
   },
   {
     "judgeId": "yasunami",
@@ -433,7 +468,16 @@
         "date": "令和3年7月16日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "裁判官",
+      "行政官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "令和3年7月16日",
+    "appointedSort": 20210716,
+    "birthYear": 1957,
+    "isActive": true
   },
   {
     "judgeId": "watanabe",
@@ -525,7 +569,16 @@
         "date": "令和3年7月16日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "弁護士",
+      "学者"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "令和3年7月16日",
+    "appointedSort": 20210716,
+    "birthYear": 1958,
+    "isActive": true
   },
   {
     "judgeId": "sakai",
@@ -637,7 +690,15 @@
         "date": "令和3年9月3日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "令和3年9月3日",
+    "appointedSort": 20210903,
+    "birthYear": 1958,
+    "isActive": true
   },
   {
     "judgeId": "ojima",
@@ -717,7 +778,16 @@
         "date": "令和4年7月5日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "裁判官",
+      "行政官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "令和4年7月5日",
+    "appointedSort": 20220705,
+    "birthYear": 1958,
+    "isActive": true
   },
   {
     "judgeId": "miyagawa",
@@ -817,7 +887,16 @@
         "date": "令和5年11月6日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "弁護士",
+      "学者"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "令和5年11月6日",
+    "appointedSort": 20231106,
+    "birthYear": 1960,
+    "isActive": true
   },
   {
     "judgeId": "ishikane",
@@ -913,7 +992,15 @@
         "date": "令和6年4月17日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "令和6年4月17日",
+    "appointedSort": 20240417,
+    "birthYear": 1958,
+    "isActive": true
   },
   {
     "judgeId": "hiraki",
@@ -997,7 +1084,16 @@
         "date": "令和6年8月16日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "裁判官",
+      "行政官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "令和6年8月16日",
+    "appointedSort": 20240816,
+    "birthYear": 1961,
+    "isActive": true
   },
   {
     "judgeId": "nakamura",
@@ -1077,7 +1173,16 @@
         "date": "令和6年9月11日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "裁判官",
+      "行政官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "令和6年9月11日",
+    "appointedSort": 20240911,
+    "birthYear": 1961,
+    "isActive": true
   },
   {
     "judgeId": "takasu",
@@ -1165,7 +1270,16 @@
         "date": "令和7年3月27日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "弁護士",
+      "学者"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "令和7年3月27日",
+    "appointedSort": 20250327,
+    "birthYear": 1959,
+    "isActive": true
   },
   {
     "judgeId": "okino",
@@ -1237,7 +1351,15 @@
         "date": "令和7年7月24日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "令和7年7月24日",
+    "appointedSort": 20250724,
+    "birthYear": 1964,
+    "isActive": true
   },
   {
     "judgeId": "ata",
@@ -1333,7 +1455,16 @@
         "date": "令和8年2月2日",
         "event": "最高裁判所判事"
       }
-    ]
+    ],
+    "backgrounds": [
+      "弁護士",
+      "学者"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "令和8年2月2日",
+    "appointedSort": 20260202,
+    "birthYear": 1960,
+    "isActive": true
   },
   {
     "judgeId": "ret_三淵忠彦",
@@ -1348,7 +1479,15 @@
     "previousPost": "慶応大学講師",
     "note": "初代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_塚崎直義",
@@ -1363,7 +1502,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_長谷川太一郎",
@@ -1378,7 +1525,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_澤田竹治郎",
@@ -1393,7 +1548,15 @@
     "previousPost": "行政裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_霜山精一",
@@ -1408,7 +1571,15 @@
     "previousPost": "大審院長，貴族院議員",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "—"
+    ],
+    "background": "—",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_井上登",
@@ -1423,7 +1594,15 @@
     "previousPost": "大審院部長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "—"
+    ],
+    "background": "—",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_栗山茂",
@@ -1438,7 +1617,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_真野毅",
@@ -1453,7 +1640,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_庄野理一",
@@ -1468,7 +1663,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_小谷勝重",
@@ -1483,7 +1686,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_島保",
@@ -1498,7 +1709,15 @@
     "previousPost": "大審院部長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "—"
+    ],
+    "background": "—",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_齋藤悠輔",
@@ -1513,7 +1732,15 @@
     "previousPost": "大阪控訴院検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_藤田八郎",
@@ -1528,7 +1755,15 @@
     "previousPost": "大阪控訴院長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "—"
+    ],
+    "background": "—",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_岩松三郎",
@@ -1543,7 +1778,15 @@
     "previousPost": "福岡控訴院長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "—"
+    ],
+    "background": "—",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_河村又介",
@@ -1558,7 +1801,15 @@
     "previousPost": "九州大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1947年8月",
+    "appointedSort": 19470804,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_穂積重遠",
@@ -1573,7 +1824,15 @@
     "previousPost": "東京大学教授,東宮侍従長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1949年2月",
+    "appointedSort": 19490226,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_田中耕太郎",
@@ -1588,7 +1847,15 @@
     "previousPost": "参議院議員，学習院大学教授",
     "note": "2代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1950年3月",
+    "appointedSort": 19500303,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_谷村唯一郎",
@@ -1603,7 +1870,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1951年4月",
+    "appointedSort": 19510412,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_小林俊三",
@@ -1618,7 +1893,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1951年10月",
+    "appointedSort": 19511005,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_本村善太郎",
@@ -1633,7 +1916,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1952年1月",
+    "appointedSort": 19520121,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_入江俊郎",
@@ -1648,7 +1939,15 @@
     "previousPost": "貴族院議員，衆議院法制局長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1952年8月",
+    "appointedSort": 19520830,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_池田克",
@@ -1663,7 +1962,15 @@
     "previousPost": "大審院次長検事",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1954年11月",
+    "appointedSort": 19541102,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_垂水克己",
@@ -1678,7 +1985,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1955年5月",
+    "appointedSort": 19550526,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_河村大助",
@@ -1693,7 +2008,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1956年11月",
+    "appointedSort": 19561122,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_下飯坂潤夫",
@@ -1708,7 +2031,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1956年11月",
+    "appointedSort": 19561122,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_奥野健一",
@@ -1723,7 +2054,15 @@
     "previousPost": "参議院法制局長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1956年11月",
+    "appointedSort": 19561122,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_高橋潔",
@@ -1738,7 +2077,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1957年1月",
+    "appointedSort": 19570130,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_高木常七",
@@ -1753,7 +2100,15 @@
     "previousPost": "名古屋高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1958年6月",
+    "appointedSort": 19580628,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_石坂修一",
@@ -1768,7 +2123,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1958年6月",
+    "appointedSort": 19580628,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_横田喜三郎",
@@ -1783,7 +2146,15 @@
     "previousPost": "東京大学教授",
     "note": "3代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1960年10月",
+    "appointedSort": 19601025,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_山田作之助",
@@ -1798,7 +2169,15 @@
     "previousPost": "神戸弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1960年12月",
+    "appointedSort": 19601227,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_五鬼上堅磐",
@@ -1813,7 +2192,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1961年8月",
+    "appointedSort": 19610826,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_横田正俊",
@@ -1828,7 +2215,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "4代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1962年2月",
+    "appointedSort": 19620228,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_齋藤朔郎",
@@ -1843,7 +2238,15 @@
     "previousPost": "参議院法制局長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1962年5月",
+    "appointedSort": 19620529,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_草鹿淺之介",
@@ -1858,7 +2261,15 @@
     "previousPost": "大阪高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1962年8月",
+    "appointedSort": 19620812,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_長部謹吾",
@@ -1873,7 +2284,15 @@
     "previousPost": "最高検察庁次長検事",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1963年4月",
+    "appointedSort": 19630405,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_石田和外",
@@ -1888,7 +2307,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "5代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1963年6月",
+    "appointedSort": 19630606,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_城戸芳彦",
@@ -1903,7 +2330,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1963年6月",
+    "appointedSort": 19630606,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_柏原語六",
@@ -1918,7 +2353,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1963年12月",
+    "appointedSort": 19631213,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_田中二郎",
@@ -1933,7 +2376,15 @@
     "previousPost": "東京大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1964年1月",
+    "appointedSort": 19640116,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_松田二郎",
@@ -1948,7 +2399,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1964年1月",
+    "appointedSort": 19640131,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_岩田誠",
@@ -1963,7 +2422,15 @@
     "previousPost": "東京高等裁判所判事部総括",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1964年8月",
+    "appointedSort": 19640831,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_下村三郎",
@@ -1978,7 +2445,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1965年9月",
+    "appointedSort": 19650914,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_色川幸太郎",
@@ -1993,7 +2468,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1966年5月",
+    "appointedSort": 19660510,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大隅健一郎",
@@ -2008,7 +2491,15 @@
     "previousPost": "京都大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1966年9月",
+    "appointedSort": 19660909,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_松本正雄",
@@ -2023,7 +2514,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1967年1月",
+    "appointedSort": 19670117,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_飯村義美",
@@ -2038,7 +2537,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1967年9月",
+    "appointedSort": 19670920,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_村上朝一",
@@ -2053,7 +2560,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "6代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1968年11月",
+    "appointedSort": 19681119,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_関根小郷",
@@ -2068,7 +2583,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1969年1月",
+    "appointedSort": 19690117,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_藤林益三",
@@ -2083,7 +2606,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "7代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1970年7月",
+    "appointedSort": 19700731,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_岡原昌男",
@@ -2098,7 +2629,15 @@
     "previousPost": "大阪高等検察庁検事長",
     "note": "8代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1970年10月",
+    "appointedSort": 19701028,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_小川信雄",
@@ -2113,7 +2652,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1970年12月",
+    "appointedSort": 19701222,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_下田武三",
@@ -2128,7 +2675,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1971年1月",
+    "appointedSort": 19710112,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_岸盛一",
@@ -2143,7 +2698,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1971年4月",
+    "appointedSort": 19710402,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_天野武一",
@@ -2158,7 +2721,15 @@
     "previousPost": "大阪高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1971年5月",
+    "appointedSort": 19710521,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_坂本吉勝",
@@ -2173,7 +2744,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1971年12月",
+    "appointedSort": 19711207,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_岸上康夫",
@@ -2188,7 +2767,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1972年11月",
+    "appointedSort": 19721128,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_江里口清雄",
@@ -2203,7 +2790,15 @@
     "previousPost": "福岡高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1973年1月",
+    "appointedSort": 19730109,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大塚喜一郎",
@@ -2218,7 +2813,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1973年2月",
+    "appointedSort": 19730202,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_高辻正己",
@@ -2233,7 +2836,15 @@
     "previousPost": "内閣法制局長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1973年4月",
+    "appointedSort": 19730404,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_吉田豊",
@@ -2248,7 +2859,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1973年5月",
+    "appointedSort": 19730521,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_團藤重光",
@@ -2263,7 +2882,15 @@
     "previousPost": "東京大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1974年10月",
+    "appointedSort": 19741004,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_本林譲",
@@ -2278,7 +2905,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1975年8月",
+    "appointedSort": 19750808,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_服部高顯",
@@ -2293,7 +2928,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "9代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1975年12月",
+    "appointedSort": 19751203,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_環昌一",
@@ -2308,7 +2951,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1976年3月",
+    "appointedSort": 19760327,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_栗本一夫",
@@ -2323,7 +2974,15 @@
     "previousPost": "名古屋高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1976年5月",
+    "appointedSort": 19760525,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_藤崎萬里",
@@ -2338,7 +2997,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1977年4月",
+    "appointedSort": 19770405,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_本山亨",
@@ -2353,7 +3020,15 @@
     "previousPost": "名古屋弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1977年8月",
+    "appointedSort": 19770826,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_戸田弘",
@@ -2368,7 +3043,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1978年7月",
+    "appointedSort": 19780714,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_中村治朗",
@@ -2383,7 +3066,15 @@
     "previousPost": "東京高等裁判所判事部総括",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1978年9月",
+    "appointedSort": 19780922,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_横井大三",
@@ -2398,7 +3089,15 @@
     "previousPost": "名古屋高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1978年9月",
+    "appointedSort": 19780922,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_木下忠良",
@@ -2413,7 +3112,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1979年3月",
+    "appointedSort": 19790301,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_塚本重頼",
@@ -2428,7 +3135,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1979年4月",
+    "appointedSort": 19790402,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_鹽野宜慶",
@@ -2443,7 +3158,15 @@
     "previousPost": "東京高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1979年4月",
+    "appointedSort": 19790402,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_伊藤正己",
@@ -2458,7 +3181,15 @@
     "previousPost": "東京大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1980年1月",
+    "appointedSort": 19800119,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_宮崎梧一",
@@ -2473,7 +3204,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1980年2月",
+    "appointedSort": 19800206,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_寺田治郎",
@@ -2488,7 +3227,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "10代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1980年3月",
+    "appointedSort": 19800322,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_谷口正孝",
@@ -2503,7 +3250,15 @@
     "previousPost": "東京地方裁判所長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1980年4月",
+    "appointedSort": 19800416,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大橋進",
@@ -2518,7 +3273,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1981年11月",
+    "appointedSort": 19811102,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_木戸口久治",
@@ -2533,7 +3296,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1982年4月",
+    "appointedSort": 19820412,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_牧圭次",
@@ -2548,7 +3319,15 @@
     "previousPost": "名古屋高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1982年5月",
+    "appointedSort": 19820528,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_和田誠一",
@@ -2563,7 +3342,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1982年8月",
+    "appointedSort": 19820816,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_安岡満彦",
@@ -2578,7 +3365,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1982年10月",
+    "appointedSort": 19821001,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_角田礼次郎",
@@ -2593,7 +3388,15 @@
     "previousPost": "内閣法制局長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1983年11月",
+    "appointedSort": 19831108,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_矢口洪一",
@@ -2608,7 +3411,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "11代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1984年2月",
+    "appointedSort": 19840220,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_島谷六郎",
@@ -2623,7 +3434,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1984年5月",
+    "appointedSort": 19840508,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_長島敦",
@@ -2638,7 +3457,15 @@
     "previousPost": "名古屋高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1984年6月",
+    "appointedSort": 19840612,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_高島益郎",
@@ -2653,7 +3480,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1984年12月",
+    "appointedSort": 19841217,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_藤島昭",
@@ -2668,7 +3503,15 @@
     "previousPost": "最高検察庁次長検事",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1985年5月",
+    "appointedSort": 19850523,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大内恒夫",
@@ -2683,7 +3526,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1985年11月",
+    "appointedSort": 19851105,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_香川保一",
@@ -2698,7 +3549,15 @@
     "previousPost": "名古屋高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1986年1月",
+    "appointedSort": 19860117,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_坂上壽夫",
@@ -2713,7 +3572,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1986年1月",
+    "appointedSort": 19860117,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_佐藤哲郎",
@@ -2728,7 +3595,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1986年5月",
+    "appointedSort": 19860521,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_林藤之輔",
@@ -2743,7 +3618,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1986年6月",
+    "appointedSort": 19860613,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_四ッ谷巖",
@@ -2758,7 +3641,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1987年1月",
+    "appointedSort": 19870128,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_奧野久之",
@@ -2773,7 +3664,15 @@
     "previousPost": "神戸弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1987年9月",
+    "appointedSort": 19870905,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_貞家克己",
@@ -2788,7 +3687,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1988年3月",
+    "appointedSort": 19880317,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大堀誠一",
@@ -2803,7 +3710,15 @@
     "previousPost": "東京高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1988年6月",
+    "appointedSort": 19880617,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_園部逸夫",
@@ -2818,7 +3733,15 @@
     "previousPost": "成蹊大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1989年9月",
+    "appointedSort": 19890921,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_草場良八",
@@ -2833,7 +3756,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "12代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1989年11月",
+    "appointedSort": 19891127,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_橋元四郎平",
@@ -2848,7 +3779,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1990年1月",
+    "appointedSort": 19900111,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_中島敏次郎",
@@ -2863,7 +3802,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1990年1月",
+    "appointedSort": 19900124,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_佐藤庄市郎",
@@ -2878,7 +3825,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1990年2月",
+    "appointedSort": 19900220,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_可部恒雄",
@@ -2893,7 +3848,15 @@
     "previousPost": "福岡高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1990年5月",
+    "appointedSort": 19900510,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_木崎良平",
@@ -2908,7 +3871,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1990年9月",
+    "appointedSort": 19900903,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_味村治",
@@ -2923,7 +3894,15 @@
     "previousPost": "内閣法制局長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1990年12月",
+    "appointedSort": 19901210,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大西勝也",
@@ -2938,7 +3917,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1991年5月",
+    "appointedSort": 19910513,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_小野幹雄",
@@ -2953,7 +3940,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1992年2月",
+    "appointedSort": 19920213,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_三好達",
@@ -2968,7 +3963,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "13代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1992年3月",
+    "appointedSort": 19920325,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大野正男",
@@ -2983,7 +3986,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1993年4月",
+    "appointedSort": 19930401,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大白勝",
@@ -2998,7 +4009,15 @@
     "previousPost": "神戸弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1993年4月",
+    "appointedSort": 19930413,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_千種秀夫",
@@ -3013,7 +4032,15 @@
     "previousPost": "最高裁判所事務総長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1993年9月",
+    "appointedSort": 19930913,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_根岸重治",
@@ -3028,7 +4055,15 @@
     "previousPost": "東京高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1994年1月",
+    "appointedSort": 19940111,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_高橋久子",
@@ -3043,7 +4078,15 @@
     "previousPost": "労働省婦人少年局長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1994年2月",
+    "appointedSort": 19940209,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_尾崎行信",
@@ -3058,7 +4101,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1994年2月",
+    "appointedSort": 19940216,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_河合伸一",
@@ -3073,7 +4124,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1994年7月",
+    "appointedSort": 19940725,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_遠藤光男",
@@ -3088,7 +4147,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1995年2月",
+    "appointedSort": 19950213,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_井嶋一友",
@@ -3103,7 +4170,15 @@
     "previousPost": "最高検察庁次長検事",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1995年8月",
+    "appointedSort": 19950811,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_福田博",
@@ -3118,7 +4193,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1995年9月",
+    "appointedSort": 19950904,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_藤井正雄",
@@ -3133,7 +4216,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1995年11月",
+    "appointedSort": 19951107,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_山口繁",
@@ -3148,7 +4239,15 @@
     "previousPost": "福岡高等裁判所長官",
     "note": "14代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1997年3月",
+    "appointedSort": 19970310,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_元原利文",
@@ -3163,7 +4262,15 @@
     "previousPost": "神戸弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1997年9月",
+    "appointedSort": 19970908,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大出峻郎",
@@ -3178,7 +4285,15 @@
     "previousPost": "内閣法制局長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "1997年9月",
+    "appointedSort": 19970924,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_金谷利広",
@@ -3193,7 +4308,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1997年10月",
+    "appointedSort": 19971031,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_北川弘治",
@@ -3208,7 +4331,15 @@
     "previousPost": "福岡高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "1998年9月",
+    "appointedSort": 19980910,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_亀山継夫",
@@ -3223,7 +4354,15 @@
     "previousPost": "名古屋高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "1998年12月",
+    "appointedSort": 19981204,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_奥田昌道",
@@ -3238,7 +4377,15 @@
     "previousPost": "京都大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "1999年4月",
+    "appointedSort": 19990401,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_梶谷玄",
@@ -3253,7 +4400,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "1999年4月",
+    "appointedSort": 19990421,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_町田顯",
@@ -3268,7 +4423,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "15代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2000年3月",
+    "appointedSort": 20000322,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_深澤武久",
@@ -3283,7 +4446,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2000年9月",
+    "appointedSort": 20000914,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_濱田邦夫",
@@ -3298,7 +4469,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2001年5月",
+    "appointedSort": 20010501,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_横尾和子",
@@ -3313,7 +4492,15 @@
     "previousPost": "駐アイルランド国大使",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "2001年12月",
+    "appointedSort": 20011219,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_上田豊三",
@@ -3328,7 +4515,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2002年2月",
+    "appointedSort": 20020221,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_滝井繁男",
@@ -3343,7 +4538,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2002年6月",
+    "appointedSort": 20020611,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_藤田宙靖",
@@ -3358,7 +4561,15 @@
     "previousPost": "東北大学教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "2002年9月",
+    "appointedSort": 20020930,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_甲斐中辰夫",
@@ -3373,7 +4584,15 @@
     "previousPost": "東京高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "2002年10月",
+    "appointedSort": 20021007,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_泉徳治",
@@ -3388,7 +4607,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2002年11月",
+    "appointedSort": 20021106,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_島田仁郎",
@@ -3403,7 +4630,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "16代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2002年11月",
+    "appointedSort": 20021107,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_才口千晴",
@@ -3418,7 +4653,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2004年1月",
+    "appointedSort": 20040106,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_津野修",
@@ -3433,7 +4676,15 @@
     "previousPost": "内閣法制局長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "2004年2月",
+    "appointedSort": 20040226,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_今井功",
@@ -3448,7 +4699,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2004年12月",
+    "appointedSort": 20041227,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_中川了滋",
@@ -3463,7 +4722,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2005年1月",
+    "appointedSort": 20050119,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_堀籠幸男",
@@ -3478,7 +4745,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2005年5月",
+    "appointedSort": 20050517,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_古田佑紀",
@@ -3493,7 +4768,15 @@
     "previousPost": "最高検察庁次長検事",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "2005年8月",
+    "appointedSort": 20050802,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_那須弘平",
@@ -3508,7 +4791,15 @@
     "previousPost": "第二東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2006年5月",
+    "appointedSort": 20060525,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_涌井紀夫",
@@ -3523,7 +4814,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2006年10月",
+    "appointedSort": 20061016,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_田原睦夫",
@@ -3538,7 +4837,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2006年11月",
+    "appointedSort": 20061101,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_近藤崇晴",
@@ -3553,7 +4860,15 @@
     "previousPost": "仙台高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2007年5月",
+    "appointedSort": 20070523,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_宮川光治",
@@ -3568,7 +4883,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2008年9月",
+    "appointedSort": 20080903,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_櫻井龍子",
@@ -3583,7 +4906,15 @@
     "previousPost": "労働省女性局長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "2008年9月",
+    "appointedSort": 20080911,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_竹内行夫",
@@ -3598,7 +4929,15 @@
     "previousPost": "外務事務次官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "2008年10月",
+    "appointedSort": 20081021,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_竹﨑博允",
@@ -3613,7 +4952,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "17代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2008年11月",
+    "appointedSort": 20081125,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_金築誠志",
@@ -3628,7 +4975,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2009年1月",
+    "appointedSort": 20090126,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_須藤正彦",
@@ -3643,7 +4998,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2009年12月",
+    "appointedSort": 20091228,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_千葉勝美",
@@ -3658,7 +5021,15 @@
     "previousPost": "仙台高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2009年12月",
+    "appointedSort": 20091228,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_横田尤孝",
@@ -3673,7 +5044,15 @@
     "previousPost": "最高検察庁次長検事",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "2010年1月",
+    "appointedSort": 20100106,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_白木勇",
@@ -3688,7 +5067,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2010年1月",
+    "appointedSort": 20100115,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_岡部喜代子",
@@ -3703,7 +5090,15 @@
     "previousPost": "慶應義塾大学大学院法務研究科教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "2010年4月",
+    "appointedSort": 20100412,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大谷剛彦",
@@ -3718,7 +5113,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2010年6月",
+    "appointedSort": 20100617,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_寺田逸郎",
@@ -3733,7 +5136,15 @@
     "previousPost": "広島高等裁判所長官",
     "note": "18代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2010年12月",
+    "appointedSort": 20101227,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大橋正春",
@@ -3748,7 +5159,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2012年2月",
+    "appointedSort": 20120213,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_山浦善樹",
@@ -3763,7 +5182,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2012年3月",
+    "appointedSort": 20120301,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_小貫芳信",
@@ -3778,7 +5205,15 @@
     "previousPost": "東京高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "2012年4月",
+    "appointedSort": 20120411,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_鬼丸かおる",
@@ -3793,7 +5228,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2013年2月",
+    "appointedSort": 20130206,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_木内道祥",
@@ -3808,7 +5251,15 @@
     "previousPost": "大阪弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2013年4月",
+    "appointedSort": 20130425,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_山本庸幸",
@@ -3823,7 +5274,15 @@
     "previousPost": "内閣法制局長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "2013年8月",
+    "appointedSort": 20130820,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_山﨑敏充",
@@ -3838,7 +5297,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2014年4月",
+    "appointedSort": 20140401,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_池上政幸",
@@ -3853,7 +5320,15 @@
     "previousPost": "大阪高等検察庁検事長",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "検察官"
+    ],
+    "background": "検察官",
+    "appointedDisp": "2014年10月",
+    "appointedSort": 20141002,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_大谷直人",
@@ -3868,7 +5343,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "19代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2015年2月",
+    "appointedSort": 20150217,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_小池裕",
@@ -3883,7 +5366,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2015年4月",
+    "appointedSort": 20150402,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_木澤克之",
@@ -3898,7 +5389,15 @@
     "previousPost": "東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2016年7月",
+    "appointedSort": 20160719,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_菅野博之",
@@ -3913,7 +5412,15 @@
     "previousPost": "大阪高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2016年9月",
+    "appointedSort": 20160905,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_山口厚",
@@ -3928,7 +5435,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2017年2月",
+    "appointedSort": 20170206,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_戸倉三郎",
@@ -3943,7 +5458,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "20代長官",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2017年3月",
+    "appointedSort": 20170314,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_林景一",
@@ -3958,7 +5481,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "2017年4月",
+    "appointedSort": 20170410,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_宮崎裕子",
@@ -3973,7 +5504,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2018年1月",
+    "appointedSort": 20180109,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_深山卓也",
@@ -3988,7 +5527,15 @@
     "previousPost": "東京高等裁判所長官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "裁判官"
+    ],
+    "background": "裁判官",
+    "appointedDisp": "2018年1月",
+    "appointedSort": 20180109,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_草野耕一",
@@ -4003,7 +5550,15 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2019年2月",
+    "appointedSort": 20190213,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_宇賀克也",
@@ -4018,7 +5573,15 @@
     "previousPost": "東京大学大学院法学政治学研究科教授",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "学者"
+    ],
+    "background": "学者",
+    "appointedDisp": "2019年3月",
+    "appointedSort": 20190320,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_長嶺安政",
@@ -4033,7 +5596,15 @@
     "previousPost": "外交官",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "行政官"
+    ],
+    "background": "行政官",
+    "appointedDisp": "2021年2月",
+    "appointedSort": 20210208,
+    "birthYear": null,
+    "isActive": false
   },
   {
     "judgeId": "ret_岡正晶",
@@ -4048,6 +5619,14 @@
     "previousPost": "第一東京弁護士会所属弁護士",
     "note": "",
     "birth": null,
-    "career": []
+    "career": [],
+    "backgrounds": [
+      "弁護士"
+    ],
+    "background": "弁護士",
+    "appointedDisp": "2021年9月",
+    "appointedSort": 20210903,
+    "birthYear": null,
+    "isActive": false
   }
 ]
