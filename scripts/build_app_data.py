@@ -50,6 +50,81 @@ def load(name):
     p = os.path.join(SRC, name)
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
 
+# --- 判事の出身（複数ラベル）・就任日などを導出 ---
+PRIMARY_OVERRIDE = {"岡村和美": "行政官"}  # 弁護士登録→検事→消費者庁長官（枠は行政官）
+
+def career_tags(career):
+    tags = []
+    def add(t):
+        if t not in tags:
+            tags.append(t)
+    for c in career or []:
+        e = c.get("event", "") or ""
+        if "検事任官" in e or re.search(r"検事(に任|任官)", e):
+            add("検察官")
+        if "判事補任官" in e or "判事補" in e:
+            add("裁判官")
+        if ("弁護士" in e) and ("登録" in e or "名簿" in e):
+            add("弁護士")
+        if re.search(r"(助手|講師|助教授|教授)", e) and re.search(r"(大学|ロースクール|法学部|研究科|大学院)", e):
+            add("学者")
+        if "入省" in e or "外務省" in e or "通商産業省" in e or "通産省" in e:
+            add("行政官")
+        if re.search(r"(消費者庁長官|内閣法制局|事務次官|外務事務次官|大使|長官)", e) and "最高裁判所" not in e:
+            add("行政官")
+    return tags
+
+def prevpost_tag(p):
+    if not p:
+        return None
+    if "弁護士" in p:
+        return "弁護士"
+    if "検事" in p:
+        return "検察官"
+    if "教授" in p or "講師" in p:
+        return "学者"
+    if "外交官" in p or "大使" in p or "外務" in p:
+        return "行政官"
+    if "法制局" in p or "局長" in p or "次官" in p or "侍従" in p:
+        return "行政官"
+    if "裁判所" in p or "判事" in p:
+        return "裁判官"
+    return None
+
+def appointed_of(j):
+    """就任日の表示文字列とソート用数値。"""
+    if j.get("career"):
+        for c in reversed(j["career"]):
+            e = c.get("event", "") or ""
+            if "最高裁判所判事" in e or "最高裁判所長官" in e:
+                sd, _ = parse_date(c.get("date"))
+                return c.get("date"), sd
+        return None, 0
+    ap = j.get("appointed")  # 退官者 "1947/08/04"
+    if ap and "/" in ap:
+        y, m, d = (ap.split("/") + ["1", "1"])[:3]
+        return f"{int(y)}年{int(m)}月", int(y) * 10000 + int(m) * 100 + int(d)
+    return ap, 0
+
+def enrich_judge(j):
+    if j.get("career"):
+        tags = career_tags(j["career"])
+        primary = PRIMARY_OVERRIDE.get(j.get("nameNormalized")) or (tags[0] if tags else "—")
+        if primary != "—" and primary not in tags:
+            tags.append(primary)
+    else:
+        t = prevpost_tag(j.get("previousPost"))
+        tags = [t] if t else ["—"]
+        primary = t or "—"
+    disp, srt = appointed_of(j)
+    j["backgrounds"] = tags or ["—"]
+    j["background"] = primary
+    j["appointedDisp"] = disp
+    j["appointedSort"] = srt
+    j["birthYear"] = (j.get("birth") or {}).get("seireki") if j.get("birth") else None
+    j["isActive"] = (j.get("status") == "現職")
+    return j
+
 def main():
     detail = load("opinions_detail.json") or []
     summary = load("opinions_summary.json") or []
@@ -124,6 +199,7 @@ def main():
     for jid, lst in judge_index.items():
         lst.sort(key=lambda x: sd_of.get(x["id"], 0), reverse=True)
 
+    judges = [enrich_judge(j) for j in judges]
     json.dump(judges, open(os.path.join(OUT, "judges.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
     json.dump(judge_index, open(os.path.join(OUT, "judge_index.json"), "w", encoding="utf-8"),
