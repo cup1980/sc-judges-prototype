@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v29";
+const APP_VERSION = "v30";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -229,7 +229,7 @@ const NOTABLE_OPINIONS = [
     topic: "再審・刑事手続",
     field: "刑事",
     topicColor: "#dc2626",
-    hanreiUrl: "", // 判例ページURL未確認のため空。確認後に設定する
+    hanreiUrl: "https://www.courts.go.jp/hanrei/88758/detail2/index.html", // 平成30(し)146 令和元年6月25日 第一小法廷決定
     outcome: "再審請求を退け（特別抗告棄却）",
     outcomeKind: "棄却",
     aiSummary: "一貫して無実を訴える原口アヤ子さんの第4次再審請求を最高裁が退けた決定で、宇賀判事は単独で再審を開始すべきとする反対意見を付した。確定判決の有罪の根拠となった証拠の証明力を厳しく問い直した。",
@@ -1195,6 +1195,23 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
   );
 }
 
+// ===== URLルーティング（History API・依存ライブラリなし）=====
+const TAB_PATH = { opinions: "/", judges: "/judges", cases: "/cases", matrix: "/matrix" };
+const PATH_TAB = { "": "opinions", opinions: "opinions", judges: "judges", cases: "cases", matrix: "matrix" };
+function parseLoc() {
+  const seg = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/");
+  const topic = new URLSearchParams(window.location.search).get("topic") || null;
+  if (seg[0] === "judge" && seg[1]) return { kind: "judge", id: decodeURIComponent(seg[1]), topic };
+  if (seg[0] === "case" && seg[1]) return { kind: "case", id: decodeURIComponent(seg[1]) };
+  return { kind: "tab", tab: PATH_TAB[seg[0]] || "opinions" };
+}
+function buildPath(kind, arg, topic) {
+  if (kind === "judge") return `/judge/${encodeURIComponent(arg)}` + (topic ? `?topic=${encodeURIComponent(topic)}` : "");
+  if (kind === "case") return `/case/${encodeURIComponent(arg)}`;
+  return TAB_PATH[arg] || "/";
+}
+const SITE_SUFFIX = "｜最高裁ウォッチ";
+
 export default function App() {
   const [tab, setTab] = useState("opinions"); // opinions | judges | matrix
   const [selectedOpinion, setSelectedOpinion] = useState(null);
@@ -1205,6 +1222,18 @@ export default function App() {
   const [selectedJudge, setSelectedJudge] = useState(null); // 詳細ページ表示中の裁判官
   const [judgeTopicFilter, setJudgeTopicFilter] = useState(null); // 判事詳細の意見をトピックで絞る
   const [infoOpen, setInfoOpen] = useState(false); // 「このサイトについて」モーダル
+
+  useEffect(() => { document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; }, []);
+
+  // URLルーティング
+  const isApplyingUrl = useRef(false);
+  const didInitUrl = useRef(false);
+  const pushUrl = (path) => {
+    if (isApplyingUrl.current) return;
+    const cur = window.location.pathname + window.location.search;
+    if (cur !== path) window.history.pushState({}, "", path);
+  };
+  const replaceUrl = (path) => { if (!isApplyingUrl.current) window.history.replaceState({}, "", path); };
   const judgeListScrollY = useRef(0); // 裁判官詳細を開く前の一覧位置を記憶
   const [query, setQuery] = useState(""); // 全体横断検索（裁判官名・事件名・事件番号）
 
@@ -1254,6 +1283,7 @@ export default function App() {
 
   const openCase = async (id) => {
     id = String(id);
+    pushUrl(buildPath("case", id));
     setSelectedJudge(null);
     setSelectedOpinion(null);
     setTab("cases");
@@ -1267,7 +1297,9 @@ export default function App() {
         sd = await fetch(`${DATA_BASE}/cases/${shard}.json`).then(r => r.json());
         shardCache.current.set(shard, sd);
       }
-      setSelectedCase({ id, loading: false, data: sd[id] || null, error: sd[id] ? null : "not_found" });
+      const data = sd[id] || null;
+      setSelectedCase({ id, loading: false, data, error: data ? null : "not_found" });
+      if (data && data.name) document.title = data.name + SITE_SUFFIX;
     } catch (e) {
       setSelectedCase({ id, loading: false, data: null, error: String(e) });
     }
@@ -1275,6 +1307,8 @@ export default function App() {
   const openJudge = (jd, topic = null) => {
     if (!jd) return;
     const live = liveByName.get(jd.nameNormalized || normJ(jd.name)) || jd;
+    pushUrl(buildPath("judge", live.id, topic));
+    document.title = live.name + SITE_SUFFIX;
     setSelectedCase(null);
     setSelectedOpinion(null);
     setJudgeTopicFilter(topic);
@@ -1282,6 +1316,36 @@ export default function App() {
     setTab("judges");
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
   };
+  // URLのidから判事を開く（直リンク・戻る用）
+  const openJudgeById = (id, topic = null) => {
+    const jd = liveJudges.find(j => j.id === id) || liveByName.get(id);
+    if (jd) openJudge(jd, topic);
+    else { setSelectedJudge(null); setTab("judges"); }
+  };
+  // 現在URLを画面状態へ反映（初期表示・戻る/進む）
+  const applyLoc = () => {
+    const loc = parseLoc();
+    isApplyingUrl.current = true;
+    try {
+      setSelectedOpinion(null);
+      if (loc.kind === "case") { openCase(loc.id); }
+      else if (loc.kind === "judge") { openJudgeById(loc.id, loc.topic); }
+      else { setSelectedJudge(null); setSelectedCase(null); setTab(loc.tab); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; }
+    } finally { isApplyingUrl.current = false; }
+  };
+
+  // 戻る/進む
+  useEffect(() => {
+    const onPop = () => applyLoc();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  });
+  // 初期表示：データ準備後に現在URLを反映（直リンク復元）
+  useEffect(() => {
+    if (didInitUrl.current || !appData.loaded) return;
+    didInitUrl.current = true;
+    applyLoc();
+  }, [appData.loaded, liveJudges]);
 
   const CASE_PAGE = 30;
   const filteredCases = useMemo(() => {
@@ -1395,6 +1459,8 @@ export default function App() {
 
   // タブを手動切替したとき、ヘッダーが隠れていれば「タブのみ表示」位置を保つ
   const changeTab = (key) => {
+    pushUrl(buildPath("tab", key));
+    document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）";
     const headerH = titleHeaderRef.current ? titleHeaderRef.current.getBoundingClientRect().height : 0;
     const wasPastHeader = window.pageYOffset >= headerH - 1;
     setTab(key);
@@ -1456,8 +1522,8 @@ export default function App() {
             <span style={{ fontSize: 10, color: "#e2e8f0", border: "1px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.08)", borderRadius: 10, padding: "1px 8px", letterSpacing: 1 }}>非公式</span>
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: "0 0 8px", lineHeight: 1.3 }}>
-            最高裁判所<br/>
-            <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>裁判官データベース</span>
+            最高裁ウォッチ<br/>
+            <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span>
           </h1>
           <p style={{ fontSize: 12, color: "#cbd5e1", margin: "10px 0 24px", lineHeight: 1.8 }}>
             現職{activeCount}名・退官{retiredCount}名の裁判官と、最高裁の全判例を公開情報から整理しています
@@ -1604,7 +1670,7 @@ export default function App() {
             openCase={openCase}
             topicFilter={judgeTopicFilter}
             onClearTopic={() => setJudgeTopicFilter(null)}
-            onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); setJudgeTopicFilter(null); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}
+            onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); setJudgeTopicFilter(null); replaceUrl("/judges"); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}
             onOpinionClick={(c) => {
               const op = NOTABLE_OPINIONS.find(o => o.id === c.id) || c;
               setSelectedJudge(null);
@@ -1820,7 +1886,7 @@ export default function App() {
                 data={selectedCase.data}
                 loading={selectedCase.loading}
                 error={selectedCase.error}
-                onClose={() => { setSelectedCase(null); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
+                onClose={() => { setSelectedCase(null); replaceUrl("/cases"); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
                 onOpenJudge={openJudge}
                 resolveJudge={(name) => liveByName.get(normJ(name))}
                 pdfUrl={pdfUrl}
