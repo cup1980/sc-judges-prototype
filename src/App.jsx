@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v30";
+const APP_VERSION = "v32";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1203,11 +1203,13 @@ function parseLoc() {
   const topic = new URLSearchParams(window.location.search).get("topic") || null;
   if (seg[0] === "judge" && seg[1]) return { kind: "judge", id: decodeURIComponent(seg[1]), topic };
   if (seg[0] === "case" && seg[1]) return { kind: "case", id: decodeURIComponent(seg[1]) };
+  if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "opinions" };
 }
 function buildPath(kind, arg, topic) {
   if (kind === "judge") return `/judge/${encodeURIComponent(arg)}` + (topic ? `?topic=${encodeURIComponent(topic)}` : "");
   if (kind === "case") return `/case/${encodeURIComponent(arg)}`;
+  if (kind === "opinion") return `/opinion/${encodeURIComponent(arg)}`;
   return TAB_PATH[arg] || "/";
 }
 const SITE_SUFFIX = "｜最高裁ウォッチ";
@@ -1322,6 +1324,17 @@ export default function App() {
     if (jd) openJudge(jd, topic);
     else { setSelectedJudge(null); setTab("judges"); }
   };
+  // 注目の個別意見（編集記事）を開く
+  const openOpinion = (op) => {
+    if (!op) return;
+    pushUrl(buildPath("opinion", op.id));
+    document.title = (op.caseName || "注目の個別意見") + SITE_SUFFIX;
+    setSelectedJudge(null);
+    setSelectedCase(null);
+    setSelectedOpinion(op);
+    setTab("opinions");
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  };
   // 現在URLを画面状態へ反映（初期表示・戻る/進む）
   const applyLoc = () => {
     const loc = parseLoc();
@@ -1330,7 +1343,23 @@ export default function App() {
       setSelectedOpinion(null);
       if (loc.kind === "case") { openCase(loc.id); }
       else if (loc.kind === "judge") { openJudgeById(loc.id, loc.topic); }
-      else { setSelectedJudge(null); setSelectedCase(null); setTab(loc.tab); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; }
+      else if (loc.kind === "opinion") { const op = NOTABLE_OPINIONS.find(o => o.id === loc.id); if (op) openOpinion(op); else { setSelectedJudge(null); setSelectedCase(null); setTab("opinions"); } }
+      else {
+        setSelectedJudge(null); setSelectedCase(null);
+        const sp = new URLSearchParams(window.location.search);
+        setQuery(sp.get("q") || "");
+        if (loc.tab === "judges") {
+          setJudgeStatus(sp.get("status") || "現職");
+          setSortKey(sp.get("sort") || "appointed_desc");
+        } else if (loc.tab === "cases") {
+          setCaseField(sp.get("field") || "全て");
+          setCaseDiv(sp.get("div") || "全て");
+          setCaseOpiOnly(sp.get("opi") === "1");
+          setCaseSortAsc(sp.get("sort") === "asc");
+        }
+        setTab(loc.tab);
+        document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）";
+      }
     } finally { isApplyingUrl.current = false; }
   };
 
@@ -1384,6 +1413,31 @@ export default function App() {
   };
   const [judgeStatus, setJudgeStatus] = useState("現職"); // 現職 | 退任 | 全て
   const [sortKey, setSortKey] = useState("appointed_desc");
+
+  // 一覧の検索・絞り込み・並び順をURLクエリに反映（共有・ブックマーク用。既定値は省略）
+  const listUrl = () => {
+    const sp = new URLSearchParams();
+    if (query.trim()) sp.set("q", query.trim());
+    if (tab === "judges") {
+      if (judgeStatus !== "現職") sp.set("status", judgeStatus);
+      if (sortKey !== "appointed_desc") sp.set("sort", sortKey);
+      const qs = sp.toString();
+      return "/judges" + (qs ? "?" + qs : "");
+    }
+    if (caseField !== "全て") sp.set("field", caseField);
+    if (caseDiv !== "全て") sp.set("div", caseDiv);
+    if (caseOpiOnly) sp.set("opi", "1");
+    if (caseSortAsc) sp.set("sort", "asc");
+    const qs = sp.toString();
+    return "/cases" + (qs ? "?" + qs : "");
+  };
+  useEffect(() => {
+    if (isApplyingUrl.current) return;
+    if (selectedJudge || selectedCase || selectedOpinion) return;
+    if (tab !== "judges" && tab !== "cases") return;
+    replaceUrl(listUrl());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, selectedJudge, selectedCase, selectedOpinion]);
 
   const q = query.trim().toLowerCase();
   const opinionMatchesQuery = (o) => {
@@ -1594,7 +1648,7 @@ export default function App() {
         {tab === "opinions" && (
           <div>
             {selectedOpinion ? (
-              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
+              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl("/"); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
                 {/* フィルター */}
@@ -1638,7 +1692,7 @@ export default function App() {
                     <OpinionCard
                       key={opinion.id}
                       opinion={opinion}
-                      onClick={(op) => { opinionListScrollY.current = window.pageYOffset; setSelectedOpinion(op); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
+                      onClick={(op) => { opinionListScrollY.current = window.pageYOffset; openOpinion(op); }}
                       isSelected={selectedOpinion?.id === opinion.id}
                     />
                   ))}
@@ -1673,11 +1727,8 @@ export default function App() {
             onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); setJudgeTopicFilter(null); replaceUrl("/judges"); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}
             onOpinionClick={(c) => {
               const op = NOTABLE_OPINIONS.find(o => o.id === c.id) || c;
-              setSelectedJudge(null);
               opinionListScrollY.current = 0;
-              setSelectedOpinion(op);
-              changeTab("opinions");
-              requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+              openOpinion(op);
             }}
           />
         )}
