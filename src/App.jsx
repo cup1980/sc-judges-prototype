@@ -11,7 +11,58 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v27";
+const APP_VERSION = "v29";
+
+// =====================
+// 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
+// =====================
+const ENV = (typeof import.meta !== "undefined" && import.meta.env) ? import.meta.env : {};
+const ADS_ENABLED = String(ENV.VITE_ADS_ENABLED || "false") === "true";
+const ADSENSE_CLIENT = ENV.VITE_ADSENSE_CLIENT || ""; // 例: ca-pub-XXXXXXXXXXXXXXXX
+const CONTACT_EMAIL = ENV.VITE_CONTACT_EMAIL || "your-email@example.com"; // 問い合わせ・削除依頼先
+const SITE_OPERATOR = ENV.VITE_SITE_OPERATOR || "個人運営者"; // 運営者表示
+const PRIVACY_URL = ENV.VITE_PRIVACY_URL || "/privacy.html"; // プライバシーポリシーの場所
+
+// AdSense 広告枠。ADS_ENABLED かつ client/slot が揃ったときだけ描画（揃わなければ null＝レイアウトに影響なし）
+function AdSlot({ slot, style }) {
+  useEffect(() => {
+    if (!ADS_ENABLED || !ADSENSE_CLIENT || !slot) return;
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* noop */ }
+  }, [slot]);
+  if (!ADS_ENABLED || !ADSENSE_CLIENT || !slot) return null;
+  return (
+    <div style={{ margin: "20px 0", ...style }}>
+      <div style={{ fontSize: 10, color: "#cbd5e1", marginBottom: 4 }}>広告</div>
+      <ins className="adsbygoogle"
+        style={{ display: "block" }}
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true" />
+    </div>
+  );
+}
+
+// 「このサイトについて」モーダル（非公式・免責・出典）
+function InfoModal({ onClose }) {
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: "white", borderRadius: 14, maxWidth: 520, width: "100%", maxHeight: "80vh", overflowY: "auto", padding: "22px 22px 26px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>このサイトについて</span>
+          <span onClick={onClose} role="button" tabIndex={0} onKeyDown={keyActivate(onClose)} style={{ fontSize: 20, color: "#94a3b8", cursor: "pointer", lineHeight: 1 }}>×</span>
+        </div>
+        <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.85 }}>
+          <p style={{ margin: "0 0 12px" }}><b>非公式サービスです。</b>本サイトは個人が開発・運営する非公式の情報サービスであり、裁判所・最高裁判所その他の公的機関とは一切関係ありません。</p>
+          <p style={{ margin: "0 0 12px" }}><b>免責。</b>掲載情報およびAI要約の正確性・完全性・網羅性は保証しません。本サイトは法的助言を提供するものではありません。正確な内容は必ず判決全文（出典元）をご確認ください。掲載は全判例を網羅するものではありません。</p>
+          <p style={{ margin: "0 0 12px" }}><b>出典。</b>判決等のデータは最高裁判所ウェブサイト（courts.go.jp）に基づきます。判決・決定等は著作権の対象外です（著作権法13条）。判決全文は出典元へのリンクで参照し、本サイトはこれを改変して掲載していません。AI要約は本サイトが生成した二次的な解説です。</p>
+          <p style={{ margin: "0 0 12px" }}><b>裁判官について。</b>裁判官は公人であり、その職務に関する情報を公益目的で掲載しています。</p>
+          <p style={{ margin: 0 }}><b>お問い合わせ・掲載削除のご依頼。</b><a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#0891b2" }}>{CONTACT_EMAIL}</a>（私人の個人情報に関するご依頼に対応します）／ <a href={PRIVACY_URL} style={{ color: "#0891b2" }}>プライバシーポリシー</a></p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // =====================
 // データ
@@ -1153,6 +1204,7 @@ export default function App() {
   const [openJudges, setOpenJudges] = useState(() => new Set()); // 開いているカード（複数可）
   const [selectedJudge, setSelectedJudge] = useState(null); // 詳細ページ表示中の裁判官
   const [judgeTopicFilter, setJudgeTopicFilter] = useState(null); // 判事詳細の意見をトピックで絞る
+  const [infoOpen, setInfoOpen] = useState(false); // 「このサイトについて」モーダル
   const judgeListScrollY = useRef(0); // 裁判官詳細を開く前の一覧位置を記憶
   const [query, setQuery] = useState(""); // 全体横断検索（裁判官名・事件名・事件番号）
 
@@ -1399,14 +1451,15 @@ export default function App() {
         color: "white", padding: "36px 20px 28px",
       }}>
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
-          <div style={{ fontSize: 10, letterSpacing: 5, color: "#64748b", marginBottom: 10, textTransform: "uppercase" }}>
-            Supreme Court Watch
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 10, letterSpacing: 5, color: "#7dd3fc", fontWeight: 600, textTransform: "uppercase" }}>Supreme Court Watch</span>
+            <span style={{ fontSize: 10, color: "#e2e8f0", border: "1px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.08)", borderRadius: 10, padding: "1px 8px", letterSpacing: 1 }}>非公式</span>
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: "0 0 8px", lineHeight: 1.3 }}>
             最高裁判所<br/>
-            <span style={{ fontSize: 14, fontWeight: 400, color: "#94a3b8" }}>裁判官データベース</span>
+            <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>裁判官データベース</span>
           </h1>
-          <p style={{ fontSize: 12, color: "#64748b", margin: "10px 0 24px", lineHeight: 1.8 }}>
+          <p style={{ fontSize: 12, color: "#cbd5e1", margin: "10px 0 24px", lineHeight: 1.8 }}>
             現職{activeCount}名・退官{retiredCount}名の裁判官と、最高裁の全判例を公開情報から整理しています
           </p>
         </div>
@@ -1827,12 +1880,22 @@ export default function App() {
           <DissentMatrix onJudge={openJudge} appData={appData} judges={liveJudges} />
         )}
 
-        <div style={{ marginTop: 40, padding: "16px 0", borderTop: "1px solid #e2e8f0", fontSize: 11, color: "#94a3b8", lineHeight: 1.8 }}>
-          <p>データ出典: 最高裁判所公式サイト (courts.go.jp) / 判決文は国の著作物として自由利用可</p>
-          <p>AI要約はClaudeによる要約です。正確な内容は判決全文でご確認ください。</p>
-          <p>※ 掲載情報は {new Date().getFullYear()}年時点のものです ・ UI {APP_VERSION}</p>
+        <AdSlot slot={ENV.VITE_ADSENSE_SLOT_BOTTOM || ""} />
+
+        <div style={{ marginTop: 40, padding: "16px 0", borderTop: "1px solid #e2e8f0", fontSize: 11, color: "#94a3b8", lineHeight: 1.9 }}>
+          <p style={{ margin: 0, color: "#64748b" }}>本サイトは非公式の個人開発サービスで、裁判所・最高裁判所とは一切関係ありません。</p>
+          <p style={{ margin: 0 }}>掲載情報・AI要約の正確性・網羅性は保証しません（法的助言ではありません）。正確な内容は判決全文をご確認ください。</p>
+          <p style={{ margin: 0 }}>データ出典: 最高裁判所ウェブサイト (courts.go.jp)。判決・決定等は著作権の対象外（著作権法13条）。全文は出典元へのリンクで参照しています。</p>
+          <p style={{ margin: "8px 0 0", display: "flex", gap: 14, flexWrap: "wrap" }}>
+            <span onClick={() => setInfoOpen(true)} role="button" tabIndex={0} onKeyDown={keyActivate(() => setInfoOpen(true))} style={{ color: "#0891b2", cursor: "pointer" }}>このサイトについて</span>
+            <a href={PRIVACY_URL} style={{ color: "#0891b2", textDecoration: "none" }}>プライバシーポリシー</a>
+            <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#0891b2", textDecoration: "none" }}>お問い合わせ・削除依頼</a>
+          </p>
+          <p style={{ margin: "8px 0 0" }}>※ 掲載情報は {new Date().getFullYear()}年時点のものです ・ UI {APP_VERSION}</p>
         </div>
       </div>
+
+      {infoOpen && <InfoModal onClose={() => setInfoOpen(false)} />}
 
       {/* 上に戻るボタン */}
       {showTop && (
