@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v35";
+const APP_VERSION = "v37";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1248,6 +1248,19 @@ export default function App() {
 
   useEffect(() => { document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; }, []);
 
+  // Google Tag Manager（VITE_GTM_ID が "GTM-..." のときだけ読み込む）
+  useEffect(() => {
+    const id = ENV.VITE_GTM_ID;
+    if (!id || !/^GTM-/.test(id) || window.__gtmLoaded) return;
+    window.__gtmLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
+    document.head.appendChild(s);
+  }, []);
+
   // URLルーティング
   const isApplyingUrl = useRef(false);
   const didInitUrl = useRef(false);
@@ -1598,10 +1611,7 @@ export default function App() {
         color: "white", padding: "36px 20px 28px",
       }}>
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 10, letterSpacing: 5, color: "#7dd3fc", fontWeight: 600, textTransform: "uppercase" }}>Supreme Court Watch</span>
-            <span style={{ fontSize: 10, color: "#e2e8f0", border: "1px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.08)", borderRadius: 10, padding: "1px 8px", letterSpacing: 1 }}>非公式</span>
-          </div>
+          <div style={{ fontSize: 10, letterSpacing: 5, color: "#7dd3fc", fontWeight: 600, textTransform: "uppercase", marginBottom: 10 }}>Supreme Court Watch</div>
           <h1 onClick={goHome} role="link" tabIndex={0} onKeyDown={keyActivate(goHome)} style={{ fontSize: 26, fontWeight: 800, margin: "0 0 8px", lineHeight: 1.3, cursor: "pointer" }}>
             最高裁ウォッチ<br/>
             <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span>
