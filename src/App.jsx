@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v33";
+const APP_VERSION = "v34";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -815,6 +815,12 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
 // 本番では judge_index.json を渡して idx を差し替える。
 function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFilter, onClearTopic }) {
   const [showOnlyOpinions, setShowOnlyOpinions] = useState(false);
+  const [careerOpen, setCareerOpen] = useState(false);
+  const careerRef = useRef(null);
+  const opinionsRef = useRef(null);
+  const scrollToRef = (r) => r.current && r.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  const chipBase = { fontSize: 12, fontWeight: 700, padding: "6px 12px", borderRadius: 16, border: "1px solid #e2e8f0", background: "white", color: "#475569", cursor: "pointer", fontFamily: "inherit" };
+  const chipAccent = { ...chipBase, background: "#0f172a", color: "white", border: "none" };
   const bs = BG_STYLE[judge.background] || BG_STYLE["裁判官"];
   const nn = judge.nameNormalized || normJ(judge.name);
   const backgrounds = judge.backgrounds && judge.backgrounds.length ? judge.backgrounds : [judge.background];
@@ -886,6 +892,13 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
         </div>
       </div>
 
+      {(hasCareer || totalIndiv > 0) && (
+        <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+          {hasCareer && <button onClick={() => scrollToRef(careerRef)} style={chipBase}>経歴</button>}
+          {totalIndiv > 0 && <button onClick={() => scrollToRef(opinionsRef)} style={chipAccent}>個別意見 {totalIndiv}件 ↓</button>}
+        </div>
+      )}
+
       {Object.keys(fieldTally).length > 0 && (
         <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 16 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>分野の傾向</div>
@@ -902,13 +915,13 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
       )}
 
       {(hasCareer || judge.previousPost || judge.note) && (
-        <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 16 }}>
+        <div ref={careerRef} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 16, scrollMarginTop: 80 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>経歴</div>
           {judge.note && <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>{judge.note}</div>}
           {judge.previousPost && <div style={{ fontSize: 12, color: "#334155", marginBottom: 8 }}>前職: {judge.previousPost}</div>}
           {hasCareer && (
             <div style={{ borderLeft: "2px solid #e2e8f0", paddingLeft: 14 }}>
-              {judge.career.map((c, i) => (
+              {(careerOpen ? judge.career : judge.career.slice(0, 4)).map((c, i) => (
                 <div key={i} style={{ position: "relative", marginBottom: 8 }}>
                   <span style={{ position: "absolute", left: -19, top: 4, width: 7, height: 7, borderRadius: "50%", background: judge.color }} />
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{c.date}</div>
@@ -916,6 +929,11 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
                 </div>
               ))}
             </div>
+          )}
+          {hasCareer && judge.career.length > 4 && (
+            <button onClick={() => setCareerOpen(o => !o)} style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: "#0891b2", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
+              {careerOpen ? "経歴を閉じる ▲" : `経歴をすべて表示（全${judge.career.length}件）▼`}
+            </button>
           )}
         </div>
       )}
@@ -950,7 +968,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
       </>)}
 
       {/* 実データ（全判決）からの個別意見一覧（トピック絞り込み対応） */}
-      <div style={{ marginTop: 24 }}>
+      <div ref={opinionsRef} style={{ marginTop: 24, scrollMarginTop: 80 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>個別意見（全判決データ）</div>
           {topicFilter && (
@@ -1324,6 +1342,12 @@ export default function App() {
     if (jd) openJudge(jd, topic);
     else { setSelectedJudge(null); setTab("judges"); }
   };
+  // ヘッダーのタイトル → トップ（注目の個別意見）へ
+  const goHome = () => {
+    setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null); setJudgeTopicFilter(null);
+    changeTab("opinions");
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  };
   // 注目の個別意見（編集記事）を開く
   const openOpinion = (op) => {
     if (!op) return;
@@ -1575,7 +1599,7 @@ export default function App() {
             <span style={{ fontSize: 10, letterSpacing: 5, color: "#7dd3fc", fontWeight: 600, textTransform: "uppercase" }}>Supreme Court Watch</span>
             <span style={{ fontSize: 10, color: "#e2e8f0", border: "1px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.08)", borderRadius: 10, padding: "1px 8px", letterSpacing: 1 }}>非公式</span>
           </div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, margin: "0 0 8px", lineHeight: 1.3 }}>
+          <h1 onClick={goHome} role="link" tabIndex={0} onKeyDown={keyActivate(goHome)} style={{ fontSize: 26, fontWeight: 800, margin: "0 0 8px", lineHeight: 1.3, cursor: "pointer" }}>
             最高裁ウォッチ<br/>
             <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span>
           </h1>
