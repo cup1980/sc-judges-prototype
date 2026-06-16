@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v32";
+const APP_VERSION = "v33";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1909,7 +1909,7 @@ export default function App() {
                   {isOpen && (
                     <div style={{ marginTop: 16, paddingLeft: 8 }}>
                       <button
-                        onClick={(e) => { e.stopPropagation(); judgeListScrollY.current = window.pageYOffset; setSelectedJudge(judge); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
+                        onClick={(e) => { e.stopPropagation(); judgeListScrollY.current = window.pageYOffset; openJudge(judge); }}
                         style={{
                           width: "100%", padding: "10px 14px", borderRadius: 8,
                           background: "#0f172a", color: "white", border: "none",
