@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v34";
+const APP_VERSION = "v35";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -19,8 +19,11 @@ const APP_VERSION = "v34";
 const ENV = (typeof import.meta !== "undefined" && import.meta.env) ? import.meta.env : {};
 const ADS_ENABLED = String(ENV.VITE_ADS_ENABLED || "false") === "true";
 const ADSENSE_CLIENT = ENV.VITE_ADSENSE_CLIENT || ""; // 例: ca-pub-XXXXXXXXXXXXXXXX
-const CONTACT_EMAIL = ENV.VITE_CONTACT_EMAIL || "your-email@example.com"; // 問い合わせ・削除依頼先
-const SITE_OPERATOR = ENV.VITE_SITE_OPERATOR || "個人運営者"; // 運営者表示
+const CONTACT_EMAIL = ENV.VITE_CONTACT_EMAIL || "your-email@example.com"; // 問い合わせ・削除依頼先（メール）
+const CONTACT_URL = ENV.VITE_CONTACT_URL || ""; // 問い合わせフォーム（Googleフォーム等）。設定すればこちらが優先
+const CONTACT_HREF = CONTACT_URL || `mailto:${CONTACT_EMAIL}`;
+const CONTACT_IS_FORM = !!CONTACT_URL;
+const SITE_OPERATOR = ENV.VITE_SITE_OPERATOR || "個人運営者"; // 運営者表示（ハンドル名でも可）
 const PRIVACY_URL = ENV.VITE_PRIVACY_URL || "/privacy.html"; // プライバシーポリシーの場所
 
 // AdSense 広告枠。ADS_ENABLED かつ client/slot が揃ったときだけ描画（揃わなければ null＝レイアウトに影響なし）
@@ -57,7 +60,7 @@ function InfoModal({ onClose }) {
           <p style={{ margin: "0 0 12px" }}><b>免責。</b>掲載情報およびAI要約の正確性・完全性・網羅性は保証しません。本サイトは法的助言を提供するものではありません。正確な内容は必ず判決全文（出典元）をご確認ください。掲載は全判例を網羅するものではありません。</p>
           <p style={{ margin: "0 0 12px" }}><b>出典。</b>判決等のデータは最高裁判所ウェブサイト（courts.go.jp）に基づきます。判決・決定等は著作権の対象外です（著作権法13条）。判決全文は出典元へのリンクで参照し、本サイトはこれを改変して掲載していません。AI要約は本サイトが生成した二次的な解説です。</p>
           <p style={{ margin: "0 0 12px" }}><b>裁判官について。</b>裁判官は公人であり、その職務に関する情報を公益目的で掲載しています。</p>
-          <p style={{ margin: 0 }}><b>お問い合わせ・掲載削除のご依頼。</b><a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#0891b2" }}>{CONTACT_EMAIL}</a>（私人の個人情報に関するご依頼に対応します）／ <a href={PRIVACY_URL} style={{ color: "#0891b2" }}>プライバシーポリシー</a></p>
+          <p style={{ margin: 0 }}><b>お問い合わせ・掲載削除のご依頼。</b><a href={CONTACT_HREF} {...(CONTACT_IS_FORM ? { target: "_blank", rel: "noopener" } : {})} style={{ color: "#0891b2" }}>{CONTACT_IS_FORM ? "お問い合わせフォーム" : CONTACT_EMAIL}</a>（私人の個人情報に関するご依頼に対応します）／ <a href={PRIVACY_URL} style={{ color: "#0891b2" }}>プライバシーポリシー</a></p>
         </div>
       </div>
     </div>
@@ -2030,7 +2033,7 @@ export default function App() {
           <p style={{ margin: "8px 0 0", display: "flex", gap: 14, flexWrap: "wrap" }}>
             <span onClick={() => setInfoOpen(true)} role="button" tabIndex={0} onKeyDown={keyActivate(() => setInfoOpen(true))} style={{ color: "#0891b2", cursor: "pointer" }}>このサイトについて</span>
             <a href={PRIVACY_URL} style={{ color: "#0891b2", textDecoration: "none" }}>プライバシーポリシー</a>
-            <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#0891b2", textDecoration: "none" }}>お問い合わせ・削除依頼</a>
+            <a href={CONTACT_HREF} {...(CONTACT_IS_FORM ? { target: "_blank", rel: "noopener" } : {})} style={{ color: "#0891b2", textDecoration: "none" }}>お問い合わせ・削除依頼</a>
           </p>
           <p style={{ margin: "8px 0 0" }}>※ 掲載情報は {new Date().getFullYear()}年時点のものです ・ UI {APP_VERSION}</p>
         </div>
