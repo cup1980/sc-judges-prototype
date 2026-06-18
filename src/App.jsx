@@ -11,7 +11,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v37";
+const APP_VERSION = "v40";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -242,10 +242,347 @@ const NOTABLE_OPINIONS = [
     significance: "宇賀判事は名張毒ぶどう酒事件でも再審開始の反対意見を付しており、再審の門戸をめぐり一貫した姿勢を示している。刑事手続でも積極的に個別意見を述べる代表例。",
     quote: "",
   },
+  {
+    id: "miura-yusei",
+    judgeId: "miura",
+    judgeName: "三浦 守",
+    judgeBackground: "検察官",
+    date: "2024年7月3日",
+    dateISO: "2024-07-03",
+    court: "最高裁判所 大法廷",
+    caseName: "旧優生保護法 国家賠償訴訟（強制不妊手術）",
+    caseNumber: "令和5(受)1319",
+    opinionType: "補足意見",
+    topic: "優生保護法・国家賠償",
+    field: "民事",
+    topicColor: "#0e7490",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/93159/detail2/index.html",
+    outcome: "国の上告を棄却（被害者側を救済する原審を維持）",
+    outcomeKind: "棄却",
+    aiSummary: "旧優生保護法による強制不妊手術の被害者が国に損害賠償を求めた大法廷判決。最高裁は、賠償請求権が除斥期間で消滅したとはいえないとして国の上告を退け、被害者側を救済する原審の判断を維持した。三浦守判事は多数意見に賛成した上で補足意見を付した。",
+    background: "旧優生保護法（1948〜1996年）の下で、障害などを理由に多数の人が本人の同意なく強制的に不妊手術を受けさせられた。被害者らが、同法の規定は憲法13条・14条1項等に違反するとして国に国家賠償を求めた。",
+    majority: "大法廷は、除斥期間（改正前民法724条後段）の経過によって賠償請求権が消滅したとはいえないとした原審の判断を是認し、国の上告を棄却した。",
+    dissent: "三浦守判事は、多数意見に賛成した上で補足意見を付した。補足意見の全文は判例ページで確認できます。",
+    significance: "強制不妊手術をめぐる国の賠償責任を認める方向を最高裁大法廷が示した重要判決で、複数の裁判官が個別意見を付した。",
+    quote: "",
+  },
+  {
+    id: "uga-yusei",
+    judgeId: "uga",
+    judgeName: "宇賀 克也",
+    judgeBackground: "学者",
+    date: "2024年7月3日",
+    dateISO: "2024-07-03",
+    court: "最高裁判所 大法廷",
+    caseName: "旧優生保護法 国家賠償訴訟（強制不妊手術）",
+    caseNumber: "令和5(受)1319",
+    opinionType: "意見",
+    topic: "優生保護法・国家賠償",
+    field: "民事",
+    topicColor: "#0e7490",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/93159/detail2/index.html",
+    outcome: "国の上告を棄却（被害者側を救済する原審を維持）",
+    outcomeKind: "棄却",
+    aiSummary: "旧優生保護法による強制不妊手術の被害者が国に損害賠償を求めた大法廷判決。最高裁は国の上告を退け、被害者側を救済する原審の判断を維持した。宇賀克也判事は、結論に同調しつつ理由づけの異なる『意見』を付した。",
+    background: "旧優生保護法の下で行われた強制不妊手術の被害者らが、同法は憲法13条・14条1項等に違反するとして国に国家賠償を求めた事件。除斥期間の経過で請求権が消滅するかが大きな争点となった。",
+    majority: "大法廷は、除斥期間の経過によって賠償請求権が消滅したとはいえないとした原審の判断を是認し、国の上告を棄却した。",
+    dissent: "宇賀克也判事は、多数意見と結論を同じくしつつ、理由づけの異なる『意見』を付した。意見の全文は判例ページで確認できます。",
+    significance: "同一事件で三浦守・草野耕一両判事が補足意見、宇賀判事が意見を付すなど、複数の裁判官が個別意見を述べた点でも注目された。",
+    quote: "",
+  },
+  {
+    id: "oka-seidoitsu",
+    judgeId: "oka",
+    judgeName: "岡 正晶",
+    judgeBackground: "弁護士",
+    date: "2023年10月25日",
+    dateISO: "2023-10-25",
+    court: "最高裁判所 大法廷",
+    caseName: "性同一性障害特例法 違憲決定（生殖不能要件）",
+    caseNumber: "令和2(ク)993",
+    opinionType: "補足意見",
+    topic: "性同一性・憲法13条",
+    field: "民事",
+    topicColor: "#7c3aed",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/92527/detail2/index.html",
+    outcome: "原決定を破棄し高裁へ差戻し",
+    outcomeKind: "破棄差戻",
+    aiSummary: "戸籍上の性別変更に事実上の生殖能力喪失を求める性同一性障害特例法の要件を、大法廷が憲法13条違反で違憲・無効とした決定。合憲とした2019年の小法廷決定を変更した。岡正晶判事は多数意見に賛同した上で補足意見を付した。",
+    background: "性同一性障害特例法は、戸籍上の性別変更の要件として生殖腺の除去等を求める『生殖不能要件』を定めていた。当事者がこの要件は憲法13条に反すると訴えた。",
+    majority: "大法廷は、生殖不能要件は身体への侵襲を受けない自由などにかかわる重要な権利を制約し憲法13条に違反して無効と判断。合憲とした2019年の小法廷決定を変更し、申立てを却下した原決定を破棄して広島高裁に差し戻した。",
+    dissent: "岡正晶判事は多数意見に賛同した上で補足意見を付した。本件では三浦守・草野耕一・宇賀克也の各判事が反対意見を述べている。各意見の全文は判例ページで確認できます。",
+    significance: "性別変更の生殖不能要件を違憲とした画期的な決定で、2019年の合憲判断を大法廷が変更した。",
+    quote: "",
+  },
+  {
+    id: "uga-ippyo-2022",
+    judgeId: "uga",
+    judgeName: "宇賀 克也",
+    judgeBackground: "学者",
+    date: "2023年10月18日",
+    dateISO: "2023-10-18",
+    court: "最高裁判所 大法廷",
+    caseName: "一票の格差訴訟（2022年参院選）",
+    caseNumber: "令和5(行ツ)54",
+    opinionType: "反対意見",
+    topic: "一票の格差",
+    field: "行政",
+    topicColor: "#b45309",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/92430/detail2/index.html",
+    outcome: "上告を棄却（定数配分規定は合憲）",
+    outcomeKind: "棄却",
+    aiSummary: "2022年7月の参議院選挙の『一票の格差』をめぐり、大法廷は定数配分規定を合憲として選挙無効請求を退けた。宇賀克也判事は、定数配分規定は憲法に違反するとして反対意見を述べた。",
+    background: "2022年の参院選について、東京都・神奈川県の有権者が、選挙区間の一票の価値の格差は憲法の平等原則に反するとして選挙の無効を求めた。",
+    majority: "大法廷は、定数配分規定は憲法14条の投票価値の平等に反しないとして合憲と判断し、上告を棄却した。",
+    dissent: "宇賀克也判事は反対意見を述べ、定数配分規定は憲法に違反するとの立場を示した。なお三浦守・草野耕一・尾島明の各判事も個別意見を付している。各意見の全文は判例ページで確認できます。",
+    significance: "投票価値の平等をめぐり判断が分かれ、複数の裁判官が個別意見を付した。宇賀判事は違憲の立場を明確にした。",
+    quote: "",
+  },
+  {
+    id: "miura-ippyo-2022",
+    judgeId: "miura",
+    judgeName: "三浦 守",
+    judgeBackground: "検察官",
+    date: "2023年10月18日",
+    dateISO: "2023-10-18",
+    court: "最高裁判所 大法廷",
+    caseName: "一票の格差訴訟（2022年参院選）",
+    caseNumber: "令和5(行ツ)54",
+    opinionType: "意見",
+    topic: "一票の格差",
+    field: "行政",
+    topicColor: "#b45309",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/92430/detail2/index.html",
+    outcome: "上告を棄却（定数配分規定は合憲）",
+    outcomeKind: "棄却",
+    aiSummary: "2022年参院選の一票の格差訴訟で、大法廷は定数配分規定を合憲とした。三浦守判事は結論に同調しつつ、理由づけの異なる『意見』を付した。",
+    background: "2022年の参院選について、選挙区間の一票の価値の格差が憲法の平等原則に反するかが争われた。",
+    majority: "大法廷は、定数配分規定は憲法14条の投票価値の平等に反しないとして合憲と判断し、上告を棄却した。",
+    dissent: "三浦守判事は、多数意見と結論を同じくしつつ理由づけの異なる『意見』を付した。意見の全文は判例ページで確認できます。なお宇賀克也判事は反対意見を述べている。",
+    significance: "同一事件で宇賀判事が反対意見、三浦・草野・尾島の各判事が意見を付すなど、投票価値の平等をめぐり活発に個別意見が述べられた。",
+    quote: "",
+  },
+  {
+    id: "kanno-nhk",
+    judgeId: "ret_菅野博之",
+    judgeName: "菅野 博之",
+    judgeBackground: "裁判官",
+    date: "2017年12月6日",
+    dateISO: "2017-12-06",
+    court: "最高裁判所 大法廷",
+    caseName: "NHK受信料訴訟（受信契約の強制）",
+    caseNumber: "平成26(オ)1130",
+    opinionType: "補足意見",
+    topic: "放送法・受信契約",
+    field: "民事",
+    topicColor: "#0e7490",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/87281/detail2/index.html",
+    outcome: "放送法64条1項を合憲と判断",
+    outcomeKind: "棄却",
+    aiSummary: "テレビなどの受信設備を設置しながらNHKと受信契約を結んでいない人に、NHKが契約締結と受信料の支払いを求めた事件。最高裁大法廷は、受信契約の締結を求める放送法64条1項は憲法に違反しないと判断した。菅野博之判事は多数意見に補足意見を付した。",
+    background: "放送法64条1項は、受信設備を設置した者にNHKとの受信契約を義務づけている。この規定が契約の自由などとの関係で憲法に反しないかが争われた。",
+    majority: "大法廷は、放送法64条1項は受信料制度を支える合理的なもので憲法に違反せず、受信契約は承諾を命じる判決の確定によって成立すると判断した。",
+    dissent: "菅野博之判事は多数意見に補足意見を付した。補足意見の全文は判例ページで確認できます。なお木内道祥判事は反対意見を述べている。",
+    significance: "公共放送の受信料制度の合憲性を最高裁大法廷が示した判決で、複数の裁判官が個別意見を付した。",
+    quote: "",
+  },
+  {
+    id: "fukayama-fuufu2021",
+    judgeId: "ret_深山卓也",
+    judgeName: "深山 卓也",
+    judgeBackground: "裁判官",
+    date: "2021年6月23日",
+    dateISO: "2021-06-23",
+    court: "最高裁判所 大法廷",
+    caseName: "夫婦別姓訴訟（2021年大法廷決定）",
+    caseNumber: "令和2(ク)102",
+    opinionType: "補足意見",
+    topic: "家族法・夫婦同氏",
+    field: "民事",
+    topicColor: "#be185d",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/90412/detail2/index.html",
+    outcome: "抗告を棄却（夫婦同氏制を合憲と再確認）",
+    outcomeKind: "棄却",
+    aiSummary: "夫婦が別々の姓のまま婚姻することを認めない現行制度のもと、別姓での婚姻届を受理されなかった人が受理を求めた事件。最高裁大法廷は2015年判決に続いて夫婦同氏制を合憲と判断し、抗告を棄却した。深山卓也判事は多数意見に補足意見を付した。",
+    background: "民法・戸籍法は夫婦が同じ姓を名乗ることを婚姻の要件としている。別姓での婚姻届が受理されなかった当事者が、この扱いは憲法24条等に反すると主張した。",
+    majority: "大法廷は、夫婦同氏制は憲法に違反しないとした2015年大法廷判決の判断を変更する必要はないとして、抗告を棄却した。制度の在り方は国会で論じられるべきとした。",
+    dissent: "深山卓也判事は多数意見に補足意見を付した。補足意見の全文は判例ページで確認できます。なお宮崎裕子・宇賀克也・草野耕一の各判事は、夫婦同氏の強制は違憲だとする反対意見を述べている。",
+    significance: "夫婦同氏制をめぐり2015年に続いて合憲判断が示された一方、複数の裁判官が違憲の反対意見を述べた点で注目された。",
+    quote: "",
+  },
+  {
+    id: "terada-saikon",
+    judgeId: "ret_寺田逸郎",
+    judgeName: "寺田 逸郎",
+    judgeBackground: "裁判官",
+    date: "2015年12月16日",
+    dateISO: "2015-12-16",
+    court: "最高裁判所 大法廷",
+    caseName: "再婚禁止期間訴訟（女性の再婚禁止）",
+    caseNumber: "平成26(オ)1023",
+    opinionType: "補足意見",
+    topic: "家族法・再婚禁止期間",
+    field: "民事",
+    topicColor: "#be185d",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/85546/detail2/index.html",
+    outcome: "上告を棄却（100日超の部分は違憲・国家賠償は否定）",
+    outcomeKind: "棄却",
+    aiSummary: "女性にのみ離婚後の一定期間の再婚を禁じる民法の規定について、国家賠償を求めた事件。最高裁大法廷は、再婚禁止期間のうち100日を超える部分は違憲としつつ、国家賠償請求は退けた。寺田逸郎判事は多数意見に補足意見を付した。",
+    background: "民法733条は、女性についてのみ離婚後の一定期間の再婚を禁じていた。この規定が憲法14条・24条に反するとして国家賠償が求められた。",
+    majority: "大法廷は、再婚禁止期間のうち100日を超える部分は憲法に違反すると判断した。一方で、立法不作為が国家賠償法上違法とまではいえないとして、賠償請求は棄却した。",
+    dissent: "寺田逸郎判事は多数意見に補足意見を付した。補足意見の全文は判例ページで確認できます。なお岡部喜代子・木内道祥の各判事が意見を、山浦善樹判事が反対意見を述べている。",
+    significance: "女性の再婚禁止期間の一部を違憲とした重要判決で、その後の民法改正につながった。",
+    quote: "",
+  },
+  {
+    id: "okabe-saikon",
+    judgeId: "ret_岡部喜代子",
+    judgeName: "岡部 喜代子",
+    judgeBackground: "学者",
+    date: "2015年12月16日",
+    dateISO: "2015-12-16",
+    court: "最高裁判所 大法廷",
+    caseName: "再婚禁止期間訴訟（女性の再婚禁止）",
+    caseNumber: "平成26(オ)1023",
+    opinionType: "意見",
+    topic: "家族法・再婚禁止期間",
+    field: "民事",
+    topicColor: "#be185d",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/85546/detail2/index.html",
+    outcome: "上告を棄却（100日超の部分は違憲・国家賠償は否定）",
+    outcomeKind: "棄却",
+    aiSummary: "女性のみに離婚後の再婚禁止期間を定める民法規定について、最高裁大法廷は100日を超える部分を違憲としつつ国家賠償は退けた。岡部喜代子判事は、結論に同調しつつ理由づけの異なる『意見』を付した。",
+    background: "民法733条は、女性についてのみ離婚後の一定期間の再婚を禁じていた。この規定が憲法に反するとして国家賠償が求められた。",
+    majority: "大法廷は、再婚禁止期間のうち100日を超える部分は憲法に違反すると判断したが、立法不作為が国家賠償法上違法とまではいえないとして賠償請求は棄却した。",
+    dissent: "岡部喜代子判事は、多数意見と結論を同じくしつつ理由づけの異なる『意見』を付した。意見の全文は判例ページで確認できます。",
+    significance: "再婚禁止期間の一部違憲をめぐり、補足意見・意見・反対意見が付され、活発な議論が行われた。",
+    quote: "",
+  },
+  {
+    id: "ojima-ippyo-2022",
+    judgeId: "ojima",
+    judgeName: "尾島 明",
+    judgeBackground: "裁判官",
+    date: "2023年10月18日",
+    dateISO: "2023-10-18",
+    court: "最高裁判所 大法廷",
+    caseName: "一票の格差訴訟（2022年参院選・東北各県）",
+    caseNumber: "令和5(行ツ)52",
+    opinionType: "意見",
+    topic: "一票の格差",
+    field: "行政",
+    topicColor: "#b45309",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/92431/detail2/index.html",
+    outcome: "上告を棄却（定数配分規定は合憲）",
+    outcomeKind: "棄却",
+    aiSummary: "2022年参院選の一票の格差をめぐる訴訟（東北各県の選挙区）で、大法廷は定数配分規定を合憲として選挙無効請求を退けた。尾島明判事は、結論に同調しつつ理由づけの異なる『意見』を付した。",
+    background: "2022年の参院選について、青森・岩手・宮城・福島・山形の選挙人が、選挙区間の一票の価値の格差は違憲だとして選挙の無効を求めた。",
+    majority: "大法廷は、定数配分規定は憲法の投票価値の平等に反しないとして合憲と判断し、上告を棄却した。",
+    dissent: "尾島明判事は『意見』を付した（結論は多数意見と同じだが理由づけが異なる）。意見の全文は判例ページで確認できます。なお宇賀克也判事は反対意見を述べている。",
+    significance: "一票の格差をめぐり、複数の裁判官が意見・反対意見を付した。",
+    quote: "",
+  },
+  {
+    id: "konketsushi-souzoku",
+    judgeId: "",
+    judgeName: "",
+    judgeBackground: "",
+    date: "2013年9月4日",
+    dateISO: "2013-09-04",
+    court: "最高裁判所 大法廷",
+    caseName: "婚外子相続分差別 違憲決定",
+    caseNumber: "平成24(ク)984",
+    opinionType: "多数意見（全員一致）",
+    topic: "相続・法の下の平等",
+    field: "民事",
+    topicColor: "#7c3aed",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/83520/detail2/index.html",
+    outcome: "規定を違憲・無効と判断（破棄差戻）",
+    outcomeKind: "違憲",
+    aiSummary: "結婚していない男女の間に生まれた子（婚外子）の相続分を、結婚した夫婦の子の半分とする民法の規定について、最高裁大法廷が裁判官全員一致で憲法14条1項（法の下の平等）に違反し無効と判断した決定。",
+    background: "改正前の民法900条4号は、婚外子の法定相続分を嫡出子の2分の1と定めていた。遺産分割をめぐり、この規定が法の下の平等に反するかが争われた。",
+    majority: "大法廷は、家族をめぐる社会の変化などを踏まえ、生まれによって相続分に差を設けることはもはや合理的な根拠を欠くとして、当該規定を憲法14条1項に違反し無効と判断。原決定を破棄して差し戻した。本決定は裁判官全員一致による。",
+    dissent: "",
+    significance: "婚外子への相続差別を違憲とした画期的な決定で、その後の民法改正（相続分の同等化）につながった。",
+    quote: "",
+  },
+  {
+    id: "shusseki-teishi",
+    judgeId: "",
+    judgeName: "",
+    judgeBackground: "",
+    date: "2020年11月25日",
+    dateISO: "2020-11-25",
+    court: "最高裁判所 大法廷",
+    caseName: "地方議員の出席停止 司法審査判決",
+    caseNumber: "平成30(行ヒ)417",
+    opinionType: "多数意見（全員一致）",
+    topic: "統治・司法審査",
+    field: "行政",
+    topicColor: "#0e7490",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/89851/detail2/index.html",
+    outcome: "司法審査の対象になると判断（判例変更）",
+    outcomeKind: "棄却",
+    aiSummary: "市議会が議員に科した『出席停止』の懲罰について、その適否を裁判所が審査できるかが争われた事件。最高裁大法廷は全員一致で、出席停止処分も司法審査の対象になると判断し、これと異なる過去の判例を変更した。",
+    background: "地方議会の議員が出席停止の懲罰処分を受け、その取消しと議員報酬の支払いを求めて訴えた。従来は、議会内部の問題として司法審査が及ばないとされてきた。",
+    majority: "大法廷は、出席停止の懲罰は議員の権利行使を制約するものであり、その適否は司法審査の対象になると判断。司法審査が及ばないとしていた従来の判例を変更した。本決定は裁判官全員一致による。",
+    dissent: "",
+    significance: "地方議会の自律と司法審査の範囲をめぐる重要な判例変更で、議会の懲罰に対する救済の道を広げた。",
+    quote: "",
+  },
+  {
+    id: "jido-porno",
+    judgeId: "",
+    judgeName: "",
+    judgeBackground: "",
+    date: "2017年11月29日",
+    dateISO: "2017-11-29",
+    court: "最高裁判所 大法廷",
+    caseName: "児童ポルノ規制 大法廷判決",
+    caseNumber: "平成28(あ)1731",
+    opinionType: "多数意見（全員一致）",
+    topic: "刑事・児童保護",
+    field: "刑事",
+    topicColor: "#b45309",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/87256/detail2/index.html",
+    outcome: "上告を棄却（原判決を維持）",
+    outcomeKind: "棄却",
+    aiSummary: "児童買春・児童ポルノ禁止法に関する刑事事件で、被告人が過去の判例違反を主張して上告した。最高裁大法廷は全員一致で上告を棄却し、昭和45年の判例を一部変更しつつ原判決を維持した。",
+    background: "児童ポルノ等に関する罪に問われた被告人が、判例違反などを理由に上告した事件。",
+    majority: "大法廷は、関連する規制の解釈を示した上で、昭和45年の判例を一部変更しつつ、原判決を維持するのが相当として上告を棄却した。本判決は裁判官全員一致による。",
+    dissent: "",
+    significance: "児童の保護をめぐる刑事規制の解釈について、大法廷が過去の判例を整理した事案。",
+    quote: "",
+  },
+  {
+    id: "saibankan-bungen",
+    judgeId: "",
+    judgeName: "",
+    judgeBackground: "",
+    date: "2018年10月17日",
+    dateISO: "2018-10-17",
+    court: "最高裁判所 大法廷",
+    caseName: "裁判官の分限裁判（SNS投稿をめぐる戒告）",
+    caseNumber: "平成30(分)1",
+    opinionType: "多数意見（全員一致）",
+    topic: "司法・裁判官倫理",
+    field: "",
+    topicColor: "#475569",
+    hanreiUrl: "https://www.courts.go.jp/hanrei/88055/detail2/index.html",
+    outcome: "戒告の懲戒処分",
+    outcomeKind: "",
+    aiSummary: "裁判官の言動が問題とされた分限裁判で、最高裁大法廷は全員一致で、対象の裁判官を戒告とする決定をした。裁判官の表現行為と職務上の規律のあり方が問われた事案。",
+    background: "裁判官分限法に基づき、ある裁判官の言動が職務上の規律に反するかどうかが、最高裁大法廷で審理された。",
+    majority: "大法廷は、裁判官分限法に基づく手続により、全員一致で戒告の懲戒処分が相当と判断した。",
+    dissent: "",
+    significance: "裁判官の表現行為と職務上の規律の関係が問われた事案として注目された。",
+    quote: "",
+  },
 ];
 
 const OPINION_TYPE_STYLE = {
   "反対意見":       { bg: "#fee2e2", text: "#991b1b", border: "#fca5a5" },
+  "意見":           { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" },
   "意見（違憲寄り）": { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" },
   "補足意見":       { bg: "#dbeafe", text: "#1e40af", border: "#93c5fd" },
   "多数意見（全員一致）": { bg: "#d1fae5", text: "#065f46", border: "#6ee7b7" },
@@ -400,18 +737,27 @@ function OpinionCard({ opinion, onClick, isSelected }) {
           {opinion.aiSummary}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
-          <div style={{
-            width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
-            background: `linear-gradient(135deg, ${JUDGES.find(j=>j.id===opinion.judgeId)?.color || "#333"}, #00000066)`,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            color: "white", fontSize: 11, fontWeight: 700,
-          }}>{opinion.judgeName[0]}</div>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>{opinion.judgeName}</span>
-          <span style={{
-            fontSize: 11, padding: "2px 8px", borderRadius: 10,
-            background: BG_STYLE[opinion.judgeBackground]?.bg,
-            color: BG_STYLE[opinion.judgeBackground]?.text,
-          }}>{opinion.judgeBackground}出身</span>
+          {opinion.judgeName ? (
+            <>
+              <div style={{
+                width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
+                background: `linear-gradient(135deg, ${JUDGES.find(j=>j.id===opinion.judgeId)?.color || "#475569"}, #00000066)`,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                color: "white", fontSize: 11, fontWeight: 700,
+              }}>{opinion.judgeName[0]}</div>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>{opinion.judgeName}</span>
+              <span style={{
+                fontSize: 11, padding: "2px 8px", borderRadius: 10,
+                background: BG_STYLE[opinion.judgeBackground]?.bg,
+                color: BG_STYLE[opinion.judgeBackground]?.text,
+              }}>{opinion.judgeBackground}出身</span>
+            </>
+          ) : (
+            <span style={{
+              fontSize: 11, padding: "2px 10px", borderRadius: 10, fontWeight: 700,
+              background: "#d1fae5", color: "#065f46",
+            }}>⚖️ 裁判官全員一致</span>
+          )}
         </div>
       </div>
     </div>
@@ -421,7 +767,8 @@ function OpinionCard({ opinion, onClick, isSelected }) {
 function OpinionDetail({ opinion, onClose, onJudgeClick }) {
   const ts = OPINION_TYPE_STYLE[opinion.opinionType] || OPINION_TYPE_STYLE["反対意見"];
   const judge = JUDGES.find(j => j.id === opinion.judgeId);
-  const goJudge = () => { if (judge && onJudgeClick) onJudgeClick(judge); };
+  const judgeLink = opinion.judgeName ? (judge || { name: opinion.judgeName, nameNormalized: normJ(opinion.judgeName) }) : null;
+  const goJudge = () => { if (judgeLink && onJudgeClick) onJudgeClick(judgeLink); };
   return (
     <div style={{
       background: "white", borderRadius: 20,
@@ -483,27 +830,40 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
             </div>
           );
         })()}
-        {/* 担当判事 */}
-        <div style={{
-          display: "flex", alignItems: "center", gap: 12, marginBottom: 24,
-          padding: "14px 16px", background: "#f8fafc", borderRadius: 12,
-        }}>
+        {/* 担当判事 / 全員一致バナー */}
+        {opinion.judgeName ? (
           <div style={{
-            width: 44, height: 44, borderRadius: "50%",
-            background: `linear-gradient(135deg, ${judge?.color || "#333"}, #00000066)`,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            color: "white", fontSize: 16, fontWeight: 700, flexShrink: 0,
-          }}>{opinion.judgeName[0]}</div>
-          <div
-            onClick={goJudge}
-            role={judge && onJudgeClick ? "button" : undefined}
-            tabIndex={judge && onJudgeClick ? 0 : undefined}
-            onKeyDown={judge && onJudgeClick ? keyActivate(goJudge) : undefined}
-            style={{ cursor: judge && onJudgeClick ? "pointer" : "default" }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{opinion.judgeName}{judge && onJudgeClick ? <span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6, verticalAlign: "middle" }}>▶</span> : ""}</div>
-            <div style={{ fontSize: 12, color: "#64748b" }}>{opinion.judgeBackground}出身 / {judge?.court} / {judge?.appointed}就任</div>
+            display: "flex", alignItems: "center", gap: 12, marginBottom: 24,
+            padding: "14px 16px", background: "#f8fafc", borderRadius: 12,
+          }}>
+            <div style={{
+              width: 44, height: 44, borderRadius: "50%",
+              background: `linear-gradient(135deg, ${judge?.color || "#475569"}, #00000066)`,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              color: "white", fontSize: 16, fontWeight: 700, flexShrink: 0,
+            }}>{opinion.judgeName[0]}</div>
+            <div
+              onClick={goJudge}
+              role={judgeLink && onJudgeClick ? "button" : undefined}
+              tabIndex={judgeLink && onJudgeClick ? 0 : undefined}
+              onKeyDown={judgeLink && onJudgeClick ? keyActivate(goJudge) : undefined}
+              style={{ cursor: judgeLink && onJudgeClick ? "pointer" : "default" }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{opinion.judgeName}{judgeLink && onJudgeClick ? <span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6, verticalAlign: "middle" }}>▶</span> : ""}</div>
+              <div style={{ fontSize: 12, color: "#64748b" }}>{opinion.judgeBackground}出身{judge?.court ? ` / ${judge.court}` : ""}{judge?.appointed ? ` / ${judge.appointed}就任` : ""}</div>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div style={{
+            display: "flex", alignItems: "center", gap: 10, marginBottom: 24,
+            padding: "14px 16px", background: "#ecfdf5", border: "1px solid #6ee7b7", borderRadius: 12,
+          }}>
+            <span style={{ fontSize: 20 }}>⚖️</span>
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#065f46" }}>裁判官全員一致の判断</div>
+              <div style={{ fontSize: 12, color: "#047857" }}>{opinion.court}（個別意見なし）</div>
+            </div>
+          </div>
+        )}
 
         {/* 法廷の構成と賛否（panelデータがある場合のみ表示） */}
         {Array.isArray(opinion.panel) && opinion.panel.length > 0 && (
@@ -546,14 +906,16 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
           {opinion.majority}
         </Section>
 
-        {/* 個別意見 */}
-        <Section
-          title={`✍️ ${opinion.judgeName}判事の${opinion.opinionType}`}
-          color={ts.bg} textColor={ts.text}
-          highlight
-        >
-          {opinion.dissent}
-        </Section>
+        {/* 個別意見（全員一致の注目判決では非表示） */}
+        {opinion.judgeName && (
+          <Section
+            title={`✍️ ${opinion.judgeName}判事の${opinion.opinionType}`}
+            color={ts.bg} textColor={ts.text}
+            highlight
+          >
+            {opinion.dissent}
+          </Section>
+        )}
 
         {/* 引用 */}
         {opinion.quote && (
@@ -1361,6 +1723,7 @@ export default function App() {
   // ヘッダーのタイトル → トップ（注目の個別意見）へ
   const goHome = () => {
     setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null); setJudgeTopicFilter(null);
+    setFilterType("全て");
     changeTab("opinions");
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
   };
@@ -1487,9 +1850,9 @@ export default function App() {
       .some(v => v.toLowerCase().includes(q));
   };
 
-  const opinionTypes = ["全て", "反対意見", "意見（違憲寄り）", "補足意見", "多数意見（全員一致）"];
+  const opinionTypes = ["全て", "反対意見", "意見", "補足意見", "多数意見（全員一致）"];
   const filteredOpinions = NOTABLE_OPINIONS
-    .filter(o => filterType === "全て" || o.opinionType === filterType)
+    .filter(o => filterType === "全て" || o.opinionType === filterType || (filterType === "意見" && o.opinionType === "意見（違憲寄り）"))
     .filter(opinionMatchesQuery);
 
   const activeCount = liveJudges.filter(j => j.status === "active").length;
@@ -1702,7 +2065,7 @@ export default function App() {
                           color: filterType === t ? (ts?.text || "white") : "#64748b",
                           border: filterType === t && ts ? `1px solid ${ts.border}` : "1px solid transparent",
                           fontFamily: "inherit",
-                        }}>{t}</button>
+                        }}>{t === "全て" ? "すべて" : t}</button>
                       );
                     })}
                   </div>
@@ -1735,7 +2098,9 @@ export default function App() {
                   ))}
                   {filteredOpinions.length === 0 && (
                     <div style={{ background: "white", borderRadius: 12, padding: "32px 20px", textAlign: "center", color: "#94a3b8", fontSize: 13, border: "1px solid #e2e8f0" }}>
-                      「{query}」に一致する意見は見つかりませんでした
+                      {query
+                        ? `「${query}」に一致する意見は見つかりませんでした`
+                        : `${filterType === "全て" ? "該当する" : filterType + "の"}注目記事はまだありません`}
                     </div>
                   )}
                 </div>
@@ -1777,7 +2142,7 @@ export default function App() {
                 {[
                   { key: "現職", label: `現職 ${activeCount}名` },
                   { key: "退任", label: `退任 ${retiredCount}名` },
-                  { key: "全て", label: "全て" },
+                  { key: "全て", label: "すべて" },
                 ].map(s => (
                   <button key={s.key} onClick={() => setJudgeStatus(s.key)} style={{
                     padding: "6px 16px", borderRadius: 20, border: "none", cursor: "pointer",
@@ -1832,7 +2197,7 @@ export default function App() {
                   flexShrink: 0, padding: "6px 12px", borderRadius: 8,
                   border: "1px solid #93c5fd", background: "white", color: "#1e40af",
                   fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-                }}>全て表示</button>
+                }}>すべて表示</button>
               </div>
             )}
 
@@ -1989,11 +2354,11 @@ export default function App() {
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {["全て", "刑事", "民事", "行政"].map(f => (
-                      <button key={f} onClick={() => setCaseField(f)} style={caseChip(caseField === f)}>{f}</button>
+                      <button key={f} onClick={() => setCaseField(f)} style={caseChip(caseField === f)}>{f === "全て" ? "すべて" : f}</button>
                     ))}
                   </div>
                   <select value={caseDiv} onChange={e => setCaseDiv(e.target.value)} style={caseSel}>
-                    {["全て", "大法廷", "第一小法廷", "第二小法廷", "第三小法廷"].map(d => <option key={d} value={d}>{d}</option>)}
+                    {["全て", "大法廷", "第一小法廷", "第二小法廷", "第三小法廷"].map(d => <option key={d} value={d}>{d === "全て" ? "すべて" : d}</option>)}
                   </select>
                   <select value={caseSortAsc ? "asc" : "desc"} onChange={e => setCaseSortAsc(e.target.value === "asc")} style={caseSel}>
                     <option value="desc">新しい順</option>
