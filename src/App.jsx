@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v42";
+const APP_VERSION = "v43";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -518,7 +518,8 @@ function DissentMatrix({ onJudge, appData, judges }) {
 
   const headBase = {
     display: "flex", alignItems: "flex-end", justifyContent: "center",
-    padding: "4px 2px", fontSize: 11, transition: "color 0.1s",
+    padding: "4px 2px", fontSize: 11, whiteSpace: "nowrap",
+    fontWeight: 600, borderRadius: 6, transition: "color 0.1s, background 0.1s",
   };
 
   return (
@@ -561,7 +562,7 @@ function DissentMatrix({ onJudge, appData, judges }) {
               <div key={t} style={{
                 ...headBase,
                 color: hover.col === ci ? "#0f172a" : "#94a3b8",
-                fontWeight: hover.col === ci ? 700 : 400,
+                background: hover.col === ci ? "#f1f5f9" : "transparent",
               }}>{TOPIC_SHORT[t] || t}</div>
             ))}
             <div style={{ ...headBase, color: "#94a3b8" }}>計</div>
@@ -1913,7 +1914,7 @@ export default function App() {
             <a href={PRIVACY_URL} style={{ color: "#0891b2", textDecoration: "none" }}>プライバシーポリシー</a>
             <a href={CONTACT_HREF} {...(CONTACT_IS_FORM ? { target: "_blank", rel: "noopener" } : {})} style={{ color: "#0891b2", textDecoration: "none" }}>お問い合わせ・削除依頼</a>
           </p>
-          <p style={{ margin: "8px 0 0" }}>※ 掲載情報は {new Date().getFullYear()}年時点のものです ・ UI {APP_VERSION}</p>
+          <p style={{ margin: "8px 0 0" }}>※ 掲載情報は {new Date().getFullYear()}年時点のものです ・ {APP_VERSION}</p>
         </div>
       </div>
 
