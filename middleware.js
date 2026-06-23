@@ -8,8 +8,8 @@ export const config = {
   matcher: "/:path*",
 };
 
-const USERNAME = "cup1980adm";
-const PASSWORD = "cup1980!passwd";
+//const USERNAME = "cup1980adm";
+//const PASSWORD = "cup1980!passwd";
 
 export default function middleware(request) {
   const authHeader = request.headers.get("authorization");
