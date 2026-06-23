@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v41";
+const APP_VERSION = "v42";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1247,7 +1247,9 @@ export default function App() {
         setSelectedJudge(null); setSelectedCase(null);
         const sp = new URLSearchParams(window.location.search);
         setQuery(sp.get("q") || "");
-        if (loc.tab === "judges") {
+        if (loc.tab === "opinions") {
+          setFilterType(sp.get("type") || "全て");
+        } else if (loc.tab === "judges") {
           setJudgeStatus(sp.get("status") || "現職");
           setSortKey(sp.get("sort") || "appointed_desc");
         } else if (loc.tab === "cases") {
@@ -1317,6 +1319,11 @@ export default function App() {
   const listUrl = () => {
     const sp = new URLSearchParams();
     if (query.trim()) sp.set("q", query.trim());
+    if (tab === "opinions") {
+      if (filterType !== "全て") sp.set("type", filterType);
+      const qs = sp.toString();
+      return "/" + (qs ? "?" + qs : "");
+    }
     if (tab === "judges") {
       if (judgeStatus !== "現職") sp.set("status", judgeStatus);
       if (sortKey !== "appointed_desc") sp.set("sort", sortKey);
@@ -1333,10 +1340,10 @@ export default function App() {
   useEffect(() => {
     if (isApplyingUrl.current) return;
     if (selectedJudge || selectedCase || selectedOpinion) return;
-    if (tab !== "judges" && tab !== "cases") return;
+    if (tab !== "judges" && tab !== "cases" && tab !== "opinions") return;
     replaceUrl(listUrl());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, selectedJudge, selectedCase, selectedOpinion]);
+  }, [tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, filterType, selectedJudge, selectedCase, selectedOpinion]);
 
   const q = query.trim().toLowerCase();
   const opinionMatchesQuery = (o) => {
@@ -1544,7 +1551,7 @@ export default function App() {
         {tab === "opinions" && (
           <div>
             {selectedOpinion ? (
-              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl("/"); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
+              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
                 {/* フィルター */}
