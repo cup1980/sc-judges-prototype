@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v0.1.0";
+const APP_VERSION = "v0.1.1";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1176,9 +1176,9 @@ export default function App() {
       desc = clipDesc(`${selectedJudge.name}（${bg}最高裁判所裁判官）の経歴・関与した判例・個別意見のまとめ。`);
     } else if (selectedCase) {
       const d = selectedCase.data;
-      title = detailTitle((d && d.name) || "判例", "判例");
+      title = detailTitle((d && d.caseName) || "判例", "判例");
       desc = d
-        ? clipDesc(`${d.name}（${d.date || ""}${d.division ? "・最高裁判所 " + d.division : ""}）の要旨・判決結果・個別意見。`)
+        ? clipDesc(`${d.caseName}（${d.date || ""}${d.division ? "・最高裁判所 " + d.division : ""}）の要旨・判決結果・個別意見。`)
         : "最高裁判所の判例の要旨・判決結果・個別意見。";
     } else if (tab === "judges") { title = "裁判官一覧" + SITE_SUFFIX; desc = LIST_DESC.judges; }
     else if (tab === "cases") { title = "判例検索" + SITE_SUFFIX; desc = LIST_DESC.cases; }
