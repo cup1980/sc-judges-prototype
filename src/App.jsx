@@ -1388,6 +1388,7 @@ export default function App() {
     return "/cases" + (qs ? "?" + qs : "");
   };
   useEffect(() => {
+    if (!didInitUrl.current) return; // 初期URL復元が済むまではURLを書き換えない（直リンク保護）
     if (isApplyingUrl.current) return;
     if (selectedJudge || selectedCase || selectedOpinion) return;
     if (tab !== "judges" && tab !== "cases" && tab !== "opinions") return;
