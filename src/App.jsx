@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v0.1.1";
+const APP_VERSION = "v0.1.0";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1130,6 +1130,9 @@ export default function App() {
   const [openJudges, setOpenJudges] = useState(() => new Set()); // 開いているカード（複数可）
   const [selectedJudge, setSelectedJudge] = useState(null); // 詳細ページ表示中の裁判官
   const [judgeTopicFilter, setJudgeTopicFilter] = useState(null); // 判事詳細の意見をトピックで絞る
+  // 直リンク復元用：liveデータ未到着時に判事idを保留し、到着後に解決する
+  const [pendingJudgeId, setPendingJudgeId] = useState(null);
+  const [pendingJudgeTopic, setPendingJudgeTopic] = useState(null);
   const [infoOpen, setInfoOpen] = useState(false); // 「このサイトについて」モーダル
 
   // ページタイトルを決めるeffectは selectedCase 等の宣言後に移動（下部参照）
@@ -1292,7 +1295,11 @@ export default function App() {
     try {
       setSelectedOpinion(null);
       if (loc.kind === "case") { openCase(loc.id); }
-      else if (loc.kind === "judge") { openJudgeById(loc.id, loc.topic); }
+      else if (loc.kind === "judge") {
+        const jd = liveJudges.find(j => j.id === loc.id) || liveByName.get(loc.id);
+        if (jd) { setPendingJudgeId(null); setPendingJudgeTopic(null); openJudge(jd, loc.topic); }
+        else { setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null); setTab("judges"); setPendingJudgeId(loc.id); setPendingJudgeTopic(loc.topic || null); }
+      }
       else if (loc.kind === "opinion") { const op = NOTABLE_OPINIONS.find(o => o.id === loc.id); if (op) openOpinion(op); else { setSelectedJudge(null); setSelectedCase(null); setTab("opinions"); } }
       else {
         setSelectedJudge(null); setSelectedCase(null);
@@ -1320,12 +1327,23 @@ export default function App() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   });
-  // 初期表示：データ準備後に現在URLを反映（直リンク復元）
+  // 初期表示：起動直後に現在URLを反映（A案＝目的ページの枠を先に出す）
+  // データ未到着でも、注目記事は静的・判例はシャード個別取得・判事は保留→到着後解決で開く
   useEffect(() => {
-    if (didInitUrl.current || !appData.loaded) return;
+    if (didInitUrl.current) return;
     didInitUrl.current = true;
     applyLoc();
-  }, [appData.loaded, liveJudges]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // 保留中の判事をliveデータ到着後に解決（直リンク復元）
+  useEffect(() => {
+    if (!pendingJudgeId || !liveJudges.length) return;
+    const jd = liveJudges.find(j => j.id === pendingJudgeId) || liveByName.get(pendingJudgeId);
+    const topic = pendingJudgeTopic;
+    setPendingJudgeId(null); setPendingJudgeTopic(null);
+    if (jd) { isApplyingUrl.current = true; try { openJudge(jd, topic); } finally { isApplyingUrl.current = false; } }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingJudgeId, liveJudges]);
 
   const CASE_PAGE = 30;
   const filteredCases = useMemo(() => {
@@ -1390,11 +1408,11 @@ export default function App() {
   useEffect(() => {
     if (!didInitUrl.current) return; // 初期URL復元が済むまではURLを書き換えない（直リンク保護）
     if (isApplyingUrl.current) return;
-    if (selectedJudge || selectedCase || selectedOpinion) return;
+    if (selectedJudge || selectedCase || selectedOpinion || pendingJudgeId) return;
     if (tab !== "judges" && tab !== "cases" && tab !== "opinions") return;
     replaceUrl(listUrl());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, filterType, selectedJudge, selectedCase, selectedOpinion]);
+  }, [tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, filterType, selectedJudge, selectedCase, selectedOpinion, pendingJudgeId]);
 
   const q = query.trim().toLowerCase();
   const opinionMatchesQuery = (o) => {
@@ -1687,7 +1705,12 @@ export default function App() {
             }}
           />
         )}
-        {tab === "judges" && !selectedJudge && (
+        {tab === "judges" && !selectedJudge && pendingJudgeId && (
+          <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "48px 24px", textAlign: "center", color: "#64748b", fontSize: 14 }}>
+            裁判官情報を読み込み中…
+          </div>
+        )}
+        {tab === "judges" && !selectedJudge && !pendingJudgeId && (
           <div>
             {/* フィルター + ソート */}
             <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
