@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v44";
+const APP_VERSION = "v45";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1106,17 +1106,7 @@ export default function App() {
   const [judgeTopicFilter, setJudgeTopicFilter] = useState(null); // 判事詳細の意見をトピックで絞る
   const [infoOpen, setInfoOpen] = useState(false); // 「このサイトについて」モーダル
 
-  // ページタイトルは現在の状態から一元的に決める（「○○○｜最高裁ウォッチ」形式）
-  useEffect(() => {
-    let name = null;
-    if (selectedOpinion) name = selectedOpinion.caseName || "注目の個別意見";
-    else if (selectedJudge) name = selectedJudge.name || "裁判官";
-    else if (selectedCase) name = (selectedCase.data && selectedCase.data.name) || "判例";
-    else if (tab === "judges") name = "裁判官一覧";
-    else if (tab === "cases") name = "判例検索";
-    else if (tab === "matrix") name = "分野別マトリクス";
-    document.title = name ? (name + SITE_SUFFIX) : HOME_TITLE;
-  }, [tab, selectedJudge, selectedCase, selectedOpinion]);
+  // ページタイトルを決めるeffectは selectedCase 等の宣言後に移動（下部参照）
 
   // Google Tag Manager（VITE_GTM_ID が "GTM-..." のときだけ読み込む）
   useEffect(() => {
@@ -1147,6 +1137,18 @@ export default function App() {
   const [appData, setAppData] = useState({ loaded: false, error: null, meta: null, judges: [], judgeIndex: {}, casesIndex: [], casesById: new Map() });
   const shardCache = useRef(new Map());
   const [selectedCase, setSelectedCase] = useState(null); // { id, loading, data, error }
+
+  // ページタイトルは現在の状態から一元的に決める（「○○○｜最高裁ウォッチ」形式）
+  useEffect(() => {
+    let name = null;
+    if (selectedOpinion) name = selectedOpinion.caseName || "注目の個別意見";
+    else if (selectedJudge) name = selectedJudge.name || "裁判官";
+    else if (selectedCase) name = (selectedCase.data && selectedCase.data.name) || "判例";
+    else if (tab === "judges") name = "裁判官一覧";
+    else if (tab === "cases") name = "判例検索";
+    else if (tab === "matrix") name = "分野別マトリクス";
+    document.title = name ? (name + SITE_SUFFIX) : HOME_TITLE;
+  }, [tab, selectedJudge, selectedCase, selectedOpinion]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
   const [caseOpiOnly, setCaseOpiOnly] = useState(false);
