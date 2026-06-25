@@ -1100,6 +1100,27 @@ const clipTitle = (s) => { const t = String(s || "").trim(); return t.length > T
 // 詳細ページのタイトル組み立て： 個別名｜種別｜最高裁ウォッチ
 const detailTitle = (name, kind) => `${clipTitle(name)}｜${kind}${SITE_SUFFIX}`;
 
+// description（共通枠＋固有要素）。一覧・トップは固定文、詳細はデータから生成。
+const HOME_DESC = "最高裁判所の全裁判官と判例を、経歴・個別意見・判決結果から検索できる非公式データベース。";
+const LIST_DESC = {
+  judges: "現職・退任を含む最高裁判所の裁判官一覧。出身や就任時期、関与した判例から探せます。",
+  cases: "最高裁判所の判例（約29,000件）を、分野・法廷・キーワードで検索できます。",
+  matrix: "裁判官×分野（人権・家族・労働など）で個別意見の傾向を一覧できます。",
+};
+const clipDesc = (s) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > 110 ? t.slice(0, 109) + "…" : t; };
+
+// <head> の meta description / canonical を動的に書き換える（無ければ生成）
+const setMetaDescription = (content) => {
+  let el = document.querySelector('meta[name="description"]');
+  if (!el) { el = document.createElement("meta"); el.setAttribute("name", "description"); document.head.appendChild(el); }
+  el.setAttribute("content", content);
+};
+const setCanonical = (href) => {
+  let el = document.querySelector('link[rel="canonical"]');
+  if (!el) { el = document.createElement("link"); el.setAttribute("rel", "canonical"); document.head.appendChild(el); }
+  el.setAttribute("href", href);
+};
+
 export default function App() {
   const [tab, setTab] = useState("opinions"); // opinions | judges | matrix
   const [selectedOpinion, setSelectedOpinion] = useState(null);
@@ -1143,19 +1164,30 @@ export default function App() {
   const shardCache = useRef(new Map());
   const [selectedCase, setSelectedCase] = useState(null); // { id, loading, data, error }
 
-  // ページタイトルは現在の状態から一元的に決める
-  //  詳細: 個別名（20字で切詰め）｜種別｜最高裁ウォッチ
-  //  一覧: ページ名｜最高裁ウォッチ ／ トップ: HOME_TITLE
+  // ページタイトル・description・canonical を現在の状態から一元的に決める
   useEffect(() => {
-    let title;
-    if (selectedOpinion) title = detailTitle(selectedOpinion.caseName || "注目の個別意見", "注目の個別意見");
-    else if (selectedJudge) title = detailTitle(selectedJudge.name || "裁判官", "裁判官");
-    else if (selectedCase) title = detailTitle((selectedCase.data && selectedCase.data.name) || "判例", "判例");
-    else if (tab === "judges") title = "裁判官一覧" + SITE_SUFFIX;
-    else if (tab === "cases") title = "判例検索" + SITE_SUFFIX;
-    else if (tab === "matrix") title = "分野別マトリクス" + SITE_SUFFIX;
-    else title = HOME_TITLE;
+    let title, desc;
+    if (selectedOpinion) {
+      title = detailTitle(selectedOpinion.caseName || "注目の個別意見", "注目の個別意見");
+      desc = clipDesc(selectedOpinion.aiSummary || selectedOpinion.significance || selectedOpinion.caseName);
+    } else if (selectedJudge) {
+      title = detailTitle(selectedJudge.name || "裁判官", "裁判官");
+      const bg = selectedJudge.background && selectedJudge.background !== "—" ? `${selectedJudge.background}出身の` : "";
+      desc = clipDesc(`${selectedJudge.name}（${bg}最高裁判所裁判官）の経歴・関与した判例・個別意見のまとめ。`);
+    } else if (selectedCase) {
+      const d = selectedCase.data;
+      title = detailTitle((d && d.name) || "判例", "判例");
+      desc = d
+        ? clipDesc(`${d.name}（${d.date || ""}${d.division ? "・最高裁判所 " + d.division : ""}）の要旨・判決結果・個別意見。`)
+        : "最高裁判所の判例の要旨・判決結果・個別意見。";
+    } else if (tab === "judges") { title = "裁判官一覧" + SITE_SUFFIX; desc = LIST_DESC.judges; }
+    else if (tab === "cases") { title = "判例検索" + SITE_SUFFIX; desc = LIST_DESC.cases; }
+    else if (tab === "matrix") { title = "分野別マトリクス" + SITE_SUFFIX; desc = LIST_DESC.matrix; }
+    else { title = HOME_TITLE; desc = HOME_DESC; }
     document.title = title;
+    setMetaDescription(desc);
+    // canonical は現オリジン＋パス（クエリ除外）。www→非wwwリダイレクト後の正規ホストに揃う
+    setCanonical(window.location.origin + window.location.pathname);
   }, [tab, selectedJudge, selectedCase, selectedOpinion]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
