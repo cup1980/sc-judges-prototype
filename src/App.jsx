@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v45";
+const APP_VERSION = "v0.1.0";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1092,8 +1092,13 @@ function buildPath(kind, arg, topic) {
   if (kind === "opinion") return `/opinion/${encodeURIComponent(arg)}`;
   return TAB_PATH[arg] || "/";
 }
-const SITE_SUFFIX = "｜最高裁ウォッチ";
-const HOME_TITLE = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）";
+const SITE_NAME = "最高裁ウォッチ";
+const SITE_SUFFIX = "｜" + SITE_NAME;
+const HOME_TITLE = SITE_NAME + "｜最高裁判所の裁判官・判例データベース";
+const TITLE_MAX = 20; // 詳細ページの個別名（事件名・氏名）の最大文字数
+const clipTitle = (s) => { const t = String(s || "").trim(); return t.length > TITLE_MAX ? t.slice(0, TITLE_MAX) + "…" : t; };
+// 詳細ページのタイトル組み立て： 個別名｜種別｜最高裁ウォッチ
+const detailTitle = (name, kind) => `${clipTitle(name)}｜${kind}${SITE_SUFFIX}`;
 
 export default function App() {
   const [tab, setTab] = useState("opinions"); // opinions | judges | matrix
@@ -1138,16 +1143,19 @@ export default function App() {
   const shardCache = useRef(new Map());
   const [selectedCase, setSelectedCase] = useState(null); // { id, loading, data, error }
 
-  // ページタイトルは現在の状態から一元的に決める（「○○○｜最高裁ウォッチ」形式）
+  // ページタイトルは現在の状態から一元的に決める
+  //  詳細: 個別名（20字で切詰め）｜種別｜最高裁ウォッチ
+  //  一覧: ページ名｜最高裁ウォッチ ／ トップ: HOME_TITLE
   useEffect(() => {
-    let name = null;
-    if (selectedOpinion) name = selectedOpinion.caseName || "注目の個別意見";
-    else if (selectedJudge) name = selectedJudge.name || "裁判官";
-    else if (selectedCase) name = (selectedCase.data && selectedCase.data.name) || "判例";
-    else if (tab === "judges") name = "裁判官一覧";
-    else if (tab === "cases") name = "判例検索";
-    else if (tab === "matrix") name = "分野別マトリクス";
-    document.title = name ? (name + SITE_SUFFIX) : HOME_TITLE;
+    let title;
+    if (selectedOpinion) title = detailTitle(selectedOpinion.caseName || "注目の個別意見", "注目の個別意見");
+    else if (selectedJudge) title = detailTitle(selectedJudge.name || "裁判官", "裁判官");
+    else if (selectedCase) title = detailTitle((selectedCase.data && selectedCase.data.name) || "判例", "判例");
+    else if (tab === "judges") title = "裁判官一覧" + SITE_SUFFIX;
+    else if (tab === "cases") title = "判例検索" + SITE_SUFFIX;
+    else if (tab === "matrix") title = "分野別マトリクス" + SITE_SUFFIX;
+    else title = HOME_TITLE;
+    document.title = title;
   }, [tab, selectedJudge, selectedCase, selectedOpinion]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
