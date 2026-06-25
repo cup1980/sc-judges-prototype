@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v0.1.0";
+const APP_VERSION = "v0.1.1";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1153,6 +1153,7 @@ export default function App() {
   // URLルーティング
   const isApplyingUrl = useRef(false);
   const didInitUrl = useRef(false);
+  const [urlReady, setUrlReady] = useState(false); // 初期URL復元が「描画に反映済み」かどうか（同期effectの暴発防止）
   const pushUrl = (path) => {
     if (isApplyingUrl.current) return;
     const cur = window.location.pathname + window.location.search;
@@ -1333,6 +1334,7 @@ export default function App() {
     if (didInitUrl.current) return;
     didInitUrl.current = true;
     applyLoc();
+    setUrlReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // 保留中の判事をliveデータ到着後に解決（直リンク復元）
@@ -1406,13 +1408,13 @@ export default function App() {
     return "/cases" + (qs ? "?" + qs : "");
   };
   useEffect(() => {
-    if (!didInitUrl.current) return; // 初期URL復元が済むまではURLを書き換えない（直リンク保護）
+    if (!urlReady) return; // 初期URL復元が描画に反映されるまではURLを書き換えない（直リンク保護）
     if (isApplyingUrl.current) return;
     if (selectedJudge || selectedCase || selectedOpinion || pendingJudgeId) return;
     if (tab !== "judges" && tab !== "cases" && tab !== "opinions") return;
     replaceUrl(listUrl());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, filterType, selectedJudge, selectedCase, selectedOpinion, pendingJudgeId]);
+  }, [urlReady, tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, filterType, selectedJudge, selectedCase, selectedOpinion, pendingJudgeId]);
 
   const q = query.trim().toLowerCase();
   const opinionMatchesQuery = (o) => {
@@ -1551,7 +1553,9 @@ export default function App() {
             <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span>
           </h1>
           <p style={{ fontSize: 12, color: "#cbd5e1", margin: "10px 0 24px", lineHeight: 1.8 }}>
-            現職{activeCount}名・退官{retiredCount}名の裁判官と、最高裁の全判例を公開情報から整理しています
+            {appData.loaded
+              ? `現職${activeCount}名・退官${retiredCount}名の裁判官と、最高裁の全判例を公開情報から整理しています`
+              : "最高裁判所の裁判官と全判例を、公開情報から整理しています"}
           </p>
         </div>
       </div>
