@@ -81,7 +81,7 @@ for (const j of judges) {
   const active = j.isActive ? "現職" : "退任";
   const role = j.role || "判事";
   const canonical = `${SITE_URL}/judge/${encodeURIComponent(id)}`;
-  const title = `${name}（最高裁判所${role}）｜${SITE_NAME}`;
+  const title = `${clip(name, 20)}｜裁判官｜${SITE_NAME}`;
   const desc = clip(`${name}は${bg ? bg + "出身の" : ""}最高裁判所${role}（${active}）。${appointed ? appointed + "就任。" : ""}経歴・関与した判例・個別意見をまとめた${SITE_NAME}の裁判官ページ。`, 118);
 
   const career = Array.isArray(j.career) ? j.career : [];
@@ -118,9 +118,7 @@ for (const o of opinions) {
   if (!o.id) continue;
   const canonical = `${SITE_URL}/opinion/${encodeURIComponent(o.id)}`;
   const hasJudge = !!o.judgeName;
-  const title = hasJudge
-    ? `${o.caseName}における${o.judgeName}${o.opinionType}｜${SITE_NAME}`
-    : `${o.caseName}（裁判官全員一致）｜${SITE_NAME}`;
+  const title = `${clip(o.caseName, 20)}｜注目の個別意見｜${SITE_NAME}`;
   const desc = clip(o.aiSummary || o.significance || o.caseName, 118);
 
   const jsonld = {
