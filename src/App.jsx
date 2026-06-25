@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v43";
+const APP_VERSION = "v44";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1093,6 +1093,7 @@ function buildPath(kind, arg, topic) {
   return TAB_PATH[arg] || "/";
 }
 const SITE_SUFFIX = "｜最高裁ウォッチ";
+const HOME_TITLE = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）";
 
 export default function App() {
   const [tab, setTab] = useState("opinions"); // opinions | judges | matrix
@@ -1105,7 +1106,17 @@ export default function App() {
   const [judgeTopicFilter, setJudgeTopicFilter] = useState(null); // 判事詳細の意見をトピックで絞る
   const [infoOpen, setInfoOpen] = useState(false); // 「このサイトについて」モーダル
 
-  useEffect(() => { document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; }, []);
+  // ページタイトルは現在の状態から一元的に決める（「○○○｜最高裁ウォッチ」形式）
+  useEffect(() => {
+    let name = null;
+    if (selectedOpinion) name = selectedOpinion.caseName || "注目の個別意見";
+    else if (selectedJudge) name = selectedJudge.name || "裁判官";
+    else if (selectedCase) name = (selectedCase.data && selectedCase.data.name) || "判例";
+    else if (tab === "judges") name = "裁判官一覧";
+    else if (tab === "cases") name = "判例検索";
+    else if (tab === "matrix") name = "分野別マトリクス";
+    document.title = name ? (name + SITE_SUFFIX) : HOME_TITLE;
+  }, [tab, selectedJudge, selectedCase, selectedOpinion]);
 
   // Google Tag Manager（VITE_GTM_ID が "GTM-..." のときだけ読み込む）
   useEffect(() => {
@@ -1194,7 +1205,6 @@ export default function App() {
       }
       const data = sd[id] || null;
       setSelectedCase({ id, loading: false, data, error: data ? null : "not_found" });
-      if (data && data.name) document.title = data.name + SITE_SUFFIX;
     } catch (e) {
       setSelectedCase({ id, loading: false, data: null, error: String(e) });
     }
@@ -1203,7 +1213,6 @@ export default function App() {
     if (!jd) return;
     const live = liveByName.get(jd.nameNormalized || normJ(jd.name)) || jd;
     pushUrl(buildPath("judge", live.id, topic));
-    document.title = live.name + SITE_SUFFIX;
     setSelectedCase(null);
     setSelectedOpinion(null);
     setJudgeTopicFilter(topic);
@@ -1228,7 +1237,6 @@ export default function App() {
   const openOpinion = (op) => {
     if (!op) return;
     pushUrl(buildPath("opinion", op.id));
-    document.title = (op.caseName || "注目の個別意見") + SITE_SUFFIX;
     setSelectedJudge(null);
     setSelectedCase(null);
     setSelectedOpinion(op);
@@ -1260,7 +1268,6 @@ export default function App() {
           setCaseSortAsc(sp.get("sort") === "asc");
         }
         setTab(loc.tab);
-        document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）";
       }
     } finally { isApplyingUrl.current = false; }
   };
@@ -1421,7 +1428,6 @@ export default function App() {
   // タブを手動切替したとき、ヘッダーが隠れていれば「タブのみ表示」位置を保つ
   const changeTab = (key) => {
     pushUrl(buildPath("tab", key));
-    document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）";
     const headerH = titleHeaderRef.current ? titleHeaderRef.current.getBoundingClientRect().height : 0;
     const wasPastHeader = window.pageYOffset >= headerH - 1;
     setTab(key);
@@ -1552,7 +1558,7 @@ export default function App() {
         {tab === "opinions" && (
           <div>
             {selectedOpinion ? (
-              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
+              <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
                 {/* フィルター */}
@@ -1630,7 +1636,7 @@ export default function App() {
             openCase={openCase}
             topicFilter={judgeTopicFilter}
             onClearTopic={() => setJudgeTopicFilter(null)}
-            onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); setJudgeTopicFilter(null); replaceUrl("/judges"); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}
+            onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); setJudgeTopicFilter(null); replaceUrl("/judges"); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}
             onOpinionClick={(c) => {
               const op = NOTABLE_OPINIONS.find(o => o.id === c.id) || c;
               opinionListScrollY.current = 0;
@@ -1843,7 +1849,7 @@ export default function App() {
                 data={selectedCase.data}
                 loading={selectedCase.loading}
                 error={selectedCase.error}
-                onClose={() => { setSelectedCase(null); replaceUrl("/cases"); document.title = "最高裁ウォッチ｜最高裁判所の裁判官・判例データベース（非公式）"; requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
+                onClose={() => { setSelectedCase(null); replaceUrl("/cases"); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
                 onOpenJudge={openJudge}
                 resolveJudge={(name) => liveByName.get(normJ(name))}
                 pdfUrl={pdfUrl}
