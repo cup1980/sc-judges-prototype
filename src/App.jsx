@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v0.1.1";
+const APP_VERSION = "v0.1.2";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1093,6 +1093,8 @@ function buildPath(kind, arg, topic) {
   return TAB_PATH[arg] || "/";
 }
 const SITE_NAME = "最高裁ウォッチ";
+// ヘッダー説明文の人数（変動時はここだけ手動更新。実データ連動だと初回描画でチラつくため固定値にしている）
+const JUDGE_COUNT = { active: 15, retired: 181 };
 const SITE_SUFFIX = "｜" + SITE_NAME;
 const HOME_TITLE = SITE_NAME + "｜最高裁判所の裁判官・判例データベース";
 const TITLE_MAX = 20; // 詳細ページの個別名（事件名・氏名）の最大文字数
@@ -1553,9 +1555,7 @@ export default function App() {
             <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span>
           </h1>
           <p style={{ fontSize: 12, color: "#cbd5e1", margin: "10px 0 24px", lineHeight: 1.8 }}>
-            {appData.loaded
-              ? `現職${activeCount}名・退官${retiredCount}名の裁判官と、最高裁の全判例を公開情報から整理しています`
-              : "最高裁判所の裁判官と全判例を、公開情報から整理しています"}
+            現職{JUDGE_COUNT.active}名・退官{JUDGE_COUNT.retired}名の裁判官と、最高裁の全判例を公開情報から整理しています
           </p>
         </div>
       </div>
