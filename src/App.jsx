@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v0.1.2";
+const APP_VERSION = "v0.1.3";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -261,6 +261,8 @@ function OpinionCard({ opinion, onClick, isSelected }) {
 }
 
 function OpinionDetail({ opinion, onClose, onJudgeClick }) {
+  // 説明の詳しさ切替。easy=要点のみ / deep=背景・意見・意義まで全部（既定）
+  const [level, setLevel] = useState("deep");
   const ts = OPINION_TYPE_STYLE[opinion.opinionType] || OPINION_TYPE_STYLE["反対意見"];
   const judge = JUDGES.find(j => j.id === opinion.judgeId);
   const judgeLink = opinion.judgeName ? (judge || { name: opinion.judgeName, nameNormalized: normJ(opinion.judgeName) }) : null;
@@ -392,6 +394,21 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
           {opinion.aiSummary}
         </Section>
 
+        {/* やさしい／くわしい 切替（要望どおり判例側に設置） */}
+        <div style={{ display: "flex", justifyContent: "flex-end", margin: "2px 0 14px" }}>
+          <div style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }} role="group" aria-label="説明の詳しさ">
+            {[["easy", "やさしい"], ["deep", "くわしい"]].map(([lv, label]) => (
+              <button key={lv} type="button" onClick={() => setLevel(lv)} aria-pressed={level === lv}
+                style={{
+                  border: "none", cursor: "pointer", padding: "6px 16px", fontSize: 13, fontWeight: 700,
+                  background: level === lv ? "#0f172a" : "white",
+                  color: level === lv ? "white" : "#64748b",
+                }}>{label}</button>
+            ))}
+          </div>
+        </div>
+
+        {level === "deep" && (<>
         {/* 背景 */}
         <Section title="📋 事件の背景" color="#f8fafc" textColor="#334155">
           {opinion.background}
@@ -433,6 +450,8 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
         <Section title="💡 この判決の意義" color="#fffbeb" textColor="#92400e">
           {opinion.significance}
         </Section>
+
+        </>)}
 
         {/* リンク（判例ページURLがある場合のみ。URL未確認のデータでは準備中表示） */}
         {opinion.hanreiUrl ? (
