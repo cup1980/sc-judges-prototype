@@ -12,7 +12,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 // [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
 // [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
 
-const APP_VERSION = "v0.1.3";
+const APP_VERSION = "v0.1.4";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -261,225 +261,159 @@ function OpinionCard({ opinion, onClick, isSelected }) {
 }
 
 function OpinionDetail({ opinion, onClose, onJudgeClick }) {
-  // 説明の詳しさ切替。easy=要点のみ / deep=背景・意見・意義まで全部（既定）
+  // 説明の詳しさ切替。easy=要点のみ / deep=背景・意見・意義まで（既定くわしい）
   const [level, setLevel] = useState("deep");
   const ts = OPINION_TYPE_STYLE[opinion.opinionType] || OPINION_TYPE_STYLE["反対意見"];
+  const os = getOutcomeStyle(opinion.outcomeKind);
+  const unanimous = opinion.opinionType === "多数意見（全員一致）";
   const judge = JUDGES.find(j => j.id === opinion.judgeId);
   const judgeLink = opinion.judgeName ? (judge || { name: opinion.judgeName, nameNormalized: normJ(opinion.judgeName) }) : null;
   const goJudge = () => { if (judgeLink && onJudgeClick) onJudgeClick(judgeLink); };
+  const deep = level === "deep";
+
   return (
-    <div style={{
-      background: "white", borderRadius: 20,
-      border: "2px solid #0f172a",
-      overflow: "hidden",
-    }}>
-      {/* ヘッダー */}
-      <div style={{
-        background: `linear-gradient(135deg, #0f172a 0%, #1e293b 100%)`,
-        padding: "28px 28px 24px",
-        position: "relative",
-      }}>
-        <button onClick={onClose} aria-label="閉じる" style={{
-          position: "absolute", top: 16, right: 16,
-          background: "rgba(255,255,255,0.1)", border: "none",
-          color: "white", borderRadius: "50%", width: 32, height: 32,
-          cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center",
-        }}>✕</button>
-        <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-          <span style={{
-            fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20,
-            background: ts.bg, color: ts.text,
-          }}>{opinion.opinionType}</span>
-          <span style={{
-            fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 20,
-            background: `${opinion.topicColor}30`, color: opinion.topicColor,
-          }}>{opinion.topic}</span>
-        </div>
-        <div style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, marginBottom: 8 }}>
-          {opinion.caseName}
-        </div>
-        <div style={{ fontSize: 12, color: "#94a3b8" }}>
-          {opinion.date}　{opinion.court}
-          {opinion.caseNumber && <>　事件番号: {opinion.caseNumber}</>}
+    <article style={{ background: "#f8fafc", borderRadius: 16, padding: "18px 22px 22px", color: "#0f172a" }}>
+      {/* 戻る */}
+      <button onClick={onClose} type="button" style={{ border: "none", background: "transparent", color: "#64748b", fontSize: 13, fontWeight: 600, cursor: "pointer", padding: 0, marginBottom: 12 }}>← 一覧へ戻る</button>
+
+      {/* タグ */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 10 }}>
+        {opinion.field && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 8, background: "#f1f5f9", color: "#475569" }}>{opinion.field}</span>}
+        {opinion.topic && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 8, background: `${opinion.topicColor}1a`, color: opinion.topicColor, borderLeft: `3px solid ${opinion.topicColor}` }}>{opinion.topic}</span>}
+        {opinion.opinionType && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 8, background: ts.bg, color: ts.text }}>{opinion.opinionType}</span>}
+      </div>
+
+      {/* タイトル */}
+      <h1 style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.45, margin: "0 0 8px" }}>{opinion.caseName}</h1>
+
+      {/* リード（常時表示） */}
+      {opinion.aiSummary && <p style={{ fontSize: 15, color: "#0f172a", lineHeight: 1.8, margin: "0 0 12px" }}>{opinion.aiSummary}</p>}
+
+      {/* やさしい／くわしい */}
+      <div style={{ display: "flex", justifyContent: "flex-end", margin: "2px 0 16px" }}>
+        <div style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }} role="group" aria-label="説明の詳しさ">
+          {[["easy", "やさしい"], ["deep", "くわしい"]].map(([lv, label]) => (
+            <button key={lv} type="button" onClick={() => setLevel(lv)} aria-pressed={level === lv}
+              style={{ border: "none", cursor: "pointer", padding: "6px 16px", fontSize: 13, fontWeight: 700, background: level === lv ? "#0f172a" : "white", color: level === lv ? "white" : "#64748b" }}>{label}</button>
+          ))}
         </div>
       </div>
 
-      <div style={{ padding: "24px 28px" }}>
-        {/* 訴訟結果バナー */}
-        {opinion.outcome && (() => {
-          const os = getOutcomeStyle(opinion.outcomeKind);
-          return (
-            <div style={{
-              display: "flex", alignItems: "center", gap: 14, marginBottom: 20,
-              padding: "16px 18px", borderRadius: 12,
-              background: os.bg, border: `1.5px solid ${os.border}`,
-            }}>
-              <div style={{
-                width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                background: "white", fontSize: 20,
-              }}>{os.icon}</div>
-              <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 1, marginBottom: 2, opacity: 0.8 }}>
-                  判決の結果 ・ {os.label}
-                </div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: os.text }}>{opinion.outcome}</div>
+      {/* メタ + 結果バッジ */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", fontSize: 13, color: "#64748b", marginBottom: 16 }}>
+        {opinion.court && <span>{opinion.court}</span>}
+        {opinion.date && <span>{opinion.date} 判決</span>}
+        {opinion.caseNumber && <span>事件番号: {opinion.caseNumber}</span>}
+        {opinion.outcome && <span style={{ padding: "2px 10px", borderRadius: 8, background: os.bg, border: `1px solid ${os.border}`, color: os.text, fontWeight: 700 }}>{os.icon} {opinion.outcome}</span>}
+      </div>
+
+      {/* 訴訟経過ステッパー（各審の結論データ instances がある時のみ。無ければ上の結果バッジに縮退） */}
+      {Array.isArray(opinion.instances) && opinion.instances.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${opinion.instances.length}, 1fr)`, gap: 8, marginBottom: 20 }}>
+          {opinion.instances.map((ins, i) => {
+            const last = i === opinion.instances.length - 1;
+            return (
+              <div key={i} style={{ background: last ? "#eef4fb" : "white", border: last ? "2px solid #93c5fd" : "1px solid #e2e8f0", borderRadius: 10, padding: 11 }}>
+                <p style={{ fontSize: 11, color: last ? "#1d4ed8" : "#94a3b8", margin: "0 0 3px" }}>{ins.court}</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: last ? "#1d4ed8" : "#334155", margin: 0 }}>{ins.result}</p>
               </div>
-            </div>
-          );
-        })()}
-        {/* 担当判事 / 全員一致バナー */}
-        {opinion.judgeName ? (
-          <div style={{
-            display: "flex", alignItems: "center", gap: 12, marginBottom: 24,
-            padding: "14px 16px", background: "#f8fafc", borderRadius: 12,
-          }}>
-            <div style={{
-              width: 44, height: 44, borderRadius: "50%",
-              background: `linear-gradient(135deg, ${judge?.color || "#475569"}, #00000066)`,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              color: "white", fontSize: 16, fontWeight: 700, flexShrink: 0,
-            }}>{opinion.judgeName[0]}</div>
-            <div
-              onClick={goJudge}
-              role={judgeLink && onJudgeClick ? "button" : undefined}
-              tabIndex={judgeLink && onJudgeClick ? 0 : undefined}
-              onKeyDown={judgeLink && onJudgeClick ? keyActivate(goJudge) : undefined}
-              style={{ cursor: judgeLink && onJudgeClick ? "pointer" : "default" }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{opinion.judgeName}{judgeLink && onJudgeClick ? <span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6, verticalAlign: "middle" }}>▶</span> : ""}</div>
-              <div style={{ fontSize: 12, color: "#64748b" }}>{opinion.judgeBackground}出身{judge?.court ? ` / ${judge.court}` : ""}{judge?.appointed ? ` / ${judge.appointed}就任` : ""}</div>
-            </div>
-          </div>
-        ) : (
-          <div style={{
-            display: "flex", alignItems: "center", gap: 10, marginBottom: 24,
-            padding: "14px 16px", background: "#ecfdf5", border: "1px solid #6ee7b7", borderRadius: 12,
-          }}>
-            <span style={{ fontSize: 20 }}>⚖️</span>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#065f46" }}>裁判官全員一致の判断</div>
-              <div style={{ fontSize: 12, color: "#047857" }}>{opinion.court}（個別意見なし）</div>
-            </div>
-          </div>
-        )}
-
-        {/* 法廷の構成と賛否（panelデータがある場合のみ表示） */}
-        {Array.isArray(opinion.panel) && opinion.panel.length > 0 && (
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>この事件の法廷構成と立場</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {opinion.panel.map((p, i) => {
-                const op = (opinion.opinionsByJudge || {})[p.judgeId];
-                const lbl = op ? (op.includes("反対") ? "反対意見" : op.includes("補足") ? "補足意見" : op.includes("意見") ? "意見" : "多数意見") : "多数意見";
-                const st = OPINION_TYPE_STYLE[lbl] || { bg: "#f1f5f9", text: "#475569", border: "#cbd5e1" };
-                const goPanelJudge = () => { const jd = JUDGES.find(j => j.id === p.judgeId); if (jd && onJudgeClick) onJudgeClick(jd); };
-                return (
-                  <div key={i} onClick={goPanelJudge}
-                    role={onJudgeClick ? "button" : undefined}
-                    tabIndex={onJudgeClick ? 0 : undefined}
-                    onKeyDown={onJudgeClick ? keyActivate(goPanelJudge) : undefined}
-                    style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 8, background: st.bg, border: `1px solid ${st.border}`, cursor: onJudgeClick ? "pointer" : "default" }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: st.text }}>{p.name}{p.presiding ? "（裁判長）" : ""}</span>
-                    <span style={{ fontSize: 10, color: st.text }}>{lbl}</span>
-                    {onJudgeClick && JUDGES.find(j => j.id === p.judgeId) && <span style={{ fontSize: 8, color: st.text, opacity: 0.7 }}>▶</span>}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* AI要約 */}
-        <Section title="🤖 ひとことで言うと" color="#eff6ff" textColor="#1d4ed8">
-          {opinion.aiSummary}
-        </Section>
-
-        {/* やさしい／くわしい 切替（要望どおり判例側に設置） */}
-        <div style={{ display: "flex", justifyContent: "flex-end", margin: "2px 0 14px" }}>
-          <div style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }} role="group" aria-label="説明の詳しさ">
-            {[["easy", "やさしい"], ["deep", "くわしい"]].map(([lv, label]) => (
-              <button key={lv} type="button" onClick={() => setLevel(lv)} aria-pressed={level === lv}
-                style={{
-                  border: "none", cursor: "pointer", padding: "6px 16px", fontSize: 13, fontWeight: 700,
-                  background: level === lv ? "#0f172a" : "white",
-                  color: level === lv ? "white" : "#64748b",
-                }}>{label}</button>
-            ))}
-          </div>
+            );
+          })}
         </div>
+      )}
 
-        {level === "deep" && (<>
+      {deep && (<>
         {/* 背景 */}
-        <Section title="📋 事件の背景" color="#f8fafc" textColor="#334155">
-          {opinion.background}
-        </Section>
-
-        {/* 多数意見 */}
-        <Section title="⚖️ 多数意見（裁判所の判断）" color="#f0fdf4" textColor="#166534">
-          {opinion.majority}
-        </Section>
-
-        {/* 個別意見（全員一致の注目判決では非表示） */}
-        {opinion.judgeName && (
-          <Section
-            title={`✍️ ${opinion.judgeName}判事の${opinion.opinionType}`}
-            color={ts.bg} textColor={ts.text}
-            highlight
-          >
-            {opinion.dissent}
-          </Section>
+        {opinion.background && (
+          <section style={{ marginBottom: 20 }}>
+            <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>📖 事件の背景</p>
+            <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{opinion.background}</p>
+          </section>
         )}
 
-        {/* 引用 */}
-        {opinion.quote && (
-          <div style={{
-            margin: "16px 0",
-            padding: "16px 20px",
-            background: "#fafafa",
-            borderLeft: `4px solid ${opinion.topicColor}`,
-            borderRadius: "0 8px 8px 0",
-          }}>
-            <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 6, letterSpacing: 1 }}>判決文より抜粋</div>
-            <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8, fontStyle: "italic" }}>
-              「{opinion.quote}」
-            </div>
-          </div>
+        {/* 多数意見と個別意見 */}
+        {(opinion.majority || opinion.dissent || unanimous) && (
+          <section style={{ marginBottom: 20 }}>
+            <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 10px" }}>🗣️ 多数意見と個別意見</p>
+            {opinion.majority && (
+              <div style={{ background: "white", border: "1px solid #eef2f6", borderRadius: 12, padding: "14px 16px", marginBottom: 10 }}>
+                <p style={{ fontSize: 12, color: "#94a3b8", margin: "0 0 4px" }}>多数意見</p>
+                <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.8, margin: 0 }}>{opinion.majority}</p>
+              </div>
+            )}
+            {unanimous ? (
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 8, background: "#ecfdf5", border: "1px solid #6ee7b7", color: "#065f46", fontSize: 13 }}>⚖️ 全員一致 ― 個別意見なし</div>
+            ) : opinion.dissent ? (
+              <div style={{ background: ts.bg, borderRadius: 12, padding: "12px 16px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 8, background: "white", color: ts.text }}>{opinion.opinionType}</span>
+                  {opinion.judgeName && (
+                    <span onClick={goJudge} role={judgeLink && onJudgeClick ? "button" : undefined} tabIndex={judgeLink && onJudgeClick ? 0 : undefined} onKeyDown={judgeLink && onJudgeClick ? keyActivate(goJudge) : undefined}
+                      style={{ fontSize: 13, fontWeight: 700, color: ts.text, cursor: judgeLink && onJudgeClick ? "pointer" : "default" }}>
+                      {opinion.judgeName}{opinion.judgeBackground ? `（${opinion.judgeBackground}）` : ""}{judgeLink && onJudgeClick ? <span style={{ fontSize: 9, marginLeft: 4 }}>▶</span> : ""}
+                    </span>
+                  )}
+                </div>
+                <p style={{ fontSize: 14, color: ts.text, lineHeight: 1.8, margin: 0 }}>{opinion.dissent}</p>
+              </div>
+            ) : null}
+
+            {/* 引用（実抜粋のみ） */}
+            {opinion.quote && (
+              <blockquote style={{ margin: "12px 0 0", padding: "10px 16px", borderLeft: `4px solid ${opinion.topicColor}`, color: "#334155", fontSize: 13, lineHeight: 1.8 }}>
+                <span style={{ display: "block", fontSize: 11, color: "#94a3b8", marginBottom: 4 }}>判決文より抜粋</span>
+                <span style={{ fontStyle: "italic" }}>「{opinion.quote}」</span>
+              </blockquote>
+            )}
+
+            {/* 法廷構成（panelデータがある時のみ） */}
+            {Array.isArray(opinion.panel) && opinion.panel.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8 }}>この事件の法廷構成と立場</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {opinion.panel.map((p, i) => {
+                    const op = (opinion.opinionsByJudge || {})[p.judgeId];
+                    const lbl = op ? (op.includes("反対") ? "反対意見" : op.includes("補足") ? "補足意見" : op.includes("意見") ? "意見" : "多数意見") : "多数意見";
+                    const st = OPINION_TYPE_STYLE[lbl] || { bg: "#f1f5f9", text: "#475569", border: "#cbd5e1" };
+                    const goPanelJudge = () => { const jd = JUDGES.find(j => j.id === p.judgeId); if (jd && onJudgeClick) onJudgeClick(jd); };
+                    return (
+                      <div key={i} onClick={goPanelJudge} role={onJudgeClick ? "button" : undefined} tabIndex={onJudgeClick ? 0 : undefined} onKeyDown={onJudgeClick ? keyActivate(goPanelJudge) : undefined}
+                        style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 8, background: st.bg, border: `1px solid ${st.border}`, cursor: onJudgeClick ? "pointer" : "default" }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: st.text }}>{p.name}{p.presiding ? "（裁判長）" : ""}</span>
+                        <span style={{ fontSize: 10, color: st.text }}>{lbl}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </section>
         )}
 
         {/* 意義 */}
-        <Section title="💡 この判決の意義" color="#fffbeb" textColor="#92400e">
-          {opinion.significance}
-        </Section>
-
-        </>)}
-
-        {/* リンク（判例ページURLがある場合のみ。URL未確認のデータでは準備中表示） */}
-        {opinion.hanreiUrl ? (
-          <a
-            href={opinion.hanreiUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "flex", alignItems: "center", gap: 8, justifyContent: "center",
-              marginTop: 20, padding: "12px",
-              background: "#0f172a", color: "white", borderRadius: 10,
-              textDecoration: "none", fontSize: 13, fontWeight: 600,
-            }}
-          >
-            📄 最高裁判所 判例全文を読む →
-          </a>
-        ) : (
-          <div style={{
-            display: "flex", alignItems: "center", gap: 8, justifyContent: "center",
-            marginTop: 20, padding: "12px",
-            background: "#f1f5f9", color: "#94a3b8", borderRadius: 10,
-            fontSize: 13, fontWeight: 600,
-          }}>
-            📄 判例ページへのリンクは準備中です
-          </div>
+        {opinion.significance && (
+          <section style={{ marginBottom: 22 }}>
+            <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>🙋 この判決の意義</p>
+            <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{opinion.significance}</p>
+          </section>
         )}
-      </div>
-    </div>
+      </>)}
+
+      {/* 一次情報（常時表示） */}
+      {opinion.hanreiUrl ? (
+        <div style={{ background: "white", border: "1px solid #eef2f6", borderRadius: 12, padding: "14px 16px" }}>
+          <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 8px" }}>🔗 一次情報</p>
+          <a href={opinion.hanreiUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#0891b2", textDecoration: "none", fontSize: 14, fontWeight: 600 }}>📄 最高裁判所 判例全文を読む →</a>
+        </div>
+      ) : (
+        <div style={{ background: "#f1f5f9", borderRadius: 12, padding: "14px 16px", color: "#94a3b8", fontSize: 13, fontWeight: 600 }}>📄 判例ページへのリンクは準備中です</div>
+      )}
+
+      {/* 注記 */}
+      <p style={{ fontSize: 11, color: "#94a3b8", marginTop: 16, lineHeight: 1.6 }}>
+        要約・背景・意義はAIによる要約および編集です。引用は判決全文からの実抜粋のみを掲載しています。正確な内容は判決全文をご確認ください。
+      </p>
+    </article>
   );
 }
 
