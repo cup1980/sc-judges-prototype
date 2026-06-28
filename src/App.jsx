@@ -18,6 +18,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //     opinions[]  = 個別意見チップ [{judge,background,type,gist}]（著者ごとに種別＋一言）
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.7 (file v59): [UX] タグ行を整理＝field と topic が重複(一致/包含)する時はtopicだけ表示。topicの左ボーダー(線)を撤去。
 //   v0.1.6 (file v58): [UX] 注目記事に型拡張＝訴訟経過ステッパー(instances)・判決のポイント(legalPoint)・複数個別意見チップ(opinions[])を追加（データがあれば表示）。
 //   v0.1.5 (file v57): [UX] 判例詳細で「判決のポイント」を解説の“上”へ並べ替え＋改称（旧「法的なポイント」）。先頭コメント刷新。
 //          (file v56): [UX] 注目記事を白基調の記事レイアウトに刷新。両ページに難易度トグル（テキストのみ差し替え／項目数は不変）。
@@ -26,7 +27,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.6";
+const APP_VERSION = "v0.1.7";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -290,6 +291,8 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
   const instances = Array.isArray(opinion.instances) ? opinion.instances : null;      // 訴訟経過 [{court,result}]
   const opinions = Array.isArray(opinion.opinions) ? opinion.opinions : null;          // 個別意見 [{judge,background,type,gist}]
   const resolveJudgeByName = (name) => name ? (JUDGES.find(j => j.name === name || normJ(j.name) === normJ(name)) || { name, nameNormalized: normJ(name) }) : null;
+  // field と topic が重複（完全一致／包含）するときは、細かい topic だけ出す
+  const showField = !!opinion.field && !(opinion.topic && (opinion.topic === opinion.field || opinion.topic.includes(opinion.field)));
 
   return (
     <article style={{ background: "#f8fafc", borderRadius: 16, padding: "18px 22px 22px", color: "#0f172a" }}>
@@ -298,8 +301,8 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
 
       {/* タグ */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 10 }}>
-        {opinion.field && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 8, background: "#f1f5f9", color: "#475569" }}>{opinion.field}</span>}
-        {opinion.topic && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 8, background: `${opinion.topicColor}1a`, color: opinion.topicColor, borderLeft: `3px solid ${opinion.topicColor}` }}>{opinion.topic}</span>}
+        {showField && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 8, background: "#f1f5f9", color: "#475569" }}>{opinion.field}</span>}
+        {opinion.topic && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 8, background: `${opinion.topicColor}1a`, color: opinion.topicColor }}>{opinion.topic}</span>}
         {opinion.opinionType && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 8, background: ts.bg, color: ts.text }}>{opinion.opinionType}</span>}
       </div>
 
