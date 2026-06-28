@@ -12,8 +12,13 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   注目記事(OpinionDetail) … opinion.aiSummary(一般向け/既定) ⇔ opinion.aiSummaryEasy(やさしい)。
 //                          aiSummaryEasy が無い記事はトグル非表示（背景・多数意見・意義などは常時表示）。
 //                          notable_opinions.json に aiSummaryEasy を足すと自動でトグルが出る（第4段 summaryEasy を流用可）。
+//   注目記事の型拡張（任意フィールド・あれば表示／無ければ従来描画）:
+//     instances[] = 訴訟経過ステッパー [{court,result}]（地裁→高裁→最高裁の各結論）
+//     legalPoint  = 「📌 判決のポイント」（争点と判断の核心）
+//     opinions[]  = 個別意見チップ [{judge,background,type,gist}]（著者ごとに種別＋一言）
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.6 (file v58): [UX] 注目記事に型拡張＝訴訟経過ステッパー(instances)・判決のポイント(legalPoint)・複数個別意見チップ(opinions[])を追加（データがあれば表示）。
 //   v0.1.5 (file v57): [UX] 判例詳細で「判決のポイント」を解説の“上”へ並べ替え＋改称（旧「法的なポイント」）。先頭コメント刷新。
 //          (file v56): [UX] 注目記事を白基調の記事レイアウトに刷新。両ページに難易度トグル（テキストのみ差し替え／項目数は不変）。
 //   v0.1.2 (v52): ヘッダー人数を固定定数 JUDGE_COUNT 化（2段階表示の解消）。
@@ -21,7 +26,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.5";
+const APP_VERSION = "v0.1.6";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -281,6 +286,11 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
   const judgeLink = opinion.judgeName ? (judge || { name: opinion.judgeName, nameNormalized: normJ(opinion.judgeName) }) : null;
   const goJudge = () => { if (judgeLink && onJudgeClick) onJudgeClick(judgeLink); };
 
+  // 型拡張フィールド（いずれも任意。あれば表示／無ければ従来描画）
+  const instances = Array.isArray(opinion.instances) ? opinion.instances : null;      // 訴訟経過 [{court,result}]
+  const opinions = Array.isArray(opinion.opinions) ? opinion.opinions : null;          // 個別意見 [{judge,background,type,gist}]
+  const resolveJudgeByName = (name) => name ? (JUDGES.find(j => j.name === name || normJ(j.name) === normJ(name)) || { name, nameNormalized: normJ(name) }) : null;
+
   return (
     <article style={{ background: "#f8fafc", borderRadius: 16, padding: "18px 22px 22px", color: "#0f172a" }}>
       {/* 戻る */}
@@ -319,6 +329,29 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
         {opinion.outcome && <span style={{ padding: "2px 10px", borderRadius: 8, background: os.bg, border: `1px solid ${os.border}`, color: os.text, fontWeight: 700 }}>{os.icon} {opinion.outcome}</span>}
       </div>
 
+      {/* 訴訟経過ステッパー（instances があるときだけ。最後＝最高裁を強調） */}
+      {instances && instances.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${instances.length}, 1fr)`, gap: 8, marginBottom: 22 }}>
+          {instances.map((ins, i) => {
+            const last = i === instances.length - 1;
+            return (
+              <div key={i} style={{ background: last ? "#eef4fb" : "white", border: last ? "2px solid #93c5fd" : "1px solid #e2e8f0", borderRadius: 10, padding: 11 }}>
+                <p style={{ fontSize: 11, color: last ? "#1d4ed8" : "#94a3b8", margin: "0 0 3px" }}>{ins.court}</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: last ? "#1d4ed8" : "#334155", margin: 0 }}>{ins.result}</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 判決のポイント（legalPoint があるときだけ。争点と判断の核心） */}
+      {opinion.legalPoint && (
+        <section style={{ marginBottom: 20 }}>
+          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>📌 判決のポイント</p>
+          <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{opinion.legalPoint}</p>
+        </section>
+      )}
+
       {/* 事件の背景（常時） */}
       {opinion.background && (
         <section style={{ marginBottom: 20 }}>
@@ -328,7 +361,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       )}
 
       {/* 多数意見と個別意見（常時） */}
-      {(opinion.majority || opinion.dissent || unanimous) && (
+      {(opinion.majority || opinion.dissent || unanimous || (opinions && opinions.length)) && (
         <section style={{ marginBottom: 20 }}>
           <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 10px" }}>🗣️ 多数意見と個別意見</p>
           {opinion.majority && (
@@ -337,7 +370,31 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
               <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.8, margin: 0 }}>{opinion.majority}</p>
             </div>
           )}
-          {unanimous ? (
+
+          {opinions && opinions.length > 0 ? (
+            /* 型：個別意見を著者ごとにチップ＋一言で並べる */
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {opinions.map((op, i) => {
+                const st = OPINION_TYPE_STYLE[op.type] || OPINION_TYPE_STYLE["反対意見"];
+                const jl = resolveJudgeByName(op.judge);
+                const go = () => { if (jl && onJudgeClick) onJudgeClick(jl); };
+                return (
+                  <div key={i} style={{ background: st.bg, borderRadius: 10, padding: "10px 14px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 8, background: "white", color: st.text }}>{op.type}</span>
+                      {op.judge && (
+                        <span onClick={go} role={jl && onJudgeClick ? "button" : undefined} tabIndex={jl && onJudgeClick ? 0 : undefined} onKeyDown={jl && onJudgeClick ? keyActivate(go) : undefined}
+                          style={{ fontSize: 13, fontWeight: 700, color: st.text, cursor: jl && onJudgeClick ? "pointer" : "default" }}>
+                          {op.judge}{op.background ? `（${op.background}）` : ""}{jl && onJudgeClick ? <span style={{ fontSize: 9, marginLeft: 4 }}>▶</span> : ""}
+                        </span>
+                      )}
+                      {op.gist && <span style={{ fontSize: 13, color: st.text }}>― {op.gist}</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : unanimous ? (
             <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 8, background: "#ecfdf5", border: "1px solid #6ee7b7", color: "#065f46", fontSize: 13 }}>⚖️ 全員一致 ― 個別意見なし</div>
           ) : opinion.dissent ? (
             <div style={{ background: ts.bg, borderRadius: 12, padding: "12px 16px" }}>
