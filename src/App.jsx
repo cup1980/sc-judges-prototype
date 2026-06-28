@@ -2,17 +2,26 @@ import NOTABLE_OPINIONS from "./notable_opinions.json";
 import { useState, useRef, useEffect, useMemo } from "react";
 
 // =====================
-// UI v23 変更履歴
+// 最高裁ウォッチ 本体（src/App.jsx に上書き）。表示版は APP_VERSION（ファイル名の vNN とは別管理）。
 // =====================
-// [Fix] マトリクス→裁判官ジャンプ時に前回の詳細ページが残る不具合を修正（goToJudgeでselectedJudgeをクリア）
-// [Fix] 判例ページ以外のURLに「判例全文を読む」ボタンが出る問題を修正（hanreiUrlが空なら非表示・準備中表示）
-// [Fix] JudgeDetailの絞り込みを isIndividualOpinion に統一（ロジック単一ソース化）
-// [UX]  検索時、現職/退任フィルターで隠れているヒットがあれば件数ヒント＋「全て表示」ボタンを表示
-// [UX]  マトリクスのセルをタップでハイライト切替（モバイル対応。ホバーも併用）
-// [Data] dateISO フィールドを追加（時系列ソート用。スクレイパー出力にも追加推奨）
-// [A11y] 主要なクリック可能要素に role="button" / tabIndex / Enter・Spaceキー対応を追加
+//
+// ▼ 機能メモ：解説の難易度トグル（一般向け⇔やさしい）
+//   役割 … 表示“項目”は変えず、解説テキストの“難易度”だけを差し替える（項目の出し入れではない）。
+//   判例詳細(CaseDetail) … data.summary(一般向け/既定) ⇔ data.summaryEasy(やさしい)。両方あるときだけトグル表示。
+//                          「📌 判決のポイント」(legalPoint=争点と判断の核心)は解説の“上”に常時表示。
+//   注目記事(OpinionDetail) … opinion.aiSummary(一般向け/既定) ⇔ opinion.aiSummaryEasy(やさしい)。
+//                          aiSummaryEasy が無い記事はトグル非表示（背景・多数意見・意義などは常時表示）。
+//                          notable_opinions.json に aiSummaryEasy を足すと自動でトグルが出る（第4段 summaryEasy を流用可）。
+//
+// ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.5 (file v57): [UX] 判例詳細で「判決のポイント」を解説の“上”へ並べ替え＋改称（旧「法的なポイント」）。先頭コメント刷新。
+//          (file v56): [UX] 注目記事を白基調の記事レイアウトに刷新。両ページに難易度トグル（テキストのみ差し替え／項目数は不変）。
+//   v0.1.2 (v52): ヘッダー人数を固定定数 JUDGE_COUNT 化（2段階表示の解消）。
+//   v0.1.1 (v51): 直リンクA案の副作用（URL化け）を urlReady で修正。
+//   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
+//   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.4";
+const APP_VERSION = "v0.1.5";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -920,6 +929,9 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
               </div>
             ) : (
               <>
+                {/* 判決のポイント（legalPoint=争点と判断の核心）。要点を先頭に置く */}
+                {data.legalPoint && <Section title="📌 判決のポイント" color="#f8fafc" textColor="#334155">{data.legalPoint}</Section>}
+                {/* 解説：難易度トグル（一般向け⇔やさしい）。summaryとsummaryEasyの両方があるときだけトグル表示。文章だけ差し替え＝項目数は不変 */}
                 {(() => {
                   const hasN = !!data.summary, hasE = !!data.summaryEasy;
                   if (!hasN && !hasE) return null;
@@ -944,7 +956,6 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                     </div>
                   );
                 })()}
-                {data.legalPoint && <Section title="📌 法的なポイント" color="#f8fafc" textColor="#334155">{data.legalPoint}</Section>}
                 {data.dissent && <Section title="✍️ 個別意見の要約" color="#fff7ed" textColor="#9a3412" highlight>{data.dissent}</Section>}
               </>
             )}
