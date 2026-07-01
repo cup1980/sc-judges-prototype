@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/gen-sitemap.mjs && node scripts/prerender-seo.mjs",
+    "build": "vite build && node scripts/gen-sitemap.mjs && node scripts/prerender-seo.mjs && node scripts/prerender-cases-seo.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
