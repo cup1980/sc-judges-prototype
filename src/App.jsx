@@ -16,8 +16,10 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //     instances[] = 訴訟経過ステッパー [{court,result}]（地裁→高裁→最高裁の各結論）
 //     legalPoint  = 「📌 判決のポイント」（争点と判断の核心）
 //     opinions[]  = 個別意見チップ [{judge,background,type,gist}]（著者ごとに種別＋一言）
+//   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.8 (file v60): [UX] 注目記事のトグルを読み物の上へ移動。トグルがリード以外の各ブロック(*Easy)も切替対応（背景/多数意見/意義/個別意見/判決のポイント）。
 //   v0.1.7 (file v59): [UX] タグ行を整理＝field と topic が重複(一致/包含)する時はtopicだけ表示。topicの左ボーダー(線)を撤去。
 //   v0.1.6 (file v58): [UX] 注目記事に型拡張＝訴訟経過ステッパー(instances)・判決のポイント(legalPoint)・複数個別意見チップ(opinions[])を追加（データがあれば表示）。
 //   v0.1.5 (file v57): [UX] 判例詳細で「判決のポイント」を解説の“上”へ並べ替え＋改称（旧「法的なポイント」）。先頭コメント刷新。
@@ -27,7 +29,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.7";
+const APP_VERSION = "v0.1.8";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -278,8 +280,10 @@ function OpinionCard({ opinion, onClick, isSelected }) {
 function OpinionDetail({ opinion, onClose, onJudgeClick }) {
   // 解説の難易度。normal=一般向け（既定・aiSummary）/ easy=やさしい（aiSummaryEasy）
   const [oLevel, setOLevel] = useState("normal");
-  const hasEasy = !!opinion.aiSummaryEasy;
-  const lead = (oLevel === "easy" && hasEasy) ? opinion.aiSummaryEasy : opinion.aiSummary;
+  // やさしい版(*Easy)があれば easy 時に差し替える汎用ヘルパー。リード以外の各ブロックにも使う
+  const pick = (normal, easy) => (oLevel === "easy" && easy) ? easy : normal;
+  const hasEasy = !!(opinion.aiSummaryEasy || opinion.backgroundEasy || opinion.majorityEasy || opinion.significanceEasy || opinion.dissentEasy || opinion.legalPointEasy);
+  const lead = pick(opinion.aiSummary, opinion.aiSummaryEasy);
   const ts = OPINION_TYPE_STYLE[opinion.opinionType] || OPINION_TYPE_STYLE["反対意見"];
   const os = getOutcomeStyle(opinion.outcomeKind);
   const unanimous = opinion.opinionType === "多数意見（全員一致）";
@@ -309,12 +313,9 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {/* タイトル */}
       <h1 style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.45, margin: "0 0 8px" }}>{opinion.caseName}</h1>
 
-      {/* リード（難易度で文章を差し替え。項目は常に同じ） */}
-      {lead && <p style={{ fontSize: 15, color: "#0f172a", lineHeight: 1.8, margin: "0 0 12px" }}>{lead}</p>}
-
-      {/* 一般向け／やさしい（やさしい版があるときだけ表示。文章だけ差し替え） */}
+      {/* 一般向け／やさしい トグル（読み物の上に配置。他の判例ページと統一） */}
       {hasEasy && (
-        <div style={{ display: "flex", justifyContent: "flex-end", margin: "2px 0 16px" }}>
+        <div style={{ display: "flex", justifyContent: "flex-end", margin: "0 0 10px" }}>
           <div style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }} role="group" aria-label="解説の難易度">
             {[["normal", "一般向け"], ["easy", "やさしい"]].map(([lv, label]) => (
               <button key={lv} type="button" onClick={() => setOLevel(lv)} aria-pressed={oLevel === lv}
@@ -323,6 +324,9 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
           </div>
         </div>
       )}
+
+      {/* リード（難易度で文章を差し替え。項目は常に同じ） */}
+      {lead && <p style={{ fontSize: 15, color: "#0f172a", lineHeight: 1.8, margin: "0 0 12px" }}>{lead}</p>}
 
       {/* メタ + 結果バッジ */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", fontSize: 13, color: "#64748b", marginBottom: 16 }}>
@@ -351,7 +355,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {opinion.legalPoint && (
         <section style={{ marginBottom: 20 }}>
           <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>📌 判決のポイント</p>
-          <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{opinion.legalPoint}</p>
+          <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{pick(opinion.legalPoint, opinion.legalPointEasy)}</p>
         </section>
       )}
 
@@ -359,7 +363,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {opinion.background && (
         <section style={{ marginBottom: 20 }}>
           <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>📖 事件の背景</p>
-          <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{opinion.background}</p>
+          <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{pick(opinion.background, opinion.backgroundEasy)}</p>
         </section>
       )}
 
@@ -370,7 +374,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
           {opinion.majority && (
             <div style={{ background: "white", border: "1px solid #eef2f6", borderRadius: 12, padding: "14px 16px", marginBottom: 10 }}>
               <p style={{ fontSize: 12, color: "#94a3b8", margin: "0 0 4px" }}>多数意見</p>
-              <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.8, margin: 0 }}>{opinion.majority}</p>
+              <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.8, margin: 0 }}>{pick(opinion.majority, opinion.majorityEasy)}</p>
             </div>
           )}
 
@@ -410,7 +414,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
                   </span>
                 )}
               </div>
-              <p style={{ fontSize: 14, color: ts.text, lineHeight: 1.8, margin: 0 }}>{opinion.dissent}</p>
+              <p style={{ fontSize: 14, color: ts.text, lineHeight: 1.8, margin: 0 }}>{pick(opinion.dissent, opinion.dissentEasy)}</p>
             </div>
           ) : null}
 
@@ -428,7 +432,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {opinion.significance && (
         <section style={{ marginBottom: 22 }}>
           <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>🙋 この判決の意義</p>
-          <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{opinion.significance}</p>
+          <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{pick(opinion.significance, opinion.significanceEasy)}</p>
         </section>
       )}
 
