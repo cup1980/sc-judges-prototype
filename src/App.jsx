@@ -19,6 +19,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.12 (file v64): [UI] 注目記事の一覧・詳細に「判決/決定」を事件番号の記号から判定して表示（日付　裁判所　判決/決定　事件番号）。
 //   v0.1.11 (file v63): [UI] 注目記事のメタ行（法廷・日付・結果）をタイトル直下（サマリの上）へ移動。
 //   v0.1.10 (file v62): [UI] 「やさしい解説を表示中」表示を撤去（トグルの濃色アクティブで十分・冗長解消）。
 //   v0.1.9 (file v61): [UI] 全体フォントを明朝→ゴシックに変更。注目記事トグルに「やさしい解説を表示中」表示（手応え改善）。
@@ -32,7 +33,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.11";
+const APP_VERSION = "v0.1.12";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -182,6 +183,14 @@ function matrixCellStyle(v) {
 // コンポーネント
 // =====================
 
+// 事件番号の記号から判決/決定を判定（受/オ/行ツ/行ヒ/あ=判決、ク/し/く/分/許=決定）
+const CASE_KIND = { "受": "判決", "オ": "判決", "行ツ": "判決", "行ヒ": "判決", "あ": "判決", "わ": "判決", "ク": "決定", "し": "決定", "く": "決定", "分": "決定", "許": "決定" };
+function kindFromCaseNumber(no) {
+  if (!no) return "";
+  const m = String(no).match(/\(([^)]+)\)/);
+  return m ? (CASE_KIND[m[1]] || "") : "";
+}
+
 function OpinionCard({ opinion, onClick, isSelected }) {
   const ts = OPINION_TYPE_STYLE[opinion.opinionType] || OPINION_TYPE_STYLE["反対意見"];
   const activate = () => onClick(opinion);
@@ -239,7 +248,7 @@ function OpinionCard({ opinion, onClick, isSelected }) {
           {opinion.caseName}
         </div>
         <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>
-          {opinion.date}　{opinion.court}
+          {[opinion.date, opinion.court, kindFromCaseNumber(opinion.caseNumber)].filter(Boolean).join("　")}
           {opinion.caseNumber && (
             <span style={{ display: "inline-block", marginLeft: 8, padding: "1px 7px", borderRadius: 6, background: "#f1f5f9", color: "#475569", fontSize: 11 }}>
               {opinion.caseNumber}
@@ -318,8 +327,9 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
 
       {/* メタ + 結果バッジ（サマリの上に配置） */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", fontSize: 13, color: "#64748b", margin: "0 0 12px" }}>
+        {opinion.date && <span>{opinion.date}</span>}
         {opinion.court && <span>{opinion.court}</span>}
-        {opinion.date && <span>{opinion.date} 判決</span>}
+        {kindFromCaseNumber(opinion.caseNumber) && <span>{kindFromCaseNumber(opinion.caseNumber)}</span>}
         {opinion.caseNumber && <span>事件番号: {opinion.caseNumber}</span>}
         {opinion.outcome && <span style={{ padding: "2px 10px", borderRadius: 8, background: os.bg, border: `1px solid ${os.border}`, color: os.text, fontWeight: 700 }}>{os.icon} {opinion.outcome}</span>}
       </div>
