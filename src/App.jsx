@@ -19,9 +19,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
-//   v0.1.13 (file v66): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
+//   v0.1.13 (file v69): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
 //                       国民審査の済/待ちは GENERAL_ELECTIONS(衆院選年月)と任命年月の比較で自動判定（judges.json変更不要）。
-//                       次回衆院選の実施時は GENERAL_ELECTIONS に1行追加すること。任命時期は appointedSort 優先で多形式対応(v66)。
+//                       次回衆院選の実施時は GENERAL_ELECTIONS に1行追加すること。任命日は appointedSort 優先・日精度(v67)。審査判定は公示日基準（公示日より前の任命→対象）。2026-02-08衆院選を登録済み。
 //   v0.1.12 (file v64): [UI] 注目記事の一覧・詳細に「判決/決定」を事件番号の記号から判定して表示（日付　裁判所　判決/決定　事件番号）。
 //   v0.1.11 (file v63): [UI] 注目記事のメタ行（法廷・日付・結果）をタイトル直下（サマリの上）へ移動。
 //   v0.1.10 (file v62): [UI] 「やさしい解説を表示中」表示を撤去（トグルの濃色アクティブで十分・冗長解消）。
@@ -687,41 +687,48 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
 // ・審査済み判定＝「任命後に衆院総選挙があったか」で自動導出（データ追加不要）
 // ============================================================
 const GENERAL_ELECTIONS = [
-  { y: 2012, m: 12 }, { y: 2014, m: 12 }, { y: 2017, m: 10 }, { y: 2021, m: 10 }, { y: 2024, m: 10 },
-]; // 衆院総選挙（＝国民審査実施）。次回実施時にここへ1行追加する
+  // election=投開票日 / announce=公示日。審査対象＝「公示日より前に任命され、未審査」の裁判官。
+  // 次回実施時はここへ1行追加する。
+  { election: "2012-12-16", announce: "2012-12-04" },
+  { election: "2014-12-14", announce: "2014-12-02" },
+  { election: "2017-10-22", announce: "2017-10-10" },
+  { election: "2021-10-31", announce: "2021-10-19" },
+  { election: "2024-10-27", announce: "2024-10-15" },
+  { election: "2026-02-08", announce: "2026-01-27" },
+];
 const REVIEW_ACCENT = { main: "#c2410c", bg: "#fff7ed", border: "#fdba74" }; // 審査待ち（橙）
-const toT = (y, m) => y + (m - 1) / 12; // 年月→連続値（月精度）
-const parseApptT = (disp) => {
-  const m = String(disp || "").match(/(\d{4})年\s*(\d{1,2})月/);
-  return m ? toT(parseInt(m[1]), parseInt(m[2])) : null;
-};
-// 任命時期の解釈：appointedSort（数値キー）を第一に、表示文字列を最後の手段に
-const apptTOf = (j) => {
+const localDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }; // "YYYY-MM-DD"をローカル日付で解釈（UTCずれ防止）
+// 任命日の解釈：appointedSort（数値キー）を第一に、表示文字列を最後の手段に。日精度のDateを返す。
+const apptDateOf = (j) => {
   const s = String(j.appointedSort || "");
   let m;
-  if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return toT(+m[1], Math.min(Math.max(+m[2], 1), 12)); // YYYYMMDD
-  if ((m = s.match(/^(\d{4})(\d{2})$/)))        return toT(+m[1], Math.min(Math.max(+m[2], 1), 12)); // YYYYMM
-  if ((m = s.match(/^(\d{4})[-\/](\d{1,2})/)))  return toT(+m[1], +m[2]); // ISO風 "2024-02-06" 等
-  if (/^\d{4}$/.test(s)) return toT(+s, 7); // 年のみ→年央
-  if (/^\d{12,13}$/.test(s)) { const d = new Date(+s); return toT(d.getFullYear(), d.getMonth() + 1); } // epoch(ms)
-  return parseApptT(j.appointed);
+  if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return new Date(+m[1], Math.min(Math.max(+m[2], 1), 12) - 1, Math.max(+m[3], 1)); // YYYYMMDD
+  if ((m = s.match(/^(\d{4})(\d{2})$/)))        return new Date(+m[1], Math.min(Math.max(+m[2], 1), 12) - 1, 1); // YYYYMM
+  if ((m = s.match(/^(\d{4})[-\/](\d{1,2})(?:[-\/](\d{1,2}))?/))) return new Date(+m[1], +m[2] - 1, m[3] ? +m[3] : 1); // ISO風
+  if (/^\d{4}$/.test(s)) return new Date(+s, 6, 1); // 年のみ→年央
+  if (/^\d{12,13}$/.test(s)) return new Date(+s); // epoch(ms)
+  const d = String(j.appointed || "").match(/(\d{4})年\s*(\d{1,2})月(?:\s*(\d{1,2})日)?/);
+  return d ? new Date(+d[1], +d[2] - 1, d[3] ? +d[3] : 1) : null;
 };
+const dateT = (d) => d.getFullYear() + d.getMonth() / 12 + (d.getDate() - 1) / 372; // 描画用の連続値
 
 function TenureTimeline({ judges, onJudge }) {
   const [hover, setHover] = useState(null);
   const now = new Date();
-  const nowT = toT(now.getFullYear(), now.getMonth() + 1);
+  const nowT = dateT(now);
 
   const rows = useMemo(() => {
     return (judges || [])
       .filter((j) => j.status === "active")
       .map((j) => {
-        const apptT = apptTOf(j);
+        const apptDate = apptDateOf(j);
+        const apptT = apptDate ? dateT(apptDate) : null;
         const retireYear = j.birthYear ? j.birthYear + 70 : null;
         const retireT = retireYear ? retireYear + 0.5 : null; // 年央近似
-        const reviewed = apptT != null && GENERAL_ELECTIONS.some((e) => {
-          const et = toT(e.y, e.m);
-          return et >= apptT && et <= nowT;
+        // 審査済み＝「公示日より前に任命」かつ「その総選挙が実施済み」の選挙が存在する
+        // ※10年経過後の再審査は、定年70歳との関係で現職に該当者が生じ得ないため未実装
+        const reviewed = apptDate != null && GENERAL_ELECTIONS.some((e) => {
+          return apptDate < localDate(e.announce) && localDate(e.election) <= now;
         });
         return { ...j, apptT, retireYear, retireT, reviewed };
       })
@@ -753,7 +760,9 @@ function TenureTimeline({ judges, onJudge }) {
   }
 
   const nextRetire = rows.length ? [...rows].sort((a, b) => (a.retireT || Infinity) - (b.retireT || Infinity))[0] : null;
-  const pastElections = GENERAL_ELECTIONS.filter((e) => toT(e.y, e.m) >= minT && toT(e.y, e.m) <= nowT);
+  const pastElections = GENERAL_ELECTIONS
+    .map((e) => ({ ...e, t: dateT(localDate(e.election)), y: localDate(e.election).getFullYear() }))
+    .filter((e) => e.t >= minT && e.t <= nowT);
   const NAME_W = 104;
 
   return (
@@ -804,7 +813,7 @@ function TenureTimeline({ judges, onJudge }) {
               <div key={y} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(y)}%`, width: 1, background: "#f1f5f9" }} />
             ))}
             {pastElections.map((e) => (
-              <div key={`${e.y}-${e.m}`} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(toT(e.y, e.m))}%`, width: 1, borderLeft: `1px dashed ${REVIEW_ACCENT.border}` }}>
+              <div key={e.election} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(e.t)}%`, width: 1, borderLeft: `1px dashed ${REVIEW_ACCENT.border}` }}>
                 <span style={{ position: "absolute", bottom: -14, left: 0, transform: "translateX(-50%)", fontSize: 9, color: REVIEW_ACCENT.main, whiteSpace: "nowrap" }}>🗳️{e.y}</span>
               </div>
             ))}
@@ -844,7 +853,7 @@ function TenureTimeline({ judges, onJudge }) {
                   {isHover && (
                     <div style={{ position: "absolute", zIndex: 20, left: `${Math.min(startP, 62)}%`, top: -44, background: "#0f172a", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 8, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
                       <b>{j.name}</b>（{j.background}出身{j.court && j.court !== "—" ? `・${j.court}` : ""}）<br />
-                      任命 {j.appointed}／定年 {j.retireYear ? `${j.retireYear}年（満70歳）` : "—"}
+                      任命 {j.appointed}／定年 {j.retireYear ? `${j.retireYear}年ごろ（あと約${Math.max(0, Math.round((j.retireT || nowT) - nowT))}年）` : "—"}
                       {!j.reviewed && <span style={{ color: "#fdba74" }}>　🗳️審査待ち</span>}
                     </div>
                   )}
@@ -855,7 +864,7 @@ function TenureTimeline({ judges, onJudge }) {
         </div>
 
         <p style={{ margin: "18px 0 6px", fontSize: 10, color: "#94a3b8", lineHeight: 1.8 }}>
-          バーは任命から定年（満70歳）まで。濃色＝在任済み・淡色＝今後の任期。定年は生まれ年からの年単位の目安です。
+          バーは任命から定年まで。濃色＝在任済み・淡色＝今後の任期。最高裁裁判官の定年は法律で全員満70歳と決まっており（裁判所法50条）、表示年は生まれ年からの目安です。
           {nextRetire && nextRetire.retireYear && <>次の交代見込み：{nextRetire.name}（{nextRetire.retireYear}年）。</>}
           審査済みかどうかは「任命後に総選挙があったか」から自動判定しています。
         </p>
