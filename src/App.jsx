@@ -19,6 +19,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.10 (file v62): [UI] 「やさしい解説を表示中」表示を撤去（トグルの濃色アクティブで十分・冗長解消）。
 //   v0.1.9 (file v61): [UI] 全体フォントを明朝→ゴシックに変更。注目記事トグルに「やさしい解説を表示中」表示（手応え改善）。
 //   v0.1.8 (file v60): [UX] 注目記事のトグルを読み物の上へ移動。トグルがリード以外の各ブロック(*Easy)も切替対応（背景/多数意見/意義/個別意見/判決のポイント）。
 //   v0.1.7 (file v59): [UX] タグ行を整理＝field と topic が重複(一致/包含)する時はtopicだけ表示。topicの左ボーダー(線)を撤去。
@@ -30,7 +31,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.9";
+const APP_VERSION = "v0.1.10";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -316,8 +317,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
 
       {/* 一般向け／やさしい トグル（読み物の上に配置。他の判例ページと統一） */}
       {hasEasy && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "flex-end", margin: "0 0 10px", flexWrap: "wrap" }}>
-          {oLevel === "easy" && <span style={{ fontSize: 11, color: "#16a34a", fontWeight: 700 }}>やさしい解説を表示中</span>}
+        <div style={{ display: "flex", justifyContent: "flex-end", margin: "0 0 10px" }}>
           <div style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }} role="group" aria-label="解説の難易度">
             {[["normal", "一般向け"], ["easy", "やさしい"]].map(([lv, label]) => (
               <button key={lv} type="button" onClick={() => setOLevel(lv)} aria-pressed={oLevel === lv}
