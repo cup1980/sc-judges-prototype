@@ -19,6 +19,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.11 (file v63): [UI] 注目記事のメタ行（法廷・日付・結果）をタイトル直下（サマリの上）へ移動。
 //   v0.1.10 (file v62): [UI] 「やさしい解説を表示中」表示を撤去（トグルの濃色アクティブで十分・冗長解消）。
 //   v0.1.9 (file v61): [UI] 全体フォントを明朝→ゴシックに変更。注目記事トグルに「やさしい解説を表示中」表示（手応え改善）。
 //   v0.1.8 (file v60): [UX] 注目記事のトグルを読み物の上へ移動。トグルがリード以外の各ブロック(*Easy)も切替対応（背景/多数意見/意義/個別意見/判決のポイント）。
@@ -31,7 +32,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.10";
+const APP_VERSION = "v0.1.11";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -315,6 +316,14 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {/* タイトル */}
       <h1 style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.45, margin: "0 0 8px" }}>{opinion.caseName}</h1>
 
+      {/* メタ + 結果バッジ（サマリの上に配置） */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", fontSize: 13, color: "#64748b", margin: "0 0 12px" }}>
+        {opinion.court && <span>{opinion.court}</span>}
+        {opinion.date && <span>{opinion.date} 判決</span>}
+        {opinion.caseNumber && <span>事件番号: {opinion.caseNumber}</span>}
+        {opinion.outcome && <span style={{ padding: "2px 10px", borderRadius: 8, background: os.bg, border: `1px solid ${os.border}`, color: os.text, fontWeight: 700 }}>{os.icon} {opinion.outcome}</span>}
+      </div>
+
       {/* 一般向け／やさしい トグル（読み物の上に配置。他の判例ページと統一） */}
       {hasEasy && (
         <div style={{ display: "flex", justifyContent: "flex-end", margin: "0 0 10px" }}>
@@ -329,14 +338,6 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
 
       {/* リード（難易度で文章を差し替え。項目は常に同じ） */}
       {lead && <p style={{ fontSize: 15, color: "#0f172a", lineHeight: 1.8, margin: "0 0 12px" }}>{lead}</p>}
-
-      {/* メタ + 結果バッジ */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", fontSize: 13, color: "#64748b", marginBottom: 16 }}>
-        {opinion.court && <span>{opinion.court}</span>}
-        {opinion.date && <span>{opinion.date} 判決</span>}
-        {opinion.caseNumber && <span>事件番号: {opinion.caseNumber}</span>}
-        {opinion.outcome && <span style={{ padding: "2px 10px", borderRadius: 8, background: os.bg, border: `1px solid ${os.border}`, color: os.text, fontWeight: 700 }}>{os.icon} {opinion.outcome}</span>}
-      </div>
 
       {/* 訴訟経過ステッパー（instances があるときだけ。最後＝最高裁を強調） */}
       {instances && instances.length > 0 && (
