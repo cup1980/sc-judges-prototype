@@ -19,6 +19,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.13 (file v65): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
+//                       国民審査の済/待ちは GENERAL_ELECTIONS(衆院選年月)と任命年月の比較で自動判定（judges.json変更不要）。
+//                       次回衆院選の実施時は GENERAL_ELECTIONS に1行追加すること。
 //   v0.1.12 (file v64): [UI] 注目記事の一覧・詳細に「判決/決定」を事件番号の記号から判定して表示（日付　裁判所　判決/決定　事件番号）。
 //   v0.1.11 (file v63): [UI] 注目記事のメタ行（法廷・日付・結果）をタイトル直下（サマリの上）へ移動。
 //   v0.1.10 (file v62): [UI] 「やさしい解説を表示中」表示を撤去（トグルの濃色アクティブで十分・冗長解消）。
@@ -33,7 +36,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.12";
+const APP_VERSION = "v0.1.13";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -678,6 +681,166 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
 // 裁判官詳細ページ（v20デザイン準拠）
 // 静的データ（JUDGES / NOTABLE_OPINIONS）から集計してUIを表示。
 // 本番では judge_index.json を渡して idx を差し替える。
+// ============================================================
+// 在任タイムライン × 国民審査（timelineタブ）
+// ・バー＝任命月〜定年（満70歳＝生年+70の年央で近似。birthYear無しは「今日」まで）
+// ・審査済み判定＝「任命後に衆院総選挙があったか」で自動導出（データ追加不要）
+// ============================================================
+const GENERAL_ELECTIONS = [
+  { y: 2012, m: 12 }, { y: 2014, m: 12 }, { y: 2017, m: 10 }, { y: 2021, m: 10 }, { y: 2024, m: 10 },
+]; // 衆院総選挙（＝国民審査実施）。次回実施時にここへ1行追加する
+const REVIEW_ACCENT = { main: "#c2410c", bg: "#fff7ed", border: "#fdba74" }; // 審査待ち（橙）
+const toT = (y, m) => y + (m - 1) / 12; // 年月→連続値（月精度）
+const parseApptT = (disp) => {
+  const m = String(disp || "").match(/(\d{4})年\s*(\d{1,2})月/);
+  return m ? toT(parseInt(m[1]), parseInt(m[2])) : null;
+};
+
+function TenureTimeline({ judges, onJudge }) {
+  const [hover, setHover] = useState(null);
+  const now = new Date();
+  const nowT = toT(now.getFullYear(), now.getMonth() + 1);
+
+  const rows = useMemo(() => {
+    return (judges || [])
+      .filter((j) => j.status === "active")
+      .map((j) => {
+        const apptT = parseApptT(j.appointed);
+        const retireYear = j.birthYear ? j.birthYear + 70 : null;
+        const retireT = retireYear ? retireYear + 0.5 : null; // 年央近似
+        const reviewed = apptT != null && GENERAL_ELECTIONS.some((e) => {
+          const et = toT(e.y, e.m);
+          return et >= apptT && et <= nowT;
+        });
+        return { ...j, apptT, retireYear, retireT, reviewed };
+      })
+      .filter((j) => j.apptT != null)
+      .sort((a, b) => a.apptT - b.apptT);
+  }, [judges, nowT]);
+
+  const { minT, maxT, ticks } = useMemo(() => {
+    if (!rows.length) return { minT: nowT - 5, maxT: nowT + 5, ticks: [] };
+    const min = Math.floor(Math.min(...rows.map((r) => r.apptT)));
+    const max = Math.ceil(Math.max(nowT + 1, ...rows.map((r) => r.retireT || nowT))) + 1;
+    const tk = [];
+    for (let y = min; y <= max; y += 2) tk.push(y);
+    return { minT: min, maxT: max, ticks: tk };
+  }, [rows, nowT]);
+
+  const pct = (t) => ((t - minT) / (maxT - minT)) * 100;
+  const pending = rows.filter((r) => !r.reviewed);
+  const nextRetire = rows.length ? [...rows].sort((a, b) => (a.retireT || Infinity) - (b.retireT || Infinity))[0] : null;
+  const pastElections = GENERAL_ELECTIONS.filter((e) => toT(e.y, e.m) >= minT && toT(e.y, e.m) <= nowT);
+  const NAME_W = 104;
+
+  return (
+    <div>
+      {/* 国民審査パネル */}
+      <div style={{ background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 12, padding: "14px 16px", marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: REVIEW_ACCENT.main }}>
+            🗳️ 次の衆議院総選挙で国民審査を受ける裁判官：{pending.length}名
+          </span>
+          {pending.map((j) => (
+            <span key={j.id} onClick={() => onJudge && onJudge(j)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudge && onJudge(j))}
+              style={{ fontSize: 12, padding: "3px 10px", borderRadius: 999, background: "white", border: `1px solid ${REVIEW_ACCENT.border}`, color: REVIEW_ACCENT.main, cursor: onJudge ? "pointer" : "default", fontWeight: 600 }}>
+              {j.name}
+            </span>
+          ))}
+        </div>
+        <p style={{ margin: "8px 0 0", fontSize: 11, color: "#9a6a3f", lineHeight: 1.7 }}>
+          最高裁判所の裁判官は、任命後はじめて行われる衆議院議員総選挙のときに国民審査を受けます（その後は10年を経過するごとの総選挙で再審査）。総選挙の期日は未定です。
+        </p>
+      </div>
+
+      {/* 凡例 */}
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 10, fontSize: 11, color: "#64748b" }}>
+        {Object.entries(BG_STYLE).map(([k, v]) => (
+          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 3, background: v.dot, display: "inline-block" }} />{k}
+          </span>
+        ))}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+          <span style={{ width: 10, height: 10, borderRadius: 999, border: `2px solid ${REVIEW_ACCENT.main}`, display: "inline-block", boxSizing: "border-box" }} />審査待ち
+        </span>
+      </div>
+
+      {/* タイムライン本体 */}
+      <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "28px 16px 10px" }}>
+        {/* 年目盛り */}
+        <div style={{ position: "relative", height: 16, marginLeft: NAME_W }}>
+          {ticks.map((y) => (
+            <span key={y} style={{ position: "absolute", left: `${pct(y)}%`, transform: "translateX(-50%)", fontSize: 10, color: "#94a3b8" }}>{y}</span>
+          ))}
+        </div>
+
+        <div style={{ position: "relative" }}>
+          {/* グリッド・選挙マーカー・今日ライン */}
+          <div style={{ position: "absolute", top: 0, bottom: 0, left: NAME_W, right: 0, pointerEvents: "none" }}>
+            {ticks.map((y) => (
+              <div key={y} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(y)}%`, width: 1, background: "#f1f5f9" }} />
+            ))}
+            {pastElections.map((e) => (
+              <div key={`${e.y}-${e.m}`} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(toT(e.y, e.m))}%`, width: 1, borderLeft: `1px dashed ${REVIEW_ACCENT.border}` }}>
+                <span style={{ position: "absolute", bottom: -14, left: 0, transform: "translateX(-50%)", fontSize: 9, color: REVIEW_ACCENT.main, whiteSpace: "nowrap" }}>🗳️{e.y}</span>
+              </div>
+            ))}
+            <div style={{ position: "absolute", top: -18, bottom: 0, left: `${pct(nowT)}%`, width: 2, background: "#334155", zIndex: 5 }}>
+              <span style={{ position: "absolute", top: -2, left: "50%", transform: "translate(-50%, -100%)", fontSize: 9, fontWeight: 700, background: "#334155", color: "white", padding: "1px 6px", borderRadius: 4, whiteSpace: "nowrap" }}>今日</span>
+            </div>
+          </div>
+
+          {/* 各裁判官の行 */}
+          {rows.map((j) => {
+            const st = BG_STYLE[j.background] || { dot: "#64748b" };
+            const startP = pct(j.apptT);
+            const endP = pct(j.retireT || nowT);
+            const servedP = pct(Math.min(nowT, j.retireT || nowT));
+            const isHover = hover === j.id;
+            const open = () => onJudge && onJudge(j);
+            return (
+              <div key={j.id} style={{ display: "flex", alignItems: "center", height: 32, position: "relative" }}
+                onMouseEnter={() => setHover(j.id)} onMouseLeave={() => setHover(null)}>
+                <div onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
+                  style={{ width: NAME_W, paddingRight: 8, textAlign: "right", fontSize: 12, fontWeight: j.court === "長官" ? 700 : 500, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0, cursor: onJudge ? "pointer" : "default" }}>
+                  {j.court === "長官" && <span style={{ fontSize: 8, background: "#0f172a", color: "white", padding: "1px 4px", borderRadius: 3, marginRight: 4, verticalAlign: "middle" }}>長官</span>}
+                  {j.name}
+                </div>
+                <div style={{ position: "relative", flex: 1, height: "100%" }}>
+                  {/* 全任期（淡） */}
+                  <div style={{ position: "absolute", left: `${startP}%`, width: `${Math.max(endP - startP, 0.5)}%`, top: 11, height: 10, borderRadius: 999, background: st.dot, opacity: 0.18, borderRight: j.retireT ? "none" : "2px dotted #94a3b8" }} />
+                  {/* 在任済み（濃） */}
+                  {servedP > startP && (
+                    <div style={{ position: "absolute", left: `${startP}%`, width: `${servedP - startP}%`, top: 11, height: 10, borderRadius: 999, background: st.dot }} />
+                  )}
+                  {/* 審査待ちリング */}
+                  {!j.reviewed && (
+                    <div title="国民審査 未実施" style={{ position: "absolute", left: `${startP}%`, top: 7, width: 18, height: 18, transform: "translateX(-50%)", borderRadius: 999, border: `2.5px solid ${REVIEW_ACCENT.main}`, background: REVIEW_ACCENT.bg, boxSizing: "border-box", zIndex: 2 }} />
+                  )}
+                  {/* ツールチップ */}
+                  {isHover && (
+                    <div style={{ position: "absolute", zIndex: 20, left: `${Math.min(startP, 62)}%`, top: -44, background: "#0f172a", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 8, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
+                      <b>{j.name}</b>（{j.background}出身{j.court && j.court !== "—" ? `・${j.court}` : ""}）<br />
+                      任命 {j.appointed}／定年 {j.retireYear ? `${j.retireYear}年（満70歳）` : "—"}
+                      {!j.reviewed && <span style={{ color: "#fdba74" }}>　🗳️審査待ち</span>}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <p style={{ margin: "18px 0 6px", fontSize: 10, color: "#94a3b8", lineHeight: 1.8 }}>
+          バーは任命から定年（満70歳）まで。濃色＝在任済み・淡色＝今後の任期。定年は生まれ年からの年単位の目安です。
+          {nextRetire && nextRetire.retireYear && <>次の交代見込み：{nextRetire.name}（{nextRetire.retireYear}年）。</>}
+          審査済みかどうかは「任命後に総選挙があったか」から自動判定しています。
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFilter, onClearTopic }) {
   const [showOnlyOpinions, setShowOnlyOpinions] = useState(false);
   const [careerOpen, setCareerOpen] = useState(false);
@@ -1105,8 +1268,8 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
 }
 
 // ===== URLルーティング（History API・依存ライブラリなし）=====
-const TAB_PATH = { opinions: "/", judges: "/judges", cases: "/cases", matrix: "/matrix" };
-const PATH_TAB = { "": "opinions", opinions: "opinions", judges: "judges", cases: "cases", matrix: "matrix" };
+const TAB_PATH = { opinions: "/", judges: "/judges", cases: "/cases", matrix: "/matrix", timeline: "/timeline" };
+const PATH_TAB = { "": "opinions", opinions: "opinions", judges: "judges", cases: "cases", matrix: "matrix", timeline: "timeline" };
 function parseLoc() {
   const seg = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/");
   const topic = new URLSearchParams(window.location.search).get("topic") || null;
@@ -1137,6 +1300,7 @@ const LIST_DESC = {
   judges: "現職・退任を含む最高裁判所の裁判官一覧。出身や就任時期、関与した判例から探せます。",
   cases: "最高裁判所の判例（約29,000件）を、分野・法廷・キーワードで検索できます。",
   matrix: "裁判官×分野（人権・家族・労働など）で個別意見の傾向を一覧できます。",
+  timeline: "現職裁判官の任命から定年までを時間軸で一覧。次の衆院選で国民審査を受ける裁判官もわかります。",
 };
 const clipDesc = (s) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > 110 ? t.slice(0, 109) + "…" : t; };
 
@@ -1218,6 +1382,7 @@ export default function App() {
     } else if (tab === "judges") { title = "裁判官一覧" + SITE_SUFFIX; desc = LIST_DESC.judges; }
     else if (tab === "cases") { title = "判例検索" + SITE_SUFFIX; desc = LIST_DESC.cases; }
     else if (tab === "matrix") { title = "分野別マトリクス" + SITE_SUFFIX; desc = LIST_DESC.matrix; }
+    else if (tab === "timeline") { title = "在任タイムライン・国民審査" + SITE_SUFFIX; desc = LIST_DESC.timeline; }
     else { title = HOME_TITLE; desc = HOME_DESC; }
     document.title = title;
     setMetaDescription(desc);
@@ -1606,6 +1771,7 @@ export default function App() {
             { key: "judges",   long: "👤 裁判官一覧",     short: "👤 一覧" },
             { key: "cases",    long: "🔎 判例を探す",     short: "🔎 判例" },
             { key: "matrix",   long: "📊 分野マトリクス", short: "📊 分野" },
+            { key: "timeline", long: "📅 在任・国民審査", short: "📅 在任" },
           ].map(t => (
             <button key={t.key} onClick={() => changeTab(t.key)} style={{
               flex: compactTabs ? "1 1 0" : "0 0 auto",
@@ -2006,6 +2172,11 @@ export default function App() {
         {/* 分野マトリクスタブ */}
         {tab === "matrix" && (
           <DissentMatrix onJudge={openJudge} appData={appData} judges={liveJudges} />
+        )}
+
+        {/* 在任タイムライン・国民審査タブ */}
+        {tab === "timeline" && (
+          <TenureTimeline judges={liveJudges} onJudge={openJudge} />
         )}
 
         <AdSlot slot={ENV.VITE_ADSENSE_SLOT_BOTTOM || ""} />
