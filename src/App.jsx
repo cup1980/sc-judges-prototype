@@ -19,7 +19,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
-//   v0.1.13 (file v72): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
+//   v0.1.13 (file v73): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
 //                       国民審査の済/待ちは GENERAL_ELECTIONS(衆院選年月)と任命年月の比較で自動判定（judges.json変更不要）。
 //                       次回衆院選の実施時は GENERAL_ELECTIONS に1行追加すること。任命日は appointedSort 優先・日精度(v67)。審査判定は公示日基準（公示日より前の任命→対象）。2026-02-08衆院選を登録済み。
 //   v0.1.12 (file v64): [UI] 注目記事の一覧・詳細に「判決/決定」を事件番号の記号から判定して表示（日付　裁判所　判決/決定　事件番号）。
@@ -715,14 +715,29 @@ const dateT = (d) => d.getFullYear() + d.getMonth() / 12 + (d.getDate() - 1) / 3
 const retireInfoOf = (j) => {
   if (j.birthDate && /^\d{4}-\d{1,2}-\d{1,2}$/.test(j.birthDate)) {
     const b = localDate(j.birthDate);
-    const rd = new Date(b.getFullYear() + 70, b.getMonth(), b.getDate());
-    return { retireT: dateT(rd), retireYear: rd.getFullYear(), retireDisp: `${rd.getFullYear()}年${rd.getMonth() + 1}月${rd.getDate()}日`, exact: true };
+    // 定年退官日＝満70歳に達する日＝70回目の誕生日の前日（年齢計算ニ関スル法律・裁判所法50条）
+    const rd = new Date(b.getFullYear() + 70, b.getMonth(), b.getDate() - 1);
+    return { retireT: dateT(rd), retireYear: rd.getFullYear(), retireDate: rd, retireDisp: `${rd.getFullYear()}年${rd.getMonth() + 1}月${rd.getDate()}日`, exact: true };
   }
   if (j.birthYear) {
     const ry = j.birthYear + 70;
-    return { retireT: ry + 0.5, retireYear: ry, retireDisp: `${ry}年ごろ`, exact: false };
+    return { retireT: ry + 0.5, retireYear: ry, retireDate: null, retireDisp: `${ry}年ごろ`, exact: false };
   }
-  return { retireT: null, retireYear: null, retireDisp: "—", exact: false };
+  return { retireT: null, retireYear: null, retireDate: null, retireDisp: "—", exact: false };
+};
+// 残り期間「◯年△日」（暦ベースで計算するため閏年も自動対応）
+const remainDispOf = (info, now) => {
+  if (info.retireDate) {
+    const to = info.retireDate;
+    if (to <= now) return "定年到達";
+    let y = to.getFullYear() - now.getFullYear();
+    let anchor = new Date(now.getFullYear() + y, now.getMonth(), now.getDate());
+    if (anchor > to) { y -= 1; anchor = new Date(now.getFullYear() + y, now.getMonth(), now.getDate()); }
+    const d = Math.round((to - anchor) / 86400000);
+    return y > 0 ? `あと${y}年${d}日` : `あと${d}日`;
+  }
+  if (info.retireT != null) return `あと約${Math.max(0, Math.round(info.retireT - dateT(now)))}年`;
+  return "";
 };
 
 function TenureTimeline({ judges, onJudge }) {
@@ -736,13 +751,15 @@ function TenureTimeline({ judges, onJudge }) {
       .map((j) => {
         const apptDate = apptDateOf(j);
         const apptT = apptDate ? dateT(apptDate) : null;
-        const { retireT, retireYear, retireDisp } = retireInfoOf(j);
+        const rinfo = retireInfoOf(j);
+        const { retireT, retireYear, retireDisp } = rinfo;
+        const remainDisp = remainDispOf(rinfo, now);
         // 審査済み＝「公示日より前に任命」かつ「その総選挙が実施済み」の選挙が存在する
         // ※10年経過後の再審査は、定年70歳との関係で現職に該当者が生じ得ないため未実装
         const reviewed = apptDate != null && GENERAL_ELECTIONS.some((e) => {
           return apptDate < localDate(e.announce) && localDate(e.election) <= now;
         });
-        return { ...j, apptT, retireYear, retireT, retireDisp, reviewed };
+        return { ...j, apptT, retireYear, retireT, retireDisp, remainDisp, reviewed };
       })
       .filter((j) => j.apptT != null)
       .sort((a, b) => a.apptT - b.apptT);
@@ -867,7 +884,7 @@ function TenureTimeline({ judges, onJudge }) {
                   {isHover && (
                     <div style={{ position: "absolute", zIndex: 20, left: `${Math.min(startP, 62)}%`, top: -44, background: "#0f172a", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 8, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
                       <b>{j.name}</b>（{j.background}出身{j.court && j.court !== "—" ? `・${j.court}` : ""}）<br />
-                      任命 {j.appointed}／定年 {j.retireT ? `${j.retireDisp}（あと約${Math.max(0, Math.round(j.retireT - nowT))}年）` : "—"}
+                      任命 {j.appointed}／定年 {j.retireT ? `${j.retireDisp}（${j.remainDisp}）` : "—"}
                       {!j.reviewed && <span style={{ color: "#fdba74" }}>　🗳️審査待ち</span>}
                     </div>
                   )}
@@ -897,14 +914,17 @@ function TenureMiniBar({ judge }) {
   const now = new Date();
   const nowT = dateT(now);
   const apptT = dateT(apptDate);
-  const { retireT, retireDisp } = retireInfoOf(judge);
+  const rinfo = retireInfoOf(judge);
+  const { retireT, retireDisp } = rinfo;
+  const remainDisp = remainDispOf(rinfo, now);
   const reviewed = GENERAL_ELECTIONS.some((e) => apptDate < localDate(e.announce) && localDate(e.election) <= now);
   const minT = Math.floor(apptT) - 1;
   const maxT = Math.ceil(retireT || nowT + 2) + 1;
   const pct = (t) => ((t - minT) / (maxT - minT)) * 100;
   const st = BG_STYLE[judge.background] || { dot: "#64748b" };
   const servedP = pct(Math.min(nowT, retireT || nowT));
-  const remainYears = retireT ? Math.max(0, Math.round(retireT - nowT)) : null;
+  const yearTicks = [];
+  for (let y = Math.ceil(minT); y <= Math.floor(maxT); y++) { if (y % 2 === 0) yearTicks.push(y); }
   return (
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "14px 16px", marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
@@ -913,19 +933,26 @@ function TenureMiniBar({ judge }) {
           <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, color: REVIEW_ACCENT.main }}>🗳️ 次の総選挙で国民審査</span>
         )}
       </div>
-      <div style={{ position: "relative", height: 26 }}>
-        <div style={{ position: "absolute", left: `${pct(apptT)}%`, width: `${Math.max(pct(retireT || nowT) - pct(apptT), 0.5)}%`, top: 8, height: 10, borderRadius: 999, background: st.dot, opacity: 0.18, borderRight: retireT ? "none" : "2px dotted #94a3b8" }} />
+      <div style={{ position: "relative", height: 42 }}>
+        {/* 2年ごとの補助線＋年ラベル（各ページで縮尺が異なるため目盛りで明示） */}
+        {yearTicks.map((y) => (
+          <div key={y}>
+            <span style={{ position: "absolute", left: `${pct(y)}%`, top: 0, transform: "translateX(-50%)", fontSize: 9, color: "#94a3b8" }}>{y}</span>
+            <div style={{ position: "absolute", left: `${pct(y)}%`, top: 13, bottom: 0, width: 1, background: "#f1f5f9" }} />
+          </div>
+        ))}
+        <div style={{ position: "absolute", left: `${pct(apptT)}%`, width: `${Math.max(pct(retireT || nowT) - pct(apptT), 0.5)}%`, top: 24, height: 10, borderRadius: 999, background: st.dot, opacity: 0.18, borderRight: retireT ? "none" : "2px dotted #94a3b8" }} />
         {servedP > pct(apptT) && (
-          <div style={{ position: "absolute", left: `${pct(apptT)}%`, width: `${servedP - pct(apptT)}%`, top: 8, height: 10, borderRadius: 999, background: st.dot }} />
+          <div style={{ position: "absolute", left: `${pct(apptT)}%`, width: `${servedP - pct(apptT)}%`, top: 24, height: 10, borderRadius: 999, background: st.dot }} />
         )}
-        <div style={{ position: "absolute", left: `${pct(nowT)}%`, top: 2, bottom: 2, width: 2, background: "#334155" }} />
+        <div style={{ position: "absolute", left: `${pct(nowT)}%`, top: 16, bottom: 0, width: 2, background: "#334155" }} />
         {!reviewed && (
-          <div style={{ position: "absolute", left: `${pct(apptT)}%`, top: 4, width: 18, height: 18, transform: "translateX(-50%)", borderRadius: 999, border: `2.5px solid ${REVIEW_ACCENT.main}`, background: REVIEW_ACCENT.bg, boxSizing: "border-box" }} />
+          <div style={{ position: "absolute", left: `${pct(apptT)}%`, top: 20, width: 18, height: 18, transform: "translateX(-50%)", borderRadius: 999, border: `2.5px solid ${REVIEW_ACCENT.main}`, background: REVIEW_ACCENT.bg, boxSizing: "border-box" }} />
         )}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#64748b" }}>
         <span>任命 {judge.appointed}</span>
-        <span>{retireT ? `定年 ${retireDisp}${remainYears != null ? `（あと約${remainYears}年）` : ""}` : "定年 —"}</span>
+        <span>{retireT ? `定年 ${retireDisp}（${remainDisp}）` : "定年 —"}</span>
       </div>
     </div>
   );
@@ -1782,6 +1809,9 @@ export default function App() {
 
   // タブを手動切替したとき、ヘッダーが隠れていれば「タブのみ表示」位置を保つ
   const changeTab = (key) => {
+    // 詳細ページ表示中でも必ず一覧へ戻す（同一タブ内の詳細→一覧を含む）
+    setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
+    setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
     pushUrl(buildPath("tab", key));
     const headerH = titleHeaderRef.current ? titleHeaderRef.current.getBoundingClientRect().height : 0;
     const wasPastHeader = window.pageYOffset >= headerH - 1;
