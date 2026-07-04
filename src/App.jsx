@@ -19,7 +19,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
-//   v0.1.13 (file v73): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
+//   v0.1.13 (file v74): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
 //                       国民審査の済/待ちは GENERAL_ELECTIONS(衆院選年月)と任命年月の比較で自動判定（judges.json変更不要）。
 //                       次回衆院選の実施時は GENERAL_ELECTIONS に1行追加すること。任命日は appointedSort 優先・日精度(v67)。審査判定は公示日基準（公示日より前の任命→対象）。2026-02-08衆院選を登録済み。
 //   v0.1.12 (file v64): [UI] 注目記事の一覧・詳細に「判決/決定」を事件番号の記号から判定して表示（日付　裁判所　判決/決定　事件番号）。
@@ -132,7 +132,7 @@ const JUDGES = [
   { id: "nakamura", name: "中村 愼",    background: "弁護士", court: "第一小法廷", appointed: "2024年2月",  color: "#4c1d95", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
   { id: "takasu",   name: "高須 順一",  background: "弁護士", court: "第二小法廷", appointed: "2025年3月",  color: "#4c1d95", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
   { id: "okino",    name: "沖野 眞已",  background: "学者",   court: "第三小法廷", appointed: "2025年7月",  color: "#78350f", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "ata",      name: "阿多 博文",  background: "裁判官", court: "第一小法廷", appointed: "2025年10月", color: "#1e3a8a", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "ata",      name: "阿多 博文",  background: "弁護士", court: "第一小法廷", appointed: "令和8年2月2日", appointedSort: 20260202, color: "#5b21b6", status: "active", termEnd: null, endReason: null, birthYear: 1960, education: [], career: [] },
   { id: "imasaki",  name: "今崎 幸彦",  background: "裁判官", court: "長官",       appointed: "2024年8月",  color: "#0c1a2e", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
   // 退任者（記録として保持。動作確認用サンプル）
   { id: "miyazaki", name: "宮崎 裕子",  background: "弁護士", court: "—",          appointed: "2018年1月",  color: "#4c1d95", status: "retired", termEnd: "2022年6月", endReason: "定年退官", birthYear: null, education: [], career: [] },
@@ -1616,7 +1616,9 @@ export default function App() {
       setSelectedOpinion(null);
       if (loc.kind === "case") { openCase(loc.id); }
       else if (loc.kind === "judge") {
-        const jd = liveJudges.find(j => j.id === loc.id) || liveByName.get(loc.id);
+        // 本データ（appData.judges）到着前はフォールバック定数で解決せず、pendingのまま待つ（v74：直URLで古い仮データが表示されるバグの修正）
+        const judgesReady = !!(appData.judges && appData.judges.length);
+        const jd = judgesReady ? (liveJudges.find(j => j.id === loc.id) || liveByName.get(loc.id)) : null;
         if (jd) { setPendingJudgeId(null); setPendingJudgeTopic(null); openJudge(jd, loc.topic); }
         else { setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null); setTab("judges"); setPendingJudgeId(loc.id); setPendingJudgeTopic(loc.topic || null); }
       }
@@ -1658,13 +1660,20 @@ export default function App() {
   }, []);
   // 保留中の判事をliveデータ到着後に解決（直リンク復元）
   useEffect(() => {
-    if (!pendingJudgeId || !liveJudges.length) return;
+    if (!pendingJudgeId || !(appData.judges && appData.judges.length)) return;
     const jd = liveJudges.find(j => j.id === pendingJudgeId) || liveByName.get(pendingJudgeId);
     const topic = pendingJudgeTopic;
     setPendingJudgeId(null); setPendingJudgeTopic(null);
     if (jd) { isApplyingUrl.current = true; try { openJudge(jd, topic); } finally { isApplyingUrl.current = false; } }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingJudgeId, liveJudges]);
+  }, [pendingJudgeId, liveJudges, appData.judges]);
+
+  // 本データ到着時：フォールバックで開いていた詳細ページを本データに差し替える
+  useEffect(() => {
+    if (!selectedJudge || !(appData.judges && appData.judges.length)) return;
+    const live = liveJudges.find(j => j.id === selectedJudge.id) || liveByName.get(selectedJudge.nameNormalized || normJ(selectedJudge.name));
+    if (live && live !== selectedJudge) setSelectedJudge(live);
+  }, [appData.judges, liveJudges]);
 
   const CASE_PAGE = 30;
   const filteredCases = useMemo(() => {
