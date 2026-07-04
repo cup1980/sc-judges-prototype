@@ -19,7 +19,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
-//   v0.1.13 (file v74): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
+//   v0.1.13 (file v75): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
 //                       国民審査の済/待ちは GENERAL_ELECTIONS(衆院選年月)と任命年月の比較で自動判定（judges.json変更不要）。
 //                       次回衆院選の実施時は GENERAL_ELECTIONS に1行追加すること。任命日は appointedSort 優先・日精度(v67)。審査判定は公示日基準（公示日より前の任命→対象）。2026-02-08衆院選を登録済み。
 //   v0.1.12 (file v64): [UI] 注目記事の一覧・詳細に「判決/決定」を事件番号の記号から判定して表示（日付　裁判所　判決/決定　事件番号）。
@@ -854,7 +854,7 @@ function TenureTimeline({ judges, onJudge }) {
           </div>
 
           {/* 各裁判官の行 */}
-          {rows.map((j) => {
+          {rows.map((j, idx) => {
             const st = BG_STYLE[j.background] || { dot: "#64748b" };
             const startP = pct(j.apptT);
             const endP = pct(j.retireT || nowT);
@@ -862,19 +862,20 @@ function TenureTimeline({ judges, onJudge }) {
             const isHover = hover === j.id;
             const open = () => onJudge && onJudge(j);
             return (
-              <div key={j.id} style={{ display: "flex", alignItems: "center", height: 32, position: "relative" }}
+              <div key={j.id} style={{ display: "flex", alignItems: "center", height: 32, position: "relative", opacity: hover && !isHover ? 0.45 : 1, transition: "opacity .15s" }}
                 onMouseEnter={() => setHover(j.id)} onMouseLeave={() => setHover(null)}>
                 <div onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
                   style={{ width: NAME_W, paddingRight: 8, textAlign: "right", fontSize: 12, fontWeight: j.court === "長官" ? 700 : 500, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0, cursor: onJudge ? "pointer" : "default" }}>
                   {j.court === "長官" && <span style={{ fontSize: 8, background: "#0f172a", color: "white", padding: "1px 4px", borderRadius: 3, marginRight: 4, verticalAlign: "middle" }}>長官</span>}
                   {j.name}
                 </div>
-                <div style={{ position: "relative", flex: 1, height: "100%" }}>
+                <div style={{ position: "relative", flex: 1, height: "100%", cursor: "pointer" }}
+                  onClick={() => setHover(isHover ? null : j.id)}>
                   {/* 全任期（淡） */}
-                  <div style={{ position: "absolute", left: `${startP}%`, width: `${Math.max(endP - startP, 0.5)}%`, top: 11, height: 10, borderRadius: 999, background: st.dot, opacity: 0.18, borderRight: j.retireT ? "none" : "2px dotted #94a3b8" }} />
+                  <div style={{ position: "absolute", left: `${startP}%`, width: `${Math.max(endP - startP, 0.5)}%`, top: 11, height: 10, borderRadius: 999, background: st.dot, opacity: isHover ? 0.34 : 0.18, transition: "opacity .15s", borderRight: j.retireT ? "none" : "2px dotted #94a3b8" }} />
                   {/* 在任済み（濃） */}
                   {servedP > startP && (
-                    <div style={{ position: "absolute", left: `${startP}%`, width: `${servedP - startP}%`, top: 11, height: 10, borderRadius: 999, background: st.dot }} />
+                    <div style={{ position: "absolute", left: `${startP}%`, width: `${servedP - startP}%`, top: 11, height: 10, borderRadius: 999, background: st.dot, boxShadow: isHover ? `0 0 0 3px ${st.dot}33` : "none", transition: "box-shadow .15s" }} />
                   )}
                   {/* 審査待ちリング */}
                   {!j.reviewed && (
@@ -882,7 +883,10 @@ function TenureTimeline({ judges, onJudge }) {
                   )}
                   {/* ツールチップ */}
                   {isHover && (
-                    <div style={{ position: "absolute", zIndex: 20, left: `${Math.min(startP, 62)}%`, top: -44, background: "#0f172a", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 8, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
+                    <div style={{ position: "absolute", zIndex: 20,
+                      ...(startP > 50 ? { right: `${Math.max(0, 100 - startP - 4)}%` } : { left: `${Math.min(startP, 55)}%` }),
+                      ...(idx < 2 ? { top: 30 } : { top: -44 }),
+                      background: "#0f172a", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 8, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
                       <b>{j.name}</b>（{j.background}出身{j.court && j.court !== "—" ? `・${j.court}` : ""}）<br />
                       任命 {j.appointed}／定年 {j.retireT ? `${j.retireDisp}（${j.remainDisp}）` : "—"}
                       {!j.reviewed && <span style={{ color: "#fdba74" }}>　🗳️審査待ち</span>}
