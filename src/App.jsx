@@ -19,8 +19,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
-//   v0.1.14 (file v76): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
-//                       データはビルド時生成の app-data/copair.json（scripts/gen-copair.mjs、buildコマンドへの追加が必要）。
+//   v0.1.14 (file v77): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
+//                       データはビルド時生成の app-data/copair.json（scripts/gen-copair.mjs v2、buildコマンドへの追加が必要）。セル＝対立率、クリックで割れた判例リスト（判例詳細・判事詳細へリンク）、TOPペアカード付き。
 //   v0.1.13 (file v75): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
 //                       国民審査の済/待ちは GENERAL_ELECTIONS(衆院選年月)と任命年月の比較で自動判定（judges.json変更不要）。
 //                       次回衆院選の実施時は GENERAL_ELECTIONS に1行追加すること。任命日は appointedSort 優先・日精度(v67)。審査判定は公示日基準（公示日より前の任命→対象）。2026-02-08衆院選を登録済み。
@@ -499,10 +499,15 @@ const topicOf = (c) => {
 };
 const TOPIC_SHORT = { "損害賠償・交通": "損賠/交通", "不動産・借地借家": "不動産", "倒産・債権": "倒産/債権", "選挙": "選挙", "税務": "税務", "憲法・人権": "人権", "家族法": "家族", "労働": "労働", "消費者": "消費", "出入国・難民": "出入国", "知的財産": "知財", "社会保障": "社保", "刑事": "刑事", "その他": "その他" };
 // 対立マトリクス（現職15名×15名）：ビルド時生成の copair.json を読む
-// セル＝対立回数（片方のみ反対意見）を赤の濃淡で表示。ツールチップに同席/対立/共同反対の内訳。
-function PairMatrix({ judges, onJudge }) {
+// セル＝対立率（o/n）の赤の濃淡。クリックで「割れた判例リスト」を展開し、判例詳細・判事詳細へ遷移できる。
+function PairMatrix({ judges, onJudge, openCase }) {
   const [data, setData] = useState(undefined); // undefined=読込中, null=取得失敗
-  const [hover, setHover] = useState(null); // "a|b"
+  const [hover, setHover] = useState(null);
+  const [selected, setSelected] = useState(null); // "a|b"
+  const MIN_N = 5;   // これ未満の同席数は「データ不足」
+  const RATE_CAP = 0.25; // 対立率25%を最深色とする
+  const CELL = 30;
+
   useEffect(() => {
     let alive = true;
     fetch(`${DATA_BASE}/copair.json`).then(r => (r.ok ? r.json() : null)).then(d => { if (alive) setData(d); }).catch(() => { if (alive) setData(null); });
@@ -515,6 +520,7 @@ function PairMatrix({ judges, onJudge }) {
       .map(j => ({ ...j, _t: (() => { const d = apptDateOf(j); return d ? d.getTime() : 0; })() }))
       .sort((a, b) => a._t - b._t);
   }, [judges]);
+  const judgeOf = (id) => roster.find(j => j.id === id);
 
   if (data === undefined) return <div style={{ padding: 24, color: "#64748b", fontSize: 13 }}>対立マトリクスを読み込み中です…</div>;
   if (!data || !data.pairs) return (
@@ -524,30 +530,70 @@ function PairMatrix({ judges, onJudge }) {
   );
 
   const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-  const get = (a, b) => data.pairs[key(a, b)] || [0, 0, 0];
-  const maxO = Math.max(1, ...Object.values(data.pairs).map(v => v[1]));
+  const get = (a, b) => data.pairs[key(a, b)] || { n: 0, o: 0, d: 0, s: [] };
   const surname = (n) => String(n || "").split(/[\s\u3000]/)[0];
-  const CELL = 30;
+  const cmeta = data.cases || {};
 
-  const cellBg = (o, n) => {
-    if (!n) return "#f8fafc";
-    if (!o) return "#eff6ff"; // 同席あり・対立なし＝ごく薄い青
-    const t = Math.min(1, o / maxO);
-    // 白→赤（#dc2626）の補間
-    const mix = (a, b) => Math.round(a + (b - a) * t);
-    return `rgb(${mix(254, 220)}, ${mix(242, 38)}, ${mix(242, 38)})`;
+  const cellBg = (p) => {
+    if (!p.n || p.n < MIN_N) return "#f1f5f9";
+    if (!p.o) return "#eff6ff";
+    const t = Math.min(1, (p.o / p.n) / RATE_CAP);
+    const mix = (x, y) => Math.round(x + (y - x) * t);
+    return `rgb(${mix(254, 215)}, ${mix(242, 40)}, ${mix(242, 40)})`;
   };
+
+  // TOPカード（率ベース・同席8件以上のみ）
+  const ranked = Object.entries(data.pairs)
+    .filter(([, p]) => p.n >= 8)
+    .map(([k, p]) => ({ k, ...p, rate: p.o / p.n }));
+  const topOppose = [...ranked].filter(p => p.o > 0).sort((x, y) => y.rate - x.rate).slice(0, 3);
+  const topAlign = [...ranked].filter(p => p.d > 0).sort((x, y) => y.d / y.n - x.d / x.n).slice(0, 3);
+
+  const sel = selected ? data.pairs[selected] : null;
+  const [selAId, selBId] = selected ? selected.split("|") : [null, null];
+  const selA = judgeOf(selAId), selB = judgeOf(selBId);
+
+  const pickPair = (k) => { setSelected(k === selected ? null : k); };
 
   return (
     <div>
       <p style={{ margin: "0 0 10px", fontSize: 12, color: "#64748b", lineHeight: 1.8 }}>
-        現職15名が同じ合議体に入った事件のうち、<b style={{ color: "#b91c1c" }}>片方だけが反対意見</b>を書いた回数（＝結論が割れた回数）を赤の濃さで表示します。数字は対立回数。セルにカーソル/タップで内訳（同席・対立・共同反対）が見られます。
+        現職15名が同じ合議体に入った事件のうち、<b style={{ color: "#b91c1c" }}>片方だけが反対意見</b>を書いた割合（＝結論が割れた率）を赤の濃さで表示します。数字は対立回数、「·」＝同席はあるが対立なし、「–」＝同席{MIN_N}件未満でデータ不足。<b>セルをクリックすると割れた判例の一覧</b>が下に出ます。
       </p>
+
+      {(topOppose.length > 0 || topAlign.length > 0) && (
+        <div style={{ display: "flex", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
+          {topOppose.length > 0 && (
+            <div style={{ flex: 1, minWidth: 240, background: "white", border: "1px solid #fecaca", borderRadius: 12, padding: "10px 14px" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#b91c1c", marginBottom: 6 }}>🔥 よく対立するペア（同席8件以上）</div>
+              {topOppose.map((p, i) => {
+                const [a, b] = p.k.split("|").map(judgeOf);
+                if (!a || !b) return null;
+                return <div key={p.k} onClick={() => pickPair(p.k)} role="button" tabIndex={0} onKeyDown={keyActivate(() => pickPair(p.k))} style={{ fontSize: 12, padding: "2px 0", cursor: "pointer" }}>
+                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#b91c1c", fontWeight: 700 }}>{Math.round(p.rate * 100)}%</span> <span style={{ color: "#94a3b8" }}>({p.o}/{p.n}件)</span>
+                </div>;
+              })}
+            </div>
+          )}
+          {topAlign.length > 0 && (
+            <div style={{ flex: 1, minWidth: 240, background: "white", border: "1px solid #bfdbfe", borderRadius: 12, padding: "10px 14px" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#1d4ed8", marginBottom: 6 }}>🤝 連れ立って反対するペア（共同反対）</div>
+              {topAlign.map((p, i) => {
+                const [a, b] = p.k.split("|").map(judgeOf);
+                if (!a || !b) return null;
+                return <div key={p.k} onClick={() => pickPair(p.k)} role="button" tabIndex={0} onKeyDown={keyActivate(() => pickPair(p.k))} style={{ fontSize: 12, padding: "2px 0", cursor: "pointer" }}>
+                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#1d4ed8", fontWeight: 700 }}>{p.d}回</span> <span style={{ color: "#94a3b8" }}>(同席{p.n}件)</span>
+                </div>;
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: 12 }}>
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <div style={{ minWidth: 84 + roster.length * CELL, position: "relative" }}>
-            {/* 列ヘッダ（縦書き風に姓のみ） */}
-            <div style={{ display: "flex", marginLeft: 84 }}>
+          <div style={{ minWidth: 88 + roster.length * CELL }}>
+            <div style={{ display: "flex", marginLeft: 88 }}>
               {roster.map(c => (
                 <div key={c.id} style={{ width: CELL, fontSize: 10, color: "#475569", writingMode: "vertical-rl", textOrientation: "upright", height: 58, display: "flex", alignItems: "center", justifyContent: "center" }}>{surname(c.name)}</div>
               ))}
@@ -555,26 +601,22 @@ function PairMatrix({ judges, onJudge }) {
             {roster.map((r, ri) => (
               <div key={r.id} style={{ display: "flex", alignItems: "center" }}>
                 <div onClick={() => onJudge && onJudge(r)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudge && onJudge(r))}
-                  style={{ width: 84, fontSize: 11, color: "#0f172a", textAlign: "right", paddingRight: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", cursor: onJudge ? "pointer" : "default" }}>
+                  style={{ width: 88, fontSize: 11, color: "#0f172a", textAlign: "right", paddingRight: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", cursor: onJudge ? "pointer" : "default" }}>
                   {surname(r.name)}
                 </div>
                 {roster.map((c, ci) => {
-                  if (ri === ci) return <div key={c.id} style={{ width: CELL, height: CELL, background: "#334155", opacity: 0.08 }} />;
-                  const [n, o, d] = get(r.id, c.id);
+                  if (ri === ci) return <div key={c.id} style={{ width: CELL, height: CELL, background: "#e2e8f0" }} />;
+                  const p = get(r.id, c.id);
                   const k = key(r.id, c.id);
-                  const isH = hover === k;
+                  const isSel = selected === k, isH = hover === k;
+                  const short = p.n < MIN_N;
                   return (
                     <div key={c.id}
                       onMouseEnter={() => setHover(k)} onMouseLeave={() => setHover(null)}
-                      onClick={() => setHover(isH ? null : k)}
-                      style={{ width: CELL, height: CELL, background: cellBg(o, n), border: isH ? "2px solid #0f172a" : "1px solid #f1f5f9", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: o ? "#7f1d1d" : "#94a3b8", cursor: "pointer", position: "relative" }}>
-                      {o || (n ? "·" : "")}
-                      {isH && (
-                        <div style={{ position: "absolute", zIndex: 30, ...(ci > roster.length / 2 ? { right: CELL + 2 } : { left: CELL + 2 }), ...(ri < 2 ? { top: 0 } : { bottom: 0 }), background: "#0f172a", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 8, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
-                          <b>{surname(r.name)} × {surname(c.name)}</b><br />
-                          同席 {n}件 ／ <span style={{ color: "#fca5a5" }}>対立 {o}件</span> ／ 共同反対 {d}件
-                        </div>
-                      )}
+                      onClick={() => pickPair(k)}
+                      title={short ? `同席${p.n}件（データ不足）` : `${surname(r.name)}×${surname(c.name)}: 同席${p.n} 対立${p.o} 共同反対${p.d}`}
+                      style={{ width: CELL, height: CELL, background: cellBg(p), border: isSel ? "2px solid #0f172a" : isH ? "2px solid #64748b" : "1px solid #f8fafc", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: short ? "#cbd5e1" : p.o ? "#7f1d1d" : "#93c5fd", cursor: "pointer" }}>
+                      {short ? "–" : (p.o || "·")}
                     </div>
                   );
                 })}
@@ -583,9 +625,46 @@ function PairMatrix({ judges, onJudge }) {
           </div>
         </div>
         <p style={{ margin: "10px 0 2px", fontSize: 10, color: "#94a3b8", lineHeight: 1.8 }}>
-          「·」＝同席はあるが対立なし。青みのセルほど同調的、赤いセルほど対立が多いペアです。「意見」（結論同旨）・補足意見は多数意見側として集計しています。集計日: {data.generated}
+          「意見」（結論同旨・理由別）・補足意見は多数意見側として集計しています。行の氏名クリックで判事詳細へ。集計日: {data.generated}
         </p>
       </div>
+
+      {sel && selA && selB && (
+        <div style={{ background: "white", border: "1.5px solid #0f172a", borderRadius: 12, padding: "14px 16px", marginTop: 14 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+            <b style={{ fontSize: 14 }}>
+              <span onClick={() => onJudge && onJudge(selA)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudge && onJudge(selA))} style={{ cursor: "pointer", textDecoration: "underline", textDecorationColor: "#cbd5e1" }}>{surname(selA.name)}</span>
+              {" × "}
+              <span onClick={() => onJudge && onJudge(selB)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudge && onJudge(selB))} style={{ cursor: "pointer", textDecoration: "underline", textDecorationColor: "#cbd5e1" }}>{surname(selB.name)}</span>
+            </b>
+            <span style={{ fontSize: 12, color: "#64748b" }}>同席 {sel.n}件 ／ 対立 {sel.o}件{sel.n ? `（${Math.round((sel.o / sel.n) * 100)}%）` : ""} ／ 共同反対 {sel.d}件</span>
+            <span onClick={() => setSelected(null)} role="button" tabIndex={0} onKeyDown={keyActivate(() => setSelected(null))} style={{ marginLeft: "auto", fontSize: 12, color: "#94a3b8", cursor: "pointer" }}>× 閉じる</span>
+          </div>
+          {(!sel.s || sel.s.length === 0) ? (
+            <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>このペアで結論が割れた事件はありません。</p>
+          ) : (
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#b91c1c", marginBottom: 4 }}>結論が割れた判例（クリックで判例詳細へ）</div>
+              {sel.s.map(([cid, dj], i) => {
+                const cm = cmeta[cid] || {};
+                const dJudge = judgeOf(dj);
+                return (
+                  <div key={cid + i} style={{ padding: "8px 10px", borderTop: i ? "1px solid #f1f5f9" : "none", fontSize: 12, lineHeight: 1.7 }}>
+                    <span onClick={() => openCase && openCase(cid)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openCase && openCase(cid))} style={{ cursor: "pointer", fontWeight: 700, textDecoration: "underline", textDecorationColor: "#cbd5e1" }}>
+                      {cm.t || `判例 ${cid}`}
+                    </span>
+                    <span style={{ color: "#94a3b8" }}>　{cm.dt || ""}{cm.no ? `・${cm.no}` : ""}</span><br />
+                    <span onClick={() => dJudge && onJudge && onJudge(dJudge)} role="button" tabIndex={0} onKeyDown={keyActivate(() => dJudge && onJudge && onJudge(dJudge))}
+                      style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", borderRadius: 999, padding: "1px 8px", fontSize: 11, cursor: dJudge ? "pointer" : "default" }}>
+                      反対意見: {dJudge ? dJudge.name : dj}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -2416,7 +2495,7 @@ export default function App() {
             </div>
             {matrixMode === "field"
               ? <DissentMatrix onJudge={openJudge} appData={appData} judges={liveJudges} />
-              : <PairMatrix judges={liveJudges} onJudge={openJudge} />}
+              : <PairMatrix judges={liveJudges} onJudge={openJudge} openCase={openCase} />}
           </div>
         )}
 
