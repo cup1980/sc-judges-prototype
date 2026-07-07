@@ -19,7 +19,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
-//   v0.1.14 (file v77): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
+//   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
 //                       データはビルド時生成の app-data/copair.json（scripts/gen-copair.mjs v2、buildコマンドへの追加が必要）。セル＝対立率、クリックで割れた判例リスト（判例詳細・判事詳細へリンク）、TOPペアカード付き。
 //   v0.1.13 (file v75): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
 //                       国民審査の済/待ちは GENERAL_ELECTIONS(衆院選年月)と任命年月の比較で自動判定（judges.json変更不要）。
@@ -505,7 +505,8 @@ function PairMatrix({ judges, onJudge, openCase }) {
   const [hover, setHover] = useState(null);
   const [selected, setSelected] = useState(null); // "a|b"
   const MIN_N = 5;   // これ未満の同席数は「データ不足」
-  const RATE_CAP = 0.25; // 対立率25%を最深色とする
+  // 色スケール上限は実データの最大対立率に追随（下限5%）。データが育っても再調整不要
+
   const CELL = 30;
 
   useEffect(() => {
@@ -534,6 +535,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
   const surname = (n) => String(n || "").split(/[\s\u3000]/)[0];
   const cmeta = data.cases || {};
 
+  const RATE_CAP = Math.max(0.05, ...Object.values(data.pairs).filter(p => p.n >= MIN_N && p.o > 0).map(p => p.o / p.n));
   const cellBg = (p) => {
     if (!p.n || p.n < MIN_N) return "#f1f5f9";
     if (!p.o) return "#eff6ff";
@@ -570,7 +572,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
                 const [a, b] = p.k.split("|").map(judgeOf);
                 if (!a || !b) return null;
                 return <div key={p.k} onClick={() => pickPair(p.k)} role="button" tabIndex={0} onKeyDown={keyActivate(() => pickPair(p.k))} style={{ fontSize: 12, padding: "2px 0", cursor: "pointer" }}>
-                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#b91c1c", fontWeight: 700 }}>{Math.round(p.rate * 100)}%</span> <span style={{ color: "#94a3b8" }}>({p.o}/{p.n}件)</span>
+                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#b91c1c", fontWeight: 700 }}>{p.rate < 0.1 ? (p.rate * 100).toFixed(1) : Math.round(p.rate * 100)}%</span> <span style={{ color: "#94a3b8" }}>({p.o}/{p.n}件)</span>
                 </div>;
               })}
             </div>
@@ -625,7 +627,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
           </div>
         </div>
         <p style={{ margin: "10px 0 2px", fontSize: 10, color: "#94a3b8", lineHeight: 1.8 }}>
-          「意見」（結論同旨・理由別）・補足意見は多数意見側として集計しています。行の氏名クリックで判事詳細へ。集計日: {data.generated}
+          「意見」（結論同旨・理由別）・補足意見は多数意見側として集計しています。同席数は合議体データを持つ判例（主に個別意見が付いた判例）が母数のため、実際の同席回数より少なくなります。行の氏名クリックで判事詳細へ。集計日: {data.generated}
         </p>
       </div>
 
@@ -637,7 +639,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
               {" × "}
               <span onClick={() => onJudge && onJudge(selB)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudge && onJudge(selB))} style={{ cursor: "pointer", textDecoration: "underline", textDecorationColor: "#cbd5e1" }}>{surname(selB.name)}</span>
             </b>
-            <span style={{ fontSize: 12, color: "#64748b" }}>同席 {sel.n}件 ／ 対立 {sel.o}件{sel.n ? `（${Math.round((sel.o / sel.n) * 100)}%）` : ""} ／ 共同反対 {sel.d}件</span>
+            <span style={{ fontSize: 12, color: "#64748b" }}>同席 {sel.n}件 ／ 対立 {sel.o}件{sel.n ? `（${(sel.o / sel.n) < 0.1 ? ((sel.o / sel.n) * 100).toFixed(1) : Math.round((sel.o / sel.n) * 100)}%）` : ""} ／ 共同反対 {sel.d}件</span>
             <span onClick={() => setSelected(null)} role="button" tabIndex={0} onKeyDown={keyActivate(() => setSelected(null))} style={{ marginLeft: "auto", fontSize: 12, color: "#94a3b8", cursor: "pointer" }}>× 閉じる</span>
           </div>
           {(!sel.s || sel.s.length === 0) ? (
