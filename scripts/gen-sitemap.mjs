@@ -1,4 +1,4 @@
-// gen-sitemap.mjs
+// gen-sitemap.mjs (v3)
 // A-1: robots.txt と sitemap（index + main + cases-pri + cases）を dist/ に生成する。
 // Vercelのビルド（vite build の後）で実行する想定。Node 18+。
 //
@@ -8,10 +8,12 @@
 // 公開URL（canonical）は環境変数 SITE_URL で指定。未設定なら既定の vercel ドメイン。
 //   Vercel: Settings → Environment Variables に SITE_URL = https://example.com など。
 //
+// v3 変更点（AdSense「有用性の低いコンテンツ」対策）:
+//   - opi=0 の判例（約28,600件）をsitemapから完全除外（App側でnoindexも付与済み）
+//   - 固定ページ（/about /privacy /contact /guide/*）を追加
 // v2 変更点:
-//   - 静的ページに /timeline を追加（App v0.1.13 の在任・国民審査タブ）
-//   - 判例sitemapを2分割: 個別意見あり（opi>0・静的化済み）= sitemap-cases-pri.xml（priority 0.6・lastmodあり）
-//                         それ以外 = sitemap-cases.xml（priority 0.3）
+//   - 静的ページに /timeline を追加
+//   - 個別意見あり（opi>0・静的化済み）= sitemap-cases-pri.xml（priority 0.6・lastmodあり）
 
 import fs from "node:fs";
 import path from "node:path";
@@ -45,6 +47,9 @@ const mainUrls = [];
 for (const p of ["/", "/judges", "/cases", "/matrix", "/timeline"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, p === "/" ? "1.0" : "0.8"));
 }
+for (const p of ["/about", "/privacy", "/contact", "/guide/kokumin-shinsa", "/guide/saikosai", "/guide/kobetsu-iken"]) {
+  mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, "0.6"));
+}
 for (const j of judges) {
   const id = j.judgeId || j.id;
   if (!id) continue;
@@ -55,28 +60,25 @@ for (const o of opinions) {
   mainUrls.push(urlTag(`${SITE_URL}/opinion/${enc(o.id)}`, o.dateISO || TODAY, "0.9"));
 }
 
-// ---- cases sitemap（2分割: 静的化済み＝優先 / 残り＝長い尾）----
-// prerender-cases-seo.mjs と同じ条件（opi>0）で優先側に振り分ける
+// ---- cases sitemap（opi>0＝静的化済みの価値ある判例のみ。opi=0はnoindexのため掲載しない）----
 const casePriUrls = [];
-const caseUrls = [];
 for (const c of cases) {
   if (c.id == null) continue;
   if ((c.opi || 0) > 0) {
     casePriUrls.push(urlTag(`${SITE_URL}/case/${enc(c.id)}`, TODAY, "0.6"));
-  } else {
-    caseUrls.push(urlTag(`${SITE_URL}/case/${enc(c.id)}`, undefined, "0.3"));
   }
 }
 
 // ---- 出力 ----
 fs.writeFileSync(path.join(DIST, "sitemap-main.xml"), sitemapDoc(mainUrls));
 fs.writeFileSync(path.join(DIST, "sitemap-cases-pri.xml"), sitemapDoc(casePriUrls));
-fs.writeFileSync(path.join(DIST, "sitemap-cases.xml"), sitemapDoc(caseUrls));
+// v3: sitemap-cases.xml（opi=0）は生成しない。過去分が残っている場合に備えindexからも除外
+try { fs.unlinkSync(path.join(DIST, "sitemap-cases.xml")); } catch {}
 
-const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE_URL}/sitemap-main.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n  <sitemap><loc>${SITE_URL}/sitemap-cases-pri.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n  <sitemap><loc>${SITE_URL}/sitemap-cases.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n</sitemapindex>\n`;
+const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE_URL}/sitemap-main.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n  <sitemap><loc>${SITE_URL}/sitemap-cases-pri.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n</sitemapindex>\n`;
 fs.writeFileSync(path.join(DIST, "sitemap.xml"), index);
 
 fs.writeFileSync(path.join(DIST, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
-console.log(`[sitemap] main=${mainUrls.length} cases-pri=${casePriUrls.length} cases=${caseUrls.length} site=${SITE_URL}`);
+console.log(`[sitemap] main=${mainUrls.length} cases-pri=${casePriUrls.length} (opi=0 excluded) site=${SITE_URL}`);
