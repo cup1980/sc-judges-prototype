@@ -19,6 +19,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.15 (file v79): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
+//                       opi=0の判例ページにnoindex付与。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
 //                       データはビルド時生成の app-data/copair.json（scripts/gen-copair.mjs v2、buildコマンドへの追加が必要）。セル＝対立率、クリックで割れた判例リスト（判例詳細・判事詳細へリンク）、TOPペアカード付き。
 //   v0.1.13 (file v75): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
@@ -38,7 +40,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.14";
+const APP_VERSION = "v0.1.15";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1578,13 +1580,114 @@ function parseLoc() {
   if (seg[0] === "judge" && seg[1]) return { kind: "judge", id: decodeURIComponent(seg[1]), topic };
   if (seg[0] === "case" && seg[1]) return { kind: "case", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
+  if (seg[0] === "guide" && seg[1]) return { kind: "page", id: "guide-" + decodeURIComponent(seg[1]) };
+  if (["about", "privacy", "contact"].includes(seg[0])) return { kind: "page", id: seg[0] };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "opinions" };
 }
 function buildPath(kind, arg, topic) {
   if (kind === "judge") return `/judge/${encodeURIComponent(arg)}` + (topic ? `?topic=${encodeURIComponent(topic)}` : "");
   if (kind === "case") return `/case/${encodeURIComponent(arg)}`;
   if (kind === "opinion") return `/opinion/${encodeURIComponent(arg)}`;
+  if (kind === "page") return arg.startsWith("guide-") ? `/guide/${arg.slice(6)}` : `/${arg}`;
   return TAB_PATH[arg] || "/";
+}
+
+// ========== 固定ページ（サイト情報・解説） ==========
+// 運営者表示は既存の SITE_OPERATOR（ENV.VITE_SITE_OPERATOR）を使用。CONTACT_FORM_URL にGoogleフォームの
+// 埋め込みURLを設定すると、お問い合わせページにフォームが表示される（未設定の間は案内文のみ）。
+const CONTACT_FORM_URL = ""; // 例: "https://docs.google.com/forms/d/e/xxxx/viewform?embedded=true"
+const PRIVACY_ENACTED = "2026年7月";
+
+const SITE_PAGES = {
+  about: {
+    title: "このサイトについて",
+    desc: "最高裁ウォッチの目的・データの出典・編集方針・運営者情報。",
+    sections: [
+      { h: "サイトの目的", p: ["最高裁ウォッチは、最高裁判所の裁判官と判例に関する公開情報を、市民が調べやすい形に整理して提供する非公式・独立の個人開発サービスです。裁判所・最高裁判所とは一切関係ありません。", "最高裁判所の判断は私たちの生活のルールを最終的に決めるものですが、その担い手である裁判官一人ひとりの経歴や考え方に触れられる機会は多くありません。本サイトは、国民審査などの機会に「自分で調べて判断する」ための材料を提供することを目指しています。"] },
+      { h: "データの出典", p: ["裁判官の経歴・生年月日・就任日などは、裁判所ウェブサイトの裁判官紹介ページをもとにしています。判例データ（事件名・裁判年月日・判決結果・個別意見など）は、裁判所ウェブサイトの裁判例検索で公開されている判決文をもとにしています。", "判決文そのものは著作権法第13条により権利の目的とならない公文書です。本サイトに掲載する要約・解説は当サイトによる編集物であり、その正確性を保証するものではありません。"] },
+      { h: "編集方針", p: ["判例の要約にはAI（大規模言語モデル）を活用し、注目判例については人手による確認・編集を加えています。要約はあくまで判決文を読むための入口であり、正確な内容は必ず判決全文（各判例ページからPDFで参照できます）でご確認ください。", "誤りを見つけた場合は、お問い合わせページからご指摘いただけると助かります。確認のうえ順次修正します。"] },
+      { h: "運営者", p: [`${SITE_OPERATOR}が個人で運営しています。本サイトの内容は運営者個人の編集によるものであり、特定の政党・団体・立場を支持または反対するものではありません。`] },
+    ],
+  },
+  privacy: {
+    title: "プライバシーポリシー",
+    desc: "最高裁ウォッチにおける個人情報・Cookie・アクセス解析・広告配信の取り扱いについて。",
+    sections: [
+      { h: "基本方針", p: ["最高裁ウォッチ（以下「当サイト」）は、利用者のプライバシーを尊重し、個人情報の保護に関する法令を遵守します。当サイトの閲覧にあたって、氏名・住所などの個人情報の登録は不要です。"] },
+      { h: "アクセス解析について", p: ["当サイトは、サービス向上のためアクセス解析ツールを利用することがあります。これらのツールはトラフィックデータの収集のためにCookieを使用することがありますが、収集されるデータは匿名であり、個人を特定するものではありません。Cookieの利用はブラウザの設定から無効にできます。"] },
+      { h: "広告配信について", p: ["当サイトは、第三者配信の広告サービス（Google AdSense）の利用を予定しています。広告配信事業者は、利用者の興味に応じた広告を表示するためにCookie（当サイトの利用者が当サイトや他のサイトにアクセスした際の情報等）を使用することがあります。", "パーソナライズ広告に用いられるCookieは、Googleの広告設定ページで無効にできます。また、www.aboutads.info にアクセスすることで、第三者配信事業者のCookieの使用を無効にできます。詳細はGoogleの「広告 – ポリシーと規約」をご参照ください。"] },
+      { h: "お問い合わせで取得する情報", p: ["お問い合わせフォームの利用時に、返信に必要な連絡先等の入力をお願いする場合があります。取得した情報はお問い合わせへの対応のみに利用し、法令に基づく場合を除き第三者に提供しません。"] },
+      { h: "免責事項", p: ["当サイトのコンテンツは正確な情報の提供に努めていますが、その正確性・完全性を保証するものではありません。当サイトの利用によって生じたいかなる損害についても、運営者は責任を負いません。判例・裁判官に関する正確な情報は、裁判所の公式サイトおよび判決全文をご確認ください。"] },
+      { h: "改定について", p: [`本ポリシーは、法令の変更やサービス内容の変更に応じて改定することがあります。重要な変更がある場合は当ページでお知らせします。制定：${PRIVACY_ENACTED}`] },
+    ],
+  },
+  contact: {
+    title: "お問い合わせ",
+    desc: "最高裁ウォッチへのご意見・誤りのご指摘・お問い合わせはこちらから。",
+    sections: [
+      { h: "お問い合わせについて", p: ["当サイトへのご意見・ご要望、掲載内容の誤りのご指摘、データの取り扱いに関するお問い合わせは、以下のフォームからお寄せください。内容を確認のうえ、必要に応じて対応いたします。", "特に「要約と判決文の内容が食い違っている」「裁判官の経歴情報が古い」といったご指摘は、サイトの品質向上に直結するため歓迎します。"] },
+    ],
+    contactForm: true,
+  },
+  "guide-kokumin-shinsa": {
+    title: "国民審査とは — 最高裁裁判官を国民がチェックする制度",
+    desc: "最高裁判所裁判官の国民審査のしくみをわかりやすく解説。対象になる裁判官、×印の意味、過去の結果まで。",
+    sections: [
+      { h: "国民審査とは", p: ["国民審査は、最高裁判所の裁判官が適任かどうかを国民が直接審査する制度です。日本国憲法第79条2項に定められており、国民が司法に対して直接意思を示せる、数少ない機会のひとつです。", "衆議院議員総選挙の投票所で、選挙の投票用紙とは別に国民審査の投票用紙が渡されます。用紙には審査対象の裁判官の氏名が印刷されており、「辞めさせたい」と思う裁判官の欄に×印を書きます。×印が有効投票の過半数に達した裁判官は罷免（辞めさせられること）されます。何も書かずに投票した場合は信任として扱われます。"] },
+      { h: "どの裁判官が対象になるのか", p: ["審査を受けるのは、任命後はじめて行われる衆議院議員総選挙のタイミングを迎えた裁判官です。一度審査を受けた後は、10年を経過するたびに、その後最初の総選挙で再び審査を受けますが、最高裁裁判官の定年は70歳のため、実際に再審査まで在任する例はほとんどありません。", "なお、総選挙の直前に任命された裁判官は、審査の告示に間に合わないため対象から外れ、次の総選挙で審査を受けます。当サイトの「在任・国民審査」タブでは、次の総選挙で審査を受ける予定の裁判官をいつでも確認できます。"] },
+      { h: "これまでの結果", p: ["国民審査は1949年の第1回以来行われていますが、罷免された裁判官は一人もいません。×の割合は例年おおむね1割前後にとどまっています。制度が形骸化しているという批判がある一方、2022年には最高裁が在外邦人に国民審査の投票を認めていないことを違憲と判断するなど、制度のあり方自体が司法の場で問われる場面もありました。", "罷免の例がないとしても、×の割合は裁判官ごとに差が出ます。どの裁判官がどんな判断をしてきたかを知ることが、意味のある一票につながります。当サイトの裁判官ページや対立マトリクスを、判断材料としてご活用ください。"] },
+    ],
+  },
+  "guide-saikosai": {
+    title: "最高裁判所のしくみ — 15人の裁判官と大法廷・小法廷",
+    desc: "最高裁判所の構成、長官と判事の選ばれ方、大法廷と小法廷の違い、違憲審査権までを解説。",
+    sections: [
+      { h: "15人の裁判官", p: ["最高裁判所は、長官1名と判事14名の計15名の裁判官で構成されます。長官は内閣の指名に基づいて天皇が任命し、判事は内閣が任命します。つまり、最高裁の人事はときの内閣が実質的に決めており、これが国民審査という民主的チェックが用意されている理由でもあります。", "裁判官の出身分野には慣行があり、裁判官（キャリア裁判官）・弁護士・検察官・行政官・学者から、おおよその枠でバランスを取って選ばれてきました。出身分野によって判断の傾向に違いが出ることもあり、当サイトでは各裁判官の出身を色分けして表示しています。"] },
+      { h: "大法廷と小法廷", p: ["最高裁の審理は、15人全員で構成する大法廷と、5人ずつの3つの小法廷（第一・第二・第三）で行われます。通常の事件は小法廷で審理されますが、法令が憲法に適合するかを新たに判断するときや、これまでの最高裁判例を変更するときは、大法廷で審理しなければなりません。", "つまり「大法廷判決」は、それだけで重要判例のサインです。当サイトの判例検索では法廷ごとの絞り込みができます。"] },
+      { h: "終審裁判所としての役割", p: ["最高裁は上告審（原則として第三審）であり、その判断に不服を申し立てる先はありません。また、法律・命令などが憲法に適合するかを最終的に決定する違憲審査の終審裁判所でもあります（憲法81条）。", "裁判官の定年は70歳です（裁判所法50条）。任命時の年齢は60歳前後が多いため、在任期間は平均して6年前後となり、内閣が交代するたびに最高裁の顔ぶれも少しずつ入れ替わっていきます。当サイトの在任タイムラインで、現在の構成と今後の交代予定を確認できます。"] },
+    ],
+  },
+  "guide-kobetsu-iken": {
+    title: "個別意見の読み方 — 反対意見・補足意見・意見の違い",
+    desc: "最高裁判決に付される個別意見（反対意見・補足意見・意見）の違いと、そこから何が読み取れるかを解説。",
+    sections: [
+      { h: "個別意見とは", p: ["最高裁判所の裁判では、各裁判官が自分の意見を判決文の中で表明することが法律で定められています（裁判所法11条）。これは最高裁だけの制度で、高裁や地裁の判決に裁判官個人の意見が付されることはありません。", "合議の結論となった「多数意見」に対し、それ以外の意見をまとめて「個別意見」と呼びます。個別意見には次の3種類があります。"] },
+      { h: "3種類の個別意見", p: ["補足意見は、多数意見に賛成したうえで、理由を補ったり自分の考えを付け加えたりするものです。結論も理由も多数意見と同じ側にあります。", "意見は、結論には賛成するものの、そこに至る理由づけが多数意見とは異なるものです。結論同旨・理由別、と覚えると分かりやすいでしょう。", "反対意見は、結論そのものに反対するものです。「この上告は棄却すべきでない」「原判決は破棄すべきだ」といった形で、多数意見と真っ向から対立します。当サイトの対立マトリクスは、この反対意見をもとに「誰と誰の結論が割れたか」を集計しています。"] },
+      { h: "個別意見から何が読み取れるか", p: ["反対意見は単なる負けた意見ではありません。時代が変わって判例が変更されるとき、かつての反対意見が新しい多数意見の土台になることがあります。少数意見は「未来の多数意見」と呼ばれることもあるほどです。", "また、どの裁判官がどんな事件で個別意見を書くかには、その裁判官の価値観や専門性が表れます。国民審査で判断するとき、経歴だけでなく個別意見を見ることで、その裁判官の「考え方」に一歩踏み込むことができます。当サイトの注目の個別意見では、重要判例の個別意見を編集記事として読みやすくまとめています。"] },
+    ],
+  },
+};
+
+// 固定ページの表示コンポーネント
+function StaticPage({ id, openPage }) {
+  const pg = SITE_PAGES[id];
+  if (!pg) return null;
+  const guides = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
+  return (
+    <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "24px 22px" }}>
+        <h1 style={{ fontSize: 20, margin: "0 0 16px", lineHeight: 1.5 }}>{pg.title}</h1>
+        {pg.sections.map((sec, i) => (
+          <div key={i} style={{ marginBottom: 18 }}>
+            <h2 style={{ fontSize: 15, margin: "0 0 8px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{sec.h}</h2>
+            {sec.p.map((t, j) => <p key={j} style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "0 0 10px" }}>{t}</p>)}
+          </div>
+        ))}
+        {pg.contactForm && (
+          CONTACT_FORM_URL
+            ? <iframe src={CONTACT_FORM_URL} title="お問い合わせフォーム" style={{ width: "100%", height: 900, border: "none" }}>読み込んでいます…</iframe>
+            : <p style={{ fontSize: 13, color: "#64748b", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "12px 14px" }}>お問い合わせフォームは現在準備中です。</p>
+        )}
+      </div>
+      {id.startsWith("guide-") && guides.length > 0 && (
+        <div style={{ marginTop: 14, fontSize: 12.5, color: "#475569" }}>
+          あわせて読む：{guides.map((g, i) => (
+            <span key={g}>{i > 0 && "／"}<span onClick={() => openPage(g)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage(g))} style={{ color: "#1d4ed8", cursor: "pointer", textDecoration: "underline" }}>{SITE_PAGES[g].title.split(" — ")[0]}</span></span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 const SITE_NAME = "最高裁ウォッチ";
 // ヘッダー説明文の人数（変動時はここだけ手動更新。実データ連動だと初回描画でチラつくため固定値にしている）
@@ -1606,6 +1709,13 @@ const LIST_DESC = {
 };
 const clipDesc = (s) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > 110 ? t.slice(0, 109) + "…" : t; };
 
+// robotsメタの付け外し（薄い判例ページのnoindex用）
+const setMetaRobots = (content) => {
+  let el = document.querySelector('meta[name="robots"]');
+  if (!content) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("meta"); el.setAttribute("name", "robots"); document.head.appendChild(el); }
+  el.setAttribute("content", content);
+};
 // <head> の meta description / canonical を動的に書き換える（無ければ生成）
 const setMetaDescription = (content) => {
   let el = document.querySelector('meta[name="description"]');
@@ -1628,6 +1738,7 @@ export default function App() {
   const [selectedJudge, setSelectedJudge] = useState(null); // 詳細ページ表示中の裁判官
   const [judgeTopicFilter, setJudgeTopicFilter] = useState(null); // 判事詳細の意見をトピックで絞る
   const [matrixMode, setMatrixMode] = useState("field"); // 分野マトリクス/対立マトリクスの切替
+  const [sitePage, setSitePage] = useState(null); // 固定ページ（about/privacy/contact/guide-*）
   // 直リンク復元用：liveデータ未到着時に判事idを保留し、到着後に解決する
   const [pendingJudgeId, setPendingJudgeId] = useState(null);
   const [pendingJudgeTopic, setPendingJudgeTopic] = useState(null);
@@ -1669,7 +1780,10 @@ export default function App() {
   // ページタイトル・description・canonical を現在の状態から一元的に決める
   useEffect(() => {
     let title, desc;
-    if (selectedOpinion) {
+    if (sitePage && SITE_PAGES[sitePage]) {
+      title = SITE_PAGES[sitePage].title.split(" — ")[0] + SITE_SUFFIX;
+      desc = SITE_PAGES[sitePage].desc;
+    } else if (selectedOpinion) {
       title = detailTitle(selectedOpinion.caseName || "注目の個別意見", "注目の個別意見");
       desc = clipDesc(selectedOpinion.aiSummary || selectedOpinion.significance || selectedOpinion.caseName);
     } else if (selectedJudge) {
@@ -1691,7 +1805,13 @@ export default function App() {
     setMetaDescription(desc);
     // canonical は現オリジン＋パス（クエリ除外）。www→非wwwリダイレクト後の正規ホストに揃う
     setCanonical(window.location.origin + window.location.pathname);
-  }, [tab, selectedJudge, selectedCase, selectedOpinion]);
+    // 個別意見なし（opi=0）の判例ページはnoindex（AdSense/検索品質対策。プリレンダー済みの価値ある判例のみ index させる）
+    const thin = selectedCase && appData.casesById && appData.casesById.size > 0 && (() => {
+      const m = appData.casesById.get(String(selectedCase.id));
+      return m ? !(m.opi > 0) : false;
+    })();
+    setMetaRobots(thin ? "noindex,follow" : null);
+  }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
   const [caseOpiOnly, setCaseOpiOnly] = useState(false);
@@ -1735,6 +1855,7 @@ export default function App() {
   const openCase = async (id) => {
     id = String(id);
     pushUrl(buildPath("case", id));
+    setSitePage(null);
     setSelectedJudge(null);
     setSelectedOpinion(null);
     setTab("cases");
@@ -1758,6 +1879,7 @@ export default function App() {
     if (!jd) return;
     const live = liveByName.get(jd.nameNormalized || normJ(jd.name)) || jd;
     pushUrl(buildPath("judge", live.id, topic));
+    setSitePage(null);
     setSelectedCase(null);
     setSelectedOpinion(null);
     setJudgeTopicFilter(topic);
@@ -1782,6 +1904,7 @@ export default function App() {
   const openOpinion = (op) => {
     if (!op) return;
     pushUrl(buildPath("opinion", op.id));
+    setSitePage(null);
     setSelectedJudge(null);
     setSelectedCase(null);
     setSelectedOpinion(op);
@@ -1794,7 +1917,11 @@ export default function App() {
     isApplyingUrl.current = true;
     try {
       setSelectedOpinion(null);
-      if (loc.kind === "case") { openCase(loc.id); }
+      if (loc.kind === "page") {
+        setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
+        setSitePage(loc.id); setTab("__page");
+      }
+      else if (loc.kind === "case") { openCase(loc.id); }
       else if (loc.kind === "judge") {
         // 本データ（appData.judges）到着前はフォールバック定数で解決せず、pendingのまま待つ（v74：直URLで古い仮データが表示されるバグの修正）
         const judgesReady = !!(appData.judges && appData.judges.length);
@@ -1804,7 +1931,7 @@ export default function App() {
       }
       else if (loc.kind === "opinion") { const op = NOTABLE_OPINIONS.find(o => o.id === loc.id); if (op) openOpinion(op); else { setSelectedJudge(null); setSelectedCase(null); setTab("opinions"); } }
       else {
-        setSelectedJudge(null); setSelectedCase(null);
+        setSelectedJudge(null); setSelectedCase(null); setSitePage(null);
         const sp = new URLSearchParams(window.location.search);
         setQuery(sp.get("q") || "");
         if (loc.tab === "opinions") {
@@ -1997,8 +2124,17 @@ export default function App() {
   };
 
   // タブを手動切替したとき、ヘッダーが隠れていれば「タブのみ表示」位置を保つ
+  const openPage = (id) => {
+    pushUrl(buildPath("page", id));
+    setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
+    setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
+    setSitePage(id); setTab("__page");
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  };
+
   const changeTab = (key) => {
     // 詳細ページ表示中でも必ず一覧へ戻す（同一タブ内の詳細→一覧を含む）
+    setSitePage(null);
     setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
     setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
     pushUrl(buildPath("tab", key));
@@ -2506,6 +2642,11 @@ export default function App() {
           <TenureTimeline judges={liveJudges} onJudge={openJudge} />
         )}
 
+        {/* 固定ページ（サイト情報・解説） */}
+        {tab === "__page" && sitePage && (
+          <StaticPage id={sitePage} openPage={openPage} />
+        )}
+
         <AdSlot slot={ENV.VITE_ADSENSE_SLOT_BOTTOM || ""} />
 
         <div style={{ marginTop: 40, padding: "16px 0", borderTop: "1px solid #e2e8f0", fontSize: 11, color: "#94a3b8", lineHeight: 1.9 }}>
@@ -2516,6 +2657,11 @@ export default function App() {
             <span onClick={() => setInfoOpen(true)} role="button" tabIndex={0} onKeyDown={keyActivate(() => setInfoOpen(true))} style={{ color: "#0891b2", cursor: "pointer" }}>このサイトについて</span>
             <a href={PRIVACY_URL} style={{ color: "#0891b2", textDecoration: "none" }}>プライバシーポリシー</a>
             <a href={CONTACT_HREF} {...(CONTACT_IS_FORM ? { target: "_blank", rel: "noopener" } : {})} style={{ color: "#0891b2", textDecoration: "none" }}>お問い合わせ・削除依頼</a>
+          </p>
+          <p style={{ margin: "10px 0 0", display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+            {[["about", "このサイトについて"], ["privacy", "プライバシーポリシー"], ["contact", "お問い合わせ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-saikosai", "最高裁のしくみ"], ["guide-kobetsu-iken", "個別意見の読み方"]].map(([id, label]) => (
+              <span key={id} onClick={() => openPage(id)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage(id))} style={{ cursor: "pointer", textDecoration: "underline", textDecorationColor: "#cbd5e1" }}>{label}</span>
+            ))}
           </p>
           <p style={{ margin: "8px 0 0" }}>※ 掲載情報は {new Date().getFullYear()}年時点のものです ・ {APP_VERSION}</p>
         </div>
