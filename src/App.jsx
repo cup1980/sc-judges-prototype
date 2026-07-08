@@ -19,8 +19,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
-//   v0.1.15 (file v79): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
-//                       opi=0の判例ページにnoindex付与。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
+//   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
+//                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
 //                       データはビルド時生成の app-data/copair.json（scripts/gen-copair.mjs v2、buildコマンドへの追加が必要）。セル＝対立率、クリックで割れた判例リスト（判例詳細・判事詳細へリンク）、TOPペアカード付き。
 //   v0.1.13 (file v75): [機能] 「📅 在任・国民審査」タブ新設(/timeline)＝現職の任命→定年(満70歳・年単位近似)をバー表示。
@@ -1598,6 +1598,80 @@ function buildPath(kind, arg, topic) {
 const CONTACT_FORM_URL = ""; // 例: "https://docs.google.com/forms/d/e/xxxx/viewform?embedded=true"
 const PRIVACY_ENACTED = "2026年7月";
 
+// 解説ページ用の図解（インラインSVG・依存なし。配色はサイトのライトテーマに固定）
+const GD = {
+  grayF: "#f8fafc", grayS: "#cbd5e1", ink: "#0f172a", sub: "#64748b",
+  redF: "#fef2f2", redS: "#fecaca", redT: "#b91c1c",
+  tealF: "#e6f5ef", tealS: "#6ec6a4", tealT: "#085041",
+  purF: "#f5f3ff", purS: "#c4b5fd", purT: "#5b21b6",
+  ambF: "#fff7ed", ambS: "#fdba74", ambT: "#c2410c",
+};
+const GUIDE_SVGS = {
+  ballot: (
+    <svg width="100%" viewBox="0 0 680 340" role="img" aria-label="国民審査の投票用紙のしくみ" style={{ display: "block" }}>
+      <defs><marker id="gArw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></marker></defs>
+      <rect x="60" y="40" width="260" height="240" rx="8" fill={GD.grayF} stroke={GD.grayS} strokeWidth="1" />
+      <text x="190" y="66" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill={GD.ink}>国民審査 投票用紙</text>
+      {[["裁判官A", 88, true], ["裁判官B", 140, false], ["裁判官C", 192, false]].map(([nm, y, x]) => (
+        <g key={nm}>
+          <rect x="84" y={y} width="212" height="40" rx="4" fill="white" stroke={GD.grayS} strokeWidth="1" />
+          <text x="150" y={y + 20} textAnchor="middle" dominantBaseline="central" fontSize="13" fill={GD.ink}>{nm}</text>
+          {x && <text x="256" y={y + 20} textAnchor="middle" dominantBaseline="central" fontSize="24" fontWeight="700" fill={GD.redT}>×</text>}
+        </g>
+      ))}
+      <text x="190" y="256" textAnchor="middle" fontSize="12" fill={GD.sub}>何も書かない＝信任</text>
+      <line x1="340" y1="108" x2="420" y2="108" stroke="#94a3b8" strokeWidth="1.5" markerEnd="url(#gArw)" />
+      <rect x="430" y="80" width="210" height="56" rx="8" fill={GD.redF} stroke={GD.redS} strokeWidth="1" />
+      <text x="535" y="98" textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="700" fill={GD.redT}>×が有効投票の過半数</text>
+      <text x="535" y="118" textAnchor="middle" dominantBaseline="central" fontSize="12" fill={GD.redT}>→ 罷免（辞めさせる）</text>
+      <line x1="340" y1="212" x2="420" y2="212" stroke="#94a3b8" strokeWidth="1.5" markerEnd="url(#gArw)" />
+      <rect x="430" y="184" width="210" height="56" rx="8" fill={GD.tealF} stroke={GD.tealS} strokeWidth="1" />
+      <text x="535" y="202" textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="700" fill={GD.tealT}>過半数に届かない</text>
+      <text x="535" y="222" textAnchor="middle" dominantBaseline="central" fontSize="12" fill={GD.tealT}>→ 続投（これまで罷免例なし）</text>
+    </svg>
+  ),
+  courts: (
+    <svg width="100%" viewBox="0 0 680 300" role="img" aria-label="最高裁判所の構成（大法廷と3つの小法廷）" style={{ display: "block" }}>
+      <rect x="40" y="40" width="600" height="220" rx="16" fill={GD.purF} stroke={GD.purS} strokeWidth="1" />
+      <text x="340" y="66" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill={GD.purT}>大法廷 ＝ 15人全員</text>
+      <text x="340" y="86" textAnchor="middle" dominantBaseline="central" fontSize="12" fill={GD.purT}>違憲判断・判例変更はここで</text>
+      {[["第一小法廷", 64], ["第二小法廷", 252], ["第三小法廷", 440]].map(([nm, x], gi) => (
+        <g key={nm}>
+          <rect x={x} y="106" width="176" height="110" rx="10" fill="white" stroke={GD.tealS} strokeWidth="1" />
+          <text x={x + 88} y="128" textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="700" fill={GD.tealT}>{nm}</text>
+          {[0, 1, 2, 3, 4].map(i => (
+            <circle key={i} cx={x + 40 + i * 24} cy="160" r="11"
+              fill={gi === 1 && i === 0 ? GD.ambF : GD.tealF} stroke={gi === 1 && i === 0 ? GD.ambT : GD.tealS} strokeWidth="1.5" />
+          ))}
+          <text x={x + 88} y="196" textAnchor="middle" dominantBaseline="central" fontSize="11" fill={GD.sub}>5人・通常事件を審理</text>
+        </g>
+      ))}
+      <rect x="252" y="230" width="176" height="22" rx="11" fill={GD.ambF} stroke={GD.ambS} strokeWidth="1" />
+      <text x="340" y="241" textAnchor="middle" dominantBaseline="central" fontSize="11" fill={GD.ambT}>● ＝ 長官（内閣が指名）</text>
+    </svg>
+  ),
+  opinions: (
+    <svg width="100%" viewBox="0 0 680 320" role="img" aria-label="個別意見の3類型（補足意見・意見・反対意見）" style={{ display: "block" }}>
+      <text x="215" y="52" textAnchor="middle" dominantBaseline="central" fontSize="12" fill={GD.sub}>多数意見と比べて…</text>
+      <text x="450" y="80" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill={GD.ink}>結論</text>
+      <text x="580" y="80" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill={GD.ink}>理由づけ</text>
+      {[
+        ["補足意見", "賛成したうえで考えを付け加える", 100, GD.tealF, GD.tealS, GD.tealT, "同じ ○", GD.tealT, "同じ ○", GD.tealT],
+        ["意見", "結論は同じ、たどり着き方が違う", 168, GD.ambF, GD.ambS, GD.ambT, "同じ ○", GD.tealT, "違う ×", GD.redT],
+        ["反対意見", "結論そのものに反対する", 236, GD.redF, GD.redS, GD.redT, "違う ×", GD.redT, "違う ×", GD.redT],
+      ].map(([nm, subT, y, f, st, tt, c1, c1c, c2, c2c]) => (
+        <g key={nm}>
+          <rect x="50" y={y} width="330" height="56" rx="8" fill={f} stroke={st} strokeWidth="1" />
+          <text x="70" y={y + 20} dominantBaseline="central" fontSize="13" fontWeight="700" fill={tt}>{nm}</text>
+          <text x="70" y={y + 40} dominantBaseline="central" fontSize="12" fill={tt}>{subT}</text>
+          <text x="450" y={y + 28} textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="700" fill={c1c}>{c1}</text>
+          <text x="580" y={y + 28} textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="700" fill={c2c}>{c2}</text>
+        </g>
+      ))}
+    </svg>
+  ),
+};
+
 const SITE_PAGES = {
   about: {
     title: "このサイトについて",
@@ -1633,7 +1707,7 @@ const SITE_PAGES = {
     title: "国民審査とは — 最高裁裁判官を国民がチェックする制度",
     desc: "最高裁判所裁判官の国民審査のしくみをわかりやすく解説。対象になる裁判官、×印の意味、過去の結果まで。",
     sections: [
-      { h: "国民審査とは", p: ["国民審査は、最高裁判所の裁判官が適任かどうかを国民が直接審査する制度です。日本国憲法第79条2項に定められており、国民が司法に対して直接意思を示せる、数少ない機会のひとつです。", "衆議院議員総選挙の投票所で、選挙の投票用紙とは別に国民審査の投票用紙が渡されます。用紙には審査対象の裁判官の氏名が印刷されており、「辞めさせたい」と思う裁判官の欄に×印を書きます。×印が有効投票の過半数に達した裁判官は罷免（辞めさせられること）されます。何も書かずに投票した場合は信任として扱われます。"] },
+      { h: "国民審査とは", p: ["国民審査は、最高裁判所の裁判官が適任かどうかを国民が直接審査する制度です。日本国憲法第79条2項に定められており、国民が司法に対して直接意思を示せる、数少ない機会のひとつです。", "衆議院議員総選挙の投票所で、選挙の投票用紙とは別に国民審査の投票用紙が渡されます。用紙には審査対象の裁判官の氏名が印刷されており、「辞めさせたい」と思う裁判官の欄に×印を書きます。×印が有効投票の過半数に達した裁判官は罷免（辞めさせられること）されます。何も書かずに投票した場合は信任として扱われます。"], svg: "ballot" },
       { h: "どの裁判官が対象になるのか", p: ["審査を受けるのは、任命後はじめて行われる衆議院議員総選挙のタイミングを迎えた裁判官です。一度審査を受けた後は、10年を経過するたびに、その後最初の総選挙で再び審査を受けますが、最高裁裁判官の定年は70歳のため、実際に再審査まで在任する例はほとんどありません。", "なお、総選挙の直前に任命された裁判官は、審査の告示に間に合わないため対象から外れ、次の総選挙で審査を受けます。当サイトの「在任・国民審査」タブでは、次の総選挙で審査を受ける予定の裁判官をいつでも確認できます。"] },
       { h: "これまでの結果", p: ["国民審査は1949年の第1回以来行われていますが、罷免された裁判官は一人もいません。×の割合は例年おおむね1割前後にとどまっています。制度が形骸化しているという批判がある一方、2022年には最高裁が在外邦人に国民審査の投票を認めていないことを違憲と判断するなど、制度のあり方自体が司法の場で問われる場面もありました。", "罷免の例がないとしても、×の割合は裁判官ごとに差が出ます。どの裁判官がどんな判断をしてきたかを知ることが、意味のある一票につながります。当サイトの裁判官ページや対立マトリクスを、判断材料としてご活用ください。"] },
     ],
@@ -1643,7 +1717,7 @@ const SITE_PAGES = {
     desc: "最高裁判所の構成、長官と判事の選ばれ方、大法廷と小法廷の違い、違憲審査権までを解説。",
     sections: [
       { h: "15人の裁判官", p: ["最高裁判所は、長官1名と判事14名の計15名の裁判官で構成されます。長官は内閣の指名に基づいて天皇が任命し、判事は内閣が任命します。つまり、最高裁の人事はときの内閣が実質的に決めており、これが国民審査という民主的チェックが用意されている理由でもあります。", "裁判官の出身分野には慣行があり、裁判官（キャリア裁判官）・弁護士・検察官・行政官・学者から、おおよその枠でバランスを取って選ばれてきました。出身分野によって判断の傾向に違いが出ることもあり、当サイトでは各裁判官の出身を色分けして表示しています。"] },
-      { h: "大法廷と小法廷", p: ["最高裁の審理は、15人全員で構成する大法廷と、5人ずつの3つの小法廷（第一・第二・第三）で行われます。通常の事件は小法廷で審理されますが、法令が憲法に適合するかを新たに判断するときや、これまでの最高裁判例を変更するときは、大法廷で審理しなければなりません。", "つまり「大法廷判決」は、それだけで重要判例のサインです。当サイトの判例検索では法廷ごとの絞り込みができます。"] },
+      { h: "大法廷と小法廷", p: ["最高裁の審理は、15人全員で構成する大法廷と、5人ずつの3つの小法廷（第一・第二・第三）で行われます。通常の事件は小法廷で審理されますが、法令が憲法に適合するかを新たに判断するときや、これまでの最高裁判例を変更するときは、大法廷で審理しなければなりません。", "つまり「大法廷判決」は、それだけで重要判例のサインです。当サイトの判例検索では法廷ごとの絞り込みができます。"], svg: "courts" },
       { h: "終審裁判所としての役割", p: ["最高裁は上告審（原則として第三審）であり、その判断に不服を申し立てる先はありません。また、法律・命令などが憲法に適合するかを最終的に決定する違憲審査の終審裁判所でもあります（憲法81条）。", "裁判官の定年は70歳です（裁判所法50条）。任命時の年齢は60歳前後が多いため、在任期間は平均して6年前後となり、内閣が交代するたびに最高裁の顔ぶれも少しずつ入れ替わっていきます。当サイトの在任タイムラインで、現在の構成と今後の交代予定を確認できます。"] },
     ],
   },
@@ -1652,7 +1726,7 @@ const SITE_PAGES = {
     desc: "最高裁判決に付される個別意見（反対意見・補足意見・意見）の違いと、そこから何が読み取れるかを解説。",
     sections: [
       { h: "個別意見とは", p: ["最高裁判所の裁判では、各裁判官が自分の意見を判決文の中で表明することが法律で定められています（裁判所法11条）。これは最高裁だけの制度で、高裁や地裁の判決に裁判官個人の意見が付されることはありません。", "合議の結論となった「多数意見」に対し、それ以外の意見をまとめて「個別意見」と呼びます。個別意見には次の3種類があります。"] },
-      { h: "3種類の個別意見", p: ["補足意見は、多数意見に賛成したうえで、理由を補ったり自分の考えを付け加えたりするものです。結論も理由も多数意見と同じ側にあります。", "意見は、結論には賛成するものの、そこに至る理由づけが多数意見とは異なるものです。結論同旨・理由別、と覚えると分かりやすいでしょう。", "反対意見は、結論そのものに反対するものです。「この上告は棄却すべきでない」「原判決は破棄すべきだ」といった形で、多数意見と真っ向から対立します。当サイトの対立マトリクスは、この反対意見をもとに「誰と誰の結論が割れたか」を集計しています。"] },
+      { h: "3種類の個別意見", p: ["補足意見は、多数意見に賛成したうえで、理由を補ったり自分の考えを付け加えたりするものです。結論も理由も多数意見と同じ側にあります。", "意見は、結論には賛成するものの、そこに至る理由づけが多数意見とは異なるものです。結論同旨・理由別、と覚えると分かりやすいでしょう。", "反対意見は、結論そのものに反対するものです。「この上告は棄却すべきでない」「原判決は破棄すべきだ」といった形で、多数意見と真っ向から対立します。当サイトの対立マトリクスは、この反対意見をもとに「誰と誰の結論が割れたか」を集計しています。"], svg: "opinions" },
       { h: "個別意見から何が読み取れるか", p: ["反対意見は単なる負けた意見ではありません。時代が変わって判例が変更されるとき、かつての反対意見が新しい多数意見の土台になることがあります。少数意見は「未来の多数意見」と呼ばれることもあるほどです。", "また、どの裁判官がどんな事件で個別意見を書くかには、その裁判官の価値観や専門性が表れます。国民審査で判断するとき、経歴だけでなく個別意見を見ることで、その裁判官の「考え方」に一歩踏み込むことができます。当サイトの注目の個別意見では、重要判例の個別意見を編集記事として読みやすくまとめています。"] },
     ],
   },
@@ -1671,6 +1745,7 @@ function StaticPage({ id, openPage }) {
           <div key={i} style={{ marginBottom: 18 }}>
             <h2 style={{ fontSize: 15, margin: "0 0 8px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{sec.h}</h2>
             {sec.p.map((t, j) => <p key={j} style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "0 0 10px" }}>{t}</p>)}
+            {sec.svg && GUIDE_SVGS[sec.svg] && <div style={{ margin: "4px 0 8px", background: "white", border: "1px solid #f1f5f9", borderRadius: 8, padding: "8px 4px" }}>{GUIDE_SVGS[sec.svg]}</div>}
           </div>
         ))}
         {pg.contactForm && (
