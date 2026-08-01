@@ -996245,5 +996245,580 @@
       ]
     },
     "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96060",
+    "detailType": "2",
+    "caseNumber": "令和7(受)933",
+    "caseName": "損害賠償請求事件",
+    "date": "令和8年6月5日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄差戻",
+    "genshinCourt": "高松高等裁判所",
+    "genshinCaseNumber": "令和6(ネ)249",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96060.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96060/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "尾島明",
+        "opinionType": "補足意見",
+        "bodyLength": 3188,
+        "judgeId": "ojima"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "尾島明",
+        "presiding": true,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 6436,
+    "aiSummary": {
+      "summary": "既婚者との交際による損害賠償請求事件で、原審は交際相手（上告人）に過失があるとしたが、最高裁は「婚姻関係が破綻していたと信ずるについて相当の理由があったか否か」も検討すべきだったとして、原判決を破棄し高松高等裁判所に差し戻した。過失の判断における法令の解釈適用に誤りがあったと認定された。",
+      "summaryEasy": "既婚者と交際した人（上告人）が、配偶者から損害賠償を求められた事件です。下級審の裁判所は、上告人に「不注意があった」として賠償を命じましたが、最高裁は「相手が離婚したと信じたかどうか」だけでなく、「夫婦関係がすでに壊れていたと信じる理由があったかどうか」も調べるべきだったと判断しました。そのため、もう一度高松高等裁判所でやり直すことになりました。",
+      "legalPoint": "不貞行為に基づく損害賠償請求において、交際相手の過失の有無を判断する際には、相手方が離婚済みと信じたことの相当性だけでなく、婚姻関係が破綻していたと信じたことの相当性も検討しなければならない。",
+      "dissent": "",
+      "tags": [
+        "家族法",
+        "損害賠償・交通"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96174",
+    "detailType": "2",
+    "caseNumber": "令和5(行ヒ)366",
+    "caseName": "所得税更正処分等取消請求事件",
+    "date": "令和8年6月16日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和4(行コ)280",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96174.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96174/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 1967,
+        "judgeId": "hayashi_m"
+      }
+    ],
+    "concurrences": [
+      {
+        "judge": "渡辺恵理子",
+        "withJudge": "林道晴",
+        "opinionType": "補足意見",
+        "judgeId": "watanabe",
+        "withJudgeId": "hayashi_m"
+      },
+      {
+        "judge": "石兼公博",
+        "withJudge": "林道晴",
+        "opinionType": "補足意見",
+        "judgeId": "ishikane",
+        "withJudgeId": "hayashi_m"
+      }
+    ],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5096,
+    "aiSummary": {
+      "summary": "仮想通貨（ビットコイン）取引による為替差益が所得税の課税対象となるかが争われた事案で、最高裁第三小法廷は上告人の主張を退け、平成26年・27年分の取引に為替差益に係る雑所得が生じているとした原審の判断を是認した。上告は裁判官全員一致で棄却された。",
+      "summaryEasy": "ある人がビットコインなどの仮想通貨の取引で利益を得たところ、税務署から「その利益には所得税がかかる」として税金の追加を求められました。この人は「課税はおかしい」として裁判を起こしましたが、最高裁はその主張を認めず、税務署側の処分が正しいと判断しました。",
+      "legalPoint": "仮想通貨取引から生じた為替差益が所得税法上の雑所得に該当するか否かが争点であり、最高裁は当該取引により雑所得が生じているとした原審の判断を結論において是認した。",
+      "dissent": "",
+      "tags": [
+        "税務"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96463",
+    "detailType": "2",
+    "caseNumber": "令和6(許)30",
+    "caseName": "受託者解任申立て却下決定に対する抗告棄却決定に対する許可抗告事件",
+    "date": "令和8年6月17日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "決定",
+    "outcome": "破棄差戻",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和5(ラ)639",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96463.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96463/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "渡辺恵理子",
+        "opinionType": "補足意見",
+        "bodyLength": 1488,
+        "judgeId": "watanabe"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "渡辺惠理子",
+        "presiding": true,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5519,
+    "aiSummary": {
+      "summaryEasy": "信託という財産管理の仕組みで、財産を預かって管理する「受託者」を辞めさせてほしいという申立てが裁判所に出されました。下級裁判所はこの申立てを退けましたが、最高裁判所は「もう一度きちんと審理しなさい」として、東京高等裁判所に審理をやり直すよう命じました。",
+      "summary": "受託者の解任を求めた申立てについて、原審（東京高裁）が申立てを認めなかったのに対し、最高裁第三小法廷は全員一致で原決定を破棄し、東京高裁に差し戻した。",
+      "legalPoint": "信託法58条4項に基づく受託者解任申立ての審理において、原審の判断に法令違反または審理不尽があるとして、破棄差戻しとなった。",
+      "dissent": "",
+      "tags": [
+        "家族法"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96536",
+    "detailType": "2",
+    "caseNumber": "令和6(行ヒ)160",
+    "caseName": "所得税更正処分取消等請求事件",
+    "date": "令和8年6月23日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄差戻",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和5(行コ)105",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96536.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96536/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "平木正洋",
+        "opinionType": "補足意見",
+        "bodyLength": 1201,
+        "judgeId": "hiraki"
+      },
+      {
+        "judge": "沖野真已",
+        "opinionType": "補足意見",
+        "bodyLength": 3926,
+        "judgeId": "okino"
+      },
+      {
+        "judge": "石兼公博",
+        "opinionType": "反対意見",
+        "bodyLength": 1687,
+        "judgeId": "ishikane"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "沖野眞已",
+        "presiding": true,
+        "judgeId": "okino"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 11002,
+    "aiSummary": {
+      "summary": "相続した借入金債務が後に免除された場合の経済的利益が一時所得に当たるとして課税処分を受けた被上告人らが、その取消しを求めた事案。最高裁は、原判決を破棄し、東京高等裁判所に差し戻した。",
+      "summaryEasy": "亡くなった方から多額の借金を相続したが、その借金が後で銀行に免除されたとき、税務署は「得をした」として所得税を課しました。相続人たちはこの課税処分はおかしいと訴えましたが、最高裁は下級審の判断を取り消し、もう一度審理し直すよう命じました。",
+      "legalPoint": "相続により承継した借入金債務が相続後に免除されて消滅した場合に生じる経済的利益が、所得税法9条1項16号の非課税規定（相続等により取得するもの）に該当するか否か、また一時所得として課税されるべきかが争点の核心であり、原審の判断に誤りがあるとして破棄差戻しとなった。",
+      "dissent": "裁判官石兼公博は反対意見を示し、債務免除による経済的利益は相続等により取得したものとはいえず所得税法9条1項16号の非課税規定は適用されないとして、原判決を維持すべきとの立場をとった。",
+      "tags": [
+        "税務"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96677",
+    "detailType": "2",
+    "caseNumber": "令和8(ク)407",
+    "caseName": "宗教法人解散命令申立事件",
+    "date": "令和8年6月22日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "決定",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和7(ラ)1003",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96677.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96677/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "渡辺惠理子",
+        "presiding": true,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 3217,
+    "aiSummary": {
+      "summary": "宗教法人（抗告人）が宗教法人法81条1項1号に基づく解散命令は信教の自由を侵害し違憲だと主張して抗告したが、最高裁第三小法廷は全員一致でこれを棄却した。昭和48年から令和4年までの長期にわたり、組織的関与の下で不法行為に該当する献金勧誘が多数の者に多大な財産的・精神的損害を与えた事実を認定し、解散命令は憲法上許容されると判断した。",
+      "summaryEasy": "ある宗教法人が「解散させるのは信仰の自由を奪う」として裁判所の解散命令に異議を申し立てました。しかし最高裁は、この法人が約50年にわたって信者に無理な献金を集めるよう組織的に求め、多くの人に大きな損害を与えたことを重視しました。解散命令は信者が信仰活動を続けることを法律上禁じるものではなく、憲法に違反しないと全員一致で判断しました。",
+      "legalPoint": "民法709条の不法行為を構成する行為は宗教法人法81条1項1号にいう「法令に違反」する行為に当たり、組織的関与の下で長期間継続された不相当な献金勧誘行為がこれに該当するとして、解散命令は憲法20条1項・21条1項に違反しないと判断された。",
+      "dissent": "",
+      "tags": [
+        "憲法・人権",
+        "消費者"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96730",
+    "detailType": "2",
+    "caseNumber": "令和6(受)1694",
+    "caseName": "損害賠償、報酬支払請求事件",
+    "date": "令和8年7月7日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": null,
+    "genshinCourt": "名古屋高等裁判所",
+    "genshinCaseNumber": "令和5(ネ)580",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96730.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96730/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 708,
+        "judgeId": "hayashi_m"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4261,
+    "aiSummary": {
+      "summary": "岐阜市内のクリーンセンターに設置された粗大ごみ処理施設が焼損・水損した火災事故をめぐり、施設の所有者である上告人が被上告人の従業員の重過失を主張して損害賠償を求めた事案。最高裁は、原審（名古屋高裁）の判断には判決に影響する法令違反があるとして、上告人敗訴部分を破棄し、名古屋高裁に差し戻した。",
+      "summaryEasy": "岐阜市のごみ処理施設が火事と消火による水の被害を受け、施設の持ち主が「相手方の従業員の重大なミスが原因だ」として賠償を求めました。高裁は持ち主の訴えを退けましたが、最高裁は高裁の判断に法律的な誤りがあると認め、もう一度高裁で審理をやり直すよう命じました。",
+      "legalPoint": "不法行為に基づく損害賠償請求において、原審が上告人の請求を棄却した判断が法令違反にあたると最高裁が認定し、当該部分を破棄差戻しとした。",
+      "dissent": "",
+      "tags": [
+        "損害賠償・交通"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96742",
+    "detailType": "2",
+    "caseNumber": "令和7(さ)1",
+    "caseName": "性的姿態等撮影未遂被告事件に係る略式命令に対する非常上告事件",
+    "date": "令和8年7月10日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": null,
+    "genshinCourt": null,
+    "genshinCaseNumber": null,
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96742.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96742/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "高須順一",
+        "presiding": true,
+        "judgeId": "takasu"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 1450,
+    "aiSummary": {
+      "summary": "所沢簡易裁判所が性的姿態等撮影未遂罪で被告人に対し科料40万円の略式命令を発付したが、同罪の法定刑には科料の定めがなく罰金または懲役のみであった。最高裁第二小法廷は、非常上告を受け、法定刑にない科料刑を科した点が法令違反に当たるとして、原略式命令の当該部分を破棄した。なお、科料より重い罰金刑を新たに言い渡すことは被告人にとって不利益にならないとして、被告人に不利益な破棄はしないとする刑訴法の特則は適用しなかった。",
+      "summaryEasy": "裁判所が被告人に「科料」という種類の罰金を科しましたが、この犯罪に科料は法律で定められておらず、本来は「罰金」か「懲役」しか選べませんでした。最高裁は「科料を使ったのは法律違反だ」と判断し、その部分の命令を取り消しました。科料は罰金より軽い刑罰なので、正しく罰金に直すことは被告人にとって不利にはならないと説明しています。",
+      "legalPoint": "性的姿態等撮影未遂罪の法定刑（3年以下の懲役または300万円以下の罰金）に科料の定めがないにもかかわらず科料刑を科した略式命令は法令違反であり、刑訴法458条1号ただし書（被告人のため不利益な場合の特則）は、正しく罰金刑を適用した場合の方が被告人に不利益であることが法律上明白ではないため適用されず、同号本文により当該部分を破棄すべきとされた。",
+      "dissent": "",
+      "tags": [
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96761",
+    "detailType": "2",
+    "caseNumber": "令和6(行ヒ)281",
+    "caseName": "公有水面埋立撤回処分に対し国土交通大臣がなした裁決の取消請求事件",
+    "date": "令和8年7月13日",
+    "court": "最高裁判所",
+    "division": "第一小法廷",
+    "judgeKind": "判決",
+    "outcome": null,
+    "genshinCourt": null,
+    "genshinCaseNumber": null,
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96761.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96761/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "宮川美津子",
+        "presiding": true,
+        "judgeId": "miyagawa"
+      },
+      {
+        "name": "安浪亮介",
+        "presiding": false,
+        "judgeId": "yasunami"
+      },
+      {
+        "name": "堺徹",
+        "presiding": false,
+        "judgeId": "sakai"
+      },
+      {
+        "name": "中村愼",
+        "presiding": false,
+        "judgeId": "nakamura"
+      },
+      {
+        "name": "阿多博文",
+        "presiding": false,
+        "judgeId": "ata"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 14242,
+    "aiSummary": {
+      "summary": "公有水面の埋め立てに関する国土交通大臣の裁決に対し、埋立区域周辺の住民らが取消しを求めた訴訟で、最高裁はX3について原告適格を認めた原審判断を誤りとして破棄・棄却し、X1・X2・X4に対する国側の上告は棄却した。X3が裁決の取消しを求める法律上の利益を有するとした原審の判断には法令違反があるとされた。",
+      "summaryEasy": "海を埋め立てる工事の許可などに関する国の決定（裁決）に対して、近くに住む人たちが「その決定を取り消してほしい」と裁判所に訴えました。最高裁は、X3という人については「そもそもこの裁判を起こす資格（原告適格）がない」と判断し、X3の訴えを認めた高等裁判所の判決を覆しました。一方、他の住民3人（X1・X2・X4）については国側の上告が退けられ、高等裁判所の判断がそのまま維持されました。",
+      "legalPoint": "公有水面埋立てに係る行政上の裁決の取消訴訟において、埋立区域周辺居住者が行政事件訴訟法上の原告適格（法律上の利益）を有するかが争点となり、最高裁はX3についてこれを認めた原審の判断が法令に違反するとした。",
+      "dissent": "",
+      "tags": [
+        "不動産・借地借家"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96798",
+    "detailType": "2",
+    "caseNumber": "令和6(オ)720",
+    "caseName": "損害賠償請求本訴、同反訴事件",
+    "date": "令和8年7月16日",
+    "court": "最高裁判所",
+    "division": "第一小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄差戻",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和5(ネ)2730",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96798.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96798/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "宮川美津子",
+        "presiding": true,
+        "judgeId": "miyagawa"
+      },
+      {
+        "name": "安浪亮介",
+        "presiding": false,
+        "judgeId": "yasunami"
+      },
+      {
+        "name": "堺徹",
+        "presiding": false,
+        "judgeId": "sakai"
+      },
+      {
+        "name": "中村愼",
+        "presiding": false,
+        "judgeId": "nakamura"
+      },
+      {
+        "name": "阿多博文",
+        "presiding": false,
+        "judgeId": "ata"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 1371,
+    "aiSummary": {
+      "summary": "労働組合の代表者として訴訟を追行したAについて、その選任を認める総会決議がすべて不存在と確定したため、Aは代表権を欠いていたことが判明。最高裁は、代表権なき者が行った訴訟追行は手続き上の瑕疵にあたるとして原判決を破棄し、追認の有無を含め審理を尽くさせるため東京高裁に差し戻した。",
+      "summaryEasy": "ある労働組合が裁判を行う際、代表者として手続きを進めたAという人物が、実は正式な手続きを経て代表者に選ばれていなかったことが別の裁判で確定しました。代表者でない人が組合の代表として裁判をしていたのは問題であるため、最高裁はこれまでの高裁の判決を取り消しました。ただし、その後に行われた総会でAを代表者とする決議がなされ、過去の訴訟行為を追認したとの主장もあるため、その点を改めて審理するよう高裁に差し戻しました。",
+      "legalPoint": "労働組合法上の登記がされた法人たる組合の代表者選任決議がすべて不存在と確定した場合、当該代表者名義で行われた訴訟追行は代表権を欠くものとして民訴法312条2項4号（絶対的上告理由）に該当し、原判決の破棄事由となる。なお、代表権の有無は職権探知事項であり、破棄に口頭弁論を経ることを要しない。",
+      "dissent": "",
+      "tags": [
+        "労働"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
   }
 ]
