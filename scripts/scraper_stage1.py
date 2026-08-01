@@ -1,64 +1,70 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-最高裁判例DB scraper 第1段（一覧クロール）
-- courts.go.jp の最高裁タブ(search2, courtCaseType=1)を日付範囲×offsetで総当たり
-- 各判例の: 判例ID/事件番号/事件名/裁判年月日/法廷/裁判種別/結果/原審/分野/全文PDF を抽出
-- 正規化JSONを出力（後でDBに移せる形）
-※ courts.go.jp は要ネットワーク接続。手元PCかGitHub Actionsで実行。
-   実行前: pip install requests beautifulsoup4
+最高裁判例DB scraper 第1段（一覧クロール）v3
+
+v2からの変更点:
+- 【マージ保存】既存 JSON を読み込み、hanreiId をキーに取得分を統合してから保存する。
+  期間を絞って実行しても既存データが消えない。差分更新運用ができる。
+- 【新規ID出力】今回はじめて現れた hanreiId を new_ids.txt に書き出す。
+  Xserver での PDF ダウンロードにそのまま使える。
+- 【casenum 連携】事件番号の分解と分野判定を casenum.py に委譲（v2の修正を復旧）。
+  「昭和24新(れ)519」等の旧表記・改行混入に対応。
+
+環境変数:
+  GENGO_FROM / YEAR_FROM / MONTH_FROM / DAY_FROM   期間の開始（既定 昭和1/1/1）
+  GENGO_TO   / YEAR_TO   / MONTH_TO   / DAY_TO     期間の終了（既定 令和8/5/31）
+  OUT_JSON    出力先（既定 opinions_list_stage1.json）
+  MERGE       "false" を指定すると従来どおり全置換（既定 true＝マージ）
+  SLEEP       リクエスト間隔秒（既定 1.5）
 """
 
-import requests, time, json, re, sys
+import requests, time, json, re, sys, os
 from bs4 import BeautifulSoup
 from urllib.parse import urlencode
 
+from casenum import split_case_number_name, field_from_case_number
+
 BASE = "https://www.courts.go.jp/hanrei/search2/index.html"
 HEADERS = {
-    # 連絡先を入れておくと運営側に親切（任意で書き換え）
     "User-Agent": "Mozilla/5.0 (SupremeCourtWatch research bot; contact: example@example.com)"
 }
 
-# ------- 事件符号 → 分野(field) 一次分類（最高裁分） -------
-CODE_TO_FIELD = {
-    # 民事系
-    "オ": "民事", "受": "民事", "許": "民事", "ク": "民事", "テ": "民事",
-    "マ": "民事", "ヤ": "民事",
-    # 行政系
-    "行ツ": "行政", "行ヒ": "行政", "行フ": "行政", "行テ": "行政",
-    "行ト": "行政", "行ナ": "行政", "行ニ": "行政",
-    # 刑事系
-    "あ": "刑事", "し": "刑事", "き": "刑事", "さ": "刑事", "す": "刑事",
-    "せ": "刑事", "み": "刑事", "め": "刑事", "も": "刑事", "ゆ": "刑事",
-    "れ": "刑事", "医へ": "刑事", "ひ": "刑事",
-}
-
-# 事件番号から符号を取り出す: 例「平成30(受)1874」→「受」, 「令和2(行ヒ)102」→「行ヒ」
-CASE_NO_RE = re.compile(r"(?:平成|令和|昭和)\d+\(([^)]+)\)\d+")
-
 COURT_DIV_RE = re.compile(r"(大法廷|第一小法廷|第二小法廷|第三小法廷)")
 JUDGE_KIND_RE = re.compile(r"(判決|決定)")
-# 結果語（よく出るもの。必要に応じ追加）
 RESULT_RE = re.compile(
     r"(破棄差戻|破棄自判|破棄移送|上告棄却|上告却下|棄却|却下|認容|変更|"
     r"原判決破棄|差戻|移送|取消)"
 )
-# 原審: 「○○高等裁判所 平成27(ネ)19」など（裁判所名＋事件番号）
 GENSHIN_RE = re.compile(
     r"((?:[^\s]+?(?:高等裁判所|地方裁判所|家庭裁判所|簡易裁判所))[^\s]*)\s*"
-    r"((?:平成|令和|昭和)\d+\([^)]+\)\d+(?:等)?)"
+    r"((?:明治|大正|平成|令和|昭和)(?:\d+|元)\([^)]+\)\d+(?:等)?)"
 )
+
+# 和暦→西暦の起点（元号1年 = その西暦年）
+GENGO_BASE = {"明治": 1867, "大正": 1911, "昭和": 1925, "平成": 1988, "令和": 2018}
+DATE_RE = re.compile(r"(明治|大正|昭和|平成|令和)(\d+|元)年(\d+)月(\d+)日")
+
+
+def sort_key(rec):
+    """『令和8年5月29日』→ 20260529。日付不明は 0（末尾に回す）。"""
+    m = DATE_RE.search(rec.get("date") or "")
+    if not m:
+        return 0
+    g, y, mo, d = m.group(1), m.group(2), int(m.group(3)), int(m.group(4))
+    year = GENGO_BASE[g] + (1 if y == "元" else int(y))
+    return year * 10000 + mo * 100 + d
 
 
 def build_url(g_from, y_from, m_from, d_from, g_to, y_to, m_to, d_to, offset=0):
     params = {
-        "courtCaseType": "1",  # 最高裁のみ
-        "filter[judgeDateMode]": "2",  # 期間指定
+        "courtCaseType": "1",
+        "filter[judgeDateMode]": "2",
         "filter[judgeGengoFrom]": g_from, "filter[judgeYearFrom]": y_from,
         "filter[judgeMonthFrom]": m_from, "filter[judgeDayFrom]": d_from,
         "filter[judgeGengoTo]": g_to, "filter[judgeYearTo]": y_to,
         "filter[judgeMonthTo]": m_to, "filter[judgeDayTo]": d_to,
-        "sort": "1",  # 裁判年月日降順
+        "sort": "1",
         "offset": offset,
     }
     return BASE + "?" + urlencode(params) + "#searched"
@@ -69,29 +75,11 @@ def parse_total(soup):
     return int(m.group(1).replace(",", "")) if m else 0
 
 
-def split_case_number_name(line1):
-    """『平成30(受)1874 請求異議事件』→ (case_number, case_name)"""
-    m = re.match(r"((?:平成|令和|昭和)\d+\([^)]+\)\d+(?:等)?)\s*(.*)", line1)
-    if m:
-        return m.group(1), m.group(2).strip()
-    return line1, ""
-
-
-def field_from_case_number(case_number):
-    m = CASE_NO_RE.search(case_number)
-    if not m:
-        return None
-    code = m.group(1)
-    return CODE_TO_FIELD.get(code)
-
-
 def parse_date_court_line(line2):
-    """2段目を分解: 裁判年月日/法廷/裁判種別/結果/原審裁判所/原審事件番号"""
     out = {"date": None, "court": None, "division": None,
            "judgeKind": None, "outcome": None,
            "genshinCourt": None, "genshinCaseNumber": None}
-    # 裁判年月日（令和元年9月13日 / 令和2年3月31日 / 平成30年...）
-    md = re.search(r"((?:平成|令和|昭和)(?:\d+|元)年\d+月\d+日)", line2)
+    md = re.search(r"((?:明治|大正|昭和|平成|令和)(?:\d+|元)年\d+月\d+日)", line2)
     if md:
         out["date"] = md.group(1)
     if "最高裁判所" in line2:
@@ -133,18 +121,18 @@ def parse_rows(soup):
         if pdf_a and pdf_a.get("href"):
             pdf_url = "https://www.courts.go.jp/" + pdf_a["href"].lstrip("./")
         rows.append({
-            "hanreiId": hanrei_id,            # 安定ID（detailリンク/PDF名と一致）
-            "detailType": detail_type,        # 最高裁は "2"
+            "hanreiId": hanrei_id,
+            "detailType": detail_type,
             "caseNumber": case_number,
             "caseName": case_name,
             "date": dc["date"],
             "court": dc["court"],
-            "division": dc["division"],       # 大法廷/小法廷
-            "judgeKind": dc["judgeKind"],     # 判決/決定
-            "outcome": dc["outcome"],         # 結果
+            "division": dc["division"],
+            "judgeKind": dc["judgeKind"],
+            "outcome": dc["outcome"],
             "genshinCourt": dc["genshinCourt"],
             "genshinCaseNumber": dc["genshinCaseNumber"],
-            "field": field_from_case_number(case_number),  # 符号からの一次分類
+            "field": field_from_case_number(case_number),
             "fullTextPdf": pdf_url,
             "detailUrl": "https://www.courts.go.jp/hanrei/" + href.lstrip("./"),
             "needsReview": False,
@@ -153,7 +141,7 @@ def parse_rows(soup):
 
 
 def crawl(g_from, y_from, m_from, d_from, g_to, y_to, m_to, d_to, sleep=1.5):
-    results, offset = [], 0
+    results = []
     first = requests.get(
         build_url(g_from, y_from, m_from, d_from, g_to, y_to, m_to, d_to, 0),
         headers=HEADERS, timeout=30)
@@ -172,13 +160,23 @@ def crawl(g_from, y_from, m_from, d_from, g_to, y_to, m_to, d_to, sleep=1.5):
         results.extend(page)
         print(f"offset={offset}: +{len(page)} (計{len(results)})", file=sys.stderr)
         offset += 30
-        time.sleep(sleep)  # サーバー負荷配慮
+        time.sleep(sleep)
     return results
 
 
+def load_existing(path):
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception as e:
+        print(f"既存ファイルの読み込みに失敗: {e}", file=sys.stderr)
+        return []
+
+
 if __name__ == "__main__":
-    import os
-    # 期間は環境変数で指定（未指定なら全期間 昭和1/1/1〜令和8/5/31）
     g_from = os.environ.get("GENGO_FROM", "昭和")
     y_from = int(os.environ.get("YEAR_FROM", "1"))
     m_from = int(os.environ.get("MONTH_FROM", "1"))
@@ -188,8 +186,51 @@ if __name__ == "__main__":
     m_to = int(os.environ.get("MONTH_TO", "5"))
     d_to = int(os.environ.get("DAY_TO", "31"))
     out = os.environ.get("OUT_JSON", "opinions_list_stage1.json")
+    merge = (os.environ.get("MERGE", "true").lower() != "false")
+    sleep = float(os.environ.get("SLEEP", "1.5"))
+
     print(f"期間: {g_from}{y_from}/{m_from}/{d_from} 〜 {g_to}{y_to}/{m_to}/{d_to}", file=sys.stderr)
-    data = crawl(g_from, y_from, m_from, d_from, g_to, y_to, m_to, d_to)
+    print(f"モード: {'マージ（既存を保持）' if merge else '全置換'}", file=sys.stderr)
+
+    fetched = crawl(g_from, y_from, m_from, d_from, g_to, y_to, m_to, d_to, sleep)
+
+    if merge:
+        existing = load_existing(out)
+        known = {r.get("hanreiId") for r in existing}
+        merged = {r.get("hanreiId"): r for r in existing}
+
+        new_ids, updated = [], 0
+        for r in fetched:
+            hid = r.get("hanreiId")
+            if hid in known:
+                updated += 1
+            else:
+                new_ids.append(hid)
+            merged[hid] = r
+
+        data = sorted(merged.values(), key=sort_key, reverse=True)
+
+        print("-" * 40, file=sys.stderr)
+        print(f"既存: {len(existing)} 件", file=sys.stderr)
+        print(f"取得: {len(fetched)} 件（うち既存の更新 {updated} 件）", file=sys.stderr)
+        print(f"新規: {len(new_ids)} 件", file=sys.stderr)
+        print(f"合計: {len(data)} 件", file=sys.stderr)
+
+        # 新規IDを別ファイルに出力（Xserver での wget にそのまま使う）
+        ids_path = os.path.join(os.path.dirname(out) or ".", "new_ids.txt")
+        with open(ids_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(new_ids) + ("\n" if new_ids else ""))
+        print(f"新規IDを {ids_path} に出力しました", file=sys.stderr)
+
+        if new_ids:
+            print("--- 新規ID一覧 ---", file=sys.stderr)
+            for hid in new_ids:
+                rec = merged[hid]
+                print(f"  {hid}  {rec.get('date')}  {rec.get('caseNumber')} {rec.get('caseName')}",
+                      file=sys.stderr)
+    else:
+        data = fetched
+
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"{len(data)} 件を {out} に保存しました")
