@@ -2,6 +2,7 @@ name: stage3-opinions
 
 # 第3段：XserverのPDFから個別意見を抽出。1回 BATCH 件ずつ。既処理はスキップ。
 # reset_needs_review=true のときだけ、先に needsReview=true を削除して再抽出する（3-2-A用）。
+# reset_errors=true のときは、extractError 付き（PDF取得失敗など）だけを削除して再抽出する。
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +14,14 @@ on:
         description: "各PDF取得の間隔秒（既定0.5）"
         required: false
         default: "0.5"
+      reset_errors:
+        description: "抽出失敗（extractError付き）だけを削除して再抽出するか（PDF配置ミスの復旧時に true）"
+        required: true
+        type: choice
+        default: "false"
+        options:
+          - "false"
+          - "true"
       reset_needs_review:
         description: "needsReview=true を削除して再抽出するか（通常 false。3-2-A実行時のみ true）"
         required: true
@@ -37,6 +46,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests pdfminer.six
+
+      - name: Reset extract errors (PDF取得失敗の復旧)
+        if: ${{ inputs.reset_errors == 'true' }}
+        run: python scripts/reset_stage3.py
 
       - name: Reset needsReview (3-2-A only)
         if: ${{ inputs.reset_needs_review == 'true' }}
