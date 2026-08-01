@@ -720495,12 +720495,41 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96060.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96060/detail2/index.html",
-    "needsReview": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "尾島明",
+        "opinionType": "補足意見",
+        "bodyLength": 3188,
+        "judgeId": "ojima"
+      }
+    ],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "尾島明",
+        "presiding": true,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 6436
   },
   {
     "hanreiId": "96174",
@@ -720517,12 +720546,61 @@
     "field": "行政",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96174.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96174/detail2/index.html",
-    "needsReview": true,
-    "individualOpinions": [],
-    "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 1967,
+        "judgeId": "hayashi_m"
+      }
+    ],
+    "concurrences": [
+      {
+        "judge": "渡辺恵理子",
+        "withJudge": "林道晴",
+        "opinionType": "補足意見",
+        "judgeId": "watanabe",
+        "withJudgeId": "hayashi_m"
+      },
+      {
+        "judge": "石兼公博",
+        "withJudge": "林道晴",
+        "opinionType": "補足意見",
+        "judgeId": "ishikane",
+        "withJudgeId": "hayashi_m"
+      }
+    ],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5096
   },
   {
     "hanreiId": "96463",
@@ -720539,12 +720617,41 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96463.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96463/detail2/index.html",
-    "needsReview": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "渡辺恵理子",
+        "opinionType": "補足意見",
+        "bodyLength": 1488,
+        "judgeId": "watanabe"
+      }
+    ],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "渡辺惠理子",
+        "presiding": true,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5519
   },
   {
     "hanreiId": "96536",
@@ -720561,12 +720668,58 @@
     "field": "行政",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96536.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96536/detail2/index.html",
-    "needsReview": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "平木正洋",
+        "opinionType": "補足意見",
+        "bodyLength": 1201,
+        "judgeId": "hiraki"
+      },
+      {
+        "judge": "沖野真已",
+        "opinionType": "補足意見",
+        "bodyLength": 3926,
+        "judgeId": "okino"
+      },
+      {
+        "judge": "石兼公博",
+        "opinionType": "反対意見",
+        "bodyLength": 1687,
+        "judgeId": "ishikane"
+      }
+    ],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "沖野眞已",
+        "presiding": true,
+        "judgeId": "okino"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 11002
   },
   {
     "hanreiId": "96677",
@@ -720583,12 +720736,34 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96677.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96677/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
+    "unanimous": true,
     "individualOpinions": [],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "渡辺惠理子",
+        "presiding": true,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 3217
   },
   {
     "hanreiId": "96730",
@@ -720605,12 +720780,46 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96730.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96730/detail2/index.html",
-    "needsReview": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 708,
+        "judgeId": "hayashi_m"
+      }
+    ],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4261
   },
   {
     "hanreiId": "96742",
@@ -720627,12 +720836,34 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96742.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96742/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
+    "unanimous": true,
     "individualOpinions": [],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "高須順一",
+        "presiding": true,
+        "judgeId": "takasu"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 1450
   },
   {
     "hanreiId": "96761",
@@ -720649,12 +720880,39 @@
     "field": "行政",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96761.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96761/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
+    "unanimous": true,
     "individualOpinions": [],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "宮川美津子",
+        "presiding": true,
+        "judgeId": "miyagawa"
+      },
+      {
+        "name": "安浪亮介",
+        "presiding": false,
+        "judgeId": "yasunami"
+      },
+      {
+        "name": "堺徹",
+        "presiding": false,
+        "judgeId": "sakai"
+      },
+      {
+        "name": "中村愼",
+        "presiding": false,
+        "judgeId": "nakamura"
+      },
+      {
+        "name": "阿多博文",
+        "presiding": false,
+        "judgeId": "ata"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 14242
   },
   {
     "hanreiId": "96798",
@@ -720671,11 +720929,38 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96798.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/96798/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
+    "unanimous": true,
     "individualOpinions": [],
     "concurrences": [],
-    "panel": [],
-    "hasActiveJudge": false,
-    "extractError": "HTTPError"
+    "panel": [
+      {
+        "name": "宮川美津子",
+        "presiding": true,
+        "judgeId": "miyagawa"
+      },
+      {
+        "name": "安浪亮介",
+        "presiding": false,
+        "judgeId": "yasunami"
+      },
+      {
+        "name": "堺徹",
+        "presiding": false,
+        "judgeId": "sakai"
+      },
+      {
+        "name": "中村愼",
+        "presiding": false,
+        "judgeId": "nakamura"
+      },
+      {
+        "name": "阿多博文",
+        "presiding": false,
+        "judgeId": "ata"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 1371
   }
 ]
