@@ -322,8 +322,12 @@ def submit(client):
         print("投入対象がありません。")
         return
 
-    reqs = []
-    for key, v in todo:
+    # custom_id は英数字・ハイフン・アンダースコアのみ（^[a-zA-Z0-9_-]{1,64}$）。
+    # キーは「判例ID:判事名」で日本語を含むため、連番を振って対応表をstateに持つ。
+    reqs, keymap = [], {}
+    for i, (key, v) in enumerate(todo):
+        cid = f"o{i}"
+        keymap[cid] = key
         prompt = PROMPT.format(
             caseName=v.get("caseName") or "",
             date=v.get("date") or "",
@@ -333,7 +337,7 @@ def submit(client):
             body=v["body"],
         )
         reqs.append({
-            "custom_id": "o" + key.replace(":", "_"),
+            "custom_id": cid,
             "params": {
                 "model": MODEL,
                 "max_tokens": 800,
@@ -343,7 +347,7 @@ def submit(client):
         })
 
     batch = client.messages.batches.create(requests=reqs)
-    json.dump({"batch_id": batch.id, "submitted": len(reqs)},
+    json.dump({"batch_id": batch.id, "submitted": len(reqs), "keymap": keymap},
               open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(f"投入完了: batch_id={batch.id} / {len(reqs)}件")
     print("→ 時間を置いてから MODE=collect を実行してください。")
@@ -365,7 +369,9 @@ def parse(text):
 def collect(client):
     if not os.path.exists(STATE_JSON):
         sys.exit(f"{STATE_JSON} がありません。先に submit してください。")
-    batch_id = json.load(open(STATE_JSON, encoding="utf-8"))["batch_id"]
+    state = json.load(open(STATE_JSON, encoding="utf-8"))
+    batch_id = state["batch_id"]
+    keymap = state.get("keymap", {})
     b = client.messages.batches.retrieve(batch_id)
     log(f"batch {batch_id} / status={b.processing_status} / {b.request_counts}")
     if b.processing_status != "ended":
@@ -377,8 +383,8 @@ def collect(client):
     ok = err = 0
 
     for entry in client.messages.batches.results(batch_id):
-        key = entry.custom_id[1:].replace("_", ":", 1)
-        src = bodies.get(key)
+        key = keymap.get(entry.custom_id)
+        src = bodies.get(key) if key else None
         if not src:
             continue
         base = {k: src[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")}
