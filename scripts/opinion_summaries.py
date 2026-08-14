@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+opinion_summaries.py（第5段）
+
+個別意見（反対意見・補足意見・意見）を1件ずつ要約する。
+
+背景:
+  第3段は各裁判官の意見の bodyLength を測っているが本文は保存していない。
+  第4段の要約は判決全体を1件にまとめるため、「裁判官Aの反対意見がある」で
+  終わってしまい、誰が何を言ったのかが読者に届いていなかった。
+  同じ「補足意見」でも多数意見を強く批判するものと引用のみのものがあり、
+  種別バッジだけでは中身が伝わらない。ここを埋める。
+
+MODE=extract : text_index.jsonl.gz から各裁判官の意見本文を切り出す。
+               → public/data/opinion_bodies.json
+               （AI不要。何件正しく切り出せるか確認してから submit する）
+MODE=submit  : 未要約の意見をバッチ投入。batch_id を保存。
+MODE=collect : 結果を取得して public/data/opinion_summaries.json にマージ。
+
+入力: public/data/opinions_detail.json  （誰がどの種別の意見を書いたか）
+      public/data/text_index.jsonl.gz   （判決本文。build_text_index.py の出力）
+出力: public/data/opinion_bodies.json    （意見ごとの本文）
+      public/data/opinion_summaries.json （意見ごとの要約）
+      public/data/opinion_batch_state.json（batch_id。第4段とは別ファイル）
+
+環境変数:
+  MODE        extract / submit / collect（必須）
+  TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20 など）
+  MODEL       既定 claude-sonnet-4-6
+  MIN_BODY    これ未満の意見は要約せず「引用のみ」と記録（既定 200字）
+実行前: pip install anthropic
+"""
+import gzip
+import json
+import os
+import re
+import sys
+
+import anthropic
+
+DETAIL_JSON = "public/data/opinions_detail.json"
+TEXT_INDEX = "public/data/text_index.jsonl.gz"
+BODIES_JSON = "public/data/opinion_bodies.json"
+OUT_JSON = "public/data/opinion_summaries.json"
+STATE_JSON = "public/data/opinion_batch_state.json"
+
+MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+MIN_BODY = int(os.environ.get("MIN_BODY", "200"))
+MAX_BODY = 20000          # 極端に長い意見はこの文字数で切る（コスト保険）
+
+# ── 意見見出しの検出 ─────────────────────────────────────────────
+# 「裁判官○○の反対意見は、次のとおりである。」
+# 第3段(scraper_stage3_full.py)と同じ考え方。text_index は改行を潰し済みのため
+# こちらは素直な正規表現で足りる。
+HEAD_RE = re.compile(
+    r"裁判官\s*([^、。，の]{2,12}?)\s*の\s*"
+    r"((?:追加)?(?:反対|補足)?意見)\s*は[，、]?\s*(?:次|つぎ)のとおりである"
+)
+# 末尾の裁判体表示。ここより後ろは意見本文ではない
+PANEL_RE = re.compile(r"[（(]\s*裁判長裁判官")
+
+SYSTEM = (
+    "あなたは最高裁判所の判例を一般読者向けに解説する編集者です。"
+    "裁判官が書いた個別意見を読み、その裁判官が何を主張したのかを正確に伝えます。"
+    "判決文にない事実を補ってはいけません。断定できない部分は書かないでください。"
+    "特定の政治的立場に寄らず、その裁判官の論旨を中立に要約してください。"
+)
+
+PROMPT = """次は最高裁判決に付された個別意見の全文です。この裁判官が何を主張したかを要約してください。
+
+【事件名】{caseName}
+【裁判年月日】{date}
+【判決の結果】{outcome}
+【この意見を書いた裁判官】{judge}
+【意見の種別】{opinionType}
+
+【意見の全文】
+{body}
+
+以下のJSONだけを出力してください。前置き・後書き・コードブロックは不要です。
+
+{{
+  "headline": "この意見の核心を20字以内で。体言止め。例「機械的な処分の加重は裁量を超える」",
+  "summary": "150〜250字。何を問題とし、どう論じ、どういう結論に至ったかを具体的に。抽象論で終わらせない。",
+  "stance": "多数意見との関係。次のいずれか1つ: 結論に反対 / 結論は同じだが理由が異なる / 多数意見を補強 / 運用や立法への注文 / 過去意見の引用のみ",
+  "substantive": true または false（本件固有の論述があれば true、過去の自分の意見を引用するだけなら false）
+}}"""
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+# ── extract ──────────────────────────────────────────────────────────
+
+def load_text_index():
+    idx = {}
+    if not os.path.exists(TEXT_INDEX):
+        sys.exit(f"{TEXT_INDEX} がありません。build_text_index.py を先に実行してください。")
+    with gzip.open(TEXT_INDEX, "rt", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            o = json.loads(line)
+            if o.get("chars", 0) > 0:
+                idx[o["hanreiId"]] = o["text"]
+    return idx
+
+
+def split_opinions(text):
+    """判決本文を意見ごとに切り分ける。[(judge, opinionType, body), ...]"""
+    heads = [(m.start(), m.group(1), m.group(2)) for m in HEAD_RE.finditer(text)]
+    if not heads:
+        return []
+    pm = PANEL_RE.search(text)
+    pend = pm.start() if pm and pm.start() > heads[0][0] else len(text)
+    out = []
+    for i, (pos, name, otype) in enumerate(heads):
+        end = heads[i + 1][0] if i + 1 < len(heads) else pend
+        body = text[pos:end].strip()[:MAX_BODY]
+        out.append((name.strip(), otype, body))
+    return out
+
+
+def norm(s):
+    return re.sub(r"\s+", "", s or "")
+
+
+def extract():
+    detail = json.load(open(DETAIL_JSON, encoding="utf-8"))
+    idx = load_text_index()
+    log(f"本文インデックス {len(idx)}件")
+
+    targets = [r for r in detail if r.get("individualOpinions")]
+    log(f"個別意見を持つ判例 {len(targets)}件")
+
+    bodies, stats = {}, {"matched": 0, "unmatched": 0, "no_text": 0, "no_head": 0}
+
+    for rec in targets:
+        hid = rec["hanreiId"]
+        text = idx.get(hid)
+        if not text:
+            stats["no_text"] += 1
+            continue
+        found = split_opinions(text)
+        if not found:
+            stats["no_head"] += 1
+            continue
+        # 第3段が把握している意見と、本文から切り出した意見を氏名で突き合わせる
+        by_name = {}
+        for name, otype, body in found:
+            by_name.setdefault(norm(name), []).append((otype, body))
+
+        for op in rec["individualOpinions"]:
+            key = norm(op.get("judge"))
+            cand = by_name.get(key)
+            if not cand:
+                stats["unmatched"] += 1
+                continue
+            otype, body = cand.pop(0) if len(cand) == 1 else cand.pop(0)
+            bodies[f"{hid}:{key}"] = {
+                "hanreiId": hid,
+                "judge": op.get("judge"),
+                "judgeId": op.get("judgeId"),
+                "opinionType": op.get("opinionType") or otype,
+                "caseName": rec.get("caseName"),
+                "date": rec.get("date"),
+                "outcome": rec.get("outcome"),
+                "bodyLength": len(body),
+                "body": body,
+            }
+            stats["matched"] += 1
+
+    os.makedirs(os.path.dirname(BODIES_JSON), exist_ok=True)
+    json.dump(bodies, open(BODIES_JSON, "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+
+    short = sum(1 for v in bodies.values() if v["bodyLength"] < MIN_BODY)
+    total = sum(len(r["individualOpinions"]) for r in targets)
+    log("-" * 46)
+    log(f"意見の総数        : {total}")
+    log(f"本文を切り出せた  : {stats['matched']}  ({stats['matched']/max(total,1)*100:.1f}%)")
+    log(f"  うち{MIN_BODY}字未満 : {short}（引用のみとして扱い、要約しない）")
+    log(f"氏名が一致しない  : {stats['unmatched']}")
+    log(f"本文インデックスなし: {stats['no_text']}件の判例")
+    log(f"見出しが見つからない: {stats['no_head']}件の判例")
+    log(f"→ {BODIES_JSON} に保存（要約対象 {stats['matched'] - short}件）")
+
+
+# ── submit ───────────────────────────────────────────────────────────
+
+def load_done():
+    if os.path.exists(OUT_JSON):
+        return json.load(open(OUT_JSON, encoding="utf-8"))
+    return {}
+
+
+def submit(client):
+    if not os.path.exists(BODIES_JSON):
+        sys.exit(f"{BODIES_JSON} がありません。先に MODE=extract を実行してください。")
+    bodies = json.load(open(BODIES_JSON, encoding="utf-8"))
+    done = load_done()
+
+    todo = []
+    for key, v in bodies.items():
+        if key in done:
+            continue
+        if v["bodyLength"] < MIN_BODY:
+            # 短すぎるものはAIに投げず、その旨を記録して終わり
+            done[key] = dict(
+                {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")},
+                headline="過去の意見の引用",
+                summary="本件固有の論述はなく、過去の判決で述べた自身の意見を引用するにとどまります。",
+                stance="過去意見の引用のみ",
+                substantive=False,
+                bodyLength=v["bodyLength"],
+            )
+            continue
+        todo.append((key, v))
+
+    limit = int(os.environ.get("TEST_LIMIT", "0"))
+    if limit:
+        todo = todo[:limit]
+        log(f"TEST_LIMIT={limit} 試運転モード")
+
+    json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+    if not todo:
+        print("投入対象がありません。")
+        return
+
+    reqs = []
+    for key, v in todo:
+        prompt = PROMPT.format(
+            caseName=v.get("caseName") or "",
+            date=v.get("date") or "",
+            outcome=v.get("outcome") or "（記載なし）",
+            judge=v.get("judge") or "",
+            opinionType=v.get("opinionType") or "",
+            body=v["body"],
+        )
+        reqs.append({
+            "custom_id": "o" + key.replace(":", "_"),
+            "params": {
+                "model": MODEL,
+                "max_tokens": 800,
+                "system": SYSTEM,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+        })
+
+    batch = client.messages.batches.create(requests=reqs)
+    json.dump({"batch_id": batch.id, "submitted": len(reqs)},
+              open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"投入完了: batch_id={batch.id} / {len(reqs)}件")
+    print("→ 時間を置いてから MODE=collect を実行してください。")
+
+
+# ── collect ──────────────────────────────────────────────────────────
+
+def parse(text):
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", text, re.S)
+        if not m:
+            raise ValueError(f"JSON抽出失敗: {text[:100]}")
+        return json.loads(m.group(0))
+
+
+def collect(client):
+    if not os.path.exists(STATE_JSON):
+        sys.exit(f"{STATE_JSON} がありません。先に submit してください。")
+    batch_id = json.load(open(STATE_JSON, encoding="utf-8"))["batch_id"]
+    b = client.messages.batches.retrieve(batch_id)
+    log(f"batch {batch_id} / status={b.processing_status} / {b.request_counts}")
+    if b.processing_status != "ended":
+        print("まだ処理中です。しばらく置いてから再実行してください。")
+        return
+
+    bodies = json.load(open(BODIES_JSON, encoding="utf-8"))
+    done = load_done()
+    ok = err = 0
+
+    for entry in client.messages.batches.results(batch_id):
+        key = entry.custom_id[1:].replace("_", ":", 1)
+        src = bodies.get(key)
+        if not src:
+            continue
+        base = {k: src[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")}
+        base["bodyLength"] = src["bodyLength"]
+        if entry.result.type == "succeeded":
+            try:
+                d = parse(entry.result.message.content[0].text)
+                done[key] = dict(base,
+                                 headline=(d.get("headline") or "")[:40],
+                                 summary=d.get("summary") or "",
+                                 stance=d.get("stance") or "",
+                                 substantive=bool(d.get("substantive", True)),
+                                 model=MODEL)
+                ok += 1
+            except Exception as e:
+                done[key] = dict(base, error=f"parse: {str(e)[:80]}")
+                err += 1
+        else:
+            done[key] = dict(base, error=str(entry.result.type))
+            err += 1
+
+    json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    remaining = sum(1 for k, v in bodies.items()
+                    if k not in done and v["bodyLength"] >= MIN_BODY)
+    print(f"取得完了: 成功{ok} / 失敗{err} / 累計{len(done)} / 残り{remaining}")
+
+
+def main():
+    mode = os.environ.get("MODE", "").lower()
+    if mode == "extract":
+        extract()
+        return
+    client = anthropic.Anthropic()
+    if mode == "submit":
+        submit(client)
+    elif mode == "collect":
+        collect(client)
+    else:
+        sys.exit("MODE に extract / submit / collect のいずれかを指定してください。")
+
+
+if __name__ == "__main__":
+    main()
