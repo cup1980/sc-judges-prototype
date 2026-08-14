@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-count_topics.py
+count_topics.py（v2）
 
-text_index.jsonl.gz にトピック候補のキーワードを当て、実ヒット数を集計する。
-「どのトピックがページとして成立するか」を数字で決めるための調査用スクリプト。
+text_index.jsonl.gz にトピック辞書を当て、該当判例を確定する。
+
+v1からの変更点（誤爆対策）:
+  - キーワードを primary（主要語）と support（補助語）に分離。
+    補助語は単独では拾わない。「利息制限法」だけで昭和の農地事件を拾う類の
+    誤爆を防ぐ。
+  - primary の出現回数に閾値（min_count）を設定。判決文が刑罰の一般論として
+    「死刑」に1回触れただけ、といった言及を主題と区別する。
+  - 事件名に primary が含まれる場合は回数に関係なく採用（最も確実な根拠）。
+  - score を付与し、確度の高い順に並べる。
 
 入力:
-  public/data/text_index.jsonl.gz   本文インデックス
-  public/data/topics_keywords.json  トピック候補のキーワード辞書
+  public/data/text_index.jsonl.gz
+  public/data/topics_keywords.json
 出力:
+  public/data/topic_hits.json   トピックごとの該当判例
   標準出力に集計表
-  public/data/topic_hits.json  トピックごとのヒット判例一覧（採否の目視用）
 
 使い方:
-  python scripts/count_topics.py                # 全トピック集計
-  python scripts/count_topics.py nhk-jushinryo  # 特定トピックの明細を表示
+  python scripts/count_topics.py             全トピック集計
+  python scripts/count_topics.py aum         特定トピックの明細
 """
 
 import gzip
@@ -28,8 +36,7 @@ INDEX = "public/data/text_index.jsonl.gz"
 TOPICS = "public/data/topics_keywords.json"
 OUT = "public/data/topic_hits.json"
 
-MIN_HITS = int(os.environ.get("MIN_HITS", "3"))   # これ未満はページ化を見送る目安
-SAMPLE = int(os.environ.get("SAMPLE", "5"))       # 明細に出す件数
+SAMPLE = int(os.environ.get("SAMPLE", "8"))
 
 
 def strip_ws(s):
@@ -46,77 +53,113 @@ def load_index(path):
                 continue
             o = json.loads(line)
             if o.get("chars", 0) > 0:
-                o["_t"] = strip_ws(o["text"])
+                o["_body"] = strip_ws(o.get("text"))
+                o["_name"] = strip_ws(o.get("caseName"))
                 recs.append(o)
     return recs
 
 
+def judge(rec, topic):
+    """1件がトピックに該当するか判定。該当しなければ None。"""
+    body, name = rec["_body"], rec["_name"]
+
+    for e in topic.get("_exc", []):
+        if e in body:
+            return None
+
+    min_count = topic.get("min_count", 1)
+    matched, total, in_name = [], 0, False
+
+    for kw, raw in topic["_pri"]:
+        c = body.count(kw)
+        if c:
+            matched.append(raw)
+            total += c
+        if kw in name:
+            in_name = True
+
+    if not matched:
+        return None
+    # 事件名に主要語があれば回数を問わない。無ければ閾値で判定。
+    if not in_name and total < min_count:
+        return None
+
+    sup = [raw for kw, raw in topic.get("_sup", []) if kw in body]
+
+    # 確度: 事件名一致を最重視し、出現回数と補助語で補正
+    score = (100 if in_name else 0) + min(total, 30) * 2 + len(sup) * 3
+
+    return {
+        "hanreiId": rec["hanreiId"],
+        "date": rec.get("date"),
+        "sd": rec.get("sd", 0),
+        "caseNumber": rec.get("caseNumber"),
+        "caseName": rec.get("caseName"),
+        "division": rec.get("division"),
+        "matched": matched,
+        "support": sup,
+        "count": total,
+        "inName": in_name,
+        "score": score,
+    }
+
+
 def main():
-    if not os.path.exists(INDEX):
-        sys.exit(f"{INDEX} がありません。build_text_index.py を先に実行してください。")
-    if not os.path.exists(TOPICS):
-        sys.exit(f"{TOPICS} がありません。")
+    for p in (INDEX, TOPICS):
+        if not os.path.exists(p):
+            sys.exit(f"{p} がありません。")
 
     recs = load_index(INDEX)
     topics = json.load(open(TOPICS, encoding="utf-8"))["topics"]
-    print(f"インデックス: {len(recs)}件\n")
-
-    only = sys.argv[1] if len(sys.argv) > 1 else None
-    results = {}
 
     for t in topics:
-        kws = [strip_ws(k) for k in t["keywords"]]
-        exc = [strip_ws(k) for k in t.get("exclude", [])]
-        hits = []
-        for r in recs:
-            body = r["_t"]
-            if exc and any(e in body for e in exc):
-                continue
-            matched = [k for k in kws if k in body]
-            if matched:
-                hits.append({
-                    "hanreiId": r["hanreiId"],
-                    "date": r["date"],
-                    "sd": r.get("sd", 0),
-                    "caseNumber": r["caseNumber"],
-                    "caseName": r["caseName"],
-                    "division": r.get("division"),
-                    "matched": matched,
-                })
-        hits.sort(key=lambda x: -x["sd"])
-        results[t["slug"]] = {"label": t["label"], "count": len(hits), "hits": hits}
+        t["_pri"] = [(strip_ws(k), k) for k in t.get("primary", [])]
+        t["_sup"] = [(strip_ws(k), k) for k in t.get("support", [])]
+        t["_exc"] = [strip_ws(k) for k in t.get("exclude", [])]
 
-    # 明細表示モード
+    print(f"インデックス: {len(recs)}件 / トピック: {len(topics)}件\n")
+
+    results = {}
+    for t in topics:
+        hits = [h for h in (judge(r, t) for r in recs) if h]
+        hits.sort(key=lambda x: (-x["score"], -x["sd"]))
+        results[t["slug"]] = {
+            "label": t["label"],
+            "lead": t.get("lead", ""),
+            "count": len(hits),
+            "inName": sum(1 for h in hits if h["inName"]),
+            "hits": hits,
+        }
+
+    only = sys.argv[1] if len(sys.argv) > 1 else None
     if only:
         r = results.get(only)
         if not r:
             sys.exit(f"トピック '{only}' が見つかりません。")
         print(f"=== {r['label']} ({only}) : {r['count']}件 ===")
+        print(f"{r['lead']}\n")
         for h in r["hits"]:
-            print(f"  {h['date']}  {h['hanreiId']}  {h['caseNumber']}  "
-                  f"{h['caseName'][:36]}  [{','.join(h['matched'])}]")
+            flag = "★" if h["inName"] else "  "
+            print(f"{flag} {h['date']}  {h['hanreiId']}  {h['caseName'][:34]}  "
+                  f"×{h['count']}  [{','.join(h['matched'])}]")
+        print("\n★ = 事件名に主要語を含む（最も確実）")
         return
 
-    # 集計表
-    rows = sorted(results.items(), key=lambda x: -x[1]["count"])
-    print(f"{'件数':>5}  {'判定':<6}  トピック")
-    print("-" * 62)
-    for slug, r in rows:
-        mark = "採用" if r["count"] >= MIN_HITS else "見送り"
-        print(f"{r['count']:>5}  {mark:<6}  {r['label']}  ({slug})")
+    print(f"{'件数':>5} {'名一致':>5}  トピック")
+    print("-" * 56)
+    for slug, r in sorted(results.items(), key=lambda x: -x[1]["count"]):
+        print(f"{r['count']:>5} {r['inName']:>5}  {r['label']}  ({slug})")
 
-    print("\n--- 上位トピックの直近判例 ---")
-    for slug, r in rows[:8]:
-        if r["count"] < MIN_HITS:
-            continue
+    print("\n--- 各トピックの上位判例 ---")
+    for slug, r in sorted(results.items(), key=lambda x: -x[1]["count"]):
         print(f"\n■ {r['label']} ({r['count']}件)")
         for h in r["hits"][:SAMPLE]:
-            print(f"    {h['date']}  {h['caseName'][:38]}")
+            flag = "★" if h["inName"] else "  "
+            print(f"  {flag} {h['date']}  {h['caseName'][:36]}  ×{h['count']}")
 
     json.dump(results, open(OUT, "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
     print(f"\n明細を {OUT} に保存しました。")
-    print(f"個別に見るには: python scripts/count_topics.py <slug>")
 
 
 if __name__ == "__main__":
