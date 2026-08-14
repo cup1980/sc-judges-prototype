@@ -18,7 +18,24 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //     opinions[]  = 個別意見チップ [{judge,background,type,gist}]（著者ごとに種別＋一言）
 //   難易度トグルの対象拡張: リードは aiSummaryEasy、各ブロックは backgroundEasy / majorityEasy / significanceEasy / dissentEasy / legalPointEasy があれば easy 時に差し替え（無ければ一般のまま）。
 //
+// ▼ 機能メモ：テーマ別（TopicsView）
+//   役割 … 最高裁の事件名は「損害賠償請求事件」等の法律上の名称で中身が分からないため、判決本文をもとに争点ごとに束ねて見せる。
+//          例: 「損害賠償代位」→政教分離、「選挙無効請求事件」→一票の格差、「殺人被告事件」→オウム真理教。
+//   データ … app-data/topics.json（判例IDで固定。データ更新でトピックの中身は揺れない）。
+//   生成経路 … build_text_index.py（PDF本文抽出）→ count_topics.py（辞書を当てて判定）→ build_topics.py（公開用に変換）。
+//              辞書は public/data/topics_keywords.json。ワークフロー build-topics.yml で集計〜生成まで一括実行。
+//   誤爆対策 … 辞書は primary(主要語)/support(補助語)/min_count(最低出現回数)の3点で判定。
+//              support は単独では拾わない（例:「利息制限法」だけで昭和の農地事件を拾う類を防ぐ）。
+//              事件名に primary を含む場合は出現回数を問わず採用（最も確実な根拠）。
+//   トピック追加時 … topics_keywords.json に1件足して build-topics を実行するだけ。JSX変更不要。
+//   並び順 … トピックは件数の多い順、各トピック内の判例は新しい順（sd降順）。
+//   判例カードは CaseCard を再利用（判例検索タブと見た目を統一）。
+//
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
+//   v0.1.16 (file v81): [機能] 「🏷 テーマ別」タブ新設(/topics)＝争点ごとに判例を束ねて表示。全10テーマ・延べ210件。
+//                       判決本文から抽出したキーワードで判定するため、事件名からは中身が分からない判例も拾える。
+//                       データは app-data/topics.json（判例IDで固定）。テーマ選択時はSEOタイトル・descriptionも切替。
+//                       テーマの追加・調整は public/data/topics_keywords.json の編集＋build-topics 実行のみで完結。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
@@ -40,7 +57,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.15";
+const APP_VERSION = "v0.1.16";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1402,6 +1419,74 @@ const mapJudge = (j) => ({
 });
 
 // 判例検索の結果カード（cases_index の軽い項目だけで描画）
+// テーマ別：事件名からは中身が分からない判例を、争点ごとに束ねて見せる
+function TopicsView({ data, active, setActive, onOpenCase }) {
+  if (!data) {
+    return <div style={{ background: "white", borderRadius: 12, padding: "40px 24px", textAlign: "center", color: "#94a3b8", fontSize: 13, border: "1px solid #e2e8f0" }}>テーマを読み込んでいます…</div>;
+  }
+  const topics = data.topics || [];
+  if (!topics.length) {
+    return <div style={{ background: "white", borderRadius: 12, padding: "40px 24px", textAlign: "center", color: "#94a3b8", fontSize: 13, border: "1px solid #e2e8f0" }}>テーマがまだありません。</div>;
+  }
+
+  const cur = topics.find(t => t.slug === active);
+
+  if (!cur) {
+    return (
+      <div>
+        <div style={{ background: "white", borderRadius: 12, padding: "14px 18px", marginBottom: 18, display: "flex", gap: 12, alignItems: "flex-start", border: "1px solid #e2e8f0" }}>
+          <span style={{ fontSize: 20 }}>🏷</span>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>テーマ別とは？</div>
+            <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7 }}>
+              最高裁の事件名は「損害賠償請求事件」のような法律上の名称のため、一覧を見ても何が争われたのか分かりません。ここでは判決本文をもとに、争点ごとに判例を束ねています。
+              {data.topicCount ? `全${data.topicCount}テーマ・延べ${data.caseCount}件。` : ""}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gap: 10 }}>
+          {topics.map(t => {
+            const open = () => setActive(t.slug);
+            return (
+              <div key={t.slug} onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
+                style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", cursor: "pointer" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginBottom: 6 }}>
+                  <span style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
+                    {t.label}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#f87171", whiteSpace: "nowrap" }}>{t.count}件</span>
+                </div>
+                {t.lead && <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6, marginBottom: 6 }}>{t.lead}</div>}
+                {t.span && <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.span}</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const back = () => setActive(null);
+  return (
+    <div>
+      <button onClick={back} style={{ background: "none", border: "none", color: "#64748b", fontSize: 13, cursor: "pointer", padding: "8px 0", marginBottom: 8, fontFamily: "inherit" }}>
+        ← テーマ一覧へ戻る
+      </button>
+
+      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", borderRadius: 12, padding: "20px 22px", marginBottom: 14 }}>
+        <div style={{ fontSize: 19, fontWeight: 700, color: "white", marginBottom: 8 }}>{cur.label}</div>
+        {cur.lead && <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.7, marginBottom: 8 }}>{cur.lead}</div>}
+        <div style={{ fontSize: 12, color: "#94a3b8" }}>{cur.count}件{cur.span ? ` ・ ${cur.span}` : ""}</div>
+      </div>
+
+      <div style={{ display: "grid", gap: 10 }}>
+        {(cur.cases || []).map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} />)}
+      </div>
+    </div>
+  );
+}
+
 function CaseCard({ c, onClick }) {
   const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["棄却"];
   const activate = () => onClick(c.id);
@@ -1781,6 +1866,7 @@ const LIST_DESC = {
   cases: "最高裁判所の判例（約29,000件）を、分野・法廷・キーワードで検索できます。",
   matrix: "裁判官×分野（人権・家族・労働など）で個別意見の傾向を一覧できます。",
   timeline: "現職裁判官の任命から定年までを時間軸で一覧。次の衆院選で国民審査を受ける裁判官もわかります。",
+  topics: "NHK受信料・旧統一教会・一票の格差など、争点ごとに最高裁の判例をまとめています。",
 };
 const clipDesc = (s) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > 110 ? t.slice(0, 109) + "…" : t; };
 
@@ -1804,7 +1890,9 @@ const setCanonical = (href) => {
 };
 
 export default function App() {
-  const [tab, setTab] = useState("opinions"); // opinions | judges | matrix
+  const [tab, setTab] = useState("opinions"); // opinions | judges | cases | matrix | timeline | topics
+  const [topicsData, setTopicsData] = useState(null);   // app-data/topics.json
+  const [activeTopic, setActiveTopic] = useState(null); // 選択中トピックのslug
   const [selectedOpinion, setSelectedOpinion] = useState(null);
   const opinionListScrollY = useRef(0); // 詳細を開く前の一覧位置を記憶
   const [filterType, setFilterType] = useState("全て");
@@ -1875,6 +1963,11 @@ export default function App() {
     else if (tab === "cases") { title = "判例検索" + SITE_SUFFIX; desc = LIST_DESC.cases; }
     else if (tab === "matrix") { title = "分野別マトリクス" + SITE_SUFFIX; desc = LIST_DESC.matrix; }
     else if (tab === "timeline") { title = "在任タイムライン・国民審査" + SITE_SUFFIX; desc = LIST_DESC.timeline; }
+    else if (tab === "topics") {
+      const ct = topicsData && (topicsData.topics || []).find(t => t.slug === activeTopic);
+      title = (ct ? `${ct.label}の判例` : "テーマ別") + SITE_SUFFIX;
+      desc = ct ? clipDesc(`${ct.lead}最高裁の判例${ct.count}件をまとめています。`) : LIST_DESC.topics;
+    }
     else { title = HOME_TITLE; desc = HOME_DESC; }
     document.title = title;
     setMetaDescription(desc);
@@ -1886,7 +1979,7 @@ export default function App() {
       return m ? !(m.opi > 0) : false;
     })();
     setMetaRobots(thin ? "noindex,follow" : null);
-  }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded]);
+  }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded, activeTopic, topicsData]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
   const [caseOpiOnly, setCaseOpiOnly] = useState(false);
@@ -1926,6 +2019,16 @@ export default function App() {
 
   const pdfUrl = (id) => `${(appData.meta && appData.meta.pdfBase) || "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-"}${id}.pdf`;
   const courtsUrl = (id) => `${(appData.meta && appData.meta.detailBase) || "https://www.courts.go.jp/hanrei/"}${id}/detail2/index.html`;
+
+  // トピック（テーマ別に束ねた判例）
+  useEffect(() => {
+    let alive = true;
+    fetch(`${DATA_BASE}/topics.json`)
+      .then(r => r.json())
+      .then(d => { if (alive) setTopicsData(d); })
+      .catch(() => { if (alive) setTopicsData({ topics: [] }); });
+    return () => { alive = false; };
+  }, []);
 
   const openCase = async (id) => {
     id = String(id);
@@ -2298,6 +2401,7 @@ export default function App() {
             { key: "cases",    long: "🔎 判例を探す",     short: "🔎 判例" },
             { key: "matrix",   long: "📊 分野マトリクス", short: "📊 分野" },
             { key: "timeline", long: "📅 在任・国民審査", short: "📅 在任" },
+            { key: "topics",   long: "🏷 テーマ別",       short: "🏷 テーマ" },
           ].map(t => (
             <button key={t.key} onClick={() => changeTab(t.key)} style={{
               flex: compactTabs ? "1 1 0" : "0 0 auto",
@@ -2696,6 +2800,16 @@ export default function App() {
         )}
 
         {/* 分野マトリクスタブ */}
+        {/* テーマ別タブ */}
+        {tab === "topics" && (
+          <TopicsView
+            data={topicsData}
+            active={activeTopic}
+            setActive={setActiveTopic}
+            onOpenCase={openCase}
+          />
+        )}
+
         {tab === "matrix" && (
           <div>
             <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
