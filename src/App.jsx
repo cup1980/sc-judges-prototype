@@ -29,6 +29,10 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //              事件名に primary を含む場合は出現回数を問わず採用（最も確実な根拠）。
 //   トピック追加時 … topics_keywords.json に1件足して build-topics を実行するだけ。JSX変更不要。
 //   並び順 … トピックは件数の多い順、各トピック内の判例は新しい順（sd降順）。
+//   一行要約 … 「棄却」だけでは誰が何を求めた事件か伝わらないため、カードに争点の1文を出す。
+//              build_topics.py がシャードの legalPoint（無ければ summary）を gist として取り込む。
+//              CaseCard は c.gist があるときだけ表示するので、判例検索タブ（cases_index由来・gistなし）は従来どおり。
+//   戻り先 … テーマ→判例詳細を閉じたら元のテーマへ戻る（caseFromTopic に記録）。タブ手動切替時は選択を解除。
 //   判例カードは CaseCard を再利用（判例検索タブと見た目を統一）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
@@ -36,6 +40,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //                       判決本文から抽出したキーワードで判定するため、事件名からは中身が分からない判例も拾える。
 //                       データは app-data/topics.json（判例IDで固定）。テーマ選択時はSEOタイトル・descriptionも切替。
 //                       テーマの追加・調整は public/data/topics_keywords.json の編集＋build-topics 実行のみで完結。
+//   v0.1.17 (file v82): [UX] テーマ別の判例カードに争点の一行要約を表示（結果バッジだけでは事件の中身が伝わらないため）。
+//                       [Fix] テーマ→判例詳細を閉じると「判例を探す」へ飛んでいたのを、元のテーマへ戻すよう修正。
+//                       [Fix] /topics を TAB_PATH・PATH_TAB に登録（直リンク・履歴が効くように）。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
@@ -57,7 +64,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.16";
+const APP_VERSION = "v0.1.17";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1504,6 +1511,9 @@ function CaseCard({ c, onClick }) {
         {c.field && <span>・{c.field}</span>}
         {c.no && <span style={{ padding: "0 6px", borderRadius: 5, background: "#f1f5f9", color: "#475569" }}>{c.no}</span>}
       </div>
+      {c.gist && (
+        <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.75, marginBottom: 10 }}>{c.gist}</div>
+      )}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon} {c.outcome || "—"}</span>
         {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#eef2ff", color: "#3730a3" }}>個別意見 {c.opi}</span>}
@@ -1657,8 +1667,8 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
 }
 
 // ===== URLルーティング（History API・依存ライブラリなし）=====
-const TAB_PATH = { opinions: "/", judges: "/judges", cases: "/cases", matrix: "/matrix", timeline: "/timeline" };
-const PATH_TAB = { "": "opinions", opinions: "opinions", judges: "judges", cases: "cases", matrix: "matrix", timeline: "timeline" };
+const TAB_PATH = { opinions: "/", judges: "/judges", cases: "/cases", matrix: "/matrix", timeline: "/timeline", topics: "/topics" };
+const PATH_TAB = { "": "opinions", opinions: "opinions", judges: "judges", cases: "cases", matrix: "matrix", timeline: "timeline", topics: "topics" };
 function parseLoc() {
   const seg = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/");
   const topic = new URLSearchParams(window.location.search).get("topic") || null;
@@ -1893,6 +1903,7 @@ export default function App() {
   const [tab, setTab] = useState("opinions"); // opinions | judges | cases | matrix | timeline | topics
   const [topicsData, setTopicsData] = useState(null);   // app-data/topics.json
   const [activeTopic, setActiveTopic] = useState(null); // 選択中トピックのslug
+  const caseFromTopic = useRef(null); // テーマ別から判例を開いたとき、閉じたら同じテーマへ戻すため
   const [selectedOpinion, setSelectedOpinion] = useState(null);
   const opinionListScrollY = useRef(0); // 詳細を開く前の一覧位置を記憶
   const [filterType, setFilterType] = useState("全て");
@@ -2032,6 +2043,8 @@ export default function App() {
 
   const openCase = async (id) => {
     id = String(id);
+    // テーマ別の一覧から開いた場合は、閉じたときにそのテーマへ戻す
+    caseFromTopic.current = (tab === "topics" && activeTopic) ? activeTopic : null;
     pushUrl(buildPath("case", id));
     setSitePage(null);
     setSelectedJudge(null);
@@ -2315,6 +2328,7 @@ export default function App() {
     setSitePage(null);
     setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
     setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
+    setActiveTopic(null); caseFromTopic.current = null;
     pushUrl(buildPath("tab", key));
     const headerH = titleHeaderRef.current ? titleHeaderRef.current.getBoundingClientRect().height : 0;
     const wasPastHeader = window.pageYOffset >= headerH - 1;
@@ -2744,7 +2758,14 @@ export default function App() {
                 data={selectedCase.data}
                 loading={selectedCase.loading}
                 error={selectedCase.error}
-                onClose={() => { setSelectedCase(null); replaceUrl("/cases"); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })); }}
+                onClose={() => {
+                  const from = caseFromTopic.current;
+                  caseFromTopic.current = null;
+                  setSelectedCase(null);
+                  if (from) { setActiveTopic(from); setTab("topics"); replaceUrl("/topics"); }
+                  else { replaceUrl("/cases"); }
+                  requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+                }}
                 onOpenJudge={openJudge}
                 resolveJudge={(name) => liveByName.get(normJ(name))}
                 pdfUrl={pdfUrl}
