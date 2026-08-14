@@ -33,6 +33,19 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //              build_topics.py がシャードの legalPoint（無ければ summary）を gist として取り込む。
 //              CaseCard は c.gist があるときだけ表示するので、判例検索タブ（cases_index由来・gistなし）は従来どおり。
 //   戻り先 … テーマ→判例詳細を閉じたら元のテーマへ戻る（caseFromTopic に記録）。タブ手動切替時は選択を解除。
+//
+// ▼ 機能メモ：個別意見の要約（OpinionList）
+//   役割 … 判例詳細の個別意見を、裁判官名と種別だけでなく中身まで読めるようにする。
+//          同じ「補足意見」でも多数意見を強く批判するものと過去意見の引用だけのものがあり、
+//          バッジだけでは区別がつかなかった。
+//   データ … app-data/cases/*.json の individualOpinions[] に headline/summary/stance/bodyLength を付与。
+//   生成経路 … opinion_summaries.py（extract→submit→collect）→ merge_opinion_summaries.py。
+//              extract は判決本文から各裁判官の意見を切り出す（連名・異体字・予告文に対応）。
+//   stance … 結論に反対 / 結論は同じだが理由が異なる / 多数意見を補強 / 運用や立法への注文 / 過去意見の引用のみ。
+//            STANCE_STYLE で色分けする。200字未満の意見はAIに投げず「引用のみ」と自動記録。
+//   要約がある場合、判例単位の弱い要約（data.dissent）は重複するので出さない。
+//   判事名の欠字は scripts/fix_judge_names.py が judges.json との照合で修復する
+//   （個別の対応表ではなく名簿を正解とする方式。今後の欠字も同じ仕組みで拾える）。
 //   判例カードは CaseCard を再利用（判例検索タブと見た目を統一）。
 //
 // ▼ 変更履歴（直近。v45以前は handoff メモ v5 を参照）
@@ -43,6 +56,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.17 (file v82): [UX] テーマ別の判例カードに争点の一行要約を表示（結果バッジだけでは事件の中身が伝わらないため）。
 //                       [Fix] テーマ→判例詳細を閉じると「判例を探す」へ飛んでいたのを、元のテーマへ戻すよう修正。
 //                       [Fix] /topics を TAB_PATH・PATH_TAB に登録（直リンク・履歴が効くように）。
+//   v0.1.18 (file v83): [機能] 個別意見を1件ずつ要約して判例詳細に表示（全1,471件）。チップをタップで開閉。
+//                       多数意見との関係（stance）を色分けし、種別バッジだけでは伝わらなかった中身を出す。
+//                       [Fix] 判事名の欠字・字形ずれ219箇所を名簿照合で修復（泉治→泉徳治、団藤重光→團藤重光ほか）。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
@@ -64,7 +80,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.17";
+const APP_VERSION = "v0.1.18";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1426,6 +1442,71 @@ const mapJudge = (j) => ({
 });
 
 // 判例検索の結果カード（cases_index の軽い項目だけで描画）
+// 個別意見の一覧。要約があれば開いて読めるようにする。
+// 同じ「補足意見」でも多数意見を強く批判するものと過去意見の引用だけのものがあり、
+// 種別バッジだけでは中身が伝わらないため、立場（stance）と要約を出す。
+const STANCE_STYLE = {
+  "結論に反対":               { bg: "#fee2e2", text: "#991b1b", border: "#fca5a5" },
+  "結論は同じだが理由が異なる": { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" },
+  "多数意見を補強":            { bg: "#dbeafe", text: "#1e40af", border: "#93c5fd" },
+  "運用や立法への注文":         { bg: "#ede9fe", text: "#5b21b6", border: "#c4b5fd" },
+  "過去意見の引用のみ":         { bg: "#f1f5f9", text: "#64748b", border: "#cbd5e1" },
+};
+
+function OpinionList({ opinions, onOpenJudge, resolve }) {
+  const [open, setOpen] = useState(() => new Set());
+  const toggle = (i) => setOpen(prev => {
+    const n = new Set(prev);
+    n.has(i) ? n.delete(i) : n.add(i);
+    return n;
+  });
+
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      {opinions.map((o, i) => {
+        const st = pipeOpStyle(o.opinionType);
+        const ss = STANCE_STYLE[o.stance] || null;
+        const jd = resolve(o.judge);
+        const has = !!(o.summary || o.headline);
+        const isOpen = open.has(i);
+        const act = () => { if (has) toggle(i); else if (jd && onOpenJudge) onOpenJudge(jd); };
+        return (
+          <div key={i} style={{ background: "white", border: `1px solid ${st.border}`, borderRadius: 10, overflow: "hidden" }}>
+            <div onClick={act} role="button" tabIndex={0} onKeyDown={keyActivate(act)}
+              style={{ padding: "10px 12px", cursor: "pointer", background: st.bg }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: st.text }}>{o.judge}</span>
+                <span style={{ fontSize: 10, fontWeight: 700, color: st.text, padding: "1px 7px", borderRadius: 10, background: "rgba(255,255,255,0.6)" }}>{o.opinionType}</span>
+                {ss && <span style={{ fontSize: 10, fontWeight: 700, color: ss.text, padding: "1px 7px", borderRadius: 10, background: "white", border: `1px solid ${ss.border}` }}>{o.stance}</span>}
+                <span style={{ marginLeft: "auto", fontSize: 10, color: st.text, opacity: 0.7 }}>{has ? (isOpen ? "▲" : "▼") : (jd && onOpenJudge ? "▶" : "")}</span>
+              </div>
+              {o.headline && (
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 6, lineHeight: 1.5 }}>{o.headline}</div>
+              )}
+            </div>
+            {isOpen && has && (
+              <div style={{ padding: "12px 14px", borderTop: `1px solid ${st.border}` }}>
+                {o.summary && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.85 }}>{o.summary}</div>}
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+                  {o.bodyLength > 0 && <span style={{ fontSize: 11, color: "#94a3b8" }}>意見の全文 約{o.bodyLength.toLocaleString()}字</span>}
+                  {jd && onOpenJudge && (
+                    <span onClick={(e) => { e.stopPropagation(); onOpenJudge(jd); }}
+                      role="button" tabIndex={0}
+                      onKeyDown={keyActivate((e) => { e.stopPropagation(); onOpenJudge(jd); })}
+                      style={{ fontSize: 11, fontWeight: 700, color: "#1d4ed8", cursor: "pointer" }}>
+                      {o.judge}判事のページへ ▶
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // テーマ別：事件名からは中身が分からない判例を、争点ごとに束ねて見せる
 function TopicsView({ data, active, setActive, onOpenCase }) {
   if (!data) {
@@ -1595,31 +1676,22 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                     </div>
                   );
                 })()}
-                {data.dissent && <Section title="✍️ 個別意見の要約" color="#fff7ed" textColor="#9a3412" highlight>{data.dissent}</Section>}
+                {data.dissent && !(data.individualOpinions || []).some(o => o.summary) && <Section title="✍️ 個別意見の要約" color="#fff7ed" textColor="#9a3412" highlight>{data.dissent}</Section>}
               </>
             )}
 
             {/* 個別意見一覧 */}
             {(data.individualOpinions || []).length > 0 && (
               <div style={{ marginTop: 16, marginBottom: 8 }}>
-                <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>個別意見を書いた裁判官</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {data.individualOpinions.map((o, i) => {
-                    const st = pipeOpStyle(o.opinionType);
-                    const jd = resolve(o.judge);
-                    const go = () => { if (jd && onOpenJudge) onOpenJudge(jd); };
-                    return (
-                      <div key={i} onClick={go}
-                        role={jd && onOpenJudge ? "button" : undefined} tabIndex={jd && onOpenJudge ? 0 : undefined}
-                        onKeyDown={jd && onOpenJudge ? keyActivate(go) : undefined}
-                        style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 8, background: st.bg, border: `1px solid ${st.border}`, cursor: jd && onOpenJudge ? "pointer" : "default" }}>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: st.text }}>{o.judge}</span>
-                        <span style={{ fontSize: 10, color: st.text }}>{o.opinionType}</span>
-                        {jd && onOpenJudge && <span style={{ fontSize: 8, color: st.text, opacity: 0.7 }}>▶</span>}
-                      </div>
-                    );
-                  })}
+                <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>
+                  個別意見を書いた裁判官
+                  {data.individualOpinions.some(o => o.summary) && "（タップで要約）"}
                 </div>
+                <OpinionList
+                  opinions={data.individualOpinions}
+                  onOpenJudge={onOpenJudge}
+                  resolve={resolve}
+                />
               </div>
             )}
 
