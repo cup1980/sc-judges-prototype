@@ -925,6 +925,75 @@ const APP_JUDGE_BY_NAME = new Map(JUDGES.map((j) => [normJ(j.name), j]));
 const resolveAppJudge = (name) => APP_JUDGE_BY_NAME.get(normJ(name));
 
 // 判例検索の結果カード（cases_index の軽い項目だけで描画）
+// テーマ別：事件名からは中身が分からない判例を、争点ごとに束ねて見せる
+function TopicsView({ data, active, setActive, onOpenCase }) {
+  if (!data) {
+    return <div style={{ padding: 40, textAlign: "center", color: "#94a3b8", fontSize: 13 }}>読み込み中…</div>;
+  }
+  const topics = data.topics || [];
+  if (!topics.length) {
+    return <div style={{ padding: 40, textAlign: "center", color: "#94a3b8", fontSize: 13 }}>テーマがまだありません。</div>;
+  }
+
+  const cur = topics.find(t => t.slug === active);
+
+  // 一覧
+  if (!cur) {
+    return (
+      <div>
+        <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 14 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>テーマ別とは？</div>
+          <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7 }}>
+            最高裁の事件名は「損害賠償請求事件」のような法律上の名称のため、一覧を見ても何が争われたのか分かりません。
+            ここでは判決本文をもとに、争点ごとに判例を束ねています。
+            {data.topicCount ? `全${data.topicCount}テーマ・延べ${data.caseCount}件。` : ""}
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gap: 10 }}>
+          {topics.map(t => {
+            const open = () => setActive(t.slug);
+            return (
+              <div key={t.slug} onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
+                style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", cursor: "pointer" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginBottom: 6 }}>
+                  <span style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
+                    {t.label}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#f87171", whiteSpace: "nowrap" }}>{t.count}件</span>
+                </div>
+                {t.lead && <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6, marginBottom: 6 }}>{t.lead}</div>}
+                {t.span && <div style={{ fontSize: 11, color: "#94a3b8" }}>{t.span}</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // 個別テーマ
+  const back = () => setActive(null);
+  return (
+    <div>
+      <div onClick={back} role="button" tabIndex={0} onKeyDown={keyActivate(back)}
+        style={{ fontSize: 12, fontWeight: 700, color: "#64748b", cursor: "pointer", marginBottom: 12 }}>
+        ← テーマ一覧へ戻る
+      </div>
+
+      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", borderRadius: 12, padding: "20px 22px", marginBottom: 14 }}>
+        <div style={{ fontSize: 19, fontWeight: 700, color: "white", marginBottom: 8 }}>{cur.label}</div>
+        {cur.lead && <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.7, marginBottom: 8 }}>{cur.lead}</div>}
+        <div style={{ fontSize: 12, color: "#94a3b8" }}>{cur.count}件{cur.span ? ` ・ ${cur.span}` : ""}</div>
+      </div>
+
+      <div style={{ display: "grid", gap: 10 }}>
+        {(cur.cases || []).map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} />)}
+      </div>
+    </div>
+  );
+}
+
 function CaseCard({ c, onClick }) {
   const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["棄却"];
   const activate = () => onClick(c.id);
@@ -1069,6 +1138,8 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, pdfUrl, co
 
 export default function App() {
   const [tab, setTab] = useState("opinions"); // opinions | judges | matrix
+  const [topicsData, setTopicsData] = useState(null);   // topics.json
+  const [activeTopic, setActiveTopic] = useState(null); // 選択中トピックのslug
   const [selectedOpinion, setSelectedOpinion] = useState(null);
   const opinionListScrollY = useRef(0); // 詳細を開く前の一覧位置を記憶
   const [filterType, setFilterType] = useState("全て");
@@ -1104,6 +1175,15 @@ export default function App() {
         if (alive) setAppData(d => ({ ...d, loaded: false, error: String(e) }));
       }
     })();
+    return () => { alive = false; };
+  }, []);
+  // トピック（テーマ別に束ねた判例）
+  useEffect(() => {
+    let alive = true;
+    fetch(`${DATA_BASE}/topics.json`)
+      .then(r => r.json())
+      .then(d => { if (alive) setTopicsData(d); })
+      .catch(() => { if (alive) setTopicsData({ topics: [] }); });
     return () => { alive = false; };
   }, []);
 
@@ -1336,6 +1416,7 @@ export default function App() {
             { key: "opinions", long: "📝 注目の個別意見", short: "📝 意見" },
             { key: "judges",   long: "👤 裁判官一覧",     short: "👤 一覧" },
             { key: "cases",    long: "🔎 判例を探す",     short: "🔎 判例" },
+            { key: "topics",   long: "🏷 テーマ別",       short: "🏷 テーマ" },
             { key: "matrix",   long: "📊 分野マトリクス", short: "📊 分野" },
           ].map(t => (
             <button key={t.key} onClick={() => changeTab(t.key)} style={{
@@ -1745,6 +1826,16 @@ export default function App() {
               </>
             )}
           </div>
+        )}
+
+        {/* テーマ別タブ */}
+        {tab === "topics" && (
+          <TopicsView
+            data={topicsData}
+            active={activeTopic}
+            setActive={setActiveTopic}
+            onOpenCase={openCase}
+          />
         )}
 
         {/* 分野マトリクスタブ */}
