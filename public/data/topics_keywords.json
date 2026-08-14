@@ -1,185 +1,101 @@
 {
-  "_comment": "トピック候補のキーワード辞書。keywords のいずれかが本文に含まれればヒット。exclude に該当する語があれば除外（誤爆対策）。min_hits 未満のトピックは採用しない目安。",
+  "_comment": "トピック辞書 v2。精度優先の10件。",
+  "_spec": {
+    "primary": "主要語。これが本文に min_count 回以上、または事件名に含まれればヒット。",
+    "support": "補助語。単独では拾わない。主要語ヒット時の確度判定にのみ使う。",
+    "exclude": "この語が本文にあれば除外する（誤爆対策）。",
+    "min_count": "主要語の最低出現回数。固有名詞は1、一般語ほど大きくする。"
+  },
 
   "topics": [
     {
-      "slug": "nhk-jushinryo",
-      "label": "NHK受信料",
-      "keywords": ["日本放送協会", "放送受信契約", "受信料"],
-      "exclude": []
-    },
-    {
       "slug": "kyu-toitsu-kyokai",
       "label": "旧統一教会",
-      "keywords": ["世界平和統一家庭連合", "世界基督教統一神霊協会", "統一協会", "統一教会"],
+      "lead": "献金や宗教法人の解散命令をめぐり、信者やその家族が起こした訴訟。",
+      "min_count": 1,
+      "primary": ["世界平和統一家庭連合", "世界基督教統一神霊協会", "統一協会", "統一教会"],
+      "support": ["献金", "解散命令", "宗教法人法"],
       "exclude": []
     },
     {
       "slug": "aum",
       "label": "オウム真理教",
-      "keywords": ["オウム真理教", "アレフ", "麻原彰晃", "松本智津夫"],
+      "lead": "地下鉄サリン事件を起こした教団の解散命令と、関連する刑事事件。",
+      "min_count": 1,
+      "primary": ["オウム真理教", "麻原彰晃", "松本智津夫", "サリン"],
+      "support": ["解散命令", "宗教法人法"],
       "exclude": []
     },
     {
-      "slug": "ippyo-kakusa",
-      "label": "一票の格差",
-      "keywords": ["投票価値の平等", "議員定数配分", "選挙区割り", "一票の較差", "投票価値の較差"],
-      "exclude": []
-    },
-    {
-      "slug": "fufu-bessei",
-      "label": "夫婦別姓",
-      "keywords": ["夫婦同氏", "夫婦別氏", "民法７５０条", "民法750条"],
-      "exclude": []
-    },
-    {
-      "slug": "konngaishi",
-      "label": "婚外子の相続差別",
-      "keywords": ["嫡出でない子", "非嫡出子", "法定相続分"],
-      "exclude": []
-    },
-    {
-      "slug": "saikon-kinshi",
-      "label": "再婚禁止期間",
-      "keywords": ["再婚禁止期間", "民法７３３条", "民法733条"],
-      "exclude": []
-    },
-    {
-      "slug": "seikyo-bunri",
-      "label": "政教分離",
-      "keywords": ["政教分離", "玉串料", "憲法２０条", "憲法20条", "靖国神社"],
-      "exclude": []
-    },
-    {
-      "slug": "yusei-hogo",
-      "label": "旧優生保護法",
-      "keywords": ["優生保護法", "優生手術", "不妊手術"],
-      "exclude": []
-    },
-    {
-      "slug": "hansen",
-      "label": "ハンセン病",
-      "keywords": ["ハンセン病", "らい予防法"],
-      "exclude": []
-    },
-    {
-      "slug": "genpatsu",
-      "label": "原発",
-      "keywords": ["原子力発電所", "原子炉設置許可", "福島第一原子力発電所", "原発事故"],
-      "exclude": []
-    },
-    {
-      "slug": "minamata",
-      "label": "水俣病・薬害",
-      "keywords": ["水俣病", "薬害", "スモン", "肝炎"],
-      "exclude": []
-    },
-    {
-      "slug": "karoshi",
-      "label": "過労死・長時間労働",
-      "keywords": ["過労死", "過重労働", "時間外労働", "労働災害"],
+      "slug": "nhk-jushinryo",
+      "label": "NHK受信料",
+      "lead": "テレビを設置した人に受信料の支払義務があるかが争われた事件。",
+      "min_count": 2,
+      "primary": ["日本放送協会", "放送受信契約", "受信料"],
+      "support": ["放送法", "受信設備"],
       "exclude": []
     },
     {
       "slug": "gps-sosa",
       "label": "GPS捜査",
-      "keywords": ["ＧＰＳ", "GPS", "位置情報"],
+      "lead": "令状なしで車両にGPS端末を取り付ける捜査手法の適法性。",
+      "min_count": 2,
+      "primary": ["ＧＰＳ", "GPS"],
+      "support": ["令状", "強制処分", "任意捜査"],
       "exclude": []
     },
     {
-      "slug": "shikei",
-      "label": "死刑",
-      "keywords": ["死刑", "極刑"],
+      "slug": "yusei-hogo",
+      "label": "旧優生保護法",
+      "lead": "障害を理由とする強制不妊手術の違憲性と、国の賠償責任。",
+      "min_count": 2,
+      "primary": ["優生保護法", "優生手術", "優生思想"],
+      "support": ["不妊手術", "除斥期間", "国家賠償"],
       "exclude": []
     },
     {
-      "slug": "saishin",
-      "label": "再審",
-      "keywords": ["再審請求", "再審開始", "無罪を言い渡すべき明らかな証拠"],
+      "slug": "fufu-bessei",
+      "label": "夫婦別姓",
+      "lead": "結婚した夫婦に同じ姓を名乗らせる民法の規定が憲法に反するか。",
+      "min_count": 2,
+      "primary": ["夫婦同氏", "夫婦別氏", "夫婦別姓", "氏の変更を強制"],
+      "support": ["民法７５０条", "婚姻の自由", "individual dignity"],
       "exclude": []
     },
     {
-      "slug": "kimigayo",
-      "label": "君が代・国旗国歌",
-      "keywords": ["国歌斉唱", "君が代", "国旗掲揚", "起立斉唱"],
+      "slug": "ippyo-kakusa",
+      "label": "一票の格差",
+      "lead": "選挙区ごとの有権者数の偏りが、投票価値の平等に反するか。",
+      "min_count": 2,
+      "primary": ["投票価値の平等", "投票価値の較差", "議員定数配分", "選挙区割り", "一人别枠方式"],
+      "support": ["選挙無効", "事情判決", "区画審設置法"],
       "exclude": []
     },
     {
-      "slug": "seikatsu-hogo",
-      "label": "生活保護",
-      "keywords": ["生活保護法", "生活扶助", "老齢加算"],
-      "exclude": []
-    },
-    {
-      "slug": "lgbt",
-      "label": "性的少数者",
-      "keywords": ["性同一性障害", "性別の取扱いの変更", "同性婚", "性的指向", "トランスジェンダー"],
-      "exclude": []
-    },
-    {
-      "slug": "wasurerareru",
-      "label": "検索結果の削除",
-      "keywords": ["検索結果の削除", "忘れられる権利", "検索事業者"],
-      "exclude": []
-    },
-    {
-      "slug": "meiyo-kison",
-      "label": "名誉毀損・表現の自由",
-      "keywords": ["名誉毀損", "名誉棄損", "表現の自由", "プライバシーの侵害"],
-      "exclude": []
-    },
-    {
-      "slug": "gaikokujin",
-      "label": "外国人の在留・難民",
-      "keywords": ["在留特別許可", "難民の認定", "退去強制", "収容令書"],
-      "exclude": []
-    },
-    {
-      "slug": "chiho-jichi",
-      "label": "沖縄・基地問題",
-      "keywords": ["普天間", "辺野古", "公有水面埋立", "駐留軍用地"],
-      "exclude": []
-    },
-    {
-      "slug": "kabushiki",
-      "label": "株主代表訴訟・企業統治",
-      "keywords": ["株主代表訴訟", "取締役の善管注意義務", "内部統制システム"],
+      "slug": "seikyo-bunri",
+      "label": "政教分離",
+      "lead": "自治体が宗教施設に土地や公金を提供することの憲法適合性。",
+      "min_count": 3,
+      "primary": ["政教分離", "玉串料", "宗教的活動"],
+      "support": ["憲法２０条", "憲法８９条", "目的効果基準"],
       "exclude": []
     },
     {
       "slug": "chosakuken",
       "label": "著作権・特許",
-      "keywords": ["著作権", "特許権", "商標権", "職務発明"],
+      "lead": "著作物や発明をめぐる差止め・損害賠償と、特許庁の審決の当否。",
+      "min_count": 3,
+      "primary": ["著作権", "特許権", "商標権", "職務発明"],
+      "support": ["差止", "審決取消", "実施料"],
       "exclude": []
     },
     {
       "slug": "kashikin",
       "label": "過払金・グレーゾーン金利",
-      "keywords": ["過払金", "みなし弁済", "利息制限法", "貸金業法４３条"],
-      "exclude": []
-    },
-    {
-      "slug": "sekuhara",
-      "label": "ハラスメント",
-      "keywords": ["セクシュアルハラスメント", "セクハラ", "パワーハラスメント", "いじめ"],
-      "exclude": []
-    },
-    {
-      "slug": "enzai",
-      "label": "自白・取調べの適正",
-      "keywords": ["自白の任意性", "取調べの録音", "違法収集証拠"],
-      "exclude": []
-    },
-    {
-      "slug": "kokumin-shinsa",
-      "label": "在外投票・国民審査",
-      "keywords": ["在外国民", "在外投票", "国民審査"],
-      "exclude": []
-    },
-    {
-      "slug": "mynumber",
-      "label": "個人情報・監視",
-      "keywords": ["個人情報の保護", "住民基本台帳ネットワーク", "マイナンバー", "防犯カメラ"],
+      "lead": "上限を超えて払った利息の返還を求める訴訟。消費者金融をめぐる一連の判断。",
+      "min_count": 3,
+      "primary": ["過払金", "みなし弁済", "貸金業法４３条", "貸金業法43条"],
+      "support": ["利息制限法", "不当利得", "制限超過部分"],
       "exclude": []
     }
   ]
