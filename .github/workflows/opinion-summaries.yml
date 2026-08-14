@@ -67,6 +67,7 @@ jobs:
             public/data/opinion_bodies.json
             public/data/opinion_summaries.json
             public/data/opinion_batch_state.json
+            public/data/opinion_extract_debug.json
           if-no-files-found: ignore
           retention-days: 14
 
@@ -77,7 +78,8 @@ jobs:
           # モードによって生成されるファイルが異なるため、存在するものだけを対象にする
           for f in public/data/opinion_bodies.json \
                    public/data/opinion_summaries.json \
-                   public/data/opinion_batch_state.json; do
+                   public/data/opinion_batch_state.json \
+                   public/data/opinion_extract_debug.json; do
             [ -f "$f" ] && git add "$f"
           done
           if git diff --staged --quiet; then
