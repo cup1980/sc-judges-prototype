@@ -1,0 +1,60 @@
+name: count-topics
+
+# トピック候補のキーワードを本文インデックスに当て、実ヒット数を集計する（調査用）。
+# サイトには影響しない。結果はログと topic_hits.json で確認する。
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "特定トピックの明細を見る場合はslugを入力（空なら全体集計）"
+        required: false
+        default: ""
+      min_hits:
+        description: "採用の目安件数（既定 3）"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Count topics
+        env:
+          MIN_HITS: ${{ inputs.min_hits }}
+        run: python scripts/count_topics.py ${{ inputs.slug }}
+
+      - name: Upload result as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topic-hits
+          path: public/data/topic_hits.json
+          retention-days: 30
+
+      - name: Commit & push if changed
+        if: ${{ inputs.slug == '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/topic_hits.json
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+          else
+            git commit -m "chore: count topic hits [skip ci]"
+            for i in $(seq 1 5); do
+              git pull --rebase origin main && git push origin main && exit 0
+              echo "retry $i/5..."; sleep 10
+            done
+            exit 1
+          fi
