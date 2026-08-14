@@ -57,10 +57,19 @@ MAX_BODY = 20000          # 極端に長い意見はこの文字数で切る（�
 #   「裁判官○○の少数意見は次のとおりである。」               （古い表記）
 # 連名は第3段側も「○○及び同××」の形で1レコードにまとめているため、
 # 本文側では各氏名に展開して両方から引けるようにする。
+# 「各」は7名連名などの見出しに付く（「…同天野武一の各補足意見」）
 NAME = r"[^、。，．\s]{2,8}"
+NAMES = NAME + r"(?:\s*[，、]\s*同\s*" + NAME + r")*"
+OTYPE = r"(?:追加)?(?:反対|補足|少数)?意見"
 HEAD_RE = re.compile(
-    r"裁判官\s*(" + NAME + r"(?:\s*[，、]\s*同\s*" + NAME + r")*)\s*の\s*"
-    r"((?:追加)?(?:反対|補足|少数)?意見)\s*は[，、]?\s*(?:次|つぎ)のとおりで"
+    r"裁判官\s*(" + NAMES + r")\s*の\s*各?\s*(" + OTYPE + r")"
+    r"\s*は[，、]?\s*(?:次|つぎ)のとおりで"
+)
+# 判決末尾の予告文。「なお、裁判官○○の補足意見がある。」等。
+# 本文見出しではないため、ここを拾うと本物の見出しを取り逃がす。
+NOTICE_RE = re.compile(
+    r"裁判官\s*" + NAMES + r"\s*の\s*各?\s*" + OTYPE +
+    r"(?:\s*(?:が|は)?\s*(?:ある|あるほか|による))"
 )
 # 連名の氏名を個々に分解する
 NAME_SPLIT_RE = re.compile(r"[，、]\s*同\s*|及び\s*同\s*|及び")
@@ -126,7 +135,10 @@ def split_opinions(text):
     """判決本文を意見ごとに切り分ける。[(judge, opinionType, body), ...]
     連名の見出しは各氏名に展開し、同じ本文を割り当てる。
     """
-    heads = [(m.start(), m.group(1), m.group(2)) for m in HEAD_RE.finditer(text)]
+    # 予告文（「なお、裁判官○○の補足意見がある。」）の位置を控えて除外する
+    notices = {m.start() for m in NOTICE_RE.finditer(text)}
+    heads = [(m.start(), m.group(1), m.group(2)) for m in HEAD_RE.finditer(text)
+             if m.start() not in notices]
     if not heads:
         return []
     pm = PANEL_RE.search(text)
