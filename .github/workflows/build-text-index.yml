@@ -1,0 +1,76 @@
+name: build-text-index
+
+# 判決PDFから本文を抽出し、トピック検索用インデックスを作る。
+# 既処理はスキップするため、途中で失敗しても再実行すれば続きから走る。
+on:
+  workflow_dispatch:
+    inputs:
+      year_from:
+        description: "対象の西暦下限（既定 2000）"
+        required: false
+        default: "2000"
+      workers:
+        description: "並列数（既定 4。Xserver負荷配慮）"
+        required: false
+        default: "4"
+      sleep:
+        description: "各PDF取得の間隔秒（既定 0.3）"
+        required: false
+        default: "0.3"
+      limit:
+        description: "先頭N件だけ処理（試運転用。0=全件）"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: text-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pdfminer.six
+
+      - name: Build text index
+        env:
+          PDF_BASE: "https://cup1980.xsrv.jp/pdf/"
+          YEAR_FROM: ${{ inputs.year_from }}
+          WORKERS: ${{ inputs.workers }}
+          SLEEP: ${{ inputs.sleep }}
+          LIMIT: ${{ inputs.limit }}
+        run: python scripts/build_text_index.py
+
+      - name: Upload result as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-index
+          path: public/data/text_index.jsonl.gz
+          retention-days: 30
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/text_index.jsonl.gz
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+          else
+            git commit -m "chore: build text index [skip ci]"
+            for i in $(seq 1 5); do
+              git pull --rebase origin main && git push origin main && exit 0
+              echo "retry $i/5..."; sleep 10
+            done
+            exit 1
+          fi
