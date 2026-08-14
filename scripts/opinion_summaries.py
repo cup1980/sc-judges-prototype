@@ -44,19 +44,26 @@ TEXT_INDEX = "public/data/text_index.jsonl.gz"
 BODIES_JSON = "public/data/opinion_bodies.json"
 OUT_JSON = "public/data/opinion_summaries.json"
 STATE_JSON = "public/data/opinion_batch_state.json"
+DEBUG_JSON = "public/data/opinion_extract_debug.json"
 
 MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
 MIN_BODY = int(os.environ.get("MIN_BODY", "200"))
 MAX_BODY = 20000          # 極端に長い意見はこの文字数で切る（コスト保険）
 
 # ── 意見見出しの検出 ─────────────────────────────────────────────
-# 「裁判官○○の反対意見は、次のとおりである。」
-# 第3段(scraper_stage3_full.py)と同じ考え方。text_index は改行を潰し済みのため
-# こちらは素直な正規表現で足りる。
+# 判決文の見出し表現には次のような幅がある。
+#   「裁判官○○の反対意見は、次のとおりである。」            （現代の標準形）
+#   「裁判官○○，同××の反対意見は，次のとおりである。」      （連名。昭和期に多い）
+#   「裁判官○○の少数意見は次のとおりである。」               （古い表記）
+# 連名は第3段側も「○○及び同××」の形で1レコードにまとめているため、
+# 本文側では各氏名に展開して両方から引けるようにする。
+NAME = r"[^、。，．\s]{2,8}"
 HEAD_RE = re.compile(
-    r"裁判官\s*([^、。，の]{2,12}?)\s*の\s*"
-    r"((?:追加)?(?:反対|補足)?意見)\s*は[，、]?\s*(?:次|つぎ)のとおりである"
+    r"裁判官\s*(" + NAME + r"(?:\s*[，、]\s*同\s*" + NAME + r")*)\s*の\s*"
+    r"((?:追加)?(?:反対|補足|少数)?意見)\s*は[，、]?\s*(?:次|つぎ)のとおりで"
 )
+# 連名の氏名を個々に分解する
+NAME_SPLIT_RE = re.compile(r"[，、]\s*同\s*|及び\s*同\s*|及び")
 # 末尾の裁判体表示。ここより後ろは意見本文ではない
 PANEL_RE = re.compile(r"[（(]\s*裁判長裁判官")
 
@@ -109,23 +116,45 @@ def load_text_index():
     return idx
 
 
+def split_names(s):
+    """「入江俊郎，同奥野健一」「入江俊郎及び同奥野健一」→ ['入江俊郎','奥野健一']"""
+    parts = [p.strip() for p in NAME_SPLIT_RE.split(s or "") if p.strip()]
+    return parts or [(s or "").strip()]
+
+
 def split_opinions(text):
-    """判決本文を意見ごとに切り分ける。[(judge, opinionType, body), ...]"""
+    """判決本文を意見ごとに切り分ける。[(judge, opinionType, body), ...]
+    連名の見出しは各氏名に展開し、同じ本文を割り当てる。
+    """
     heads = [(m.start(), m.group(1), m.group(2)) for m in HEAD_RE.finditer(text)]
     if not heads:
         return []
     pm = PANEL_RE.search(text)
     pend = pm.start() if pm and pm.start() > heads[0][0] else len(text)
     out = []
-    for i, (pos, name, otype) in enumerate(heads):
+    for i, (pos, raw, otype) in enumerate(heads):
         end = heads[i + 1][0] if i + 1 < len(heads) else pend
         body = text[pos:end].strip()[:MAX_BODY]
-        out.append((name.strip(), otype, body))
+        names = split_names(raw)
+        for nm in names:
+            out.append((nm, otype, body))
+        if len(names) > 1:      # 連名そのものの表記でも引けるようにする
+            out.append(("".join(names), otype, body))
     return out
 
 
 def norm(s):
     return re.sub(r"\s+", "", s or "")
+
+
+def context_of(text, judge, width=70):
+    """診断用。その裁判官名が本文のどう書かれているかを抜き出す。"""
+    i = text.find(norm(judge)[:4]) if judge else -1
+    if i < 0:
+        for m in re.finditer(r"意見は[，、]?\s*次のとおり", text):
+            return text[max(0, m.start() - width):m.start() + 20]
+        return ""
+    return text[max(0, i - 20):i + width]
 
 
 def extract():
@@ -136,7 +165,8 @@ def extract():
     targets = [r for r in detail if r.get("individualOpinions")]
     log(f"個別意見を持つ判例 {len(targets)}件")
 
-    bodies, stats = {}, {"matched": 0, "unmatched": 0, "no_text": 0, "no_head": 0}
+    bodies, unmatched = {}, []
+    stats = {"matched": 0, "unmatched": 0, "no_text": 0, "no_head": 0}
 
     for rec in targets:
         hid = rec["hanreiId"]
@@ -147,6 +177,11 @@ def extract():
         found = split_opinions(text)
         if not found:
             stats["no_head"] += 1
+            for op in rec["individualOpinions"]:
+                stats["unmatched"] += 1
+                unmatched.append({"hanreiId": hid, "date": rec.get("date"),
+                                  "judge": op.get("judge"), "reason": "見出しなし",
+                                  "context": context_of(text, op.get("judge"))})
             continue
         # 第3段が把握している意見と、本文から切り出した意見を氏名で突き合わせる
         by_name = {}
@@ -157,7 +192,17 @@ def extract():
             key = norm(op.get("judge"))
             cand = by_name.get(key)
             if not cand:
+                # 第3段側が連名（「A及び同B」）の場合は個々の氏名でも引いてみる
+                for nm in split_names(op.get("judge")):
+                    cand = by_name.get(norm(nm))
+                    if cand:
+                        key = norm(nm)
+                        break
+            if not cand:
                 stats["unmatched"] += 1
+                unmatched.append({"hanreiId": hid, "date": rec.get("date"),
+                                  "judge": op.get("judge"), "reason": "氏名不一致",
+                                  "context": context_of(text, op.get("judge"))})
                 continue
             otype, body = cand.pop(0) if len(cand) == 1 else cand.pop(0)
             bodies[f"{hid}:{key}"] = {
@@ -177,6 +222,11 @@ def extract():
     json.dump(bodies, open(BODIES_JSON, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
 
+    # 診断ファイル。どの表記で取りこぼしたかを見て正規表現を直すために使う
+    if unmatched:
+        json.dump(unmatched[:300], open(DEBUG_JSON, "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=1)
+
     short = sum(1 for v in bodies.values() if v["bodyLength"] < MIN_BODY)
     total = sum(len(r["individualOpinions"]) for r in targets)
     log("-" * 46)
@@ -187,6 +237,12 @@ def extract():
     log(f"本文インデックスなし: {stats['no_text']}件の判例")
     log(f"見出しが見つからない: {stats['no_head']}件の判例")
     log(f"→ {BODIES_JSON} に保存（要約対象 {stats['matched'] - short}件）")
+    if unmatched:
+        log(f"→ {DEBUG_JSON} に取りこぼしの実例を保存")
+        log("--- 取りこぼしの例（先頭8件）---")
+        for u in unmatched[:8]:
+            log(f"  {u['date']} {u['judge']} [{u['reason']}]")
+            log(f"    …{u['context'][:80]}…")
 
 
 # ── submit ───────────────────────────────────────────────────────────
