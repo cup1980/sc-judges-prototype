@@ -294,7 +294,7 @@
   "nhk-jushinryo": {
     "label": "NHK受信料",
     "lead": "テレビを設置した人に受信料の支払義務があるかが争われた事件。",
-    "count": 7,
+    "count": 3,
     "inName": 2,
     "hits": [
       {
@@ -349,66 +349,6 @@
         "count": 108,
         "inName": false,
         "score": 66
-      },
-      {
-        "hanreiId": "34801",
-        "date": "平成19年6月13日",
-        "sd": 20070613,
-        "caseNumber": "平成18(行ツ)176",
-        "caseName": "選挙無効請求事件",
-        "division": "大法廷",
-        "matched": [
-          "日本放送協会"
-        ],
-        "support": [],
-        "count": 2,
-        "inName": false,
-        "score": 4
-      },
-      {
-        "hanreiId": "52269",
-        "date": "平成11年11月10日",
-        "sd": 19991110,
-        "caseNumber": "平成11(行ツ)35",
-        "caseName": "選挙無効請求事件",
-        "division": "大法廷",
-        "matched": [
-          "日本放送協会"
-        ],
-        "support": [],
-        "count": 2,
-        "inName": false,
-        "score": 4
-      },
-      {
-        "hanreiId": "62951",
-        "date": "平成2年4月20日",
-        "sd": 19900420,
-        "caseNumber": "昭和60(オ)10",
-        "caseName": "損害賠償",
-        "division": "第二小法廷",
-        "matched": [
-          "日本放送協会"
-        ],
-        "support": [],
-        "count": 2,
-        "inName": false,
-        "score": 4
-      },
-      {
-        "hanreiId": "51466",
-        "date": "昭和32年12月28日",
-        "sd": 19571228,
-        "caseNumber": "昭和30(れ)3",
-        "caseName": "昭和二三年政令第二○一号違反教唆",
-        "division": "大法廷",
-        "matched": [
-          "日本放送協会"
-        ],
-        "support": [],
-        "count": 2,
-        "inName": false,
-        "score": 4
       }
     ]
   },
