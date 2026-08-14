@@ -6,6 +6,7 @@ name: opinion-summaries
 #   1. mode=extract  … 本文を切り出して件数を確認（AI不要・無料）
 #   2. mode=submit   … バッチ投入（test_limit=20 でまず試すこと）
 #   3. mode=collect  … 時間を置いてから結果を取得
+#   4. mode=fixnames … 判事名の欠字・字形ずれを名簿照合で修復（単発。AI不要・無料）
 #
 # 注意: 第4段(stage4)とは別の batch_state を使うので併走しても壊れないが、
 #       push競合を避けるため同時実行はしないこと。
@@ -21,6 +22,7 @@ on:
           - "extract"
           - "submit"
           - "collect"
+          - "fixnames"
       test_limit:
         description: "submitで投入する最大件数（0=未処理全部。試すときは20）"
         required: false
@@ -29,6 +31,14 @@ on:
         description: "これ未満の意見は要約せず「引用のみ」と記録（既定200字）"
         required: false
         default: "200"
+      dry_run:
+        description: "fixnames用。true なら書き換えず対象の確認だけ行う"
+        required: false
+        type: choice
+        default: "false"
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -51,6 +61,7 @@ jobs:
       - run: pip install anthropic
 
       - name: Run opinion summaries
+        if: ${{ inputs.mode != 'fixnames' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODE: ${{ inputs.mode }}
@@ -58,12 +69,19 @@ jobs:
           MIN_BODY: ${{ inputs.min_body }}
         run: python scripts/opinion_summaries.py
 
+      - name: Fix judge names
+        if: ${{ inputs.mode == 'fixnames' }}
+        env:
+          DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
+        run: python scripts/fix_judge_names.py
+
       - name: Upload result as artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: opinion-summaries-${{ inputs.mode }}
           path: |
+            public/data/opinions_detail.json
             public/data/opinion_bodies.json
             public/data/opinion_summaries.json
             public/data/opinion_batch_state.json
@@ -76,7 +94,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # モードによって生成されるファイルが異なるため、存在するものだけを対象にする
-          for f in public/data/opinion_bodies.json \
+          for f in public/data/opinions_detail.json \
+                   public/data/opinion_bodies.json \
                    public/data/opinion_summaries.json \
                    public/data/opinion_batch_state.json \
                    public/data/opinion_extract_debug.json; do
