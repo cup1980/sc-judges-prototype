@@ -9,12 +9,20 @@ count_topics.py の結果（topic_hits.json）を、フロントエンドが読�
 表示に必要な項目だけに絞り、判例IDで固定した形にする。
 判例IDで持つため、以後データ更新があってもトピックの中身は揺れない。
 
+v2: 判例カードに出す一行要約（gist）をシャードから取り込む。
+    「棄却」だけでは誰が何を求めた事件か伝わらないため、争点と結論を1文で添える。
+    優先順は legalPoint（争点と判断の核心）→ summary。どちらも無ければ空。
+
 入力: public/data/topic_hits.json
+      public/app-data/cases_index.json
+      public/app-data/cases/*.json（要約の取得元）
+      public/app-data/meta.json（シャード数）
 出力: public/app-data/topics.json
         {
           "generated": "2026-08-14",
           "topics": [
-            {"slug","label","lead","count","cases":[{"id","name","date","sd","div","field","outcome"}]}
+            {"slug","label","lead","count","span",
+             "cases":[{"id","name","date","sd","div","field","outcome","opi","gist"}]}
           ]
         }
 
@@ -23,14 +31,56 @@ count_topics.py の結果（topic_hits.json）を、フロントエンドが読�
 
 import json
 import os
+import re
 import sys
 from datetime import date
 
 HITS = "public/data/topic_hits.json"
 INDEX = "public/app-data/cases_index.json"
+META = "public/app-data/meta.json"
+SHARD_DIR = "public/app-data/cases"
 OUT = "public/app-data/topics.json"
 
 MIN_CASES = int(os.environ.get("MIN_CASES", "3"))   # これ未満のトピックは出力しない
+GIST_MAX = int(os.environ.get("GIST_MAX", "100"))   # 一行要約の最大文字数
+
+
+class ShardReader:
+    """判例本文シャードを必要な分だけ読む（50ファイルを一度に開かない）。"""
+
+    def __init__(self, shard_dir, shards):
+        self.dir = shard_dir
+        self.shards = shards or 50
+        self.cache = {}
+
+    def get(self, cid):
+        try:
+            n = int(cid) % self.shards
+        except (TypeError, ValueError):
+            return None
+        if n not in self.cache:
+            path = os.path.join(self.dir, f"{n}.json")
+            try:
+                self.cache[n] = json.load(open(path, encoding="utf-8"))
+            except Exception:
+                self.cache[n] = {}
+        return self.cache[n].get(str(cid))
+
+
+def make_gist(rec):
+    """一覧カード用の一行要約。争点と結論が分かる legalPoint を優先する。"""
+    if not rec:
+        return ""
+    text = (rec.get("legalPoint") or rec.get("summary") or "").strip()
+    if not text:
+        return ""
+    text = re.sub(r"\s+", " ", text)
+    if len(text) <= GIST_MAX:
+        return text
+    # 文の途中で切らない。最初の句点までで収まるならそこまで。
+    head = text[:GIST_MAX]
+    cut = head.rfind("。")
+    return (head[:cut + 1] if cut >= 20 else head.rstrip() + "…")
 
 
 def main():
@@ -41,7 +91,14 @@ def main():
     hits = json.load(open(HITS, encoding="utf-8"))
     idx = {r["id"]: r for r in json.load(open(INDEX, encoding="utf-8"))}
 
-    topics, skipped, missing = [], [], 0
+    shards = 50
+    try:
+        shards = json.load(open(META, encoding="utf-8")).get("shards", 50)
+    except Exception:
+        print(f"{META} を読めませんでした。シャード数は既定の50を使います。")
+    reader = ShardReader(SHARD_DIR, shards)
+
+    topics, skipped, missing, no_gist = [], [], 0, 0
 
     for slug, t in hits.items():
         cases = []
@@ -59,7 +116,10 @@ def main():
                 "field": meta["field"],
                 "outcome": meta["outcome"],
                 "opi": meta.get("opi", 0),
+                "gist": make_gist(reader.get(h["hanreiId"])),
             })
+            if not cases[-1]["gist"]:
+                no_gist += 1
 
         if len(cases) < MIN_CASES:
             skipped.append((t["label"], len(cases)))
@@ -97,6 +157,8 @@ def main():
             print(f"  {n}件  {label}")
     if missing:
         print(f"\n※ cases_index に無い判例を {missing}件スキップしました。")
+    if no_gist:
+        print(f"※ 要約が取得できなかった判例が {no_gist}件あります（カードは事件名のみ表示）。")
     print(f"\n{OUT}: {size:.1f} KB")
 
 
