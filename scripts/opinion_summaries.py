@@ -155,8 +155,25 @@ def split_opinions(text):
     return out
 
 
+# 異体字の吸収。第3段の出力と判決本文で字体が違うことがある
+# （例: 泉徳治 / 泉德治、渡辺恵理子 / 渡邉惠理子、沖野真已 / 沖野眞已）。
+# App.jsx の normJ と同じ対応表。
+ITAIJI = {
+    "邉": "辺", "邊": "辺", "惠": "恵", "眞": "真", "槇": "槙", "德": "徳",
+    "奧": "奥", "郞": "郎", "顯": "顕", "﨑": "崎", "濱": "浜", "澤": "沢",
+    "齋": "斎", "齊": "斉", "廣": "広", "髙": "高", "圓": "円", "國": "国",
+    "莊": "荘", "黑": "黒", "對": "対", "萬": "万", "與": "与", "縣": "県",
+    "來": "来", "瀨": "瀬", "瀧": "滝", "龜": "亀", "寶": "宝", "鐵": "鉄",
+    "學": "学", "廳": "庁", "樂": "楽", "拔": "抜", "盜": "盗", "顏": "顔",
+    "臺": "台", "禮": "礼",
+}
+ITAIJI_RE = re.compile("[" + "".join(ITAIJI) + "]")
+
+
 def norm(s):
-    return re.sub(r"\s+", "", s or "")
+    """空白除去＋異体字の正規化。氏名の突き合わせは必ずこれを通す。"""
+    s = re.sub(r"\s+", "", s or "")
+    return ITAIJI_RE.sub(lambda m: ITAIJI[m.group(0)], s)
 
 
 def context_of(text, judge, width=70):
@@ -209,6 +226,12 @@ def extract():
                     cand = by_name.get(norm(nm))
                     if cand:
                         key = norm(nm)
+                        break
+            if not cand:
+                # 本文側が連名でまとめられている場合、その中に含まれるかで引く
+                for k, v in by_name.items():
+                    if key and key in k:
+                        cand, key = v, k
                         break
             if not cand:
                 stats["unmatched"] += 1
