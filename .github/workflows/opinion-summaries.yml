@@ -67,13 +67,19 @@ jobs:
             public/data/opinion_bodies.json
             public/data/opinion_summaries.json
             public/data/opinion_batch_state.json
+          if-no-files-found: ignore
           retention-days: 14
 
       - name: Commit & push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/opinion_bodies.json public/data/opinion_summaries.json public/data/opinion_batch_state.json
+          # モードによって生成されるファイルが異なるため、存在するものだけを対象にする
+          for f in public/data/opinion_bodies.json \
+                   public/data/opinion_summaries.json \
+                   public/data/opinion_batch_state.json; do
+            [ -f "$f" ] && git add "$f"
+          done
           if git diff --staged --quiet; then
             echo "変更なし。"
           else
