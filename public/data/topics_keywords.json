@@ -30,7 +30,7 @@
       "slug": "nhk-jushinryo",
       "label": "NHK受信料",
       "lead": "テレビを設置した人に受信料の支払義務があるかが争われた事件。",
-      "min_count": 2,
+      "min_count": 3,
       "primary": ["日本放送協会", "放送受信契約", "受信料"],
       "support": ["放送法", "受信設備"],
       "exclude": []
