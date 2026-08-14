@@ -294,7 +294,7 @@
   "nhk-jushinryo": {
     "label": "NHK受信料",
     "lead": "テレビを設置した人に受信料の支払義務があるかが争われた事件。",
-    "count": 3,
+    "count": 7,
     "inName": 2,
     "hits": [
       {
@@ -349,6 +349,112 @@
         "count": 108,
         "inName": false,
         "score": 66
+      },
+      {
+        "hanreiId": "34801",
+        "date": "平成19年6月13日",
+        "sd": 20070613,
+        "caseNumber": "平成18(行ツ)176",
+        "caseName": "選挙無効請求事件",
+        "division": "大法廷",
+        "matched": [
+          "日本放送協会"
+        ],
+        "support": [],
+        "count": 2,
+        "inName": false,
+        "score": 4
+      },
+      {
+        "hanreiId": "52269",
+        "date": "平成11年11月10日",
+        "sd": 19991110,
+        "caseNumber": "平成11(行ツ)35",
+        "caseName": "選挙無効請求事件",
+        "division": "大法廷",
+        "matched": [
+          "日本放送協会"
+        ],
+        "support": [],
+        "count": 2,
+        "inName": false,
+        "score": 4
+      },
+      {
+        "hanreiId": "62951",
+        "date": "平成2年4月20日",
+        "sd": 19900420,
+        "caseNumber": "昭和60(オ)10",
+        "caseName": "損害賠償",
+        "division": "第二小法廷",
+        "matched": [
+          "日本放送協会"
+        ],
+        "support": [],
+        "count": 2,
+        "inName": false,
+        "score": 4
+      },
+      {
+        "hanreiId": "51466",
+        "date": "昭和32年12月28日",
+        "sd": 19571228,
+        "caseNumber": "昭和30(れ)3",
+        "caseName": "昭和二三年政令第二○一号違反教唆",
+        "division": "大法廷",
+        "matched": [
+          "日本放送協会"
+        ],
+        "support": [],
+        "count": 2,
+        "inName": false,
+        "score": 4
+      }
+    ]
+  },
+  "tokushu-sagi": {
+    "label": "特殊詐欺",
+    "lead": "オレオレ詐欺や還付金詐欺など、受け子・出し子の故意や共謀の範囲が争われた事件。",
+    "count": 2,
+    "inName": 0,
+    "hits": [
+      {
+        "hanreiId": "87302",
+        "date": "平成29年12月11日",
+        "sd": 20171211,
+        "caseNumber": "平成29(あ)1079",
+        "caseName": "詐欺未遂被告事件",
+        "division": "第三小法廷",
+        "matched": [
+          "特殊詐欺",
+          "だまされたふり作戦"
+        ],
+        "support": [
+          "詐欺未遂",
+          "共謀"
+        ],
+        "count": 8,
+        "inName": false,
+        "score": 22
+      },
+      {
+        "hanreiId": "94272",
+        "date": "令和7年7月11日",
+        "sd": 20250711,
+        "caseNumber": "令和6(あ)264",
+        "caseName": "窃盗、電子計算機使用詐欺、覚醒剤取締法違反被告事件",
+        "division": "第三小法廷",
+        "matched": [
+          "特殊詐欺",
+          "振り込め詐欺"
+        ],
+        "support": [
+          "共謀",
+          "キャッシュカード"
+        ],
+        "count": 5,
+        "inName": false,
+        "score": 16
       }
     ]
   },
