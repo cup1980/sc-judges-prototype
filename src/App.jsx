@@ -28,6 +28,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //              support は単独では拾わない（例:「利息制限法」だけで昭和の農地事件を拾う類を防ぐ）。
 //              事件名に primary を含む場合は出現回数を問わず採用（最も確実な根拠）。
 //   トピック追加時 … topics_keywords.json に1件足して build-topics を実行するだけ。JSX変更不要。
+//   SEO … /topics と /topics/<slug> を prerender-topics-seo.mjs が静的HTML化する。
+//         一般の人は「最高裁 判例」ではなく「NHK 受信料 判決」で検索するため、ここが主要な入口になる。
+//         本文に事件名・日付・一行要約まで含める（クローラが読めるように）。sitemapにも priority 0.8 で掲載。
 //   並び順 … トピックは件数の多い順、各トピック内の判例は新しい順（sd降順）。
 //   一行要約 … 「棄却」だけでは誰が何を求めた事件か伝わらないため、カードに争点の1文を出す。
 //              build_topics.py がシャードの legalPoint（無ければ summary）を gist として取り込む。
@@ -67,6 +70,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.19 (file v84): [UI] 個別意見の要約を「一般向け／やさしい」トグルに対応。
 //                       [UI] 連名の共同意見を1件にまとめて表示（同じ要約が人数分並ぶのを解消）。
 //                       [Fix] 判例シャード側の判事名も修復対象に追加（渡惠理子→渡辺恵理子ほか133箇所）。
+//   v0.1.20 (file v85): [SEO] テーマ別を静的HTML化（/topics・/topics/<slug>）。sitemap・JSON-LD・OGPに対応。
+//                       テーマ選択でURLが変わるようにし、直リンクとブラウザバックが効くようにした。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
@@ -88,7 +93,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.19";
+const APP_VERSION = "v0.1.20";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1776,12 +1781,14 @@ function parseLoc() {
   if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "guide" && seg[1]) return { kind: "page", id: "guide-" + decodeURIComponent(seg[1]) };
   if (["about", "privacy", "contact"].includes(seg[0])) return { kind: "page", id: seg[0] };
+  if (seg[0] === "topics" && seg[1]) return { kind: "topic", slug: decodeURIComponent(seg[1]) };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "opinions" };
 }
 function buildPath(kind, arg, topic) {
   if (kind === "judge") return `/judge/${encodeURIComponent(arg)}` + (topic ? `?topic=${encodeURIComponent(topic)}` : "");
   if (kind === "case") return `/case/${encodeURIComponent(arg)}`;
   if (kind === "opinion") return `/opinion/${encodeURIComponent(arg)}`;
+  if (kind === "topic") return `/topics/${encodeURIComponent(arg)}`;
   if (kind === "page") return arg.startsWith("guide-") ? `/guide/${arg.slice(6)}` : `/${arg}`;
   return TAB_PATH[arg] || "/";
 }
@@ -2140,6 +2147,13 @@ export default function App() {
     return () => { alive = false; };
   }, []);
 
+  // テーマの選択・解除。直リンクと戻る操作が効くようURLも合わせる
+  const selectTopic = (slug) => {
+    setActiveTopic(slug);
+    pushUrl(slug ? buildPath("topic", slug) : TAB_PATH.topics);
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  };
+
   const openCase = async (id) => {
     id = String(id);
     // テーマ別の一覧から開いた場合は、閉じたときにそのテーマへ戻す
@@ -2220,6 +2234,10 @@ export default function App() {
         else { setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null); setTab("judges"); setPendingJudgeId(loc.id); setPendingJudgeTopic(loc.topic || null); }
       }
       else if (loc.kind === "opinion") { const op = NOTABLE_OPINIONS.find(o => o.id === loc.id); if (op) openOpinion(op); else { setSelectedJudge(null); setSelectedCase(null); setTab("opinions"); } }
+      else if (loc.kind === "topic") {
+        setSelectedJudge(null); setSelectedCase(null); setSitePage(null);
+        setActiveTopic(loc.slug); setTab("topics");
+      }
       else {
         setSelectedJudge(null); setSelectedCase(null); setSitePage(null);
         const sp = new URLSearchParams(window.location.search);
@@ -2861,7 +2879,7 @@ export default function App() {
                   const from = caseFromTopic.current;
                   caseFromTopic.current = null;
                   setSelectedCase(null);
-                  if (from) { setActiveTopic(from); setTab("topics"); replaceUrl("/topics"); }
+                  if (from) { setActiveTopic(from); setTab("topics"); replaceUrl(buildPath("topic", from)); }
                   else { replaceUrl("/cases"); }
                   requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
                 }}
@@ -2925,7 +2943,7 @@ export default function App() {
           <TopicsView
             data={topicsData}
             active={activeTopic}
-            setActive={setActiveTopic}
+            setActive={selectTopic}
             onOpenCase={openCase}
           />
         )}
