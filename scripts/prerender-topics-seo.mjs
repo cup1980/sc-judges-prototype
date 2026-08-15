@@ -1,94 +1,161 @@
-// gen-sitemap.mjs (v3)
-// A-1: robots.txt と sitemap（index + main + cases-pri + cases）を dist/ に生成する。
-// Vercelのビルド（vite build の後）で実行する想定。Node 18+。
+// prerender-topics-seo.mjs
+// テーマ別ページ（/topics, /topics/<slug>）を、初回HTMLに
+// 固有の title / description / canonical / OGP / JSON-LD / 本文テキスト
+// を埋め込んだ静的HTMLとして出力する。SPAはそのままハイドレートして引き継ぐ。
 //
-// 使い方（package.json の build に追記）:
-//   "build": "vite build && node scripts/gen-sitemap.mjs && node scripts/prerender-seo.mjs"
+// なぜ必要か:
+//   一般の人は「最高裁 判例」ではなく「NHK 受信料 判決」「旧統一教会 解散命令」で
+//   検索する。テーマページはその検索語と本文が一致する唯一の入口になる。
+//   SPAのままだとクローラが中身を取得できず、この入口が機能しない。
 //
-// 公開URL（canonical）は環境変数 SITE_URL で指定。未設定なら既定の vercel ドメイン。
-//   Vercel: Settings → Environment Variables に SITE_URL = https://example.com など。
+//  - dist/index.html を雛形として使う（prerender-seo.mjs と同じ）。
+//  - 出力: dist/topics/index.html, dist/topics/<slug>/index.html
+//  - 判例リストは本文に事件名・日付・一行要約まで含める（クローラが読める形にする）。
 //
-// v3 変更点（AdSense「有用性の低いコンテンツ」対策）:
-//   - opi=0 の判例（約28,600件）をsitemapから完全除外（App側でnoindexも付与済み）
-//   - 固定ページ（/about /privacy /contact /guide/*）を追加
-// v2 変更点:
-//   - 静的ページに /timeline を追加
-//   - 個別意見あり（opi>0・静的化済み）= sitemap-cases-pri.xml（priority 0.6・lastmodあり）
-//   - テーマ別（/topics/<slug>）= main（priority 0.8・検索語と一致しやすい入口のため高め）
+// 実行: vite build の後（package.json の build で他のprerenderと一緒に）。
 
 import fs from "node:fs";
 import path from "node:path";
 
-// ---- 設定（必要に応じてパスを調整）----
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
+const SITE_NAME = "最高裁ウォッチ";
 const DIST = "dist";
 const APPDATA = path.join(DIST, "app-data");
-const NOTABLE = "src/notable_opinions.json"; // アプリと共有する記事データ
-const TODAY = new Date().toISOString().slice(0, 10);
+const TOPICS = path.join(APPDATA, "topics.json");
+const OG_IMAGE = `${SITE_URL}/og.png`;
 
 const readJSON = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
-const enc = (s) => encodeURIComponent(String(s));
-const xmlEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const clip = (s, n) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
 
-function urlTag(loc, lastmod, priority) {
-  return `  <url>\n    <loc>${xmlEsc(loc)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}${priority ? `\n    <priority>${priority}</priority>` : ""}\n  </url>`;
-}
-function sitemapDoc(urls) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+if (!fs.existsSync(TOPICS)) {
+  console.log("[prerender-topics] topics.json がないためスキップします");
+  process.exit(0);
 }
 
-// ---- データ読込 ----
-const judges = readJSON(path.join(APPDATA, "judges.json"));
-const opinions = readJSON(NOTABLE);
-let cases = [];
-try { cases = readJSON(path.join(APPDATA, "cases_index.json")); } catch { cases = []; }
+const template = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
 
-// ---- main sitemap（静的ページ＋判事＋注目記事）----
-const mainUrls = [];
-for (const p of ["/", "/judges", "/cases", "/matrix", "/timeline", "/topics"]) {
-  mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, p === "/" ? "1.0" : "0.8"));
+function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
+  return [
+    `<meta name="description" content="${esc(desc)}">`,
+    `<link rel="canonical" href="${esc(canonical)}">`,
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:url" content="${esc(canonical)}">`,
+    `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
+    `<meta property="og:image" content="${esc(OG_IMAGE)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(desc)}">`,
+    `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>`,
+  ].join("\n    ");
 }
-for (const p of ["/about", "/privacy", "/contact", "/guide/kokumin-shinsa", "/guide/saikosai", "/guide/kobetsu-iken"]) {
-  mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, "0.6"));
+
+function render({ title, desc, canonical, jsonld, type, bodyHtml }) {
+  let html = template;
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
+  const meta = headMeta({ title, desc, canonical, jsonld, type });
+  html = html.replace(/<\/head>/i, `    ${meta}\n  </head>`);
+  const seo = `<div data-seo-prerender>${bodyHtml}</div>`;
+  if (/<div id="root">\s*<\/div>/i.test(html)) {
+    html = html.replace(/<div id="root">\s*<\/div>/i, `<div id="root">${seo}</div>`);
+  } else {
+    html = html.replace(/(<div id="root"[^>]*>)/i, `$1${seo}`);
+  }
+  return html;
 }
-for (const j of judges) {
-  const id = j.judgeId || j.id;
-  if (!id) continue;
-  mainUrls.push(urlTag(`${SITE_URL}/judge/${enc(id)}`, TODAY, "0.7"));
+
+function writePage(segments, html) {
+  const dir = path.join(DIST, ...segments);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), html);
 }
-// ---- テーマ別（/topics/<slug>）----
-// 「NHK 受信料 判決」のような検索語と一致する入口になるため優先度は高め。
-let topics = [];
-try { topics = (readJSON(path.join(APPDATA, "topics.json")).topics) || []; } catch { topics = []; }
+
+const data = readJSON(TOPICS);
+const topics = data.topics || [];
+
+// ---------- テーマ一覧 /topics ----------
+{
+  const canonical = `${SITE_URL}/topics`;
+  const title = `テーマ別で読む最高裁判例｜${SITE_NAME}`;
+  const desc = clip(
+    `NHK受信料・旧統一教会・一票の格差・政教分離など、争点ごとに最高裁の判例をまとめました。` +
+    `全${data.topicCount || topics.length}テーマ・延べ${data.caseCount || 0}件。事件名だけでは分からない判例の中身がわかります。`, 118);
+
+  const jsonld = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": title,
+    "description": desc,
+    "url": canonical,
+    "hasPart": topics.map(t => ({
+      "@type": "CollectionPage",
+      "name": `${t.label}の最高裁判例`,
+      "url": `${SITE_URL}/topics/${encodeURIComponent(t.slug)}`,
+    })),
+  };
+
+  const listHtml = topics.map(t =>
+    `<li><a href="${SITE_URL}/topics/${encodeURIComponent(t.slug)}">${esc(t.label)}</a>（${t.count}件` +
+    `${t.span ? `・${esc(t.span)}` : ""}）${t.lead ? `<br>${esc(t.lead)}` : ""}</li>`
+  ).join("");
+
+  const bodyHtml =
+    `<article><h1>テーマ別で読む最高裁判例</h1>` +
+    `<p>最高裁の事件名は「損害賠償請求事件」のような法律上の名称のため、一覧を見ても何が争われたのか分かりません。` +
+    `ここでは判決本文をもとに、争点ごとに判例を束ねています。</p>` +
+    `<ul>${listHtml}</ul></article>`;
+
+  writePage(["topics"], render({ title, desc, canonical, jsonld, bodyHtml }));
+}
+
+// ---------- 個別テーマ /topics/<slug> ----------
+let n = 0;
 for (const t of topics) {
   if (!t.slug) continue;
-  mainUrls.push(urlTag(`${SITE_URL}/topics/${enc(t.slug)}`, TODAY, "0.8"));
+  const canonical = `${SITE_URL}/topics/${encodeURIComponent(t.slug)}`;
+  const title = `${clip(t.label, 24)}の最高裁判例${t.count ? `${t.count}件` : ""}｜${SITE_NAME}`;
+  const desc = clip(`${t.lead || ""}最高裁の判例${t.count}件を新しい順にまとめています。${t.span ? `対象期間は${t.span}。` : ""}`, 118);
+
+  const cases = t.cases || [];
+  const jsonld = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": title,
+    "description": desc,
+    "url": canonical,
+    "isPartOf": { "@type": "WebSite", "name": SITE_NAME, "url": SITE_URL },
+    "mainEntity": {
+      "@type": "ItemList",
+      "numberOfItems": cases.length,
+      "itemListElement": cases.slice(0, 50).map((c, i) => ({
+        "@type": "ListItem",
+        "position": i + 1,
+        "name": c.name || "",
+        "url": `${SITE_URL}/case/${encodeURIComponent(c.id)}`,
+      })),
+    },
+  };
+
+  // 本文に事件名・日付・一行要約まで入れる。クローラはここを読む。
+  const listHtml = cases.map(c =>
+    `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.name || "（事件名なし）")}</a>` +
+    ` — ${esc(c.date || "")}${c.div ? ` ${esc(c.div)}` : ""}${c.outcome ? `／${esc(c.outcome)}` : ""}` +
+    `${c.gist ? `<br>${esc(c.gist)}` : ""}</li>`
+  ).join("");
+
+  const bodyHtml =
+    `<article><h1>${esc(t.label)}の最高裁判例</h1>` +
+    (t.lead ? `<p>${esc(t.lead)}</p>` : "") +
+    `<p>${t.count}件${t.span ? `・${esc(t.span)}` : ""}（新しい順）</p>` +
+    `<ul>${listHtml}</ul>` +
+    `<p><a href="${SITE_URL}/topics">ほかのテーマを見る</a></p></article>`;
+
+  writePage(["topics", t.slug], render({ title, desc, canonical, jsonld, bodyHtml }));
+  n++;
 }
 
-for (const o of opinions) {
-  if (!o.id) continue;
-  mainUrls.push(urlTag(`${SITE_URL}/opinion/${enc(o.id)}`, o.dateISO || TODAY, "0.9"));
-}
-
-// ---- cases sitemap（opi>0＝静的化済みの価値ある判例のみ。opi=0はnoindexのため掲載しない）----
-const casePriUrls = [];
-for (const c of cases) {
-  if (c.id == null) continue;
-  if ((c.opi || 0) > 0) {
-    casePriUrls.push(urlTag(`${SITE_URL}/case/${enc(c.id)}`, TODAY, "0.6"));
-  }
-}
-
-// ---- 出力 ----
-fs.writeFileSync(path.join(DIST, "sitemap-main.xml"), sitemapDoc(mainUrls));
-fs.writeFileSync(path.join(DIST, "sitemap-cases-pri.xml"), sitemapDoc(casePriUrls));
-// v3: sitemap-cases.xml（opi=0）は生成しない。過去分が残っている場合に備えindexからも除外
-try { fs.unlinkSync(path.join(DIST, "sitemap-cases.xml")); } catch {}
-
-const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE_URL}/sitemap-main.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n  <sitemap><loc>${SITE_URL}/sitemap-cases-pri.xml</loc><lastmod>${TODAY}</lastmod></sitemap>\n</sitemapindex>\n`;
-fs.writeFileSync(path.join(DIST, "sitemap.xml"), index);
-
-fs.writeFileSync(path.join(DIST, "robots.txt"),
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-
-console.log(`[sitemap] main=${mainUrls.length} cases-pri=${casePriUrls.length} (opi=0 excluded) site=${SITE_URL}`);
+console.log(`[prerender-topics] テーマ一覧1件 / 個別テーマ${n}件 を出力しました`);
