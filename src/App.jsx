@@ -43,6 +43,11 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //              extract は判決本文から各裁判官の意見を切り出す（連名・異体字・予告文に対応）。
 //   stance … 結論に反対 / 結論は同じだが理由が異なる / 多数意見を補強 / 運用や立法への注文 / 過去意見の引用のみ。
 //            STANCE_STYLE で色分けする。200字未満の意見はAIに投げず「引用のみ」と自動記録。
+//   難易度 … 一般向け/やさしいトグルに追随（headline⇔headlineEasy、summary⇔summaryEasy）。
+//            要約は1回のAI呼び出しで両方生成する（同じ本文を2回投げるとコストが倍になる）。
+//   連名 … 共同意見は判決文に本文が1つしか無いため、そのままだと同じ要約が人数分並ぶ。
+//          merge_opinion_summaries.py が bodyLength と種別の一致で1件に畳み、judges[] に連名を持たせる。
+//          （例: 夫婦別姓大法廷決定の深山・岡村・長嶺3判事の補足意見）
 //   要約がある場合、判例単位の弱い要約（data.dissent）は重複するので出さない。
 //   判事名の欠字は scripts/fix_judge_names.py が judges.json との照合で修復する
 //   （個別の対応表ではなく名簿を正解とする方式。今後の欠字も同じ仕組みで拾える）。
@@ -59,6 +64,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.18 (file v83): [機能] 個別意見を1件ずつ要約して判例詳細に表示（全1,471件）。チップをタップで開閉。
 //                       多数意見との関係（stance）を色分けし、種別バッジだけでは伝わらなかった中身を出す。
 //                       [Fix] 判事名の欠字・字形ずれ219箇所を名簿照合で修復（泉治→泉徳治、団藤重光→團藤重光ほか）。
+//   v0.1.19 (file v84): [UI] 個別意見の要約を「一般向け／やさしい」トグルに対応。
+//                       [UI] 連名の共同意見を1件にまとめて表示（同じ要約が人数分並ぶのを解消）。
+//                       [Fix] 判例シャード側の判事名も修復対象に追加（渡惠理子→渡辺恵理子ほか133箇所）。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
@@ -80,7 +88,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.18";
+const APP_VERSION = "v0.1.19";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1453,50 +1461,66 @@ const STANCE_STYLE = {
   "過去意見の引用のみ":         { bg: "#f1f5f9", text: "#64748b", border: "#cbd5e1" },
 };
 
-function OpinionList({ opinions, onOpenJudge, resolve }) {
+function OpinionList({ opinions, onOpenJudge, resolve, level }) {
   const [open, setOpen] = useState(() => new Set());
   const toggle = (i) => setOpen(prev => {
     const n = new Set(prev);
     n.has(i) ? n.delete(i) : n.add(i);
     return n;
   });
+  // やさしい版があれば easy 時に差し替える（無ければ一般のまま）
+  const pick = (normal, easy) => (level === "easy" && easy) ? easy : normal;
 
   return (
     <div style={{ display: "grid", gap: 8 }}>
       {opinions.map((o, i) => {
         const st = pipeOpStyle(o.opinionType);
         const ss = STANCE_STYLE[o.stance] || null;
-        const jd = resolve(o.judge);
-        const has = !!(o.summary || o.headline);
+        // 連名の共同意見は judges[] を持つ。単独なら judge から組み立てる
+        const members = (o.judges && o.judges.length)
+          ? o.judges
+          : [{ name: o.judge, judgeId: o.judgeId }];
+        const headline = pick(o.headline, o.headlineEasy);
+        const summary = pick(o.summary, o.summaryEasy);
+        const has = !!(summary || headline);
         const isOpen = open.has(i);
-        const act = () => { if (has) toggle(i); else if (jd && onOpenJudge) onOpenJudge(jd); };
+        const only = members.length === 1 ? resolve(members[0].name) : null;
+        const act = () => { if (has) toggle(i); else if (only && onOpenJudge) onOpenJudge(only); };
         return (
           <div key={i} style={{ background: "white", border: `1px solid ${st.border}`, borderRadius: 10, overflow: "hidden" }}>
             <div onClick={act} role="button" tabIndex={0} onKeyDown={keyActivate(act)}
               style={{ padding: "10px 12px", cursor: "pointer", background: st.bg }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: st.text }}>{o.judge}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: st.text }}>
+                  {members.map(m => m.name).join("・")}
+                </span>
+                {members.length > 1 && (
+                  <span style={{ fontSize: 10, fontWeight: 700, color: st.text, opacity: 0.75 }}>連名</span>
+                )}
                 <span style={{ fontSize: 10, fontWeight: 700, color: st.text, padding: "1px 7px", borderRadius: 10, background: "rgba(255,255,255,0.6)" }}>{o.opinionType}</span>
                 {ss && <span style={{ fontSize: 10, fontWeight: 700, color: ss.text, padding: "1px 7px", borderRadius: 10, background: "white", border: `1px solid ${ss.border}` }}>{o.stance}</span>}
-                <span style={{ marginLeft: "auto", fontSize: 10, color: st.text, opacity: 0.7 }}>{has ? (isOpen ? "▲" : "▼") : (jd && onOpenJudge ? "▶" : "")}</span>
+                <span style={{ marginLeft: "auto", fontSize: 10, color: st.text, opacity: 0.7 }}>{has ? (isOpen ? "▲" : "▼") : (only && onOpenJudge ? "▶" : "")}</span>
               </div>
-              {o.headline && (
-                <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 6, lineHeight: 1.5 }}>{o.headline}</div>
+              {headline && (
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 6, lineHeight: 1.5 }}>{headline}</div>
               )}
             </div>
             {isOpen && has && (
               <div style={{ padding: "12px 14px", borderTop: `1px solid ${st.border}` }}>
-                {o.summary && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.85 }}>{o.summary}</div>}
+                {summary && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.85 }}>{summary}</div>}
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
                   {o.bodyLength > 0 && <span style={{ fontSize: 11, color: "#94a3b8" }}>意見の全文 約{o.bodyLength.toLocaleString()}字</span>}
-                  {jd && onOpenJudge && (
-                    <span onClick={(e) => { e.stopPropagation(); onOpenJudge(jd); }}
-                      role="button" tabIndex={0}
-                      onKeyDown={keyActivate((e) => { e.stopPropagation(); onOpenJudge(jd); })}
-                      style={{ fontSize: 11, fontWeight: 700, color: "#1d4ed8", cursor: "pointer" }}>
-                      {o.judge}判事のページへ ▶
-                    </span>
-                  )}
+                  {members.map((m, k) => {
+                    const jd = resolve(m.name);
+                    if (!jd || !onOpenJudge) return null;
+                    const go = (e) => { e.stopPropagation(); onOpenJudge(jd); };
+                    return (
+                      <span key={k} onClick={go} role="button" tabIndex={0} onKeyDown={keyActivate(go)}
+                        style={{ fontSize: 11, fontWeight: 700, color: "#1d4ed8", cursor: "pointer" }}>
+                        {m.name}判事のページへ ▶
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1654,10 +1678,12 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 {/* 解説：難易度トグル（一般向け⇔やさしい）。summaryとsummaryEasyの両方があるときだけトグル表示。文章だけ差し替え＝項目数は不変 */}
                 {(() => {
                   const hasN = !!data.summary, hasE = !!data.summaryEasy;
-                  if (!hasN && !hasE) return null;
-                  const both = hasN && hasE;
+                  // 判例要約にやさしい版が無くても、個別意見にあればトグルを出す
+                  const opsEasy = (data.individualOpinions || []).some(o => o.summaryEasy);
+                  if (!hasN && !hasE && !opsEasy) return null;
+                  const both = (hasN && hasE) || (hasN && opsEasy);
                   const lv = both ? caseLevel : (hasN ? "normal" : "easy");
-                  const isEasy = lv === "easy";
+                  const isEasy = lv === "easy" && hasE;
                   return (
                     <div>
                       {both && (
@@ -1676,7 +1702,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                     </div>
                   );
                 })()}
-                {data.dissent && !(data.individualOpinions || []).some(o => o.summary) && <Section title="✍️ 個別意見の要約" color="#fff7ed" textColor="#9a3412" highlight>{data.dissent}</Section>}
+                {data.dissent && !(data.individualOpinions || []).some(o => o.summary || o.summaryEasy) && <Section title="✍️ 個別意見の要約" color="#fff7ed" textColor="#9a3412" highlight>{data.dissent}</Section>}
               </>
             )}
 
@@ -1685,12 +1711,13 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
               <div style={{ marginTop: 16, marginBottom: 8 }}>
                 <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>
                   個別意見を書いた裁判官
-                  {data.individualOpinions.some(o => o.summary) && "（タップで要約）"}
+                  {data.individualOpinions.some(o => o.summary || o.summaryEasy) && "（タップで要約）"}
                 </div>
                 <OpinionList
                   opinions={data.individualOpinions}
                   onOpenJudge={onOpenJudge}
                   resolve={resolve}
+                  level={caseLevel}
                 />
               </div>
             )}
