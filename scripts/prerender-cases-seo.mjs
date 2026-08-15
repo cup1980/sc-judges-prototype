@@ -1,9 +1,16 @@
 #!/usr/bin/env node
-// prerender_cases_seo_v1.mjs
+// prerender-cases-seo.mjs
 // 価値ある判例（個別意見あり = cases_index の opi>0）だけを静的HTML化し dist/case/{id}/index.html を出力する。
 // 既存 prerender-seo.mjs（判事・注目記事）は変更しない “追加ステップ”。
 // build 例:
 //   "build": "vite build && node scripts/gen-sitemap.mjs && node scripts/prerender-seo.mjs && node scripts/prerender-cases-seo.mjs"
+//
+// v2の変更点:
+//   - 個別意見に headline / summary / stance が入ったので本文に出す。
+//     サイト最大の資産がクローラから見えていなかったのを解消する。
+//   - 連名の共同意見は judges[] を持つため、代表1名ではなく全員を列挙する。
+//     （夫婦別姓大法廷決定で7名の意見が4件にまとまり、3名が本文から欠けていた）
+//   - JSON-LD に個別意見を載せ、descriptionは意見の見出しを織り込む。
 //
 // 前提（環境に合わせて要確認）:
 //   - データは dist/app-data 配下（public/app-data が Vite で dist へコピーされる）。
@@ -23,6 +30,11 @@ const TITLE_MAX = 20;
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clip = (s, n = TITLE_MAX) => { s = String(s || ""); return s.length > n ? s.slice(0, n) + "…" : s; };
 const isoFromSd = (sd) => { const t = String(sd || ""); return /^\d{8}$/.test(t) ? `${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}` : undefined; };
+
+// 連名の共同意見は judges[] を持つ。単独なら judge から組み立てる
+const namesOf = (o) => (o.judges && o.judges.length)
+  ? o.judges.map((j) => j.name).filter(Boolean)
+  : [o.judge].filter(Boolean);
 
 // ---- データ ----
 const meta = JSON.parse(readFileSync(join(APP, "meta.json"), "utf8"));
@@ -52,16 +64,30 @@ const headInject = ({ title, desc, url, jsonld }) => [
 
 // ---- #root 本文（クローラ向け。マウント時に React が置換） ----
 const bodyInject = (rec, c, pdf, detail) => {
-  const ops = (rec.individualOpinions || []).map((o) => `<li>${esc(o.opinionType)}：${esc(o.judge)}</li>`).join("");
+  const opinions = rec.individualOpinions || [];
+  const hasSummary = opinions.some((o) => o.summary || o.headline);
+
+  // 意見ごとに見出しと要約まで出す。ここがこのサイト固有の内容になる
+  const opsHtml = opinions.map((o) => {
+    const names = namesOf(o).join("・");
+    const label = `${esc(o.opinionType || "個別意見")}：${esc(names)}`;
+    const head = o.headline ? `<br><strong>${esc(o.headline)}</strong>` : "";
+    const stance = o.stance ? `（${esc(o.stance)}）` : "";
+    const body = o.summary ? `<br>${esc(o.summary)}` : "";
+    return `<li>${label}${stance}${head}${body}</li>`;
+  }).join("");
+
   const panel = (rec.panel || []).map((p) => esc(p.name) + (p.presiding ? "（裁判長）" : "")).join("、");
+
   return `
   <article>
     <h1>${esc(rec.caseName || c.name)}</h1>
     <p>${esc(rec.court || "")} ${esc(rec.division || "")}／${esc(rec.date || c.date || "")}／${esc(rec.caseNumber || c.no || "")}／${esc(rec.outcome || c.outcome || "")}</p>
     ${rec.summary ? `<h2>ひとことで言うと</h2><p>${esc(rec.summary)}</p>` : ""}
+    ${rec.summaryEasy ? `<h2>やさしい解説</h2><p>${esc(rec.summaryEasy)}</p>` : ""}
     ${rec.legalPoint ? `<h2>判決のポイント</h2><p>${esc(rec.legalPoint)}</p>` : ""}
-    ${rec.dissent ? `<h2>個別意見</h2><p>${esc(rec.dissent)}</p>` : ""}
-    ${ops ? `<h2>個別意見を述べた裁判官</h2><ul>${ops}</ul>` : ""}
+    ${(!hasSummary && rec.dissent) ? `<h2>個別意見</h2><p>${esc(rec.dissent)}</p>` : ""}
+    ${opsHtml ? `<h2>個別意見（${opinions.length}件）</h2><ul>${opsHtml}</ul>` : ""}
     ${panel ? `<p>裁判体：${panel}</p>` : ""}
     <p><a href="${esc(pdf)}">判決全文（PDF）</a> ／ <a href="${esc(detail)}">裁判所の判例ページ</a></p>
     <p>要約・判決のポイントはAIによる要約・編集です。正確な内容は判決全文をご確認ください。</p>
@@ -74,7 +100,13 @@ const buildHtml = (rec, c) => {
   const pdf = `${meta.pdfBase}${id}.pdf`;
   const detail = `${meta.detailBase}${id}/detail2/index.html`;
   const title = `${clip(rec.caseName || c.name)}｜判例｜${SITE_NAME}`;
-  const desc = clip(rec.summary || rec.legalPoint || rec.caseName || c.name || "", 110);
+
+  // 意見の見出しがあれば説明文に織り込む。「誰がどう割れたか」は検索結果での訴求力が高い
+  const opinions = rec.individualOpinions || [];
+  const heads = opinions.map((o) => o.headline).filter(Boolean).slice(0, 2);
+  const base = rec.summary || rec.legalPoint || rec.caseName || c.name || "";
+  const desc = clip(heads.length ? `${base}／${heads.join("／")}` : base, 110);
+
   const jsonld = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -85,6 +117,17 @@ const buildHtml = (rec, c) => {
     publisher: { "@type": "Organization", name: SITE_NAME },
     isAccessibleForFree: true,
   };
+  // 個別意見を著者付きのコメントとして構造化する
+  if (opinions.length) {
+    jsonld.commentCount = opinions.length;
+    jsonld.comment = opinions.slice(0, 20).map((o) => ({
+      "@type": "Comment",
+      author: namesOf(o).map((nm) => ({ "@type": "Person", name: nm })),
+      name: o.headline || o.opinionType || undefined,
+      text: o.summary || undefined,
+    }));
+  }
+
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, "");                 // 既存titleを除去
   html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, "");   // 既存descriptionを除去（重複防止）
@@ -93,14 +136,15 @@ const buildHtml = (rec, c) => {
   return html;
 };
 
-let written = 0, missing = 0;
+let written = 0, missing = 0, withOps = 0;
 for (const c of targets) {
   const shard = loadShard((parseInt(c.id, 10) || 0) % SHARDS);
   const rec = shard[c.id];
   if (!rec) { missing++; continue; }
+  if ((rec.individualOpinions || []).some((o) => o.summary)) withOps++;
   const out = join(DIST, "case", String(c.id), "index.html");
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, buildHtml(rec, c), "utf8");
   written++;
 }
-console.log(`[prerender-cases] targets=${targets.length} written=${written} missing=${missing}`);
+console.log(`[prerender-cases] targets=${targets.length} written=${written} missing=${missing} 意見要約あり=${withOps}`);
