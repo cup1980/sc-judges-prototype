@@ -14,6 +14,7 @@
 // v2 変更点:
 //   - 静的ページに /timeline を追加
 //   - 個別意見あり（opi>0・静的化済み）= sitemap-cases-pri.xml（priority 0.6・lastmodあり）
+//   - テーマ別（/topics/<slug>）= main（priority 0.8・検索語と一致しやすい入口のため高め）
 
 import fs from "node:fs";
 import path from "node:path";
@@ -44,7 +45,7 @@ try { cases = readJSON(path.join(APPDATA, "cases_index.json")); } catch { cases 
 
 // ---- main sitemap（静的ページ＋判事＋注目記事）----
 const mainUrls = [];
-for (const p of ["/", "/judges", "/cases", "/matrix", "/timeline"]) {
+for (const p of ["/", "/judges", "/cases", "/matrix", "/timeline", "/topics"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, p === "/" ? "1.0" : "0.8"));
 }
 for (const p of ["/about", "/privacy", "/contact", "/guide/kokumin-shinsa", "/guide/saikosai", "/guide/kobetsu-iken"]) {
@@ -55,6 +56,15 @@ for (const j of judges) {
   if (!id) continue;
   mainUrls.push(urlTag(`${SITE_URL}/judge/${enc(id)}`, TODAY, "0.7"));
 }
+// ---- テーマ別（/topics/<slug>）----
+// 「NHK 受信料 判決」のような検索語と一致する入口になるため優先度は高め。
+let topics = [];
+try { topics = (readJSON(path.join(APPDATA, "topics.json")).topics) || []; } catch { topics = []; }
+for (const t of topics) {
+  if (!t.slug) continue;
+  mainUrls.push(urlTag(`${SITE_URL}/topics/${enc(t.slug)}`, TODAY, "0.8"));
+}
+
 for (const o of opinions) {
   if (!o.id) continue;
   mainUrls.push(urlTag(`${SITE_URL}/opinion/${enc(o.id)}`, o.dateISO || TODAY, "0.9"));
