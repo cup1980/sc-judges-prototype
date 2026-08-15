@@ -17,8 +17,12 @@ merge_opinion_summaries.py
 出力: public/app-data/cases/*.json（individualOpinions[] に要約を追記）
 
 判例シャードの individualOpinions は [{judge, opinionType, judgeId}] の形。
-ここに headline / summary / stance / substantive / bodyLength を足す。
-氏名は異体字ゆれがあるため正規化して突き合わせる。
+ここに headline / summary / headlineEasy / summaryEasy / stance /
+substantive / bodyLength を足す。氏名は異体字ゆれがあるため正規化して突き合わせる。
+
+連名の共同意見（例: 夫婦別姓大法廷決定の深山・岡村・長嶺3判事の補足意見）は、
+判決文に本文が1つしか無いため同じ要約が人数分並んでしまう。
+bodyLength と種別が一致するものを1件にまとめ、judges[] に連名を保持する。
 
 使い方:
   DRY_RUN=1 python scripts/merge_opinion_summaries.py   件数確認のみ
@@ -50,7 +54,8 @@ ITAIJI = str.maketrans({
     "都": "都",
 })
 
-FIELDS = ("headline", "summary", "stance", "substantive", "bodyLength")
+FIELDS = ("headline", "summary", "headlineEasy", "summaryEasy",
+          "stance", "substantive", "bodyLength")
 
 
 def norm(s):
@@ -77,6 +82,7 @@ def main():
 
     merged = missing = touched_files = 0
     no_match = []
+    grouped_hits = [0]   # 連名としてまとめた件数
 
     for path in shards:
         data = json.load(open(path, encoding="utf-8"))
@@ -100,6 +106,29 @@ def main():
                         op[f] = s[f]
                 merged += 1
                 changed = True
+
+            # 連名の意見をまとめる。
+            # 共同意見は判決文に1つしか本文が無いため、参加judge全員に同じ本文が
+            # 割り当てられ、同じ内容の要約が人数分並んでしまう。
+            # bodyLength と種別が一致するものを1件に畳み、judges[] に連名を持たせる。
+            newops, groups = [], {}
+            for op in ops:
+                bl = op.get("bodyLength")
+                gk = (bl, op.get("opinionType")) if bl else None
+                if gk and gk in groups:
+                    g = groups[gk]
+                    g.setdefault("judges", [{"name": g.get("judge"),
+                                             "judgeId": g.get("judgeId")}])
+                    g["judges"].append({"name": op.get("judge"),
+                                        "judgeId": op.get("judgeId")})
+                    grouped_hits[0] += 1
+                    changed = True
+                    continue
+                if gk:
+                    groups[gk] = op
+                newops.append(op)
+            if len(newops) != len(ops):
+                rec["individualOpinions"] = newops
         if changed:
             touched_files += 1
             if not DRY_RUN:
@@ -107,6 +136,7 @@ def main():
                           ensure_ascii=False, separators=(",", ":"))
 
     print(f"要約を付与できた意見 : {merged}")
+    print(f"連名としてまとめた件数: {grouped_hits[0]}")
     print(f"要約が見つからない意見: {missing}")
     if no_match:
         print("  （例）")
