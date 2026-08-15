@@ -59,8 +59,26 @@ ITAIJI = str.maketrans({
 })
 
 
+# 連名や文の断片が氏名に入り込んだものを分解する（第3段 split_names と同じ考え方）
+NAME_SPLIT_RE = re.compile(r"[、，]\s*同\s*|及び\s*同\s*|及び\s*|\s*同\s*")
+NAME_TAIL_RE = re.compile(r"(?:は|も|の)[、，].*$")
+NAME_TRIM_RE = re.compile(r"^[\s、，]+|[\s、，。]+$")
+
+
 def norm(s):
     return re.sub(r"\s+", "", s or "").translate(ITAIJI)
+
+
+def split_names(name_block):
+    """「斎藤悠輔同沢田竹治郎」→ ['斎藤悠輔','沢田竹治郎']"""
+    b = (name_block or "").replace("裁判判官", "裁判官").replace("裁判官", "、同")
+    b = NAME_TAIL_RE.sub("", b)
+    out = []
+    for p in NAME_SPLIT_RE.split(b):
+        n = NAME_TRIM_RE.sub("", p).strip()
+        if n and len(n) >= 2 and len(n) <= 6:
+            out.append(n)
+    return out
 
 
 def is_subsequence(short, long_):
@@ -82,6 +100,19 @@ def build_fixmap(roster, names):
     for n in sorted(names):
         nn = norm(n)
         if nn in roster:
+            continue
+        # 名簿にない古い判事でも、末尾の読点などの記号は落とす
+        trimmed = NAME_TRIM_RE.sub("", n).strip()
+        if trimmed != n and 2 <= len(trimmed) <= 6:
+            fixmap[n] = trimmed
+            continue
+        # まず連名・文混入を分解してみる。全員が名簿にあれば先頭の氏名を採る
+        parts = split_names(n)
+        if len(parts) >= 2 and all(norm(x) in roster for x in parts):
+            fixmap[n] = norm(parts[0])
+            continue
+        if len(parts) == 1 and norm(parts[0]) in roster and norm(parts[0]) != nn:
+            fixmap[n] = norm(parts[0])
             continue
         cands = [r for r in roster
                  if len(nn) < len(r) and is_subsequence(nn, r)]
