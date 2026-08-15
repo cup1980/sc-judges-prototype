@@ -110,14 +110,37 @@ def is_valid_name(n):
         return False
     if re.fullmatch(r"[ァ-ンー]+", n):
         return False
+    # 日本人の氏名は概ね6字以内。長いものは文や連名の切り損ねなので弾く
+    if len(n) > 6:
+        return False
+    # 文の断片が混ざったものを弾く
+    if re.search(r"[。、，はをにがでとへよりまで]$", n):
+        return False
+    if any(w in n for w in ("退職", "関与", "意見", "裁判")):
+        return False
     return True
 
+# 氏名ブロックの前処理と分割
+# 判決文の表記ゆれで氏名にゴミが混ざる。実データで確認できた例:
+#   「斎藤悠輔同沢田竹治郎」        … 読点なしの「同」で連結
+#   「入江俊郎及び同奥野健一」      … 「及び同」で連結
+#   「山田瑞夫、」「門田実、」      … 末尾に読点
+#   「横尾和子裁判判官井嶋一友」    … 「裁判官」の誤植で分割されない
+#   「沢田竹治郎は、退職につき合議に関与しない」… 文がまるごと氏名に入る
+NAME_SPLIT_RE = re.compile(r"[、，]\s*同\s*|及び\s*同\s*|及び\s*|\s*同\s*")
+NAME_TAIL_RE = re.compile(r"(?:は|も|の)[、，].*$")   # 「〜は、退職につき…」を落とす
+NAME_TRIM_RE = re.compile(r"^[\s、，]+|[\s、，。]+$")
+
+
 def split_names(name_block):
-    # 「A、同B、同C」→ [A, B, C]（正規化＋妥当性フィルタ）
-    parts = re.split(r"[、，]\s*同\s*", name_block)
+    """「A、同B、同C」→ [A, B, C]（正規化＋妥当性フィルタ）"""
+    block = name_block or ""
+    block = block.replace("裁判判官", "裁判官")   # 誤植を先に直す
+    block = block.replace("裁判官", "、同")        # 氏名の間に紛れた肩書を区切りに変える
+    block = NAME_TAIL_RE.sub("", block)
     out = []
-    for p in parts:
-        nm = norm_name(p)
+    for p in NAME_SPLIT_RE.split(block):
+        nm = norm_name(NAME_TRIM_RE.sub("", p))
         if is_valid_name(nm):
             out.append(nm)
     return out
