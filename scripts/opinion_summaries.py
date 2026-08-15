@@ -16,6 +16,8 @@ MODE=extract : text_index.jsonl.gz から各裁判官の意見本文を切り出
                → public/data/opinion_bodies.json
                （AI不要。何件正しく切り出せるか確認してから submit する）
 MODE=submit  : 未要約の意見をバッチ投入。batch_id を保存。
+               要約は一般向け(headline/summary)とやさしい版(headlineEasy/summaryEasy)を
+               1回の呼び出しで両方生成する（同じ本文を2回投げるとコストが倍になるため）。
 MODE=collect : 結果を取得して public/data/opinion_summaries.json にマージ。
 
 入力: public/data/opinions_detail.json  （誰がどの種別の意見を書いたか）
@@ -78,6 +80,7 @@ PANEL_RE = re.compile(r"[（(]\s*裁判長裁判官")
 
 SYSTEM = (
     "あなたは最高裁判所の判例を一般読者向けに解説する編集者です。"
+    "同じ内容を、一般向けとやさしい版の2つの難易度で書き分けます。"
     "裁判官が書いた個別意見を読み、その裁判官が何を主張したのかを正確に伝えます。"
     "判決文にない事実を補ってはいけません。断定できない部分は書かないでください。"
     "特定の政治的立場に寄らず、その裁判官の論旨を中立に要約してください。"
@@ -99,6 +102,8 @@ PROMPT = """次は最高裁判決に付された個別意見の全文です。�
 {{
   "headline": "この意見の核心を20字以内で。体言止め。例「機械的な処分の加重は裁量を超える」",
   "summary": "150〜250字。何を問題とし、どう論じ、どういう結論に至ったかを具体的に。抽象論で終わらせない。",
+  "headlineEasy": "同じ核心を、法律用語を使わず20字以内で。例「同じ違反でも罰が重くなりすぎるのはおかしい」",
+  "summaryEasy": "150〜250字。中学生にも分かる言葉で。法律用語は避けるか、使うなら一言添える（例「上告（＝最高裁に不服を申し立てること）」）。何が問題で、この裁判官がどう考えたかを、身近な言葉で説明する。事実は変えない。",
   "stance": "多数意見との関係。次のいずれか1つ: 結論に反対 / 結論は同じだが理由が異なる / 多数意見を補強 / 運用や立法への注文 / 過去意見の引用のみ",
   "substantive": true または false（本件固有の論述があれば true、過去の自分の意見を引用するだけなら false）
 }}"""
@@ -294,6 +299,19 @@ def submit(client):
     bodies = json.load(open(BODIES_JSON, encoding="utf-8"))
     done = load_done()
 
+    # やさしい版が無いレコードは作り直す（v1で生成した分が該当）。
+    # RESUMMARIZE=1 を指定すると、要約済みでも全部やり直す。
+    force = os.environ.get("RESUMMARIZE", "").lower() in ("1", "true", "yes")
+    if force:
+        stale = list(done.keys())
+    else:
+        stale = [k for k, v in done.items()
+                 if not v.get("error") and not v.get("summaryEasy")]
+    if stale:
+        log(f"やさしい版が無いレコード {len(stale)}件を作り直します")
+        for k in stale:
+            done.pop(k, None)
+
     todo = []
     for key, v in bodies.items():
         if key in done:
@@ -304,6 +322,8 @@ def submit(client):
                 {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")},
                 headline="過去の意見の引用",
                 summary="本件固有の論述はなく、過去の判決で述べた自身の意見を引用するにとどまります。",
+                headlineEasy="前に述べた意見のくり返し",
+                summaryEasy="この事件について新しく述べたことはなく、以前の裁判で自分が書いた意見を引用しているだけです。",
                 stance="過去意見の引用のみ",
                 substantive=False,
                 bodyLength=v["bodyLength"],
@@ -340,7 +360,7 @@ def submit(client):
             "custom_id": cid,
             "params": {
                 "model": MODEL,
-                "max_tokens": 800,
+                "max_tokens": 1400,
                 "system": SYSTEM,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -395,6 +415,8 @@ def collect(client):
                 done[key] = dict(base,
                                  headline=(d.get("headline") or "")[:40],
                                  summary=d.get("summary") or "",
+                                 headlineEasy=(d.get("headlineEasy") or "")[:40],
+                                 summaryEasy=d.get("summaryEasy") or "",
                                  stance=d.get("stance") or "",
                                  substantive=bool(d.get("substantive", True)),
                                  model=MODEL)
