@@ -101,13 +101,18 @@ jobs:
                    public/data/opinion_extract_debug.json; do
             [ -f "$f" ] && git add "$f"
           done
+          # fixnames は判例シャードも書き換えるので必ず含める。
+          # 取りこぼすと未ステージのまま残り、pull --rebase が失敗する。
+          [ -d public/app-data/cases ] && git add public/app-data/cases
           if git diff --staged --quiet; then
             echo "変更なし。"
-          else
-            git commit -m "chore: opinion summaries (${{ inputs.mode }}) [skip ci]"
-            for i in $(seq 1 5); do
-              git pull --rebase origin main && git push origin main && exit 0
-              echo "retry $i/5..."; sleep 10
-            done
-            exit 1
+            exit 0
           fi
+          git commit -m "chore: opinion summaries (${{ inputs.mode }}) [skip ci]"
+          # .bak など追跡外の変更が残っていると rebase が失敗するため退避する
+          git stash -u --quiet || true
+          for i in $(seq 1 5); do
+            git pull --rebase origin main && git push origin main && exit 0
+            echo "retry $i/5..."; sleep 10
+          done
+          exit 1
