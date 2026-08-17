@@ -101,11 +101,15 @@ const buildHtml = (rec, c) => {
   const detail = `${meta.detailBase}${id}/detail2/index.html`;
   const title = `${clip(rec.caseName || c.name)}｜判例｜${SITE_NAME}`;
 
-  // 意見の見出しがあれば説明文に織り込む。「誰がどう割れたか」は検索結果での訴求力が高い
+  // 意見の見出しがあれば説明文に織り込む。「誰がどう割れたか」は検索結果での訴求力が高い。
+  // 要約をそのまま入れると110字で尽きて見出しが載らないため、見出しの分だけ先に切り詰める。
   const opinions = rec.individualOpinions || [];
   const heads = opinions.map((o) => o.headline).filter(Boolean).slice(0, 2);
   const base = rec.summary || rec.legalPoint || rec.caseName || c.name || "";
-  const desc = clip(heads.length ? `${base}／${heads.join("／")}` : base, 110);
+  const headPart = heads.join("／");
+  const desc = heads.length
+    ? clip(`${clip(base, Math.max(30, 108 - headPart.length))}／${headPart}`, 110)
+    : clip(base, 110);
 
   const jsonld = {
     "@context": "https://schema.org",
