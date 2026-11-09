@@ -11,6 +11,8 @@
 //  - dist/index.html を雛形として使う（prerender-seo.mjs と同じ）。
 //  - 出力: dist/topics/index.html, dist/topics/<slug>/index.html
 //  - 判例リストは本文に事件名・日付・一行要約まで含める（クローラが読める形にする）。
+//  - 解説（topics_essays.json 由来）があれば本文の先頭に出す。判例の要約ではなく編集記事であり、
+//    このページ固有の内容として最も重要な部分。descriptionにも解説の冒頭を使う。
 //
 // 実行: vite build の後（package.json の build で他のprerenderと一緒に）。
 
@@ -118,7 +120,11 @@ for (const t of topics) {
   if (!t.slug) continue;
   const canonical = `${SITE_URL}/topics/${encodeURIComponent(t.slug)}`;
   const title = `${clip(t.label, 24)}の最高裁判例${t.count ? `${t.count}件` : ""}｜${SITE_NAME}`;
-  const desc = clip(`${t.lead || ""}最高裁の判例${t.count}件を新しい順にまとめています。${t.span ? `対象期間は${t.span}。` : ""}`, 118);
+  // 解説があればその冒頭を説明文に使う（判例の要約より内容が濃く、検索結果での訴求力も高い）
+  const lead0 = (t.essay && t.essay[0]) ? t.essay[0] : "";
+  const desc = clip(
+    lead0 || `${t.lead || ""}最高裁の判例${t.count}件を新しい順にまとめています。${t.span ? `対象期間は${t.span}。` : ""}`,
+    118);
 
   const cases = t.cases || [];
   const jsonld = {
@@ -147,12 +153,31 @@ for (const t of topics) {
     `${c.gist ? `<br>${esc(c.gist)}` : ""}</li>`
   ).join("");
 
+  // 解説（運営者による編集記事）。判例リストより前に置く。
+  // クローラにも審査にも、ここがこのページ固有の内容として読まれる。
+  const essay = t.essay || [];
+  const essayHtml = essay.length
+    ? (t.essayTitle ? `<h2>${esc(t.essayTitle)}</h2>` : "") +
+      essay.map((para) => `<p>${esc(para)}</p>`).join("") +
+      `<p>この解説は運営者による編集記事です。</p>`
+    : "";
+
   const bodyHtml =
     `<article><h1>${esc(t.label)}の最高裁判例</h1>` +
     (t.lead ? `<p>${esc(t.lead)}</p>` : "") +
-    `<p>${t.count}件${t.span ? `・${esc(t.span)}` : ""}（新しい順）</p>` +
+    essayHtml +
+    `<h2>このテーマの判例（${t.count}件${t.span ? `・${esc(t.span)}` : ""}）</h2>` +
     `<ul>${listHtml}</ul>` +
     `<p><a href="${SITE_URL}/topics">ほかのテーマを見る</a></p></article>`;
+
+  if (essay.length) {
+    jsonld.mainEntityOfPage = {
+      "@type": "Article",
+      "headline": t.essayTitle || `${t.label}の最高裁判例`,
+      "articleBody": essay.join("\n"),
+      "publisher": { "@type": "Organization", "name": SITE_NAME },
+    };
+  }
 
   writePage(["topics", t.slug], render({ title, desc, canonical, jsonld, bodyHtml }));
   n++;
