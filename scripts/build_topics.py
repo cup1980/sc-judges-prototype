@@ -14,6 +14,7 @@ v2: 判例カードに出す一行要約（gist）をシャードから取り込
     優先順は legalPoint（争点と判断の核心）→ summary。どちらも無ければ空。
 
 入力: public/data/topic_hits.json
+      public/data/topics_essays.json（人が書いた解説文。任意）
       public/app-data/cases_index.json
       public/app-data/cases/*.json（要約の取得元）
       public/app-data/meta.json（シャード数）
@@ -36,6 +37,7 @@ import sys
 from datetime import date
 
 HITS = "public/data/topic_hits.json"
+ESSAYS = "public/data/topics_essays.json"
 INDEX = "public/app-data/cases_index.json"
 META = "public/app-data/meta.json"
 SHARD_DIR = "public/app-data/cases"
@@ -89,6 +91,15 @@ def main():
             sys.exit(f"{p} がありません。")
 
     hits = json.load(open(HITS, encoding="utf-8"))
+
+    # 人が書いた解説文。判例の要約ではなく、事件どうしのつながりと変化を書いた記事。
+    # テーマページの中身をリンク集で終わらせないための中核。
+    essays = {}
+    if os.path.exists(ESSAYS):
+        essays = json.load(open(ESSAYS, encoding="utf-8")).get("essays", {})
+        print(f"解説文: {len(essays)}本")
+    else:
+        print(f"{ESSAYS} がありません（解説文なしで生成します）")
     idx = {r["id"]: r for r in json.load(open(INDEX, encoding="utf-8"))}
 
     shards = 50
@@ -126,14 +137,19 @@ def main():
             continue
 
         cases.sort(key=lambda c: -(c["sd"] or 0))   # 新しい順
-        topics.append({
+        item = {
             "slug": slug,
             "label": t["label"],
             "lead": t.get("lead", ""),
             "count": len(cases),
             "span": f"{cases[-1]['date']}〜{cases[0]['date']}" if cases else "",
             "cases": cases,
-        })
+        }
+        es = essays.get(slug)
+        if es:
+            item["essayTitle"] = es.get("title", "")
+            item["essay"] = es.get("essay", [])
+        topics.append(item)
 
     topics.sort(key=lambda x: -x["count"])
 
@@ -150,7 +166,11 @@ def main():
     size = os.path.getsize(OUT) / 1024
     print(f"トピック {len(topics)}件 / 判例 延べ{out['caseCount']}件")
     for t in topics:
-        print(f"  {t['count']:>3}件  {t['label']}  ({t['span']})")
+        mark = "解説あり" if t.get("essay") else "解説なし"
+        print(f"  {t['count']:>3}件  {mark}  {t['label']}  ({t['span']})")
+    no_essay = [t["label"] for t in topics if not t.get("essay")]
+    if no_essay:
+        print(f"\n解説文が未作成のテーマ: {', '.join(no_essay)}")
     if skipped:
         print(f"\n除外（{MIN_CASES}件未満）:")
         for label, n in skipped:
