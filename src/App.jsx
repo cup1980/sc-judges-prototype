@@ -28,6 +28,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //              support は単独では拾わない（例:「利息制限法」だけで昭和の農地事件を拾う類を防ぐ）。
 //              事件名に primary を含む場合は出現回数を問わず採用（最も確実な根拠）。
 //   トピック追加時 … topics_keywords.json に1件足して build-topics を実行するだけ。JSX変更不要。
+//   解説 … public/data/topics_essays.json に人が書いた記事を置き、build_topics.py が topics.json へ取り込む。
+//          判例の要約ではなく、事件どうしのつながりと変化を書く（例:「オウムから統一教会へ」）。
+//          テーマページをリンク集で終わらせないための中核であり、サイトの独自性そのもの。
 //   SEO … /topics と /topics/<slug> を prerender-topics-seo.mjs が静的HTML化する。
 //         一般の人は「最高裁 判例」ではなく「NHK 受信料 判決」で検索するため、ここが主要な入口になる。
 //         本文に事件名・日付・一行要約まで含める（クローラが読めるように）。sitemapにも priority 0.8 で掲載。
@@ -72,6 +75,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //                       [Fix] 判例シャード側の判事名も修復対象に追加（渡惠理子→渡辺恵理子ほか133箇所）。
 //   v0.1.20 (file v85): [SEO] テーマ別を静的HTML化（/topics・/topics/<slug>）。sitemap・JSON-LD・OGPに対応。
 //                       テーマ選択でURLが変わるようにし、直リンクとブラウザバックが効くようにした。
+//   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
+//                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
@@ -93,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.20";
+const APP_VERSION = "v0.1.21";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1595,6 +1600,23 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
         <div style={{ fontSize: 19, fontWeight: 700, color: "white", marginBottom: 8 }}>{cur.label}</div>
         {cur.lead && <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.7, marginBottom: 8 }}>{cur.lead}</div>}
         <div style={{ fontSize: 12, color: "#94a3b8" }}>{cur.count}件{cur.span ? ` ・ ${cur.span}` : ""}</div>
+      </div>
+
+      {/* 解説（人が書いた記事）。判例リストの前に置き、テーマの全体像から読ませる */}
+      {(cur.essay || []).length > 0 && (
+        <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "20px 22px", marginBottom: 16 }}>
+          {cur.essayTitle && (
+            <h2 style={{ fontSize: 17, fontWeight: 700, color: "#0f172a", margin: "0 0 14px", lineHeight: 1.5 }}>{cur.essayTitle}</h2>
+          )}
+          {cur.essay.map((para, i) => (
+            <p key={i} style={{ fontSize: 14, color: "#334155", lineHeight: 2, margin: i === 0 ? "0 0 14px" : "0 0 14px" }}>{para}</p>
+          ))}
+          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>この解説は運営者による編集記事です。</div>
+        </div>
+      )}
+
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 10 }}>
+        このテーマの判例（新しい順）
       </div>
 
       <div style={{ display: "grid", gap: 10 }}>
