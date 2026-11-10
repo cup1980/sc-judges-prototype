@@ -158,8 +158,7 @@ for (const t of topics) {
   const essay = t.essay || [];
   const essayHtml = essay.length
     ? (t.essayTitle ? `<h2>${esc(t.essayTitle)}</h2>` : "") +
-      essay.map((para) => `<p>${esc(para)}</p>`).join("") +
-      `<p>この解説は運営者による編集記事です。</p>`
+      essay.map((para) => `<p>${esc(para)}</p>`).join("")
     : "";
 
   const bodyHtml =
