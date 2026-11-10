@@ -1611,7 +1611,6 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
           {cur.essay.map((para, i) => (
             <p key={i} style={{ fontSize: 14, color: "#334155", lineHeight: 2, margin: i === 0 ? "0 0 14px" : "0 0 14px" }}>{para}</p>
           ))}
-          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>この解説は運営者による編集記事です。</div>
         </div>
       )}
 
