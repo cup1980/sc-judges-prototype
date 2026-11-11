@@ -19,6 +19,9 @@ MODE=submit  : 未要約の意見をバッチ投入。batch_id を保存。
                要約は一般向け(headline/summary)とやさしい版(headlineEasy/summaryEasy)を
                1回の呼び出しで両方生成する（同じ本文を2回投げるとコストが倍になるため）。
 MODE=collect : 結果を取得して public/data/opinion_summaries.json にマージ。
+MODE=direct  : 未要約の意見を、その場で1件ずつ要約して保存する（毎日の自動更新用）。
+               バッチは半額だが結果が出るまで待つ必要があり、新着の数件を当日中に
+               反映できない。件数が少ない日次更新ではこちらを使う。
 
 入力: public/data/opinions_detail.json  （誰がどの種別の意見を書いたか）
       public/data/text_index.jsonl.gz   （判決本文。build_text_index.py の出力）
@@ -38,6 +41,7 @@ import json
 import os
 import re
 import sys
+import time
 
 import anthropic
 
@@ -434,6 +438,93 @@ def collect(client):
     print(f"取得完了: 成功{ok} / 失敗{err} / 累計{len(done)} / 残り{remaining}")
 
 
+# ── direct ───────────────────────────────────────────────────────────
+
+def create_with_retry(client, **kw):
+    """混雑・一時的な通信エラーのときだけ、間を置いて3回まで試す。"""
+    retryable = tuple(getattr(anthropic, n) for n in
+                      ("RateLimitError", "APIConnectionError", "InternalServerError")
+                      if hasattr(anthropic, n))
+    for i in range(3):
+        try:
+            return client.messages.create(**kw)
+        except retryable as e:
+            if i == 2:
+                raise
+            wait = 30 * (i + 1)
+            log(f"  一時的なエラー（{type(e).__name__}）。{wait}秒待って再試行します")
+            time.sleep(wait)
+
+
+def direct(client):
+    if not os.path.exists(BODIES_JSON):
+        sys.exit(f"{BODIES_JSON} がありません。先に MODE=extract を実行してください。")
+    bodies = json.load(open(BODIES_JSON, encoding="utf-8"))
+    done = load_done()
+
+    todo = []
+    for key, v in bodies.items():
+        if key in done:
+            continue
+        if v["bodyLength"] < MIN_BODY:
+            # 短すぎるものはAIに投げず、その旨を記録して終わり（submit と同じ扱い）
+            done[key] = dict(
+                {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")},
+                headline="過去の意見の引用",
+                summary="本件固有の論述はなく、過去の判決で述べた自身の意見を引用するにとどまります。",
+                headlineEasy="前に述べた意見のくり返し",
+                summaryEasy="この事件について新しく述べたことはなく、以前の裁判で自分が書いた意見を引用しているだけです。",
+                stance="過去意見の引用のみ",
+                substantive=False,
+                bodyLength=v["bodyLength"],
+            )
+            continue
+        todo.append((key, v))
+
+    limit = int(os.environ.get("TEST_LIMIT", "0") or 0)
+    if limit:
+        todo = todo[:limit]
+    log(f"その場で要約する意見: {len(todo)}件")
+
+    ok = err = 0
+    for key, v in todo:
+        base = {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")}
+        base["bodyLength"] = v["bodyLength"]
+        prompt = PROMPT.format(
+            caseName=v.get("caseName") or "",
+            date=v.get("date") or "",
+            outcome=v.get("outcome") or "（記載なし）",
+            judge=v.get("judge") or "",
+            opinionType=v.get("opinionType") or "",
+            body=v["body"],
+        )
+        try:
+            msg = create_with_retry(client, model=MODEL, max_tokens=1400, system=SYSTEM,
+                                    messages=[{"role": "user", "content": prompt}])
+        except Exception as e:
+            # 通信・APIの失敗は記録しない（記録すると「済」扱いになり、翌日やり直されない）
+            log(f"  失敗 {key}: {type(e).__name__} {str(e)[:100]}")
+            err += 1
+            continue
+        try:
+            d = parse(msg.content[0].text)
+            done[key] = dict(base,
+                             headline=(d.get("headline") or "")[:40],
+                             summary=d.get("summary") or "",
+                             headlineEasy=(d.get("headlineEasy") or "")[:40],
+                             summaryEasy=d.get("summaryEasy") or "",
+                             stance=d.get("stance") or "",
+                             substantive=bool(d.get("substantive", True)),
+                             model=MODEL)
+            ok += 1
+        except Exception as e:
+            done[key] = dict(base, error=f"parse: {str(e)[:80]}")
+            err += 1
+
+    json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"要約完了: 成功{ok} / 失敗{err} / 累計{len(done)}")
+
+
 def main():
     mode = os.environ.get("MODE", "").lower()
     if mode == "extract":
@@ -444,8 +535,10 @@ def main():
         submit(client)
     elif mode == "collect":
         collect(client)
+    elif mode == "direct":
+        direct(client)
     else:
-        sys.exit("MODE に extract / submit / collect のいずれかを指定してください。")
+        sys.exit("MODE に extract / submit / collect / direct のいずれかを指定してください。")
 
 
 if __name__ == "__main__":

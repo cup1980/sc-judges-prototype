@@ -1,0 +1,163 @@
+name: daily-update
+
+# 新着判例を毎日取り込み、サイトに反映する。
+#
+# 流れ（各段のスクリプトは「未処理のものだけ」処理する）:
+#   第1段 一覧の取得（直近180日ぶんを取り直し、新しい判例を見つける）
+#   → 未処理が0件ならここで終了（1分ほど）
+#   第3段 個別意見の抽出 → 第4段 判決の要約 → 本文インデックス
+#   → 第5段 個別意見の要約 → app-data 再生成 → 第6段 問いの生成 → テーマ別の更新
+#   → コミット（Vercel が再デプロイ）
+#
+# PDFの取得元:
+#   これまでは Xserver に手で置いたコピーを読んでいたが、日次では裁判所サイトから直接取る
+#   （新着の数件だけなので負荷は小さい）。Xserver 側には新着分が入らない点に注意。
+#   全件を作り直す既存のワークフロー（stage3-opinions など）を使うときは、
+#   先に新着分のPDFを Xserver に置くこと。
+#
+# AIの呼び出し:
+#   バッチ（半額だが結果待ちが必要）ではなく、その場で1件ずつ呼ぶ。
+#   新着は1日数件なので費用差はわずかで、当日中に反映できる。
+#
+# 注意: 他の書き込みワークフロー（stage4-submit / opinion-summaries / case-questions など）を
+#       手動で動かすときは、このワークフローと時間が重ならないようにすること。
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 毎日 19:17（日本時間）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check=新着の有無とPDF取得の確認だけ（何も書き込まない） / run=取り込みまで実行"
+        required: true
+        type: choice
+        default: "check"
+        options:
+          - "check"
+          - "run"
+      days_back:
+        description: "何日前までさかのぼって一覧を取り直すか（既定180）"
+        required: false
+        default: "180"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+env:
+  # 手動実行は入力の mode、定時実行は run
+  MODE_IN: ${{ github.event_name == 'schedule' && 'run' || inputs.mode }}
+  DAYS_BACK: ${{ inputs.days_back || '180' }}
+  PDF_BASE: "https://www.courts.go.jp/assets/hanrei/"
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+
+      - name: 第1段 一覧の取得（直近ぶん）
+        run: |
+          python scripts/daily_update.py range >> "$GITHUB_ENV"
+          # 上の行で書いた期間は次のステップから有効になるため、ここでは直接読み込む
+          set -a; eval "$(python scripts/daily_update.py range)"; set +a
+          OUT_JSON=public/data/opinions_list_stage1.json python scripts/scraper_stage1.py
+          rm -f public/data/new_ids.txt
+
+      - name: 未処理の件数を確認
+        run: python scripts/daily_update.py pending >> "$GITHUB_ENV"
+
+      - name: 未処理なし
+        if: ${{ env.PENDING == '0' }}
+        run: echo "新着・未処理はありません。終了します。"
+
+      - name: PDFを取得できるか確認
+        if: ${{ env.PENDING != '0' }}
+        run: python scripts/daily_update.py pdfcheck
+
+      - name: check モードはここまで
+        if: ${{ env.MODE_IN != 'run' }}
+        run: echo "check モードのため、取り込みは行いません（未処理 ${PENDING}件）。"
+
+      - name: 追加の依存
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        run: pip install pdfminer.six anthropic
+
+      - name: 第3段 個別意見の抽出
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        env:
+          BATCH: "500"
+          SLEEP: "1"
+        run: python scripts/scraper_stage3_full.py
+
+      - name: 第4段 判決の要約
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BATCH: "500"
+          SLEEP: "1"
+        run: python scripts/scraper_stage4_full.py
+
+      - name: 本文インデックス
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        env:
+          WORKERS: "2"
+          SLEEP: "1"
+        run: python scripts/build_text_index.py
+
+      - name: 第5段 個別意見の要約
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          MODE=extract python scripts/opinion_summaries.py
+          MODE=direct  python scripts/opinion_summaries.py
+
+      - name: app-data の再生成と要約の統合
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        run: |
+          python scripts/build_app_data.py
+          python scripts/merge_opinion_summaries.py
+
+      - name: 第6段 問いの生成と反映
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          MODE=direct python scripts/case_questions.py
+          MODE=merge  python scripts/case_questions.py
+
+      - name: テーマ別の更新
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        run: |
+          python scripts/count_topics.py
+          python scripts/build_topics.py
+
+      - name: 残りの未処理を表示
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        run: python scripts/daily_update.py pending
+
+      - name: Commit & push if changed
+        if: ${{ env.MODE_IN == 'run' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data public/app-data
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+            exit 0
+          fi
+          # サイトの表示が変わるので [skip ci] は付けない（Vercel に再デプロイさせる）
+          git commit -m "chore: daily update (new cases)"
+          for i in $(seq 1 5); do
+            git pull --rebase origin main && git push origin main && exit 0
+            echo "retry $i/5..."; sleep 10
+          done
+          exit 1

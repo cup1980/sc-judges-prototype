@@ -13,6 +13,8 @@ case_questions.py（第6段）
 MODE=preview : 対象件数と、プロンプトの実例1件を表示する（AI不要・無料）
 MODE=submit  : 未生成の判例をバッチ投入。batch_id を保存。
 MODE=collect : 結果を取得して public/data/case_questions.json にマージ。
+MODE=direct  : 未生成の判例を、その場で1件ずつ生成して保存する（毎日の自動更新用。
+               バッチは結果待ちが要るため、新着の数件を当日中に反映したいときはこちら）。
 MODE=merge   : case_questions.json を判例シャードと cases_index.json に反映する
                （AI不要・無料。サイトに反映される）。
 
@@ -26,7 +28,7 @@ MODE=merge   : case_questions.json を判例シャードと cases_index.json に
       public/app-data/cases_index.json     （merge。q / qe / a / ae）
 
 環境変数:
-  MODE        preview / submit / collect / merge（必須）
+  MODE        preview / submit / collect / direct / merge（必須）
   TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20）。新しい判例から順に投入する
   MODEL       既定 claude-sonnet-4-6（第5段と同じ）
   TEXT_HEAD   判決本文の冒頭を何字まで渡すか（既定 1500。0で渡さない）
@@ -294,6 +296,66 @@ def parse(text):
         return json.loads(m.group(0))
 
 
+def to_record(text):
+    """AIの出力（JSON文字列）を保存用のレコードにする。"""
+    d = parse(text)
+    q = (d.get("question") or "").strip()
+    if not q:
+        raise ValueError("question が空")
+    return {
+        "question": q,
+        "questionEasy": (d.get("questionEasy") or "").strip(),
+        "answer": (d.get("answer") or "").strip(),
+        "answerEasy": (d.get("answerEasy") or "").strip(),
+        "confident": bool(d.get("confident", False)),
+        "model": MODEL,
+    }
+
+
+def direct(client):
+    import time
+    import anthropic
+    retryable = tuple(getattr(anthropic, n) for n in
+                      ("RateLimitError", "APIConnectionError", "InternalServerError")
+                      if hasattr(anthropic, n))
+    targets = collect_targets(load_shards())
+    done = load_done()
+    ids = todo_list(targets, done)
+    log(f"その場で生成する問い: {len(ids)}件")
+    if not ids:
+        return
+    heads = load_text_parts(set(ids))
+    ok = err = 0
+    for hid in ids:
+        kw = dict(model=MODEL, max_tokens=500, system=SYSTEM,
+                  messages=[{"role": "user", "content": build_prompt(targets[hid], heads.get(hid))}])
+        msg = None
+        for i in range(3):
+            try:
+                msg = client.messages.create(**kw)
+                break
+            except retryable as e:
+                if i == 2:
+                    log(f"  失敗 {hid}: {type(e).__name__}")
+                else:
+                    time.sleep(30 * (i + 1))
+            except Exception as e:
+                log(f"  失敗 {hid}: {type(e).__name__} {str(e)[:100]}")
+                break
+        if msg is None:
+            # 通信・APIの失敗は記録しない（翌日の実行でやり直す）
+            err += 1
+            continue
+        try:
+            done[hid] = to_record(msg.content[0].text)
+            ok += 1
+        except Exception as e:
+            done[hid] = {"error": f"parse: {str(e)[:80]}"}
+            err += 1
+    json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"生成完了: 成功{ok} / 失敗{err} / 累計{len(done)}")
+
+
 def collect(client):
     if not os.path.exists(STATE_JSON):
         sys.exit(f"{STATE_JSON} がありません。先に submit してください。")
@@ -428,12 +490,12 @@ def main():
         preview()
     elif mode == "merge":
         merge()
-    elif mode in ("submit", "collect"):
+    elif mode in ("submit", "collect", "direct"):
         import anthropic
         client = anthropic.Anthropic()
-        submit(client) if mode == "submit" else collect(client)
+        {"submit": submit, "collect": collect, "direct": direct}[mode](client)
     else:
-        sys.exit("MODE に preview / submit / collect / merge のいずれかを指定してください。")
+        sys.exit("MODE に preview / submit / collect / direct / merge のいずれかを指定してください。")
 
 
 if __name__ == "__main__":
