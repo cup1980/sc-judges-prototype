@@ -5926,5 +5926,69 @@
   "answerEasy": "あたる（会社への侮辱も侮辱罪になる）",
   "confident": true,
   "model": "claude-sonnet-4-6"
+ },
+ "97251": {
+  "question": "清算結了後の弁護士法人は懲戒処分の取消訴訟を起こせるか？",
+  "questionEasy": "清算を終えた弁護士法人は懲戒処分を裁判で争えるか？",
+  "answer": "起こせない（当事者能力なし）",
+  "answerEasy": "争えない（法人格がない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "97135": {
+  "question": "著作物でない楽譜の大規模な模倣・無料公開は不法行為にあたるか？",
+  "questionEasy": "著作権のない楽譜をそっくり真似て無料公開する行為は不法行為？",
+  "answer": "不法行為にあたる",
+  "answerEasy": "違法な行為にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "97115": {
+  "question": "公訴事実の同一性がない事実を訴因追加で審判対象にできるか？",
+  "questionEasy": "起訴していない別の事件を訴因変更の形で裁判にかけられるか？",
+  "answer": "できない",
+  "answerEasy": "裁判にかけることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "97107": {
+  "question": "差押債権者は取立権の行使として手数料の還付申立てができるか？",
+  "questionEasy": "借金を取り立てる側が、相手の代わりに裁判所に手数料の返還を求められる？",
+  "answer": "できる",
+  "answerEasy": "求められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "97044": {
+  "question": "権原なき建物占有に使用料相当損害金は発生するか？",
+  "questionEasy": "正当な権限なく建物に住み続けた場合、使用料分の損害賠償は生じるか？",
+  "answer": "発生する",
+  "answerEasy": "使用料分の損害賠償は生じる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "97059": {
+  "question": "談合4社全てに工事の施工能力があれば競争を実質的に制限したといえるか？",
+  "questionEasy": "談合した4社すべてに工事をこなせる力があれば、競争を骨抜きにしたといえる？",
+  "answer": "いえる（競争の実質的制限にあたる）",
+  "answerEasy": "いえる（競争を実質的に制限した）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "97035": {
+  "question": "生活保護開始の義務付け訴訟は最高裁に上告できるか？",
+  "questionEasy": "生活保護を始めるよう求めた裁判は最高裁で争えるか？",
+  "answer": "上告理由に該当せず、上告できない",
+  "answerEasy": "最高裁で争える理由にあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "96970": {
+  "question": "借地上の建物の持分譲受人は建物買取請求権を行使できるか？",
+  "questionEasy": "借地上の建物の一部の持分を買った人は地主に買取を請求できる？",
+  "answer": "行使できない",
+  "answerEasy": "請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
  }
 }

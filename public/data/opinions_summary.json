@@ -996820,5 +996820,1176 @@
       ]
     },
     "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96970",
+    "detailType": "2",
+    "caseNumber": "令和6(受)2169",
+    "caseName": "建物買取代金請求事件",
+    "date": "令和8年8月28日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和6(ネ)714",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96970.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96970/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "尾島明",
+        "opinionType": "補足意見",
+        "bodyLength": 1249,
+        "judgeId": "ojima"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "尾島明",
+        "presiding": true,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 3549,
+    "aiSummary": {
+      "summary": "賃借地上の区分所有建物の専有部分持分を譲り受けた上告人が、借地権の持分譲渡について地主（被上告人）の承諾が得られなかったとして、借地借家法14条に基づく建物買取請求権を行使し時価相当額の支払いを求めた。最高裁第二小法廷は上告人の主張を退け、原審の判断を正当として上告を棄却した。",
+      "summaryEasy": "土地を借りている人が建てたマンションの一室（の持分）を買った人が、土地の貸主から「土地の借りる権利を引き継ぐこと」を認めてもらえなかったため、法律の規定（借地借家法14条）を使って「その部屋の持分を買い取れ」と地主に請求しました。最高裁はこの請求を認めず、訴えを退けました。",
+      "legalPoint": "借地借家法14条所定の建物買取請求権が、賃借地上の区分所有建物の専有部分持分の譲受人によって行使できるか否かが争点であり、最高裁は原審と同様にこれを否定した。",
+      "dissent": "",
+      "tags": [
+        "不動産・借地借家"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "96994",
+    "detailType": "2",
+    "caseNumber": "令和8(し)770",
+    "caseName": "保釈許可の裁判に対する準抗告の決定に対する特別抗告事件",
+    "date": "令和8年8月31日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "決定",
+    "outcome": null,
+    "genshinCourt": "名古屋地方裁判所",
+    "genshinCaseNumber": "令和8(む)8078",
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-96994.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/96994/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "高須順一",
+        "presiding": true,
+        "judgeId": "takasu"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 2340,
+    "aiSummary": {
+      "summary": "被告人の保釈を許可した原審（地裁）の決定に対し、検察側が準抗告を申し立てたところ、高裁がこれを認めて保釈を取り消した。最高裁は、保釈を許可した原々審の裁判に誤りはないと判断し、高裁の決定を取り消して準抗告を棄却した。",
+      "summaryEasy": "裁判を受けている人（被告人）が「保釈（身柄を一時的に自由にしてもらうこと）」を認められたところ、検察官がそれはおかしいと不服申し立て（準抗告）をし、高等裁判所が保釈を取り消しました。しかし最高裁判所は「最初に保釈を許可した判断は正しかった」として、高裁の決定をひっくり返し、被告人の保釈を認めた判断を復活させました。",
+      "legalPoint": "保釈許可決定に対する準抗告を認容した高裁の原決定が、刑事訴訟法上の判断として誤りであるとして、最高裁が刑訴法411条1号を準用して原決定を取り消し、原々審の保釈許可裁判の適法性を確認した。",
+      "dissent": "",
+      "tags": [
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97035",
+    "detailType": "2",
+    "caseNumber": "令和6(行ツ)372",
+    "caseName": "生活保護開始決定義務付け請求事件",
+    "date": "令和8年9月9日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "決定",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和6(行コ)34",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97035.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97035/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "高須順一",
+        "opinionType": "補足意見",
+        "bodyLength": 571,
+        "judgeId": "takasu"
+      },
+      {
+        "judge": "三浦守",
+        "opinionType": "反対意見",
+        "bodyLength": 15404,
+        "judgeId": "miura"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "三浦守",
+        "presiding": true,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 16506,
+    "aiSummary": {
+      "summary": "生活保護の開始決定を求めて義務付け訴訟を提起した上告人が、最高裁に上告したが、上告理由が民訴法312条1項・2項所定の事由（憲法違反・絶対的上告理由）に該当しないとして棄却された。裁判官三浦守の反対意見が付されたほか、裁判官高須順一の補足意見も付された。",
+      "summaryEasy": "生活保護を受けたいと申請した人が、行政の決定を義務付けるよう裁判所に求め、最終的に最高裁まで争いました。しかし最高裁は、上告できる法律上の理由（憲法違反など）にあたらないとして、訴えを退けました。裁判官の一人（三浦守）は反対意見を述べており、この判断に異を唱えています。",
+      "legalPoint": "最高裁への上告が許されるのは民訴法312条1項または2項所定の事由（憲法違反・手続上の絶対的上告理由）に限られるところ、本件上告理由はそのいずれにも該当しないと判断された。",
+      "dissent": "裁判官三浦守は反対意見を述べた。ただし判決文の抜粋にはその具体的な論旨の記載がなく、内容の詳細は本文から確認できない。",
+      "tags": [
+        "社会保障"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97044",
+    "detailType": "2",
+    "caseNumber": "令和7(受)1337",
+    "caseName": "建物明渡等請求事件",
+    "date": "令和8年9月14日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和6(ネ)1962",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97044.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97044/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "三浦守",
+        "opinionType": "反対意見",
+        "bodyLength": 8267,
+        "judgeId": "miura"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "三浦守",
+        "presiding": true,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 11347,
+    "aiSummary": {
+      "summary": "被上告人が、上告人に対し平成30年4月1日から令和3年10月19日までの建物の無権原占有を主張し、使用料等相当損害金の支払いを求めた事件。最高裁第二小法廷は上告人の上告を棄却し、上告費用は上告人の負担とした。",
+      "summaryEasy": "ある人（被上告人）が、別の人（上告人）に対して「正当な権利がないのに建物を占有し続けた」として、その間の使用料に相当するお金を支払うよう求めた裁判です。最高裁は上告人側の主張を認めず、上告を退けました。",
+      "legalPoint": "建物の無権原占有を原因とする使用料相当損害金の支払請求が争われ、最高裁は上告を棄却した。なお、裁判官三浦守の反対意見が付されている。",
+      "dissent": "裁判官三浦守が反対意見を述べているが、判決文から反対意見の具体的な論旨は本要点に示されていないため、詳細は判決文本文による。",
+      "tags": [
+        "不動産・借地借家",
+        "損害賠償・交通"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97059",
+    "detailType": "2",
+    "caseNumber": "令和5(あ)395",
+    "caseName": "私的独占の禁止及び公正取引の確保に関する法律違反被告事件",
+    "date": "令和8年9月14日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "決定",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和3(う)784",
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97059.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97059/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "渡辺恵理子",
+        "opinionType": "補足意見",
+        "bodyLength": 2417,
+        "judgeId": "watanabe"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "渡辺惠理子",
+        "presiding": true,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 9088,
+    "aiSummary": {
+      "summary": "独占禁止法違反に問われた被告会社等４社の幹部らによる談合行為が、取引分野における競争を実質的に制限するものにあたるかが争われた。最高裁第三小法廷は、各社が当該新設工事の役務を供給する現実的な能力を有していた客観的状況のもとで行われた情報交換等は競争機能の前提を失わせ、受注者・受注価格を意思によりある程度自由に左右し得る状態をもたらすものと判断し、上告を棄却した。",
+      "summaryEasy": "複数の会社が工事の受注をめぐって事前に情報をやり取りするなどの談合をしたとして、独占禁止法違反に問われた事件です。最高裁は、各社がその工事を実際に請け負える能力を持っていた以上、そうした行為は公正な競争を根本から壊し、誰がいくらで受注するかを会社側が自由にコントロールできる状態を作り出すものだと判断しました。そのため、一・二審の有罪判断を支持し、上告を認めませんでした。",
+      "legalPoint": "私的独占の禁止及び公正取引の確保に関する法律上の「競争の実質的制限」の成否が争点であり、最高裁は各社が役務供給の現実的可能性を有していた客観的状況下での情報交換等が競争機能の前提を失わせる状態をもたらすものとして同要件を充足すると判断した。",
+      "dissent": "",
+      "tags": []
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97078",
+    "detailType": "2",
+    "caseNumber": "令和7(あ)262",
+    "caseName": "公契約関係競売入札妨害被告事件",
+    "date": "令和8年9月28日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": null,
+    "genshinCourt": "札幌高等裁判所",
+    "genshinCaseNumber": "令和6(う)93",
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97078.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97078/detail2/index.html",
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "岡村和美",
+        "presiding": true,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5799,
+    "aiSummary": {
+      "summary": "公契約関係競売入札妨害罪（刑法96条の6第1項）における「入札で契約を締結するためのもの」の解釈が争われた。最高裁は、原判決（札幌高裁）がこの解釈適用を誤ったと判断し、被告人甲については第1審の有罪判決を維持して控訴を棄却し、被告人乙については未判断の控訴趣意の審理を尽くさせるため札幌高裁に差し戻した。",
+      "summaryEasy": "国や地方自治体が業者を選ぶために行う「入札」に不正に介入した罪（公契約関係競売入札妨害罪）について、その罪が成り立つ「入札の対象」の範囲をどう解釈するかが問題になりました。高等裁判所の判断は法律の解釈を誤っていたとして、最高裁は判決を取り消しました。被告人甲については一審の有罪を正しいと認め、被告人乙については審理をやり直すよう高裁に戻しました。",
+      "legalPoint": "刑法96条の6第1項の「入札で契約を締結するためのもの」という文言の解釈適用が争点であり、原審がこれを誤って判断したと最高裁が認定した。",
+      "dissent": "",
+      "tags": []
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97107",
+    "detailType": "2",
+    "caseNumber": "令和7(許)23",
+    "caseName": "手数料還付申立て却下決定に対する抗告棄却決定に対する許可抗告事件",
+    "date": "令和8年9月30日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "決定",
+    "outcome": "破棄自判",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和7(ラ)184",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97107.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97107/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "高須順一",
+        "opinionType": "補足意見",
+        "bodyLength": 1817,
+        "judgeId": "takasu"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "岡村和美",
+        "presiding": true,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4165,
+    "aiSummary": {
+      "summary": "抗告人が民事執行手続における取立権の行使として、裁判所に納付済みの手数料1万8000円の還付を申し立てたところ、原審はこれを認めなかった。最高裁第二小法廷は裁判官全員一致で原決定を破棄し、抗告人への1万8000円の還付を命じた。",
+      "summaryEasy": "裁判所に支払った手数料1万8000円を返してほしいという申し立てをした人が、下の裁判所では認めてもらえませんでした。最高裁判所は全員一致でこれを認め、1万8000円を返すよう決定しました。",
+      "legalPoint": "民事執行法155条1項に定める取立権の行使として、費用法9条3項1号に該当する事由を根拠に手数料の還付を申し立てることができるか否かが争点となり、最高裁はこれを肯定した。",
+      "dissent": "",
+      "tags": [
+        "倒産・債権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97108",
+    "detailType": "2",
+    "caseNumber": "令和6(許)32",
+    "caseName": "株式買取価格決定に対する抗告審の変更決定に対する許可抗告事件",
+    "date": "令和8年9月30日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "決定",
+    "outcome": "破棄自判",
+    "genshinCourt": "大阪高等裁判所",
+    "genshinCaseNumber": "令和6(ラ)344",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97108.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97108/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "三浦守",
+        "presiding": true,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 8713,
+    "aiSummary": {
+      "summary": "会社法上の株式買取価格決定をめぐる事件で、抗告審（原審）が示した価格算定の判断が法令違反にあたるかどうかが争われた。最高裁第二小法廷は、原審の判断には裁判に影響を及ぼすことが明らかな法令違反があるとして原決定を破棄し、原々決定に対する各抗告を棄却する自判を行った。",
+      "summaryEasy": "会社の合併などの際に、株主が「自分の株を会社に買い取ってほしい」と求めたとき、その値段をどう決めるかが争われた裁判です。二審（高等裁判所）の決定に法律の誤りがあったと最高裁が判断し、二審の決定を取り消して、一審（原々決定）への抗告を退ける形で決着をつけました。",
+      "legalPoint": "株式買取価格決定に関する抗告審の価格算定判断が会社法上の解釈・適用において法令違反を構成するかが争点となり、最高裁は原審の判断に裁判に影響を及ぼすことが明らかな法令違反があると認定した。",
+      "dissent": "",
+      "tags": []
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97115",
+    "detailType": "2",
+    "caseNumber": "令和7(あ)868",
+    "caseName": "窃盗、組織的な犯罪の処罰及び犯罪収益の規制等に関する法律違反被告事件",
+    "date": "令和8年10月5日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄差戻",
+    "genshinCourt": "大阪高等裁判所",
+    "genshinCaseNumber": "令和6(う)1021",
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97115.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97115/detail2/index.html",
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [
+      {
+        "judge": "三浦守",
+        "opinionType": "補足意見",
+        "bodyLength": 991,
+        "judgeId": "miura"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "岡村和美",
+        "presiding": true,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 3045,
+    "aiSummary": {
+      "summary": "窃盗などの刑事事件で、検察官が訴因を追加する際に「公訴事実の同一性」を欠く別の犯罪事実を追加したことが問題となった。最高裁は、この追加訴因は刑訴法312条1項が定める要件を満たさない違法な訴因変更であり、第1審・控訴審ともに本来審判を請求されていない事件について判決をした違法があると判断した。原判決および第1審判決を破棄し、京都地方裁判所に差し戻した。",
+      "summaryEasy": "裁判では、検察官が途中で「起訴する内容（訴因）」を追加することができますが、追加できるのは元の訴因と「同じ事件の範囲内」に限られています。今回の事件では、この範囲を超えた追加が行われたため、裁判所は本来裁くべきでない事件について判決を出してしまいました。最高裁はこれを重大な誤りと判断し、裁判をやり直すよう命じました。",
+      "legalPoint": "刑訴法312条1項が定める「公訴事実の同一性を害しない限度」という訴因追加の要件を欠く追加訴因に基づいて審理・判決を行うことは、同法378条3号後段の「審判の請求を受けない事件について判決をした」違法にあたるとされた。",
+      "dissent": "",
+      "tags": []
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97135",
+    "detailType": "2",
+    "caseNumber": "令和6(受)2078",
+    "caseName": "損害賠償請求事件",
+    "date": "令和8年10月9日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和3(ネ)4643",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97135.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97135/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "尾島明",
+        "opinionType": "補足意見",
+        "bodyLength": 1189,
+        "judgeId": "ojima"
+      },
+      {
+        "judge": "高須順一",
+        "opinionType": "補足意見",
+        "bodyLength": 889,
+        "judgeId": "takasu"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "三浦守",
+        "presiding": true,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5652,
+    "aiSummary": {
+      "summary": "本件は不法行為による損害賠償が争われた事件で、最高裁判所第二小法廷は上告を棄却し、原審の判断を是認した。最高裁は、問題となった行為が不法行為を構成すると判断し、上告人らの主張を退けた。",
+      "summaryEasy": "ある行為が違法な「不法行為」にあたるかどうかが裁判で争われました。最高裁は、その行為は確かに不法行為にあたると判断し、訴えた側（上告人ら）の言い分を認めませんでした。裁判官全員が同じ意見でした。",
+      "legalPoint": "問題となった行為が不法行為を構成するという原審の判断が是認され、上告人らが引用した判例との抵触も否定された。",
+      "dissent": "",
+      "tags": [
+        "損害賠償・交通"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97176",
+    "detailType": "2",
+    "caseNumber": "令和7(あ)137",
+    "caseName": "業務上過失致死傷被告事件",
+    "date": "令和8年10月16日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "仙台高等裁判所",
+    "genshinCaseNumber": "令和5(う)68",
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97176.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97176/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "高須順一",
+        "presiding": true,
+        "judgeId": "takasu"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 7455,
+    "aiSummary": {
+      "summary": "猪苗代湖でモーターボートが湖上に浮かんでいた被害者3名にプロペラを接触させ、1名を死亡させた業務上過失致死傷事件。高裁は被告人の過失を否定して無罪を言い渡したが、最高裁は高裁判決を破棄し、第1審の有罪判決を復活させた。",
+      "summaryEasy": "猪苗代湖でボートを操縦していた船長が、湖に浮かんでいた人たちをプロペラにあてて1人を死亡させ、2人に重傷を負わせた事件です。高等裁判所は「見張りをしても気づけなかった」として無罪にしましたが、最高裁は「きちんと見張っていれば浮かんでいる人に気づいて衝突を避けられた」と判断し、高裁の判決を取り消して、禁錮2年の有罪とした第1審の判決を認めました。",
+      "legalPoint": "モーターボート船長の前方見張り義務の有無および衝突回避可能性（予見可能性・結果回避可能性）が争点となり、最高裁は職権調査により、見張り義務を尽くせば被害者らを浮遊物として視認・確認できたとして業務上過失を肯定し、高裁の無罪判断を刑訴法411条1号に基づき破棄自判した。",
+      "dissent": "",
+      "tags": [
+        "損害賠償・交通"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97191",
+    "detailType": "2",
+    "caseNumber": "令和8(行ツ)94",
+    "caseName": "選挙無効等請求事件",
+    "date": "令和8年10月19日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和7(行ケ)23",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97191.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97191/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "三浦守",
+        "presiding": true,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4748,
+    "aiSummary": {
+      "summary": "令和7年6月に行われた東京都議会議員一般選挙について、江東区選挙区の選挙人が、島しょ部を一選挙区とする規定および定数配分規定が憲法14条1項等に違反するとして選挙無効を求めたが、最高裁第二小法廷は上告を棄却し、原審の判断を維持した。裁判官全員一致の判断であった。",
+      "summaryEasy": "東京都の島しょ部（伊豆諸島や小笠原などの離島）をまとめて1つの選挙区とするルールと、各選挙区の議員数の決め方が、「法の下の平等」を定めた憲法に違反するとして、江東区の有権者が選挙を無効にするよう求めました。最高裁は、この訴えを退け、選挙は有効だという結論を全員一致で確認しました。",
+      "legalPoint": "都道府県議会議員選挙における島しょ部の特例選挙区規定（公職選挙法271条）および定数配分規定（同法15条8項）が憲法14条1項等に違反するかが争点となり、最高裁はいずれも違反しないと判断して上告を棄却した。",
+      "dissent": "",
+      "tags": [
+        "選挙",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97204",
+    "detailType": "2",
+    "caseNumber": "令和6(行ヒ)339",
+    "caseName": "生活保護引下げ処分取消請求事件",
+    "date": "令和8年10月23日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": null,
+    "genshinCaseNumber": null,
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97204.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97204/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 13413,
+    "aiSummary": {
+      "summaryEasy": "国は生活保護費を計算し直して減額しましたが、その計算方法に問題がありました。最高裁は「物価の下がり方だけを理由に保護費を減らしたのは、大臣の裁量の範囲を超えた違法な判断だ」と認め、減額の決定をすべて取り消しました。これにより、受給者の訴えが認められた形になります。",
+      "summary": "生活保護費の引き下げ（いわゆるデフレ調整）を受けた受給者らが処分の取消しを求めた事案で、最高裁は、物価変動率のみを直接の指標としてデフレ調整を行った厚生労働大臣の判断は裁量権の逸脱・濫用にあたり生活保護法3条・8条2項に違反すると判断した。原判決を破棄し自判のうえ、各処分をすべて取り消した。",
+      "legalPoint": "物価変動率のみを直接の指標としたデフレ調整による保護基準改定が、生活保護法3条・8条2項の要件を満たさず厚生労働大臣の裁量権の範囲を逸脱・濫用した違法なものにあたるかどうかが争われ、最高裁はこれを違法と判断した。",
+      "dissent": "",
+      "tags": [
+        "社会保障",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97205",
+    "detailType": "2",
+    "caseNumber": "令和7(行ヒ)205",
+    "caseName": "保護変更決定処分取消請求事件",
+    "date": "令和8年10月23日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "福岡高等裁判所",
+    "genshinCaseNumber": "令和4(行コ)34",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97205.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97205/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 12867,
+    "aiSummary": {
+      "summary": "生活保護受給者らが、生活保護基準の引き下げを理由とする保護変更決定の取消しを求めた事案で、最高裁はデフレ調整として物価変動率のみを直接の指標として用いた厚生労働大臣の判断は裁量権の逸脱・濫用にあたり、生活保護法3条・8条2項に違反して違法と判断した。原判決を破棄し、各処分の取消しを認容した。",
+      "summaryEasy": "国は物価が下がったことを理由に生活保護費の基準額を引き下げましたが、受給者たちはこれが違法だとして取り消しを求めました。最高裁は、物価の変動率だけを基準にして保護費を下げたことは、大臣に認められた判断の範囲を超えており、生活保護法のルールに違反すると判断しました。その結果、保護費を引き下げた決定はすべて取り消されることになりました。",
+      "legalPoint": "生活保護基準のデフレ調整にあたり、物価変動率のみを直接の指標として用いたことは、生活保護法3条・8条2項が要求する最低生活の保障に照らして厚生労働大臣の裁量権の範囲を逸脱・濫用するものと判断された。",
+      "dissent": "",
+      "tags": [
+        "社会保障",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97206",
+    "detailType": "2",
+    "caseNumber": "令和6(行ヒ)386",
+    "caseName": "生活保護変更決定取消請求事件",
+    "date": "令和8年10月23日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "大阪高等裁判所",
+    "genshinCaseNumber": "令和4(行コ)18",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97206.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97206/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 12561,
+    "aiSummary": {
+      "summary": "生活保護受給者の上告人らが、厚生労働大臣によるデフレ調整を理由とした保護費の引き下げ決定は違法だとして取消しを求めた事件。最高裁は、物価変動率のみを直接の指標としてデフレ調整を行った判断には裁量権の逸脱・濫用があり、生活保護法3条・8条2項に違反すると認定し、原判決を破棄して各処分を取り消した。",
+      "summaryEasy": "生活保護を受けていた方々が、国がデフレを理由に保護費を引き下げたことはおかしいと訴えた裁判です。最高裁は、物価の下落率だけを基準に引き下げを決めたやり方は、担当大臣の判断として許される範囲を超えており、法律違反だと判断しました。その結果、引き下げを決めた処分はすべて取り消されました。",
+      "legalPoint": "生活保護基準のデフレ調整にあたり、物価変動率のみを直接の指標として用いた厚生労働大臣の判断が、生活保護法3条・8条2項の要請する最低生活保障の観点から裁量権の範囲の逸脱・濫用に当たるとされた。",
+      "dissent": "",
+      "tags": [
+        "社会保障",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97208",
+    "detailType": "2",
+    "caseNumber": "令和7(行ヒ)310",
+    "caseName": "行政処分取消請求事件",
+    "date": "令和8年10月23日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "福岡高等裁判所",
+    "genshinCaseNumber": "令和4(行コ)42",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97208.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97208/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 12092,
+    "aiSummary": {
+      "summary": "生活保護基準の引き下げ（デフレ調整）をめぐり、受給者らがその根拠となる各決定の取消しを求めた事案。最高裁は、物価変動率のみを直接の指標としてデフレ調整を行った厚生労働大臣の判断は裁量権の逸脱・濫用にあたり、生活保護法3条・8条2項に違反して違法と判断し、原判決を破棄して請求を認容した第1審判決を支持した。",
+      "summaryEasy": "国が生活保護費の金額を引き下げたことに対し、受給者らが「その決定は違法だ」として取り消しを求めた裁判です。最高裁は、引き下げの根拠として物価の下落だけを直接の目安にして計算したやり方は、大臣の判断として許される範囲を超えており、生活保護法のルールに違反すると判断しました。その結果、引き下げを認めた高等裁判所の判断を覆し、受給者側の訴えを認めた第1審の判決が正しいとしました。",
+      "legalPoint": "生活保護基準の改定（デフレ調整）において、物価変動率のみを直接の指標として用いた厚生労働大臣の判断が、生活保護法3条・8条2項の要件を充たさず、裁量権の範囲の逸脱または濫用にあたり違法とされた。",
+      "dissent": "",
+      "tags": [
+        "社会保障"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97209",
+    "detailType": "2",
+    "caseNumber": "令和8(行ツ)63",
+    "caseName": "選挙無効請求事件",
+    "date": "令和8年10月26日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和7(行ケ)13",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97209.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97209/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "高須順一",
+        "presiding": true,
+        "judgeId": "takasu"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 1066,
+    "aiSummary": {
+      "summaryEasy": "令和7年7月に行われた参議院選挙のうち、比例代表選挙（政党ごとに得票数で議席を配分する選挙）について、「特定枠制度（政党が優先的に当選させる候補者をあらかじめ指定できる仕組み）は憲法違反だ」「選挙区選挙の定数配分が違憲なので比例代表選挙も無効だ」と訴えた裁判です。最高裁は、いずれの主張も過去の判例に照らして認められないとして、上告を退けました。",
+      "summary": "令和7年7月の参議院比例代表選挙について、上告人らは特定枠制度が憲法43条1項に違反するなどと主張して選挙無効を求めた。最高裁第二小法廷は、特定枠制度の合憲性は過去の大法廷判決で示されており、また比例代表選挙の無効訴訟で選挙区選挙の違憲性を争うことはできないと判断し、全員一致で上告を棄却した。",
+      "legalPoint": "参議院比例代表選挙における特定枠制度（公職選挙法）が憲法43条1項に違反しないこと、および比例代表選出議員の選挙無効訴訟において選挙区選出議員の選挙の憲法適合性を争うことができないことは、平成11年・平成16年の最高裁大法廷判決の趣旨に照らして明らかであるとされた。",
+      "dissent": "",
+      "tags": [
+        "選挙",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97225",
+    "detailType": "2",
+    "caseNumber": "令和7(受)39",
+    "caseName": "損害賠償請求事件",
+    "date": "令和8年10月30日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "名古屋高等裁判所",
+    "genshinCaseNumber": "令和4(ネ)1045",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97225.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97225/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "尾島明",
+        "presiding": true,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4056,
+    "aiSummary": {
+      "summary": "死刑確定者が拘置所での司法書士との面会に職員を立ち会わせた措置などが違法だと主張し国家賠償を求めた事案で、最高裁は、拘置所長の立会い措置および職員の言動はいずれも国家賠償法上違法とはいえないと判断した。第１審原告の上告を棄却する一方、第１審被告（国）の上告については原判決の一部を破棄して被上告人の控訴を棄却し、国側が逆転勝訴した。",
+      "summaryEasy": "死刑が確定して拘置所に入っている人が、司法書士と面会するときに拘置所の職員を同席させたことは違法だと訴えました。最高裁は、拘置所側のこうした対応は法律違反にはあたらないと判断し、国への賠償請求を認めませんでした。",
+      "legalPoint": "死刑確定者と司法書士との面会に際し職員を立ち会わせた拘置所長の措置および職員の言動が、国家賠償法１条１項の適用上違法といえるかが争点となり、最高裁はいずれも違法性を否定した。",
+      "dissent": "",
+      "tags": [
+        "憲法・人権",
+        "損害賠償・交通"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97227",
+    "detailType": "2",
+    "caseNumber": "令和7(受)172",
+    "caseName": "損害賠償請求事件",
+    "date": "令和8年10月30日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "名古屋高等裁判所",
+    "genshinCaseNumber": "令和5(ネ)484",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97227.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97227/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "尾島明",
+        "presiding": true,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4367,
+    "aiSummary": {
+      "summary": "死刑確定者が自ら提起した民事訴訟の口頭弁論期日への出頭を拘置所長が許可しなかった措置の適否が争われた。最高裁第二小法廷は、第１審原告（死刑確定者）の上告を棄却する一方、国側の上告については原判決の一部を破棄して追加請求を棄却し、拘置所長の措置を違法とは認めなかった原審の判断を是認した。",
+      "summaryEasy": "死刑が確定して拘置所に入っている人が、自分で起こした民事裁判の法廷に出席させてもらえなかったのは違法だとして、国に慰謝料を求めました。最高裁は、拘置所長がその人の出頭を認めなかった対応は違法ではないと判断し、訴えを退けました。",
+      "legalPoint": "死刑確定者の民事訴訟口頭弁論期日への出頭を不許可とした拘置所長の措置が、国家賠償法１条１項における違法な公権力の行使に当たるか否かが争点であり、最高裁はこれを違法でないと判断した。",
+      "dissent": "",
+      "tags": [
+        "憲法・人権",
+        "損害賠償・交通"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97251",
+    "detailType": "2",
+    "caseNumber": "令和7(行ヒ)181",
+    "caseName": "裁決取消請求事件",
+    "date": "令和8年11月9日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和6(行ケ)25",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97251.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97251/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "高須順一",
+        "opinionType": "補足意見",
+        "bodyLength": 2271,
+        "judgeId": "takasu"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "尾島明",
+        "presiding": true,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4891,
+    "aiSummary": {
+      "summary": "清算結了後の弁護士法人が懲戒処分の取消訴訟を提起できるかが争われた。最高裁は、弁護士法62条5項の「懲戒の手続」は不服申立て手続を含まず、懲戒処分の効力発生をもって結了するとして、被上告人には当事者能力がなく訴えは不適法と判断し、原判決を破棄して訴えを却下した。",
+      "summaryEasy": "清算が終わって消滅した弁護士法人が、自分への懲戒処分を不服として取消訴訟を起こせるかどうかが問題になりました。法律には「懲戒の手続が終わるまで存続しているとみなす」という規定がありますが、最高裁は「懲戒の手続」とは懲戒処分が出た時点で終わるものであり、その後の不服申立てまでは含まないと判断しました。そのため、この弁護士法人はすでに存在しないものとして訴えを起こす資格がなく、裁判は却下されました。",
+      "legalPoint": "弁護士法62条5項にいう「懲戒の手続」の範囲が争点であり、最高裁は同手続が懲戒処分の効力発生時に結了し、審査請求・取消訴訟等の不服申立て手続を含まないと解釈したため、清算結了後の弁護士法人には当事者能力が認められないと判断した。",
+      "dissent": "",
+      "tags": []
+    },
+    "model": "claude-sonnet-4-6"
   }
 ]

@@ -2052,7 +2052,7 @@
   "chosakuken": {
     "label": "著作権・特許",
     "lead": "著作物や発明をめぐる差止め・損害賠償と、特許庁の審決の当否。",
-    "count": 58,
+    "count": 59,
     "inName": 25,
     "hits": [
       {
@@ -2767,6 +2767,21 @@
         "count": 8,
         "inName": false,
         "score": 19
+      },
+      {
+        "hanreiId": "97135",
+        "date": "令和8年10月9日",
+        "sd": 20261009,
+        "caseNumber": "令和6(受)2078",
+        "caseName": "損害賠償請求事件",
+        "division": "第二小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [],
+        "count": 9,
+        "inName": false,
+        "score": 18
       },
       {
         "hanreiId": "76097",

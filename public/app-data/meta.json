@@ -1,9 +1,9 @@
 {
-  "cases": 29446,
+  "cases": 29466,
   "judges": 197,
-  "judgesWithOpinions": 186,
+  "judgesWithOpinions": 183,
   "shards": 50,
-  "builtAt": "2026-08-14T07:04:26.770503+00:00",
+  "builtAt": "2026-11-11T09:41:04.496974+00:00",
   "pdfBase": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-",
   "detailBase": "https://www.courts.go.jp/hanrei/"
 }
