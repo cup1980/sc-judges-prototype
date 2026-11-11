@@ -98,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.22";
+const APP_VERSION = "v0.1.23";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1642,14 +1642,19 @@ const splitLabel = (c) => {
   return `反対意見 ${c.dn}人`;
 };
 
-function HomeFeed({ openCase }) {
+function HomeFeed({ openCase, judges, onJudge }) {
   const [list, setList] = useState(null);
+  const [news, setNews] = useState([]);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
     let alive = true;
     fetch(`${DATA_BASE}/home.json`).then(r => (r.ok ? r.json() : null))
       .then(d => { if (alive) setList(d && Array.isArray(d.cases) ? d.cases : []); })
       .catch(() => { if (alive) setList([]); });
+    // お知らせ：public/news.json を手で編集する（[{date:"YYYY-MM-DD", text:"…"}]。新しいものを上に足す）
+    fetch("/news.json").then(r => (r.ok ? r.json() : []))
+      .then(d => { if (alive) setNews(Array.isArray(d) ? d.filter(n => n && n.date && n.text) : []); })
+      .catch(() => {});
     return () => { alive = false; };
   }, []);
 
@@ -1676,39 +1681,74 @@ function HomeFeed({ openCase }) {
     return [...groups.values()];
   }, [list]);
 
-  if (!today) return null;
+  // 過去の今日の判決：今日と同じ月日の判決を最大3件。
+  // その日に該当が無い年もあるので、無ければ1日ずつ（最大6日前まで）さかのぼって探す
+  const anniv = useMemo(() => {
+    if (!list || !list.length) return null;
+    const ymd = jstToday();
+    const base = Date.UTC(Math.floor(ymd / 10000), Math.floor(ymd / 100) % 100 - 1, ymd % 100);
+    for (let off = 0; off < 7; off++) {
+      const d = new Date(base - off * 86400000);
+      const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+      const items = list.filter(c => c.sd % 10000 === m * 100 + day && Math.floor(c.sd / 10000) < y);
+      if (!items.length) continue;
+      // 割れた判決を先に、その中では新しい順
+      items.sort((a, b) => (b.dn > 0) - (a.dn > 0) || b.sd - a.sd);
+      return { off, m, day, items: items.slice(0, 3).map(c => ({ c, years: y - Math.floor(c.sd / 10000) })) };
+    }
+    return null;
+  }, [list]);
+
+  // 次の定年退官：生年月日が分かる現職のうち、退官日がいちばん近い人
+  const nextRetire = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let best = null;
+    for (const j of judges || []) {
+      if (j.status !== "active") continue;
+      const info = retireInfoOf(j);
+      if (!info.exact || !info.retireDate || info.retireDate < start) continue;
+      if (!best || info.retireDate < best.info.retireDate) best = { j, info };
+    }
+    return best ? { ...best, days: Math.round((best.info.retireDate - start) / 86400000) } : null;
+  }, [judges]);
+
+  if (!today && !nextRetire && !news.length) return null;
   const label = { fontSize: 11, fontWeight: 700, letterSpacing: 1 };
-  const todaySplit = splitLabel(today);
+  const card = { background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "18px 20px" };
+  const todaySplit = today ? splitLabel(today) : "";
   return (
     <div style={{ marginBottom: 28 }}>
       {/* 今日の問い */}
-      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", borderRadius: 16, padding: "22px 24px", marginBottom: 14 }}>
-        <div style={{ ...label, color: "#f87171", marginBottom: 10 }}>今日の問い</div>
-        <div style={{ fontSize: 21, fontWeight: 700, color: "white", lineHeight: 1.5, marginBottom: 6 }}>{today.q}</div>
-        <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 16 }}>{today.dt}　{today.div}{today.f ? `　${today.f}` : ""}</div>
-        {revealed ? (
-          <div>
-            <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
-              <div style={{ ...label, color: "#94a3b8", marginBottom: 4 }}>最高裁の答え{todaySplit ? `（${todaySplit}）` : ""}</div>
-              <div style={{ fontSize: 17, fontWeight: 700, color: "white", lineHeight: 1.5 }}>{today.a}</div>
-              {today.hl && today.dn > 0 && (
-                <div style={{ fontSize: 12.5, color: "#fca5a5", marginTop: 8, lineHeight: 1.6 }}>反対意見：「{today.hl}」</div>
-              )}
+      {today && (
+        <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", borderRadius: 16, padding: "22px 24px", marginBottom: 14 }}>
+          <div style={{ ...label, color: "#f87171", marginBottom: 10 }}>今日の問い</div>
+          <div style={{ fontSize: 21, fontWeight: 700, color: "white", lineHeight: 1.5, marginBottom: 6 }}>{today.q}</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 16 }}>{today.dt}　{today.div}{today.f ? `　${today.f}` : ""}</div>
+          {revealed ? (
+            <div>
+              <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
+                <div style={{ ...label, color: "#94a3b8", marginBottom: 4 }}>最高裁の答え{todaySplit ? `（${todaySplit}）` : ""}</div>
+                <div style={{ fontSize: 17, fontWeight: 700, color: "white", lineHeight: 1.5 }}>{today.a}</div>
+                {today.hl && today.dn > 0 && (
+                  <div style={{ fontSize: 12.5, color: "#fca5a5", marginTop: 8, lineHeight: 1.6 }}>反対意見：「{today.hl}」</div>
+                )}
+              </div>
+              <button type="button" onClick={() => openCase(today.id)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "white", color: "#0f172a", fontFamily: "inherit" }}>
+                判決と個別意見を読む ▶
+              </button>
             </div>
-            <button type="button" onClick={() => openCase(today.id)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "white", color: "#0f172a", fontFamily: "inherit" }}>
-              判決と個別意見を読む ▶
+          ) : (
+            <button type="button" onClick={() => setRevealed(true)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "#f87171", color: "white", fontFamily: "inherit" }}>
+              最高裁の答えを見る
             </button>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setRevealed(true)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "#f87171", color: "white", fontFamily: "inherit" }}>
-            最高裁の答えを見る
-          </button>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* 新着の割れた判決 */}
       {split.length > 0 && (
-        <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "18px 20px" }}>
+        <div style={{ ...card, marginBottom: 14 }}>
           <div style={{ ...label, color: "#b91c1c", marginBottom: 4 }}>新着の割れた判決</div>
           <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>裁判官の意見が分かれ、反対意見が付いた最近の判決です。</div>
           <div>
@@ -1729,6 +1769,59 @@ function HomeFeed({ openCase }) {
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* 過去の今日の判決 ／ 次の定年退官（幅があれば横並び） */}
+      {(anniv || nextRetire) && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, marginBottom: 14 }}>
+          {anniv && (
+            <div style={card}>
+              <div style={{ ...label, color: "#1d4ed8", marginBottom: 10 }}>{anniv.off === 0 ? "過去の今日の判決" : "過去の今週の判決"}</div>
+              {anniv.items.map(({ c, years }, i) => {
+                const activate = () => openCase(c.id);
+                return (
+                  <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
+                    style={{ padding: "10px 0", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+                    <div style={{ fontSize: 11, color: "#1d4ed8", fontWeight: 700, marginBottom: 2 }}>
+                      {years}年前の{anniv.off === 0 ? "今日" : `${anniv.m}月${anniv.day}日`}
+                      <span style={{ color: "#94a3b8", fontWeight: 400 }}>　{c.dt}{c.dn > 0 ? `　${splitLabel(c)}` : ""}</span>
+                    </div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}</div>
+                    <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {nextRetire && (() => {
+            const { j, info, days } = nextRetire;
+            const activate = () => onJudge && onJudge(j);
+            return (
+              <div style={{ ...card, cursor: onJudge ? "pointer" : "default" }} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}>
+                <div style={{ ...label, color: "#b45309", marginBottom: 10 }}>次の定年退官まで</div>
+                <div style={{ fontSize: 13, color: "#64748b" }}>あと</div>
+                <div style={{ fontSize: 40, fontWeight: 700, color: "#0f172a", lineHeight: 1.2 }}>{days}<span style={{ fontSize: 16, marginLeft: 4 }}>日</span></div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 8 }}>
+                  {j.name} {j.role === "長官" ? "長官" : "裁判官"}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
+                </div>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, lineHeight: 1.6 }}>{info.retireDisp}に定年（70歳）を迎えます。後任の任命で裁判官の顔ぶれが変わります。</div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* お知らせ（新しい順に3件） */}
+      {news.length > 0 && (
+        <div style={{ ...card, padding: "14px 20px" }}>
+          <div style={{ ...label, color: "#64748b", marginBottom: 6 }}>お知らせ</div>
+          {news.slice(0, 3).map((n, i) => (
+            <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", fontSize: 12.5, lineHeight: 1.7, borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+              <span style={{ flexShrink: 0, color: "#94a3b8" }}>{String(n.date).replace(/-/g, ".")}</span>
+              <span style={{ color: "#334155" }}>{n.text}</span>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -2734,7 +2827,7 @@ export default function App() {
               <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
-                {filterType === "全て" && !query && <HomeFeed openCase={openCase} />}
+                {filterType === "全て" && !query && <HomeFeed openCase={openCase} judges={liveJudges} onJudge={openJudge} />}
                 {/* フィルター */}
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>意見種別で絞り込む</div>
