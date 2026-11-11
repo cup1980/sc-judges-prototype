@@ -1375,6 +1375,38 @@
     "isActive": true
   },
   {
+    "judgeId": "yamamoto",
+    "name": "山元 裕史",
+    "nameNormalized": "山元裕史",
+    "role": "判事",
+    "division": "第二小法廷",
+    "status": "現職",
+    "detailUrl": "https://www.courts.go.jp/saikosai/about/saibankan/yamamoto/index.html",
+    "reading": "やまもとひろし",
+    "birth": {
+      "gengo": "昭和",
+      "year": 38,
+      "month": 10,
+      "day": 12,
+      "seireki": 1963,
+      "raw": "昭和38年10月12日生"
+    },
+    "career": [
+      {
+        "date": "令和8年10月27日",
+        "event": "最高裁判所判事"
+      }
+    ],
+    "backgrounds": [
+      "—"
+    ],
+    "background": "—",
+    "appointedDisp": "令和8年10月27日",
+    "appointedSort": 20261027,
+    "birthYear": 1963,
+    "isActive": true
+  },
+  {
     "judgeId": "ret_三淵忠彦",
     "name": "三淵忠彦",
     "nameNormalized": "三淵忠彦",
