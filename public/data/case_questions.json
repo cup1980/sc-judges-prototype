@@ -5990,5 +5990,21 @@
   "answerEasy": "請求できない",
   "confident": true,
   "model": "claude-sonnet-4-6"
+ },
+ "97268": {
+  "question": "参院選の定数配分規定は憲法上の投票価値の平等に違反するか？",
+  "questionEasy": "参院選の議席の割り振り方は一票の格差で憲法違反？",
+  "answer": "憲法に違反するに至っていない",
+  "answerEasy": "憲法違反にはなっていない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "97269": {
+  "question": "参院選の選挙区間の定数配分規定は憲法に違反するか？",
+  "questionEasy": "参院選の選挙区ごとの議席配分は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
  }
 }

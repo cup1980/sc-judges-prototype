@@ -997991,5 +997991,287 @@
       "tags": []
     },
     "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97268",
+    "detailType": "2",
+    "caseNumber": "令和8(行ツ)36",
+    "caseName": "選挙無効請求事件",
+    "date": "令和8年11月11日",
+    "court": "最高裁判所",
+    "division": "大法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和7(行ケ)9",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97268.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97268/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "三浦守",
+        "opinionType": "補足意見",
+        "bodyLength": 5195,
+        "judgeId": "miura"
+      },
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 1714,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "judge": "尾島明",
+        "opinionType": "補足意見",
+        "bodyLength": 1943,
+        "judgeId": "ojima"
+      },
+      {
+        "judge": "宮川美津子",
+        "opinionType": "補足意見",
+        "bodyLength": 8024,
+        "judgeId": "miyagawa"
+      },
+      {
+        "judge": "石兼公博",
+        "opinionType": "意見",
+        "bodyLength": 3479,
+        "judgeId": "ishikane"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "今崎幸彦",
+        "presiding": true,
+        "judgeId": "imasaki"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "安浪亮介",
+        "presiding": false,
+        "judgeId": "yasunami"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "堺徹",
+        "presiding": false,
+        "judgeId": "sakai"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "宮川美津子",
+        "presiding": false,
+        "judgeId": "miyagawa"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "中村愼",
+        "presiding": false,
+        "judgeId": "nakamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      },
+      {
+        "name": "阿多博文",
+        "presiding": false,
+        "judgeId": "ata"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 35584,
+    "aiSummary": {
+      "summary": "令和7年7月に行われた参議院議員通常選挙（選挙区選出）について、選挙区間の一票の格差が憲法の投票価値の平等に反するとして選挙無効を求めた上告審。最高裁大法廷は上告人らの主張を退け、全員一致で上告を棄却した。",
+      "summaryEasy": "2025年7月に行われた参議院選挙（都道府県ごとの選挙区）で、選挙区によって一票の重みに大きな差があるのは憲法違反だと主張する有権者が選挙の無効を求めました。最高裁の大法廷（裁判官全員）は、この訴えを認めず、選挙は有効だと判断しました。",
+      "legalPoint": "公職選挙法の参議院選挙区選出議員の定数配分規定が憲法の投票価値の平等（憲法14条・44条等）に違反するか否かが争点であり、最高裁は定数配分規定を合憲と判断して選挙無効請求を棄却した。",
+      "dissent": "反対意見はなく、裁判官全員一致の結論であった。ただし、三浦守・林道晴・尾島明・宮川美津子・石兼公博の各裁判官がそれぞれ補足意見または意見を述べた。",
+      "tags": [
+        "選挙",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
+  },
+  {
+    "hanreiId": "97269",
+    "detailType": "2",
+    "caseNumber": "令和8(行ツ)62",
+    "caseName": "選挙無効請求事件",
+    "date": "令和8年11月11日",
+    "court": "最高裁判所",
+    "division": "大法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和7(行ケ)11",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97269.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97269/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "三浦守",
+        "opinionType": "補足意見",
+        "bodyLength": 5195,
+        "judgeId": "miura"
+      },
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 1714,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "judge": "尾島明",
+        "opinionType": "補足意見",
+        "bodyLength": 1943,
+        "judgeId": "ojima"
+      },
+      {
+        "judge": "宮川美津子",
+        "opinionType": "補足意見",
+        "bodyLength": 8024,
+        "judgeId": "miyagawa"
+      },
+      {
+        "judge": "石兼公博",
+        "opinionType": "意見",
+        "bodyLength": 3479,
+        "judgeId": "ishikane"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "今崎幸彦",
+        "presiding": true,
+        "judgeId": "imasaki"
+      },
+      {
+        "name": "三浦守",
+        "presiding": false,
+        "judgeId": "miura"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "岡村和美",
+        "presiding": false,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "安浪亮介",
+        "presiding": false,
+        "judgeId": "yasunami"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "堺徹",
+        "presiding": false,
+        "judgeId": "sakai"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "宮川美津子",
+        "presiding": false,
+        "judgeId": "miyagawa"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "中村愼",
+        "presiding": false,
+        "judgeId": "nakamura"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      },
+      {
+        "name": "阿多博文",
+        "presiding": false,
+        "judgeId": "ata"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 35065,
+    "aiSummary": {
+      "summary": "令和7年7月に行われた参議院議員通常選挙（東京都選挙区）について、選挙区間の投票価値の不平等が違憲であるとして選挙無効が求められた。最高裁大法廷は上告を棄却し、現行の定数配分規定が憲法に違反するとは認めなかった。",
+      "summaryEasy": "「1票の重さ」が選挙区によって違いすぎるのは憲法違反ではないかとして、東京都の有権者が参院選の無効を求めて訴えました。最高裁は全員一致で「選挙は無効にならない」と判断し、訴えを退けました。",
+      "legalPoint": "公職選挙法の参議院選挙区選出議員の定数配分規定が、選挙区間の投票価値の較差（投票の不平等）の観点から憲法14条・15条等に違反するか否かが争点であり、大法廷は合憲と判断して上告を棄却した。",
+      "dissent": "反対意見はなく、裁判官全員一致の結論であった。ただし、裁判官三浦守・林道晴・尾島明・宮川美津子・石兼公博がそれぞれ補足意見または個別意見を述べている。",
+      "tags": [
+        "選挙",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-4-6"
   }
 ]

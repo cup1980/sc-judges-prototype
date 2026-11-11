@@ -709,7 +709,7 @@
   "ippyo-kakusa": {
     "label": "一票の格差",
     "lead": "選挙区ごとの有権者数の偏りが、投票価値の平等に反するか。",
-    "count": 54,
+    "count": 56,
     "inName": 0,
     "hits": [
       {
@@ -1459,6 +1459,44 @@
         "count": 52,
         "inName": false,
         "score": 66
+      },
+      {
+        "hanreiId": "97268",
+        "date": "令和8年11月11日",
+        "sd": 20261111,
+        "caseNumber": "令和8(行ツ)36",
+        "caseName": "選挙無効請求事件",
+        "division": "大法廷",
+        "matched": [
+          "投票価値の平等",
+          "投票価値の較差",
+          "議員定数配分"
+        ],
+        "support": [
+          "選挙無効"
+        ],
+        "count": 57,
+        "inName": false,
+        "score": 63
+      },
+      {
+        "hanreiId": "97269",
+        "date": "令和8年11月11日",
+        "sd": 20261111,
+        "caseNumber": "令和8(行ツ)62",
+        "caseName": "選挙無効請求事件",
+        "division": "大法廷",
+        "matched": [
+          "投票価値の平等",
+          "投票価値の較差",
+          "議員定数配分"
+        ],
+        "support": [
+          "選挙無効"
+        ],
+        "count": 57,
+        "inName": false,
+        "score": 63
       },
       {
         "hanreiId": "54775",
