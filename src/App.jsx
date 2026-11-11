@@ -98,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.21";
+const APP_VERSION = "v0.1.22";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1625,6 +1625,116 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
   );
 }
 
+// =====================
+// トップの「今日の問い」「新着の割れた判決」
+// データはビルド時生成の app-data/home.json（scripts/gen-home.mjs）。
+// 取得できない・問いが0件のときは何も描画しない（既存のトップ表示に影響させない）。
+// =====================
+// 日本時間の今日を yyyymmdd の数値で返す（端末のタイムゾーンに依らず全員同じ日付にする）
+const jstToday = () => {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+};
+// 割れ方の表示。裁判体の人数が分かれば「3対2」、分からなければ反対意見の人数だけ
+const splitLabel = (c) => {
+  if (!c.dn) return c.opi ? `個別意見 ${c.opi}件` : "";
+  if (c.pn > c.dn) return `${c.pn - c.dn}対${c.dn}`;
+  return `反対意見 ${c.dn}人`;
+};
+
+function HomeFeed({ openCase }) {
+  const [list, setList] = useState(null);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch(`${DATA_BASE}/home.json`).then(r => (r.ok ? r.json() : null))
+      .then(d => { if (alive) setList(d && Array.isArray(d.cases) ? d.cases : []); })
+      .catch(() => { if (alive) setList([]); });
+    return () => { alive = false; };
+  }, []);
+
+  // 今日の問い：日付から決まる1件（全員に同じものが出る。日付が変われば入れ替わる）
+  const today = useMemo(() => {
+    if (!list || !list.length) return null;
+    const pool = [...list].sort((a, b) => Number(a.id) - Number(b.id));
+    const h = Math.imul(jstToday(), 2654435761) >>> 0;
+    return pool[h % pool.length];
+  }, [list]);
+
+  // 新着の割れた判決：反対意見のあるものを新しい順に5件。
+  // 同じ日・同じ事件名（選挙無効訴訟など、同種の事件が並ぶもの）は1件にまとめる
+  const split = useMemo(() => {
+    if (!list) return [];
+    const groups = new Map();
+    for (const c of list) {
+      if (!c.dn) continue;
+      const k = `${c.dt}|${c.t}`;
+      const g = groups.get(k);
+      if (g) g.more++;
+      else if (groups.size < 5) groups.set(k, { c, more: 0 });
+    }
+    return [...groups.values()];
+  }, [list]);
+
+  if (!today) return null;
+  const label = { fontSize: 11, fontWeight: 700, letterSpacing: 1 };
+  const todaySplit = splitLabel(today);
+  return (
+    <div style={{ marginBottom: 28 }}>
+      {/* 今日の問い */}
+      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", borderRadius: 16, padding: "22px 24px", marginBottom: 14 }}>
+        <div style={{ ...label, color: "#f87171", marginBottom: 10 }}>今日の問い</div>
+        <div style={{ fontSize: 21, fontWeight: 700, color: "white", lineHeight: 1.5, marginBottom: 6 }}>{today.q}</div>
+        <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 16 }}>{today.dt}　{today.div}{today.f ? `　${today.f}` : ""}</div>
+        {revealed ? (
+          <div>
+            <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
+              <div style={{ ...label, color: "#94a3b8", marginBottom: 4 }}>最高裁の答え{todaySplit ? `（${todaySplit}）` : ""}</div>
+              <div style={{ fontSize: 17, fontWeight: 700, color: "white", lineHeight: 1.5 }}>{today.a}</div>
+              {today.hl && today.dn > 0 && (
+                <div style={{ fontSize: 12.5, color: "#fca5a5", marginTop: 8, lineHeight: 1.6 }}>反対意見：「{today.hl}」</div>
+              )}
+            </div>
+            <button type="button" onClick={() => openCase(today.id)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "white", color: "#0f172a", fontFamily: "inherit" }}>
+              判決と個別意見を読む ▶
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setRevealed(true)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "#f87171", color: "white", fontFamily: "inherit" }}>
+            最高裁の答えを見る
+          </button>
+        )}
+      </div>
+
+      {/* 新着の割れた判決 */}
+      {split.length > 0 && (
+        <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "18px 20px" }}>
+          <div style={{ ...label, color: "#b91c1c", marginBottom: 4 }}>新着の割れた判決</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>裁判官の意見が分かれ、反対意見が付いた最近の判決です。</div>
+          <div>
+            {split.map(({ c, more }, i) => {
+              const activate = () => openCase(c.id);
+              return (
+                <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
+                  style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+                  <div style={{ flexShrink: 0, minWidth: 64, textAlign: "center", padding: "6px 8px", borderRadius: 10, background: "#fee2e2", color: "#991b1b", fontSize: c.pn > c.dn ? 16 : 11, fontWeight: 700, lineHeight: 1.3 }}>
+                    {splitLabel(c)}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}</div>
+                    <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>
+                    <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>{c.dt}　{c.div}{more ? `　ほか同種${more}件` : ""}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CaseCard({ c, onClick }) {
   const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["棄却"];
   const activate = () => onClick(c.id);
@@ -1633,11 +1743,13 @@ function CaseCard({ c, onClick }) {
       style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", cursor: "pointer" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>
-          {c.name || "（事件名なし）"}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
+          {c.q || c.name || "（事件名なし）"}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
         </span>
       </div>
+      {c.q && c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginBottom: 6 }}>→ {c.a}</div>}
       <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <span>{c.date}</span>
+        {c.q && c.name && <span style={{ color: "#64748b" }}>{c.name}</span>}
+        <span>{c.q && c.name ? "・" : ""}{c.date}</span>
         <span>・{c.div}</span>
         {c.field && <span>・{c.field}</span>}
         {c.no && <span style={{ padding: "0 6px", borderRadius: 5, background: "#f1f5f9", color: "#475569" }}>{c.no}</span>}
@@ -1663,9 +1775,18 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
     <div style={{ background: "white", borderRadius: 20, border: "2px solid #0f172a", overflow: "hidden" }}>
       <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", padding: "24px 28px", position: "relative" }}>
         <button onClick={onClose} aria-label="閉じる" style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.1)", border: "none", color: "white", borderRadius: "50%", width: 32, height: 32, cursor: "pointer", fontSize: 16 }}>✕</button>
-        <div style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, marginBottom: 8, paddingRight: 36 }}>
-          {data?.caseName || (loading ? "読み込み中…" : "判例")}
-        </div>
+        {data?.question ? (
+          <>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "white", lineHeight: 1.45, marginBottom: 6, paddingRight: 36 }}>
+              {caseLevel === "easy" && data.questionEasy ? data.questionEasy : data.question}
+            </div>
+            <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 8 }}>{data.caseName}</div>
+          </>
+        ) : (
+          <div style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, marginBottom: 8, paddingRight: 36 }}>
+            {data?.caseName || (loading ? "読み込み中…" : "判例")}
+          </div>
+        )}
         {data && (
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
             {data.date}　最高裁判所 {data.division}　{data.judgeKind}
@@ -1692,6 +1813,16 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 </div>
               );
             })()}
+
+            {/* 問いへの最高裁の答え（case_questions.py が生成したもの） */}
+            {data.question && data.answer && (
+              <div style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 12, background: "#0f172a" }}>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", letterSpacing: 1, marginBottom: 4 }}>最高裁の答え</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: "white", lineHeight: 1.5 }}>
+                  {caseLevel === "easy" && data.answerEasy ? data.answerEasy : data.answer}
+                </div>
+              </div>
+            )}
 
             {data.noText ? (
               <div style={{ padding: "16px 18px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0", color: "#64748b", fontSize: 13, lineHeight: 1.8 }}>
@@ -2319,7 +2450,7 @@ export default function App() {
       if (caseDiv !== "全て" && c.div !== caseDiv) return false;
       if (caseOpiOnly && !(c.opi > 0)) return false;
       if (qq) {
-        const hay = `${c.name || ""} ${c.no || ""}`.toLowerCase();
+        const hay = `${c.name || ""} ${c.no || ""} ${c.q || ""} ${c.qe || ""}`.toLowerCase();
         if (!hay.includes(qq)) return false;
       }
       return true;
@@ -2603,6 +2734,7 @@ export default function App() {
               <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
+                {filterType === "全て" && !query && <HomeFeed openCase={openCase} />}
                 {/* フィルター */}
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>意見種別で絞り込む</div>
