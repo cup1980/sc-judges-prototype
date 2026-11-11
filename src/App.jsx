@@ -98,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.23";
+const APP_VERSION = "v0.1.24";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -181,7 +181,7 @@ const OUTCOME_STYLE = {
 const getOutcomeStyle = (k) => OUTCOME_STYLE[k] || OUTCOME_STYLE["棄却"];
 
 const JUDGES = [
-  { id: "miura",    name: "三浦 守",    background: "検察官", court: "第二小法廷", appointed: "2020年2月",  color: "#166534", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "miura",    name: "三浦 守",    background: "検察官", court: "—",          appointed: "2018年2月",  color: "#166534", status: "retired", termEnd: "2026年10月", endReason: "定年退官", birthYear: null, education: [], career: [] },
   { id: "hayashi",  name: "林 道晴",    background: "裁判官", court: "第三小法廷", appointed: "2020年9月",  color: "#1e3a8a", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
   { id: "okamura",  name: "岡村 和美",  background: "行政官", court: "第二小法廷", appointed: "2021年2月",  color: "#7f1d1d", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
   { id: "yasunami", name: "安浪 亮介",  background: "裁判官", court: "第一小法廷", appointed: "2022年2月",  color: "#1e3a8a", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
@@ -2211,8 +2211,9 @@ function StaticPage({ id, openPage }) {
   );
 }
 const SITE_NAME = "最高裁ウォッチ";
-// ヘッダー説明文の人数（変動時はここだけ手動更新。実データ連動だと初回描画でチラつくため固定値にしている）
-const JUDGE_COUNT = { active: 15, retired: 181 };
+// ヘッダー説明文の人数。データ読込後は実データの人数に置き換わる（退官・就任を手で直さなくてよい）。
+// この値は読込前の仮表示。実データとずれると一瞬だけ数字が変わるので、気づいたら合わせておく。
+const JUDGE_COUNT = { active: 14, retired: 182 };
 const SITE_SUFFIX = "｜" + SITE_NAME;
 const HOME_TITLE = SITE_NAME + "｜最高裁判所の裁判官・判例データベース";
 const TITLE_MAX = 20; // 詳細ページの個別名（事件名・氏名）の最大文字数
@@ -2373,6 +2374,11 @@ export default function App() {
     () => (appData.judges && appData.judges.length ? appData.judges.map(mapJudge) : JUDGES),
     [appData.judges]
   );
+  const judgeCount = useMemo(() => {
+    if (!appData.loaded || !liveJudges.length) return JUDGE_COUNT;
+    const active = liveJudges.filter(j => j.status === "active").length;
+    return { active, retired: liveJudges.length - active };
+  }, [appData.loaded, liveJudges]);
   const liveByName = useMemo(() => {
     const m = new Map();
     liveJudges.forEach(j => m.set(j.nameNormalized || normJ(j.name), j));
@@ -2754,7 +2760,7 @@ export default function App() {
             <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span>
           </h1>
           <p style={{ fontSize: 12, color: "#cbd5e1", margin: "10px 0 24px", lineHeight: 1.8 }}>
-            現職{JUDGE_COUNT.active}名・退官{JUDGE_COUNT.retired}名の裁判官と、最高裁の全判例を公開情報から整理しています
+            現職{judgeCount.active}名・退官{judgeCount.retired}名の裁判官と、最高裁の全判例を公開情報から整理しています
           </p>
         </div>
       </div>

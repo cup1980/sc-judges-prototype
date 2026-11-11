@@ -24,6 +24,9 @@ v2変更点:
   - 和暦 date を並べ替え用の数値 sd(yyyymmdd) と年 y に変換し cases_index に格納。
   - cases_index を sd 降順（新しい順）で出力。
 環境変数: SHARDS（既定 50）
+          JUDGES_ONLY=1 … 判事一覧（judges.json）と meta.json の人数だけを更新する。
+                          判例シャードには触れない（シャードを作り直すと、後から統合した
+                          個別意見の要約が消えるため。build-judges ワークフローが使う）。
 """
 import json, os, sys, re, datetime
 
@@ -125,7 +128,24 @@ def enrich_judge(j):
     j["isActive"] = (j.get("status") == "現職")
     return j
 
+def judges_only():
+    """判事一覧だけを app-data に反映する。判例データには触れない。"""
+    judges = [enrich_judge(j) for j in (load("judges.json") or [])]
+    if not judges:
+        sys.exit("public/data/judges.json が読めません。")
+    json.dump(judges, open(os.path.join(OUT, "judges.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=2)
+    meta_path = os.path.join(OUT, "meta.json")
+    meta = json.load(open(meta_path, encoding="utf-8")) if os.path.exists(meta_path) else {}
+    meta["judges"] = len(judges)
+    json.dump(meta, open(meta_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    active = sum(1 for j in judges if j["isActive"])
+    print(f"判事 {len(judges)}名（現職{active} / 退官{len(judges) - active}）を更新", file=sys.stderr)
+
 def main():
+    if os.environ.get("JUDGES_ONLY", "").lower() in ("1", "true", "yes"):
+        judges_only()
+        return
     detail = load("opinions_detail.json") or []
     summary = load("opinions_summary.json") or []
     judges = load("judges.json") or []

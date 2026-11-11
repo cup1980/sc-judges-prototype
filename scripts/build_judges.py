@@ -6,10 +6,28 @@ judges.json 生成（統合版）
 - 退官181名: 本ファイル埋め込みの一覧から 氏名/読み/任命日/退官日/前職 を取得（経歴は薄め）
 - 計196名を public/data/judges.json （実行時は judges.json）に出力
 実行前: pip install requests beautifulsoup4
+
+退官の引き継ぎ（v2）:
+  現職は裁判所サイトの一覧から取るため、退官するとその人の情報（生年月日・略歴）が
+  一覧から消え、以前は judges.json からも丸ごと消えていた（サイト側は古いデータのまま
+  「現職」と表示され続けていた）。次のようにして引き継ぐ。
+  1. 前回の judges.json（PREV_JSON）で現職だった人が今回の一覧にいなければ、
+     その人の情報を public/data/judges_archive.json に保管する。
+  2. 退官者として出力するとき、保管した judgeId・生年月日・略歴を引き継ぐ
+     （judgeId を変えないので /judge/<id> のURLと、判例データ側の judgeId がそのまま使える）。
+  3. RETIRED_RAW に行が無い人は、任命日・退官日・前職を略歴から自動で補う
+     （退官日は定年＝70歳の誕生日の前日。定年前の退官は検知した日を仮に入れ、note に明記）。
+     正確な日付にしたいときは RETIRED_RAW に1行足せば、そちらが優先される。
+
+環境変数:
+  OUT_JSON      出力先（既定 judges.json）
+  PREV_JSON     前回の出力（既定 public/data/judges.json）
+  ARCHIVE_JSON  退官者の保管先（既定 public/data/judges_archive.json）
+  MIN_CURRENT   現職がこれ未満なら取得失敗とみなして中止（既定 10）
 """
-import requests, re, json, time, sys
-from bs4 import BeautifulSoup
+import re, json, time, sys, os, datetime
 from urllib.parse import urljoin
+# requests / bs4 は裁判所サイトを読むときだけ必要（crawl_current 内で読み込む）
 
 LIST_URL = "https://www.courts.go.jp/saikosai/about/saibankan/index.html"
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch research bot; contact: example@example.com)"}
@@ -31,6 +49,8 @@ def parse_birth(text):
             "seireki":to_seireki(g,y),"raw":m.group(0).strip("()")}
 
 def parse_judge_page(url):
+    import requests
+    from bs4 import BeautifulSoup
     r = requests.get(url, headers=HEADERS, timeout=30)
     r.raise_for_status(); r.encoding = r.apparent_encoding
     soup = BeautifulSoup(r.text, "html.parser")
@@ -54,6 +74,8 @@ def parse_judge_page(url):
     return {"reading":reading,"birth":birth,"career":career}
 
 def crawl_current(fetch_detail=True, sleep=1.5):
+    import requests
+    from bs4 import BeautifulSoup
     r = requests.get(LIST_URL, headers=HEADERS, timeout=30)
     r.raise_for_status(); r.encoding = r.apparent_encoding
     soup = BeautifulSoup(r.text, "html.parser")
@@ -270,10 +292,67 @@ RETIRED_RAW = """
 宇賀克也|うが かつや|2019/03/20|2025/07/20|東京大学大学院法学政治学研究科教授|
 長嶺安政|ながみね やすまさ|2021/02/08|2024/04/15|外交官|
 岡正晶|おか まさあき|2021/09/03|2026/02/01|第一東京弁護士会所属弁護士|
+三浦守|みうら まもる|2018/02/26|2026/10/22|大阪高等検察庁検事長|
 """
 
-def build_retired(existing_norms):
-    retired = []
+_WAREKI_RE = re.compile(r"(昭和|平成|令和)\s*(\d+|元)年(?:\s*(\d+)月)?(?:\s*(\d+)日)?")
+
+def wareki_to_slash(text):
+    """'平成30年2月26日' -> '2018/02/26'。月日が無ければ 01 で補う。読めなければ None。"""
+    m = _WAREKI_RE.search(text or "")
+    if not m: return None
+    y = to_seireki(m.group(1), 1 if m.group(2)=="元" else int(m.group(2)))
+    if not y: return None
+    return f"{y}/{int(m.group(3) or 1):02d}/{int(m.group(4) or 1):02d}"
+
+def mandatory_retire_date(birth):
+    """定年退官日＝70歳の誕生日の前日（年齢計算ニ関スル法律・裁判所法50条）。不明なら None。"""
+    try:
+        b = datetime.date(birth["seireki"] + 70, birth["month"], birth["day"])
+    except Exception:
+        return None
+    return b - datetime.timedelta(days=1)
+
+def auto_retired_fields(rec, today):
+    """RETIRED_RAW に行が無い退官者の 任命日・退官日・前職・note を略歴から補う。"""
+    career = rec.get("career") or []
+    idx = next((i for i in range(len(career) - 1, -1, -1)
+                if "最高裁判所判事" in (career[i].get("event") or "")), None)
+    appointed = wareki_to_slash(career[idx].get("date")) if idx is not None else None
+    prev = (career[idx - 1].get("event") or "").strip() if idx else ""
+    rd = mandatory_retire_date(rec.get("birth") or {})
+    if rd and rd <= today:
+        retired_date, note = rd.strftime("%Y/%m/%d"), ""
+    else:
+        # 定年前に一覧から消えた（依願退官・死去など）。正確な日付は分からない
+        seen = rec.get("leftDetectedAt") or today.isoformat()
+        retired_date, note = seen.replace("-", "/"), "退官日は自動検知日（要確認）"
+    return appointed, retired_date, prev, note
+
+def load_json(path, default):
+    try:
+        return json.load(open(path, encoding="utf-8"))
+    except Exception:
+        return default
+
+def update_archive(archive, prev, current_norms, today):
+    """前回は現職で、今回の一覧にいない人を保管する。返り値は新しく保管した氏名。"""
+    added = []
+    for j in prev or []:
+        nn = j.get("nameNormalized") or norm_name(j.get("name"))
+        if j.get("status") != "現職" or nn in current_norms or nn in archive:
+            continue
+        rec = {k: j.get(k) for k in ("judgeId", "name", "nameNormalized", "role",
+                                     "reading", "birth", "career")}
+        rec["leftDetectedAt"] = today.isoformat()
+        archive[nn] = rec
+        added.append(j.get("name"))
+    return added
+
+def build_retired(existing_norms, archive=None, today=None):
+    archive = archive or {}
+    today = today or datetime.date.today()
+    retired = []; listed = set()
     for line in RETIRED_RAW.strip().split("\n"):
         line = line.strip()
         if not line: continue
@@ -281,22 +360,55 @@ def build_retired(existing_norms):
         name, yomi, appointed, retired_date, prev = p[0],p[1],p[2],p[3],p[4]
         note = p[5] if len(p)>5 else ""
         norm = norm_name(name)
+        listed.add(norm)
         if norm in existing_norms:  # 現職優先
             continue
         chokan = bool(re.search(r"\d+代長官|初代長官", note))
-        retired.append({"judgeId":"ret_"+norm,"name":name,"nameNormalized":norm,
+        rec = {"judgeId":"ret_"+norm,"name":name,"nameNormalized":norm,
             "role":"長官" if chokan else "判事","division":None,"status":"退官",
-            "reading":yomi.replace("\u3000"," ").strip(),"appointed":appointed,
-            "retired":retired_date,"previousPost":prev,"note":note,"birth":None,"career":[]})
+            "reading":yomi.replace("　"," ").strip(),"appointed":appointed,
+            "retired":retired_date,"previousPost":prev,"note":note,"birth":None,"career":[]}
+        a = archive.get(norm)
+        if a:  # 現職時代の judgeId・生年月日・略歴を引き継ぐ
+            rec["judgeId"] = a.get("judgeId") or rec["judgeId"]
+            rec["name"] = a.get("name") or rec["name"]
+            rec["birth"] = a.get("birth")
+            rec["career"] = a.get("career") or []
+        retired.append(rec)
+    # 保管されているが RETIRED_RAW に行が無い人（退官直後）。略歴から自動で補う
+    for norm, a in archive.items():
+        if norm in listed or norm in existing_norms:
+            continue
+        appointed, retired_date, prev, note = auto_retired_fields(a, today)
+        retired.append({"judgeId":a.get("judgeId") or "ret_"+norm,"name":a.get("name") or norm,
+            "nameNormalized":norm,"role":a.get("role") or "判事","division":None,"status":"退官",
+            "reading":a.get("reading") or "","appointed":appointed,"retired":retired_date,
+            "previousPost":prev,"note":note,"birth":a.get("birth"),"career":a.get("career") or []})
     return retired
 
 if __name__ == "__main__":
-    import os
     fetch = "--no-detail" not in sys.argv
-    current = crawl_current(fetch_detail=fetch)
-    existing = {j["nameNormalized"] for j in current}
-    retired = build_retired(existing)
-    merged = current + retired
     out = os.environ.get("OUT_JSON", "judges.json")
+    prev_path = os.environ.get("PREV_JSON", "public/data/judges.json")
+    archive_path = os.environ.get("ARCHIVE_JSON", "public/data/judges_archive.json")
+    today = datetime.date.today()
+
+    current = crawl_current(fetch_detail=fetch)
+    # 裁判所サイトの構造が変わるなどして取れなかったときに、現職を全員「退官」にしてしまわない
+    if len(current) < int(os.environ.get("MIN_CURRENT", "10")):
+        sys.exit(f"現職が{len(current)}名しか取得できませんでした。裁判所サイトの構造変更の可能性があるため中止します。")
+    existing = {j["nameNormalized"] for j in current}
+
+    archive = load_json(archive_path, {})
+    added = update_archive(archive, load_json(prev_path, []), existing, today)
+    if added:
+        print("一覧から外れた現職を保管しました: " + "、".join(added))
+        os.makedirs(os.path.dirname(archive_path) or ".", exist_ok=True)
+        json.dump(archive, open(archive_path,"w",encoding="utf-8"), ensure_ascii=False, indent=2)
+
+    retired = build_retired(existing, archive, today)
+    merged = current + retired
     json.dump(merged, open(out,"w",encoding="utf-8"), ensure_ascii=False, indent=2)
     print(f"現職{len(current)}名 + 退官{len(retired)}名 = 計{len(merged)}名 を {out} に保存")
+    if len(current) != 15:
+        print(f"注意: 現職が15名ではありません（{len(current)}名）。後任が未掲載か、欠員の可能性があります。")
