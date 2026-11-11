@@ -19,7 +19,7 @@ MODE=merge   : case_questions.json を判例シャードと cases_index.json に
 対象: 個別意見の要約があり、本件固有の論述（substantive）を1件以上持つ判例。
 
 入力: public/app-data/cases/*.json      （判決要約＋個別意見の要約。統合済みのもの）
-      public/data/text_index.jsonl.gz   （判決本文。冒頭だけを参考として渡す）
+      public/data/text_index.jsonl.gz   （判決本文。冒頭と、多数意見の結論部分を渡す）
 出力: public/data/case_questions.json      {判例ID: {question, questionEasy, answer, answerEasy, confident}}
       public/data/question_batch_state.json （batch_id。第4段・第5段とは別ファイル）
       public/app-data/cases/*.json         （merge。question / questionEasy / answer / answerEasy）
@@ -29,7 +29,8 @@ MODE=merge   : case_questions.json を判例シャードと cases_index.json に
   MODE        preview / submit / collect / merge（必須）
   TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20）。新しい判例から順に投入する
   MODEL       既定 claude-sonnet-4-6（第5段と同じ）
-  TEXT_HEAD   判決本文の冒頭を何字まで渡すか（既定 2000。0で渡さない）
+  TEXT_HEAD   判決本文の冒頭を何字まで渡すか（既定 1500。0で渡さない）
+  TEXT_TAIL   多数意見の結論部分（最初の個別意見の直前）を何字まで渡すか（既定 1200。0で渡さない）
   REGENERATE  1 なら生成済みも含めて全部作り直す
   DRY_RUN     merge用。1 なら書き換えず件数確認のみ
 実行前: pip install anthropic（submit / collect のみ必要）
@@ -48,13 +49,21 @@ OUT_JSON = "public/data/case_questions.json"
 STATE_JSON = "public/data/question_batch_state.json"
 
 MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
-TEXT_HEAD = int(os.environ.get("TEXT_HEAD", "2000"))
+TEXT_HEAD = int(os.environ.get("TEXT_HEAD", "1500"))
+TEXT_TAIL = int(os.environ.get("TEXT_TAIL", "1200"))
 MAX_OPINIONS = 6          # 1判例あたりプロンプトに載せる意見の上限
 MAX_OP_SUMMARY = 300      # 意見要約1件あたりの上限文字数
 Q_MAX, A_MAX = 45, 30     # 保存時の上限（プロンプトの指示は 30字 / 20字）
 
 ERA = {"令和": 2018, "平成": 1988, "昭和": 1925, "大正": 1911, "明治": 1867}
 DATE_RE = re.compile(r"(令和|平成|昭和|大正|明治)\s*(元|\d+)年\s*(\d+)月\s*(\d+)日")
+# 最初の個別意見の見出し（「裁判官○○の補足意見は、次のとおりである。」）。
+# この直前が多数意見の結論部分（「よって…主文のとおり判決する。」）に当たる。
+# 最高裁の答えを個別意見の主張と取り違えないよう、ここを切り出して渡す。
+OPINION_HEAD_RE = re.compile(
+    r"裁判官[^。]{2,60}?の\s*各?\s*(?:追加)?(?:反対|補足|少数)?意見\s*は[，、]?\s*(?:次|つぎ)のとおりで"
+)
+PANEL_RE = re.compile(r"[（(]\s*裁判長裁判官")
 
 SYSTEM = (
     "あなたは最高裁判所の判例を一般読者向けに紹介する編集者です。"
@@ -63,7 +72,7 @@ SYSTEM = (
     "特定の立場に誘導する言い回しは避け、中立な問いにしてください。"
 )
 
-PROMPT = """次は最高裁の判例1件についての資料です。この事件で最高裁が判断した中心的な争点を、読者が一目で内容をつかめる「問い」にしてください。
+PROMPT = """次は最高裁の判例1件についての資料です。この事件で最高裁が判断した中心的な争点を、読者が一目で内容をつかめる「問い」と、それに対する最高裁（多数意見）の「答え」にしてください。
 
 【事件名】{caseName}
 【裁判年月日】{date}
@@ -75,14 +84,23 @@ PROMPT = """次は最高裁の判例1件についての資料です。この事�
 【個別意見（裁判官ごとの要約）】
 {opinions}
 {textblock}
+守ること:
+1. 問いは1つの争点だけにする。争点が複数あるときは、最も重要な1つを選ぶ。「AであってBか」のように2つをつなげない。
+2. 問いは肯定形で素直に聞く。「〜は認められないか」のような否定の問いにしない。
+3. 答えは、その問いへの直接の答えにする。「原審の判断は誤り」「破棄差戻し」のような手続の結果を答えにしない。
+   差し戻しで結論が出ていないときは「〜とは限らない（審理やり直し）」のように、最高裁が示した範囲だけを書く。
+4. 答えは【多数意見の結論部分】に書かれていることだけに基づく。個別意見（反対意見・意見）の主張を最高裁の答えにしない。
+5. やさしい版は、意味を広げたり変えたりしない。人の立場や属性を表す言葉（例「被保佐人」）は別の言葉に置き換えず、必要なら短い説明を添える。
+6. 字数を守る。
+
 以下のJSONだけを出力してください。前置き・後書き・コードブロックは不要です。
 
 {{
-  "question": "30字以内の疑問文。「はい／いいえ」で答えられる形が望ましい。事件の具体的な中身が分かること。例「夫婦別姓を認めない規定は憲法違反か？」。悪い例「上告は認められるか？」「原判決は正しいか？」（中身が分からない）",
-  "questionEasy": "同じ問いを、法律用語を使わず30字以内で。例「夫婦が別々の名字を選べないのは憲法違反？」",
-  "answer": "最高裁（多数意見）の答えを20字以内で。例「違反しない（合憲）」「認められる」",
-  "answerEasy": "同じ答えを、法律用語を使わず20字以内で。例「憲法違反ではない」",
-  "confident": true または false（資料から争点と最高裁の答えの両方をはっきり読み取れたら true。推測が混じるなら false）
+  "question": "30字以内の疑問文。「はい／いいえ」で答えられる形。事件の具体的な中身が分かること。例「夫婦別姓を認めない規定は憲法違反か？」。悪い例「上告は認められるか？」「原判決は正しいか？」（中身が分からない）",
+  "questionEasy": "同じ問いを、法律用語をできるだけ使わず30字以内で。例「夫婦が別々の名字を選べないのは憲法違反？」",
+  "answer": "最高裁（多数意見）の答えを20字以内で。例「違反しない（合憲）」「当たらない（課税できる）」",
+  "answerEasy": "同じ答えを、法律用語をできるだけ使わず20字以内で。例「憲法違反ではない」",
+  "confident": true または false（【多数意見の結論部分】から答えを直接確認できたときだけ true。結論部分が無い、または推測が混じるなら false）
 }}"""
 
 
@@ -118,11 +136,24 @@ def collect_targets(shards):
     return out
 
 
-def load_text_heads(ids):
-    """判決本文の冒頭 TEXT_HEAD 字。無ければ空（参考情報なので必須ではない）。"""
-    heads = {}
-    if TEXT_HEAD <= 0 or not os.path.exists(TEXT_INDEX):
-        return heads
+def majority_conclusion(text):
+    """多数意見の結論部分。最初の個別意見の見出しの直前 TEXT_TAIL 字。"""
+    if TEXT_TAIL <= 0:
+        return ""
+    m = OPINION_HEAD_RE.search(text)
+    if m:
+        end = m.start()
+    else:
+        pm = PANEL_RE.search(text)
+        end = pm.start() if pm else len(text)
+    return text[max(0, end - TEXT_TAIL):end]
+
+
+def load_text_parts(ids):
+    """{判例ID: (本文冒頭, 多数意見の結論部分)}。無ければ載せない（必須ではない）。"""
+    parts = {}
+    if not os.path.exists(TEXT_INDEX):
+        return parts
     with gzip.open(TEXT_INDEX, "rt", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -131,8 +162,14 @@ def load_text_heads(ids):
             o = json.loads(line)
             hid = str(o.get("hanreiId"))
             if hid in ids and o.get("chars", 0) > 0:
-                heads[hid] = (o.get("text") or "")[:TEXT_HEAD]
-    return heads
+                text = o.get("text") or ""
+                head = text[:TEXT_HEAD] if TEXT_HEAD > 0 else ""
+                tail = majority_conclusion(text)
+                # 短い判決で冒頭と結論部分が重なる場合は、全体を1つにして渡す
+                if head and tail and len(head) + len(tail) >= text.find(tail) + len(tail):
+                    head, tail = "", text[:text.find(tail) + len(tail)]
+                parts[hid] = (head, tail)
+    return parts
 
 
 def opinion_names(op):
@@ -142,7 +179,8 @@ def opinion_names(op):
     return op.get("judge") or ""
 
 
-def build_prompt(rec, head):
+def build_prompt(rec, parts):
+    head, tail = parts or ("", "")
     ops = [o for o in (rec.get("individualOpinions") or []) if o.get("summary")]
     # 本件固有の論述があるものを先に。引用のみの意見は後回し
     ops.sort(key=lambda o: 0 if o.get("substantive") else 1)
@@ -152,7 +190,11 @@ def build_prompt(rec, head):
             f"・{opinion_names(o)}（{o.get('opinionType') or ''}／{o.get('stance') or ''}）"
             f"{o.get('headline') or ''}：{(o.get('summary') or '')[:MAX_OP_SUMMARY]}"
         )
-    textblock = f"\n【判決本文の冒頭（参考）】\n{head}\n" if head else ""
+    textblock = ""
+    if head:
+        textblock += f"\n【判決本文の冒頭（参考）】\n{head}\n"
+    if tail:
+        textblock += f"\n【多数意見の結論部分】\n{tail}\n"
     return PROMPT.format(
         caseName=rec.get("caseName") or "",
         date=rec.get("date") or "",
@@ -189,17 +231,17 @@ def preview():
     targets = collect_targets(load_shards())
     done = load_done()
     ids = todo_list(targets, done)
-    heads = load_text_heads(set(ids))
-    chars = sum(len(build_prompt(targets[h], heads.get(h, ""))) for h in ids)
+    heads = load_text_parts(set(ids))
+    chars = sum(len(build_prompt(targets[h], heads.get(h))) for h in ids)
     print(f"対象の判例        : {len(targets)}")
     print(f"生成済み          : {sum(1 for v in done.values() if not v.get('error'))}")
     print(f"今回の投入対象    : {len(ids)}")
-    print(f"本文冒頭を渡せる  : {sum(1 for h in ids if heads.get(h))}")
+    print(f"結論部分を渡せる  : {sum(1 for h in ids if heads.get(h) and heads[h][1])}")
     print(f"プロンプト総文字数: {chars}（1件平均 {chars // max(len(ids), 1)}字）")
     if ids:
         print("-" * 46)
         print(f"プロンプト例（判例ID {ids[0]}）:")
-        print(build_prompt(targets[ids[0]], heads.get(ids[0], "")))
+        print(build_prompt(targets[ids[0]], heads.get(ids[0])))
 
 
 # ── submit ───────────────────────────────────────────────────────────
@@ -216,7 +258,7 @@ def submit(client):
     if not ids:
         print("投入対象がありません。")
         return
-    heads = load_text_heads(set(ids))
+    heads = load_text_parts(set(ids))
 
     # custom_id は英数字・ハイフン・アンダースコアのみ。判例IDは数字なのでそのまま使える
     reqs = [{
@@ -226,7 +268,7 @@ def submit(client):
             "max_tokens": 500,
             "system": SYSTEM,
             "messages": [{"role": "user",
-                          "content": build_prompt(targets[hid], heads.get(hid, ""))}],
+                          "content": build_prompt(targets[hid], heads.get(hid))}],
         },
     } for hid in ids]
 
