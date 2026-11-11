@@ -1,161 +1,5929 @@
 {
  "94454": {
-  "question": "本件選挙時に較差が2倍超でも区割規定は合憲か？",
-  "questionEasy": "選挙区の一票の重さの差が2倍超でも憲法違反ではない？",
-  "answer": "合憲（憲法違反ではない）",
+  "question": "選挙時に較差2倍超でも区割規定は合憲か？",
+  "questionEasy": "選挙のとき一票の格差が2倍超でも区割りは憲法違反ではないか？",
+  "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "95271": {
-  "question": "盗撮を禁じる条例は軽犯罪法と矛盾し憲法違反か？",
-  "questionEasy": "盗撮を禁じる条例は国の軽犯罪法に違反する？",
-  "answer": "矛盾抵触はなく憲法違反にならない",
-  "answerEasy": "条例は法律に違反しない",
+  "question": "盗撮を禁じる府県条例は軽犯罪法と矛盾し憲法94条に違反するか？",
+  "questionEasy": "盗撮を禁じる府県の条例は国の軽犯罪法に反して憲法違反か？",
+  "answer": "矛盾抵触はなく、憲法94条に違反しない",
+  "answerEasy": "軽犯罪法と矛盾せず、憲法違反ではない",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "95548": {
-  "question": "被保佐人欠格条項の放置は国家賠償法上違法か？",
-  "questionEasy": "被保佐人の欠格条項を国会が放置したのは違法？",
+  "question": "被保佐人を警備員から排除する規定を改廃しない立法不作為は国家賠償法上違法か？",
+  "questionEasy": "保佐を受けている人を警備員にできない法律を放置したことは違法か？",
   "answer": "違法にあたらない",
-  "answerEasy": "違法とはいえない",
+  "answerEasy": "違法ではない",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "95340": {
-  "question": "福島県は債権者代位権で国の建物明渡請求権を行使できるか？",
-  "questionEasy": "福島県は国に代わって避難者に建物の明渡しを求められるか？",
-  "answer": "行使できる",
-  "answerEasy": "求めることができる",
+  "question": "県は国に代わって避難者に仮設住宅の明渡しを求められるか？",
+  "questionEasy": "県は国のかわりに避難者へ仮設住宅の明け渡しを求められる？",
+  "answer": "求められる",
+  "answerEasy": "求められる",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "94240": {
-  "question": "保険会社が代位取得できる損害賠償請求権の範囲は減額処理の有無で変わるか？",
-  "questionEasy": "保険会社が肩代わりできる賠償額は、実際に減額したかどうかで変わる？",
-  "answer": "変わらない（減額後の損害額か支払保険金額の少ない方が上限）",
-  "answerEasy": "変わらない（持病分を除いた損害額か払った保険金の少ない方が上",
+  "question": "保険会社が代位取得できる損害賠償請求権の範囲は減額後の損害額が上限か？",
+  "questionEasy": "保険会社が肩代わりできる賠償額は既存の病気分を引いた後が上限か？",
+  "answer": "上限となる",
+  "answerEasy": "引いた後の額が上限となる",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "96060": {
-  "question": "婚姻破綻への信頼の相当性を検討せずに過失ありとできるか？",
-  "questionEasy": "結婚関係が壊れていると信じた理由を調べずに「不注意あり」と言えるか？",
-  "answer": "それだけでは過失ありとは言えない（審理やり直し）",
-  "answerEasy": "それだけでは「不注意あり」とは言えない（審理やり直し）",
+  "question": "既婚者が「婚姻関係は破綻済み」と信じた場合も不貞の過失が認められるか？",
+  "questionEasy": "結婚関係がすでに壊れていると信じていた場合も浮気の責任を問えるか？",
+  "answer": "信じることに相当な理由があれば過失とは限らない（審理やり直し）",
+  "answerEasy": "信じるのに十分な理由があれば責任を問えるとは限らない（審理やり直し）",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "96463": {
-  "question": "信託終了申入れを拒絶するには信託目的に合理的必要性が要るか？",
-  "questionEasy": "受託者が「信託を終わらせない」と断るには正当な理由が必要か？",
-  "answer": "必要（条項があっても直ちに許容されない）",
-  "answerEasy": "条項があるだけでは足りず正当な理由が必要",
+  "question": "信託終了を阻む条項は合意があれば当然に有効か？",
+  "questionEasy": "「信託をやめられない」という契約条項は合意さえあれば必ず有効？",
+  "answer": "信託目的の達成に合理的に必要な場合に限り有効",
+  "answerEasy": "信託の目的のために本当に必要な場合だけ有効とは限らない（審理やり直し）",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "94225": {
   "question": "2013年の生活扶助基準引き下げを理由とした保護変更決定は違法か？",
-  "questionEasy": "2013年の生活保護費の引き下げにもとづく支給額変更の決定は違法？",
+  "questionEasy": "2013年の生活保護費の基準引き下げに基づく支給額変更の決定は違法？",
   "answer": "違法である",
   "answerEasy": "違法である",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "95768": {
-  "question": "ヒグマ駆除目的の発射を理由とした銃所持許可取消しは裁量権の逸脱か？",
-  "questionEasy": "ヒグマ駆除のための発砲を理由に銃の許可を取り消すのは行き過ぎか？",
+  "question": "ヒグマ駆除目的の発砲を理由とした銃所持許可取消しは裁量権の逸脱か？",
+  "questionEasy": "ヒグマ駆除のための発砲を理由に銃の所持許可を取り消すのは行きすぎか？",
   "answer": "逸脱にあたり違法",
-  "answerEasy": "行き過ぎで違法",
+  "answerEasy": "行きすぎで違法",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "94272": {
-  "question": "振込詐欺の「出し子」に電子計算機使用詐欺の共謀は成立するか？",
-  "questionEasy": "ATMから現金を引き出す役割だけでも詐欺グループの仲間として罪に問えるか？",
-  "answer": "成立する",
-  "answerEasy": "仲間として罪に問える",
+  "question": "出し子役の被告人に電子計算機使用詐欺の共謀は認められるか？",
+  "questionEasy": "現金引き出し役の被告人はATM詐欺の仲間として有罪か？",
+  "answer": "共謀は認められる",
+  "answerEasy": "仲間として有罪",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "96730": {
   "question": "支出節約型の損益相殺は過失相殺より先に行うべきか？",
-  "questionEasy": "節約できた費用を差し引くのは、過失割合で減らす前にすべきか？",
-  "answer": "先に控除してから過失相殺すべき",
-  "answerEasy": "節約分を先に引いてから過失割合で減らすべき",
+  "questionEasy": "節約できた費用の差し引きは、被害者の過失による減額より先にすべきか？",
+  "answer": "先に控除すべきである",
+  "answerEasy": "先に差し引くべきである",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "96536": {
-  "question": "相続後に免除された債務の利益は所得税の非課税所得に当たるか？",
-  "questionEasy": "相続後に借金を免除されて得た利益は所得税がかからないか？",
-  "answer": "当たらない（所得税を課せる）",
-  "answerEasy": "かからないとは言えない（所得税の対象になりうる）",
+  "question": "相続後に免除された借入金債務の利益は非課税所得に当たるか？",
+  "questionEasy": "相続後に帳消しになった借金の得は税金がかからないか？",
+  "answer": "当たらない（課税できる）",
+  "answerEasy": "税金がかかる",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "94456": {
-  "question": "衆院選の選挙区割りは本件選挙当時に違憲状態だったか？",
-  "questionEasy": "衆議院選挙の区割りは選挙時に憲法違反の状態だったか？",
-  "answer": "違憲状態にはなかった",
-  "answerEasy": "憲法違反の状態ではなかった",
-  "confident": true,
-  "model": "claude-sonnet-4-6"
- },
- "94453": {
   "question": "選挙時に較差が2倍超となった選挙区割りは憲法違反か？",
-  "questionEasy": "選挙のとき一票の重さが2倍以上になった選挙区割りは憲法違反？",
+  "questionEasy": "選挙のとき票の重みの差が2倍を超えた選挙区割りは憲法違反？",
   "answer": "憲法違反にあたらない",
   "answerEasy": "憲法違反ではない",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
+ "94453": {
+  "question": "選挙時に較差が2倍超となった選挙区割りは憲法違反か？",
+  "questionEasy": "選挙のとき票の重みの差が2倍を超えた区割りは憲法違反？",
+  "answer": "憲法に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
  "95904": {
-  "question": "量産実用品の椅子のデザインは著作物に当たるか？",
-  "questionEasy": "大量生産の椅子のデザインに著作権の保護は及ぶか？",
-  "answer": "当たらない（著作物性を否定）",
-  "answerEasy": "著作権で守られるデザインには当たらない",
+  "question": "量産される実用品のデザインは著作権法上の著作物にあたるか？",
+  "questionEasy": "大量生産される椅子のデザインに著作権は認められる？",
+  "answer": "機能と切り離せない形状は著作物にあたらない",
+  "answerEasy": "椅子の機能から生まれた形は著作権の対象にならない",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "95385": {
-  "question": "弁護士の預り金は分別管理だけで信託財産と認められるか？",
-  "questionEasy": "弁護士が別口座で管理する預かり金は信託財産になるか？",
-  "answer": "分別管理だけでは足りず、信託目的の合意の主張も必要（審理やり",
-  "answerEasy": "口座を分けるだけでは不十分で、預かった目的の合意の主張も必要",
+  "question": "信託の目的を具体的に主張せずとも弁護士預り金に信託契約の成立は認められるか？",
+  "questionEasy": "預り金を別口座で管理するだけで、信託の目的を言わなくても信託契約が成立するといえるか？",
+  "answer": "成立したとはいえないとは限らない（審理やり直し）",
+  "answerEasy": "成立するとは言い切れない（審理やり直し）",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "95265": {
-  "question": "LPガス供給契約の中途解除時に設置費用相当額を請求する条項は違約金等条項か？",
-  "questionEasy": "LPガス契約を途中でやめた時に設備費を請求する条項は違約金の取り決めにあたる？",
-  "answer": "あたり、平均的損害がなく全部無効",
-  "answerEasy": "違約金の取り決めにあたり、全額無効",
+  "question": "LPガス供給契約の中途解約違約金条項は消費者契約法で無効か？",
+  "questionEasy": "ガス供給契約を途中で解約したときの違約金の取り決めは無効？",
+  "answer": "全部無効となる",
+  "answerEasy": "違約金の支払い義務はない",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "96174": {
-  "question": "外国通貨で別の外国通貨を取得した際の為替差益は課税対象か？",
-  "questionEasy": "外国通貨を別の外国通貨に換えたときの為替の儲けに税金はかかる？",
-  "answer": "課税対象となる雑所得が生じる",
-  "answerEasy": "税金がかかる所得が生じる",
+  "question": "外国通貨で別の通貨を取得した時点で為替差益に課税できるか？",
+  "questionEasy": "外国のお金で別の外国通貨を買ったとき、その差益に税金はかかる？",
+  "answer": "課税できる（所得が実現する）",
+  "answerEasy": "税金がかかる（その時点で利益が確定する）",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "95412": {
-  "question": "参道上に商業ビルが建つ土地は固定資産税の非課税境内地に当たるか？",
-  "questionEasy": "参道の上に賃貸ビルが建っている土地は税金がかからない宗教用地になるか？",
-  "answer": "当たらない（課税できる）",
-  "answerEasy": "宗教用地にはならず税金がかかる",
+  "question": "参道の上に商業ビルがあっても土地全体に固定資産税の非課税は適用されるか？",
+  "questionEasy": "お寺の参道の上に賃貸ビルがあっても、その土地は税金がかからないか？",
+  "answer": "適用されない（課税できる）",
+  "answerEasy": "税金がかかる",
   "confident": true,
   "model": "claude-sonnet-4-6"
  },
  "94423": {
   "question": "消防職員への懲戒免職処分は裁量権の逸脱・濫用か？",
-  "questionEasy": "部下へのハラスメントを理由とした免職処分は行き過ぎか？",
+  "questionEasy": "部下への言動を理由とした消防職員の免職処分は違法か？",
   "answer": "逸脱・濫用にあたらず適法",
-  "answerEasy": "行き過ぎではなく適法な処分",
+  "answerEasy": "処分は違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62332": {
+  "question": "地方公務員の争議行為を禁止する規定は憲法28条に違反するか？",
+  "questionEasy": "地方公務員のストライキを禁じる法律は憲法違反か？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51120": {
+  "question": "補助的事務を担う県職員は補助金の「交付する者」に当たるか？",
+  "questionEasy": "上司の指示で書類を処理するだけの県職員は補助金を「交付した人」になるか？",
+  "answer": "当たらない",
+  "answerEasy": "「交付した人」には当たらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56338": {
+  "question": "公労法17条1項による争議行為の禁止は憲法28条に違反するか？",
+  "questionEasy": "公共企業体の職員の争議行為を禁じる法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89255": {
+  "question": "経過観察のみの慢性甲状腺炎に原爆症認定の要医療性は認められるか？",
+  "questionEasy": "経過観察だけの慢性甲状腺炎は原爆症として認定できる状態か？",
+  "answer": "認められない",
+  "answerEasy": "認定できる状態ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50812": {
+  "question": "地公法上の争議行為のあおりは刑事罰の対象か？",
+  "questionEasy": "公務員の争議をあおる行為は刑罰を受けるか？",
+  "answer": "組合員の通常随伴行為は刑罰の対象外",
+  "answerEasy": "組合員が争議に伴い行う行為は処罰されない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62578": {
+  "question": "賃料自動増額特約があるサブリース契約にも借地借家法の賃料減額請求は適用されるか？",
+  "questionEasy": "家賃を自動的に上げる特約があっても、借り手は家賃の値下げを請求できるか？",
+  "answer": "適用される（特約で排除できない）",
+  "answerEasy": "特約があっても値下げ請求できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52282": {
+  "question": "会員代表訴訟で信用金庫の貸出稟議書に提出義務はあるか？",
+  "questionEasy": "会員が代表して訴える場合、信用金庫の稟議書を裁判所に出させられる？",
+  "answer": "提出義務はない",
+  "answerEasy": "出させることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52995": {
+  "question": "超過利息の任意支払分を残存元本に充当できるか？",
+  "questionEasy": "上限を超えた利息を自ら払った場合、残りの借金に充てられるか？",
+  "answer": "充当は認められない",
+  "answerEasy": "借金に充てることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81614": {
+  "question": "虚偽記載と無関係な要因による株価下落は損害額から控除すべきか？",
+  "questionEasy": "嘘の開示と関係ない株価下落は賠償額を減らす理由になる？",
+  "answer": "控除すべきである",
+  "answerEasy": "減らす理由になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62445": {
+  "question": "人口減少した選挙区を特例選挙区として存置した条例改正は適法か？",
+  "questionEasy": "人口が減った選挙区をそのまま残した条例の変更は合法？",
+  "answer": "適法（裁量権の合理的行使）",
+  "answerEasy": "合法（議会の判断として認められる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50333": {
+  "question": "刑法26条3号の執行猶予取消規定は憲法39条後段に違反するか？",
+  "questionEasy": "執行猶予を後から取り消せる規定は憲法の二重処罰禁止に違反する？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62810": {
+  "question": "わいせつ写真集の輸入を税関が禁止するのは憲法違反か？",
+  "questionEasy": "わいせつな写真集を税関が輸入禁止にするのは憲法違反？",
+  "answer": "憲法違反ではない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92849": {
+  "question": "同性パートナーは犯罪被害者給付金の遺族に該当し得るか？",
+  "questionEasy": "同性パートナーは犯罪被害者の遺族として給付金をもらえる？",
+  "answer": "該当し得る（個別審理が必要）",
+  "answerEasy": "もらえる可能性がある（個別に審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "76117": {
+  "question": "管轄外の行政機関への被保険者資格確認請求を却下した処分は適法か？",
+  "questionEasy": "権限のない担当機関への船員保険の資格確認申請を断った処分は正しい？",
+  "answer": "適法であり、違法とはいえない",
+  "answerEasy": "正しい処分で問題ない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51090": {
+  "question": "攻撃意思があっても防衛意思と併存すれば正当防衛は成立するか？",
+  "questionEasy": "相手を攻撃したい気持ちがあっても、身を守る気持ちもあれば正当防衛になるか？",
+  "answer": "成立しうる",
+  "answerEasy": "正当防衛になりうる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60208": {
+  "question": "憲法違反の主張は刑事事件の上告理由になるか？",
+  "questionEasy": "憲法違反だと言えば必ず最高裁に訴えられる？",
+  "answer": "実質が法令違反の主張なら上告理由にならない",
+  "answerEasy": "中身が法律違反の言い直しなら認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53103": {
+  "question": "被告が日本に住所を持たない場合も日本の裁判所に離婚訴訟の管轄権はあるか？",
+  "questionEasy": "相手が日本に住んでいなくても、日本の裁判所に離婚裁判を起こせる？",
+  "answer": "原告が日本在住なら管轄権が認められる",
+  "answerEasy": "訴えた側が日本に住んでいれば裁判できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50631": {
+  "question": "住民票は刑法157条の「権利義務に関する公正証書」に当たるか？",
+  "questionEasy": "住民票に虚偽記載させる行為は刑法の犯罪になるか？",
+  "answer": "当たる（犯罪が成立しうる）",
+  "answerEasy": "なる（住民票も対象の文書にあたる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51152": {
+  "question": "密輸事件で貨物全体の価格を追徴する規定は憲法違反か？",
+  "questionEasy": "密輸した荷物すべての値段を取り立てる法律は憲法違反？",
+  "answer": "憲法違反にあたらない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "65304": {
+  "question": "土地区画整理事業計画の無効確認訴訟は適法か？",
+  "questionEasy": "土地区画整理の事業計画を無効にする裁判は起こせる？",
+  "answer": "適法ではない（訴え不適法）",
+  "answerEasy": "そのような裁判は起こせない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89270": {
+  "question": "業務中に事故を起こした従業員は使用者に求償できるか？",
+  "questionEasy": "仕事中に事故を起こした社員は会社にお金を請求できる？",
+  "answer": "相当額について求償できる",
+  "answerEasy": "公平な範囲で会社に請求できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "73131": {
+  "question": "宗教団体の懲戒処分の効力は裁判所が判断できるか？",
+  "questionEasy": "宗教団体が下した処分の有効無効を裁判所は決められる？",
+  "answer": "教義の評価が必要な場合は判断できない",
+  "answerEasy": "教えの中身の評価が必要なら裁判所は決められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62492": {
+  "question": "産後休業・育児短縮勤務の欠勤扱いによる賞与減額は公序違反か？",
+  "questionEasy": "産後休業や育児のための短縮勤務を「欠勤」として賞与を減らすのは違法？",
+  "answer": "直ちに公序違反とは言えないとは限らない（審理やり直し）",
+  "answerEasy": "すぐには違法とは言えないが、ほかの点の審理が必要",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54222": {
+  "question": "手形債権を実質的に取得した後で反対債権が時効消滅しても相殺は許されるか？",
+  "questionEasy": "手形の権利を実質的に取り戻した後で相手への債権が時効で消えても、相殺できるか？",
+  "answer": "許される場合がある",
+  "answerEasy": "相殺できる場合がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51808": {
+  "question": "補充立法なしでも迅速裁判違反を理由に手続打切りはできるか？",
+  "questionEasy": "法律がなくても裁判の遅れを理由に裁判を打ち切れる？",
+  "answer": "できる（免訴が相当）",
+  "answerEasy": "打ち切れる（無罪に近い免訴）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51164": {
+  "question": "公訴棄却の決定に対し被告人・弁護人は上訴できるか？",
+  "questionEasy": "起訴を退けた裁判所の決定に被告人側は不服申立てできる？",
+  "answer": "できない",
+  "answerEasy": "不服申立てはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50296": {
+  "question": "電話の応答信号は有線電気通信法の「符号」に当たるか？",
+  "questionEasy": "電話の応答信号は通信妨害罪の対象になる「符号」か？",
+  "answer": "当たる（符号に該当する）",
+  "answerEasy": "「符号」に当たる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62468": {
+  "question": "「面積は公簿による」と契約書にある土地売買は数量指示売買に当たるか？",
+  "questionEasy": "「面積は登記簿のもの」と書かれた土地売買でも、面積不足を理由に代金を減額請求できる？",
+  "answer": "当たり、減額請求できる",
+  "answerEasy": "請求できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55844": {
+  "question": "元請負人の倒産後、下請負人が自費で施工した出来形部分の所有権は注文者に帰属するか？",
+  "questionEasy": "元請業者が倒産したとき、下請業者が自分で材料を出して作った建物の未完成部分は発注者のものになるか？",
+  "answer": "注文者に帰属する",
+  "answerEasy": "発注者のものになる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53211": {
+  "question": "公社職員のプレート着用・ビラ配布への戒告処分は有効か？",
+  "questionEasy": "職員のプレート着用やビラ配りを理由とした戒告処分は有効？",
+  "answer": "有効（懲戒権の濫用にあたらない）",
+  "answerEasy": "有効（処分は行き過ぎではない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52722": {
+  "question": "宅建業者への監督処分の不行使は国家賠償法上の違法か？",
+  "questionEasy": "知事が不動産業者を監督しなかったことは違法か？",
+  "answer": "著しく不合理でなければ違法でない",
+  "answerEasy": "よほど不合理でなければ違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92584": {
+  "question": "老齢年金の減額改定は憲法25条・29条に違反するか？",
+  "questionEasy": "老齢年金を引き下げる法改正は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57008": {
+  "question": "東京都特別区の区長公選制廃止は憲法93条2項に違反するか？",
+  "questionEasy": "東京都の区長を住民が直接選べなくしたのは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52434": {
+  "question": "監督官庁の意見だけで文書提出免除と認められるか？",
+  "questionEasy": "国の監督機関の意見だけで文書の提出を断れるか？",
+  "answer": "文書の記載内容等を審理しないと判断できるとは限らない（審理やり直し）",
+  "answerEasy": "文書の中身などを詳しく調べないと判断できるとは限らない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57725": {
+  "question": "同姓候補者への氏のみ投票を有効票として按分する規定は憲法違反か？",
+  "questionEasy": "同じ苗字の候補者が複数いるとき、苗字だけの票を比例配分する法律は憲法違反？",
+  "answer": "憲法違反にはあたらない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62773": {
+  "question": "建物売却時に旧所有者へ賃貸人地位を留保する合意は「特段の事情」になるか？",
+  "questionEasy": "建物を売っても「以前の持ち主が大家のまま」とする取り決めは借主に対抗できる？",
+  "answer": "特段の事情にはならない",
+  "answerEasy": "借主には対抗できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53272": {
+  "question": "既婚者と同棲した女性は妻に対して不法行為責任を負うか？",
+  "questionEasy": "既婚者と一緒に暮らした女性は、その妻に慰謝料を払う義務がある？",
+  "answer": "愛情に基づくかどうかにかかわらず負う",
+  "answerEasy": "自然な恋愛であっても慰謝料の義務がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57072": {
+  "question": "ゴルフ会員権譲渡の第三者対抗要件は確定日付ある通知・承諾か？",
+  "questionEasy": "ゴルフ会員権の譲渡を他の人に主張するには確定日付が必要？",
+  "answer": "必要であり、それで足りる",
+  "answerEasy": "確定日付が必要で、それで十分",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "76115": {
+  "question": "会社が申立組合員の時間外労働を禁止した行為は不当労働行為か？",
+  "questionEasy": "会社が特定の組合員に時間外労働を禁じたことは不当労働行為にあたる？",
+  "answer": "不当労働行為にあたらない",
+  "answerEasy": "組合への不当な扱いとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92431": {
+  "question": "参院選の定数配分規定は憲法の投票価値の平等に違反するか？",
+  "questionEasy": "参院選の議席の割り当て方は、1票の格差の点で憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62770": {
+  "question": "組合員差別の証拠が不十分なら国家賠償は認められるか？",
+  "questionEasy": "差別の証拠が足りなければ国に損害賠償を求められる？",
+  "answer": "認められない",
+  "answerEasy": "賠償は認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53234": {
+  "question": "違憲の定数配分で行われた選挙を無効とせず違法宣言にとどめることは許されるか？",
+  "questionEasy": "憲法違反の定数で行われた選挙を無効にせず違法と宣言するだけでよいか？",
+  "answer": "許される（違法宣言にとどめる）",
+  "answerEasy": "よい（無効にせず違法と宣言する）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53860": {
+  "question": "株主総会の特別決議が必要な「営業の譲渡」に単なる営業用財産の譲渡は含まれるか？",
+  "questionEasy": "会社が大事な財産を売るだけで、株主全員の賛成が必要な「営業の譲り渡し」になるか？",
+  "answer": "含まれない",
+  "answerEasy": "ならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55870": {
+  "question": "軽微な条例違反での逮捕後の留置継続は国家賠償の対象か？",
+  "questionEasy": "軽い違反での逮捕後、警察が拘留を続けることは賠償対象？",
+  "answer": "留置の必要性が客観的に明らかに欠如していなければ対象外",
+  "answerEasy": "必要性がないと明らかでない限り賠償対象にならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "77713": {
+  "question": "選挙区ごとの議員定数の不均衡は憲法違反か？",
+  "questionEasy": "選挙区で議員の数が人口と合っていないのは憲法違反？",
+  "answer": "現状の程度では違憲とは言えない",
+  "answerEasy": "今の程度なら憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91242": {
+  "question": "国の規制権限不行使は国家賠償法上の違法にあたるか？",
+  "questionEasy": "国が規制を使わなかったことは賠償責任の原因になる？",
+  "answer": "違法にあたらない（賠償責任なし）",
+  "answerEasy": "責任を負わない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53281": {
+  "question": "電話番号簿の広告料債権は民法173条の短期時効に当たるか？",
+  "questionEasy": "電話帳の広告料は2年の短期消滅時効の対象になるか？",
+  "answer": "当たらない",
+  "answerEasy": "短期消滅時効の対象にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50769": {
+  "question": "即時抗告棄却決定の告知時点で執行猶予取消の効果は発生するか？",
+  "questionEasy": "高裁が抗告を退けた決定を本人に伝えた時点で、猶予取消の効力は生じるか？",
+  "answer": "発生する（刑の執行指揮は適法）",
+  "answerEasy": "その時点で効力が生じ、刑の執行は適法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55042": {
+  "question": "業務停止中の弁護士がした訴訟行為は有効か？",
+  "questionEasy": "懲戒で業務停止中の弁護士が行った裁判手続きは有効？",
+  "answer": "有効である",
+  "answerEasy": "有効である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53044": {
+  "question": "建物登記の地番が実際と違っても借地権の対抗力は認められるか？",
+  "questionEasy": "建物の登記の地番がずれていても土地の借地権を守れるか？",
+  "answer": "軽微な誤りなら認められる",
+  "answerEasy": "小さなズレなら守られる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54281": {
+  "question": "酒類販売業に免許制を課す酒税法の規定は憲法22条違反か？",
+  "questionEasy": "お酒の販売に免許が必要な制度は職業選択の自由を侵す憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58434": {
+  "question": "強制的取調べ後の検察官調書に任意性はあるか？",
+  "questionEasy": "強制的な取調べの後にとられた自白調書は証拠になる？",
+  "answer": "任意性は肯定できる",
+  "answerEasy": "自分の意思で話したといえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "70221": {
+  "question": "慰藉料請求権は被害者の意思表示なく相続されるか？",
+  "questionEasy": "精神的苦痛への賠償は遺族が引き継いで請求できる？",
+  "answer": "意思表示なくとも当然に相続される",
+  "answerEasy": "本人の意思表示がなくても遺族が引き継げる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "69643": {
+  "question": "相手方が主張した事実でも裁判所は釈明して請求の一部認容を検討すべきか？",
+  "questionEasy": "相手側が認めた事実をもとに、裁判所は一部でも認めるか検討すべきか？",
+  "answer": "検討すべきで、しなければ審理不尽となる",
+  "answerEasy": "検討すべきで、しなければ調べ不足になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "66726": {
+  "question": "10年と定めた借地契約の存続期間は借地法で30年になるか？",
+  "questionEasy": "10年と決めた土地の借地契約は法律で30年に延びるか？",
+  "answer": "30年になる",
+  "answerEasy": "30年になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62815": {
+  "question": "共有地を金銭賠償で分割する方法は適法か？",
+  "questionEasy": "土地の共有を現物でなくお金で解消する分割は認められる？",
+  "answer": "適法（支払能力に問題がなければ認められる）",
+  "answerEasy": "認められる（支払える能力があれば）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50183": {
+  "question": "コントロールド・デリバリー後の受取りで禁制品輸入罪は既遂か？",
+  "questionEasy": "捜査機関が監視する中で荷物を受け取れば輸入の罪は成立する？",
+  "answer": "既遂に達する",
+  "answerEasy": "罪は成立する（既遂）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62631": {
+  "question": "保険金詐欺で支払った保険金の返還請求権の時効は5年か？",
+  "questionEasy": "詐欺で払った保険金を取り戻す権利の時効は5年？",
+  "answer": "5年でなく10年",
+  "answerEasy": "5年ではなく10年",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "74547": {
+  "question": "勤続10年で支給された退職金名義の一時金は所得税法上の退職所得にあたるか？",
+  "questionEasy": "勤続10年を区切りに払われた退職金は、税法上の退職所得になるか？",
+  "answer": "当たるとは限らない（審理やり直し）",
+  "answerEasy": "退職所得とは言い切れない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92353": {
+  "question": "内閣の臨時国会召集遅滞に国家賠償請求は認められるか？",
+  "questionEasy": "内閣が臨時国会の召集を遅らせたら議員は損害賠償を求められる？",
+  "answer": "認められない",
+  "answerEasy": "損害賠償は求められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "86517": {
+  "question": "販売業者の名義貸し勧誘での虚偽説明は「重要な告知事項」にあたるか？",
+  "questionEasy": "販売業者がウソをついて名義貸しを頼んだ説明は、契約を取り消せる「重要な内容」にあたる？",
+  "answer": "あたる（取消しの対象になりうる）",
+  "answerEasy": "あたる（契約を取り消せる可能性がある）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51853": {
+  "question": "執行猶予取消決定が取り消された場合、刑事補償法による補償を請求できるか？",
+  "questionEasy": "執行猶予の取消しが後でひっくり返った場合、国に補償を求められる？",
+  "answer": "請求できない（補償対象外）",
+  "answerEasy": "補償を求めることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53283": {
+  "question": "パロディのため他人の写真を改変利用しても著作者人格権侵害にならないか？",
+  "questionEasy": "パロディのために他人の写真を無断で改変して使っても問題ないか？",
+  "answer": "同意なき改変利用は侵害となりうる",
+  "answerEasy": "本人の同意なければ権利侵害になりうる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52449": {
+  "question": "市民会館の使用不許可処分は憲法21条に違反するか？",
+  "questionEasy": "集会のための市民会館の使用を断ったのは憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57053": {
+  "question": "折り畳まれた座席部分は搭乗者傷害保険の対象か？",
+  "questionEasy": "倒して折り畳まれた座席の場所も保険の対象になる？",
+  "answer": "対象にならない",
+  "answerEasy": "保険の対象にならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91304": {
+  "question": "断水免責条項は水道事業者の賠償責任を免除する規定か？",
+  "questionEasy": "断水時の免責条項は水道代を払う人への賠償責任をなくす規定か？",
+  "answer": "免除規定ではなく確認規定にすぎない（審理やり直し）",
+  "answerEasy": "責任をなくす規定ではなく、確認しただけの規定（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53302": {
+  "question": "盲人は公正証書遺言の証人になれるか？",
+  "questionEasy": "目の見えない人は公正証書の遺言の立会人になれる？",
+  "answer": "なれる（欠格者にあたらない）",
+  "answerEasy": "なれる（立会人の資格がある）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54227": {
+  "question": "空港の夜間飛行禁止を民事訴訟で求めることはできるか？",
+  "questionEasy": "住民が裁判所に空港の夜間飛行をやめさせるよう求められるか？",
+  "answer": "できない（民事裁判事項ではない）",
+  "answerEasy": "民事裁判では求められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52419": {
+  "question": "訴訟救助の決定に対し相手方当事者は即時抗告できるか？",
+  "questionEasy": "裁判費用の猶予決定に相手方は不服申立てできる？",
+  "answer": "できる",
+  "answerEasy": "不服申立てできる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52466": {
+  "question": "借地の正当事由を補う立退料は訴訟中でも申し出られるか？",
+  "questionEasy": "土地を返してほしい理由を補う引越し代は裁判中に提示できる？",
+  "answer": "口頭弁論終結時まで申し出られる",
+  "answerEasy": "裁判が終わるまでなら提示できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57898": {
+  "question": "戸別訪問を禁じる公職選挙法の規定は憲法21条に違反するか？",
+  "questionEasy": "家を一軒ずつ回る選挙運動を禁じる法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57789": {
+  "question": "連絡を怠り上訴できなかった検察官は執行猶予の取消請求権を失うか？",
+  "questionEasy": "連絡を怠って上訴できなかった検察官は、執行猶予を取り消す権利を失う？",
+  "answer": "失う",
+  "answerEasy": "取り消す権利を失う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36629": {
+  "question": "長銀の決算処理は「公正ナル会計慣行」に違反するか？",
+  "questionEasy": "長銀の決算のやり方は当時の会計ルールに違反していたか？",
+  "answer": "違反しない（無罪）",
+  "answerEasy": "違反していない（無罪）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52597": {
+  "question": "損失補填決定時に違法性の認識がなかった取締役は賠償責任を負うか？",
+  "questionEasy": "損失補填が違法と知らなかった取締役は会社に賠償しなければならないか？",
+  "answer": "責任を負わない",
+  "answerEasy": "賠償しなくてよい",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55872": {
+  "question": "輸出収益を船積日でなく為替取組日に計上する処理は適法か？",
+  "questionEasy": "輸出の売上を船積みの日でなく銀行に書類を渡した日に記録する方法は認められる？",
+  "answer": "適法でなく、船積日基準による更正は適法",
+  "answerEasy": "認められない。船積みの日を基準にすべき",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52618": {
+  "question": "損害賠償請求権の一部が転付された後も被害者は残額全額の直接請求権を持つか？",
+  "questionEasy": "加害者への賠償請求権の一部が他者に移された後も被害者は共済金を全額請求できる？",
+  "answer": "転付された額を控除した残額の限度でのみ認められる",
+  "answerEasy": "他者に移った分を差し引いた残りの範囲でしか請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81262": {
+  "question": "組織再編で株式価値が変わらない場合、買取請求日の市場株価が「公正な価格」か？",
+  "questionEasy": "会社の組織再編で株の価値が変わらない場合、買取りを求めた日の市場の株価が「公正な価格」になる？",
+  "answer": "なる（買取請求日の終値が公正な価格）",
+  "answerEasy": "なる（買取りを求めた日の株価が公正な価格）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36611": {
+  "question": "差し戻し後の審判でDVD等を取り調べなかったことは違法か？",
+  "questionEasy": "差し戻し後の裁判でDVDを調べなかったのは違法？",
+  "answer": "違法でなく合理的な裁量の範囲内",
+  "answerEasy": "問題なく、裁判所の判断として認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "80661": {
+  "question": "談合に関わる行為も収賄罪の「職務に密接な関係のある行為」に当たるか？",
+  "questionEasy": "談合に関わる行為でも収賄罪の「職務との関係」は認められる？",
+  "answer": "当たる（密接関係行為に該当）",
+  "answerEasy": "認められる（収賄罪が成立する）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52557": {
+  "question": "参議院定数配分規定の投票価値の較差は憲法違反か？",
+  "questionEasy": "参議院の選挙区ごとの票の重みの差は憲法違反？",
+  "answer": "違憲とまでは断定できない",
+  "answerEasy": "憲法違反とまでは言えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54203": {
+  "question": "安保闘争の被処分者救援のための臨時組合費を組合員は納付する義務があるか？",
+  "questionEasy": "安保闘争で処罰された仲間を助けるためのお金を組合員は払う義務があるか？",
+  "answer": "義務がある",
+  "answerEasy": "払う義務がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50207": {
+  "question": "性器部分を修正した写真誌の販売はわいせつ図画販売罪に当たるか？",
+  "questionEasy": "性器を塗りつぶした写真雑誌の販売はわいせつ罪になるか？",
+  "answer": "当たる（刑法175条が成立する）",
+  "answerEasy": "わいせつ罪にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94164": {
+  "question": "不開示の根拠が不十分でも不開示情報に該当するか？",
+  "questionEasy": "具体的な理由なしに情報を隠せるか？",
+  "answer": "該当するとは限らない（審理やり直し）",
+  "answerEasy": "具体的な根拠がなければ隠せるとは限らない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57030": {
+  "question": "終業点呼に向かう国鉄運転士への暴行に公務執行妨害罪は成立するか？",
+  "questionEasy": "仕事の終わりの報告に向かう国鉄の運転士を殴ると公務執行妨害罪になるか？",
+  "answer": "成立する",
+  "answerEasy": "公務執行妨害罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93123": {
+  "question": "飲酒運転で懲戒免職された公務員への退職手当全額不支給は裁量権の逸脱か？",
+  "questionEasy": "飲酒運転で懲戒免職された職員の退職金を全額ゼロにするのは権限の乱用？",
+  "answer": "逸脱・濫用にあたらない（適法）",
+  "answerEasy": "権限の乱用ではなく、適法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50274": {
+  "question": "差戻し審理の長期化は迅速裁判の権利を侵害するか？",
+  "questionEasy": "裁判をやり直させると憲法上の迅速裁判の権利が侵害される？",
+  "answer": "侵害にあたらない",
+  "answerEasy": "権利の侵害にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50869": {
+  "question": "通い売春婦を旅館に待機させる行為は売春防止法12条の管理売春に当たるか？",
+  "questionEasy": "毎晩旅館に来させて翌朝まで待機させる行為は管理売春にあたるか？",
+  "answer": "当たる",
+  "answerEasy": "管理売春にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50202": {
+  "question": "ゴルフクラブ会員権の賄賂は没収できない場合に追徴すべきか？",
+  "questionEasy": "賄賂のゴルフ会員権が没収できないとき、金銭で取り上げるべきか？",
+  "answer": "収受時の価格全額を追徴すべき",
+  "answerEasy": "受け取った時点の金額をすべて取り上げる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54207": {
+  "question": "補助金を出した国は国家賠償法上の費用負担者に当たるか？",
+  "questionEasy": "補助金を出した国も賠償責任を負う費用負担者になるか？",
+  "answer": "条件を満たせば当たる",
+  "answerEasy": "条件を満たせば負担者になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50273": {
+  "question": "自動車登録ファイルは刑法上の「公正証書の原本」にあたるか？",
+  "questionEasy": "コンピュータの自動車登録ファイルへの虚偽入力は公文書への不実記載の罪になるか？",
+  "answer": "あたる",
+  "answerEasy": "罪にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50350": {
+  "question": "控訴取下による訴訟終了宣言の決定に特別抗告できるか？",
+  "questionEasy": "控訴を取り下げた後の裁判所の「訴訟終了」宣言に、特別抗告できる？",
+  "answer": "できない（異議申立で争うべき決定）",
+  "answerEasy": "特別抗告はできない（別の申立方法がある）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52529": {
+  "question": "731部隊記述の削除を求めた教科書検定は違法か？",
+  "questionEasy": "731部隊の記述を削除させた教科書検定は違法？",
+  "answer": "違法にあたる",
+  "answerEasy": "違法にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55196": {
+  "question": "同族会社代表者の無担保保証は破産法上の無償行為か？",
+  "questionEasy": "同族会社の代表者が無報酬でした保証は「ただの行為」として取り消せる？",
+  "answer": "無償行為に当たる",
+  "answerEasy": "取り消せる「ただの行為」に当たる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93424": {
+  "question": "取調べ録画記録媒体の提出拒否は裁量権の逸脱・濫用にあたるか？",
+  "questionEasy": "取調べの録画記録を出さない検察官の判断は裁量の逸脱か？",
+  "answer": "逸脱・濫用にあたる",
+  "answerEasy": "裁量の範囲を超えた判断にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89597": {
+  "question": "リツイートした者はプロバイダ責任制限法上の「発信者」に当たるか？",
+  "questionEasy": "他人の投稿をリツイートした人は、情報を「発信した者」といえるか？",
+  "answer": "当たる（発信者に該当する）",
+  "answerEasy": "「発信した者」に当たる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82127": {
+  "question": "保険料未払い時に催告なく失効する約款条項は消費者契約法10条に違反するか？",
+  "questionEasy": "保険料を払わないと自動的に保険が消える約款は、消費者保護の法律に違反する？",
+  "answer": "違反するとは限らない（審理やり直し）",
+  "answerEasy": "違反かどうかは断言できない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53276": {
+  "question": "債権者代位訴訟で代位債権者が債務者独自の再抗弁を主張できるか？",
+  "questionEasy": "他人の権利を代わりに行使する訴訟で、自分だけの事情を盾にできるか？",
+  "answer": "できない",
+  "answerEasy": "自分だけの事情は主張できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52370": {
+  "question": "赤字補填のための補助金交付に地方自治法上の公益上の必要はあるか？",
+  "questionEasy": "赤字を埋めるための補助金に「公のための必要性」はある？",
+  "answer": "公益上の必要があり違法ではない",
+  "answerEasy": "公のための必要性があり違法でない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51209": {
+  "question": "胎児段階の有毒物質による病変で出生後に死亡した場合、業務上過失致死罪は成立するか？",
+  "questionEasy": "お腹の中にいるときに毒の影響を受けて生まれた後に亡くなった場合、過失致死罪は成立する？",
+  "answer": "成立する",
+  "answerEasy": "罪として成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92441": {
+  "question": "発注者の資産譲渡行為は請負代金債権を違法に侵害するか？",
+  "questionEasy": "工事代金を持つ会社の土地を別会社に移す行為は違法か？",
+  "answer": "違法な債権侵害に当たらない",
+  "answerEasy": "法律違反の妨害行為にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53441": {
+  "question": "執行猶予の取消決定に国選弁護人の選任や口頭弁論は必要か？",
+  "questionEasy": "執行猶予を取り消す決定に弁護士の用意や口頭での審理は必要？",
+  "answer": "不要（意見聴取で足りる）",
+  "answerEasy": "不要（本人の意見を聞けばよい）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55866": {
+  "question": "麻酔剤の能書どおり2分ごとに血圧測定しなかった医師に過失はあるか？",
+  "questionEasy": "麻酔薬の説明書に書かれた2分ごとの血圧測定をしなかった医師のミスは認められる？",
+  "answer": "過失があり、脳障害との因果関係も認められる",
+  "answerEasy": "ミスがあり、それが脳の障害につながったといえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51928": {
+  "question": "双方代理で振り出された手形の無効を善意の第三者に主張できるか？",
+  "questionEasy": "両方の当事者を兼ねて振り出した手形の無効を、事情を知らない人に主張できる？",
+  "answer": "悪意の立証なければ主張できない",
+  "answerEasy": "相手が知っていたと証明しない限り主張できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "73161": {
+  "question": "千葉県議会の議員定数配分規定は公選法に違反するか？",
+  "questionEasy": "千葉県議会の議員の定数の割り当て方は法律違反か？",
+  "answer": "違反しない（適法）",
+  "answerEasy": "法律違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91190": {
+  "question": "在外国民に国民審査権を認めない立法不作為は違法か？",
+  "questionEasy": "海外に住む日本人が最高裁裁判官の審査に参加できないのは違法？",
+  "answer": "違法である",
+  "answerEasy": "違法である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51160": {
+  "question": "改ざん原本から作ったコピーは有印公文書偽造罪にあたるか？",
+  "questionEasy": "書き換えた原本から作ったコピーは公文書偽造の罪になる？",
+  "answer": "あたる（偽造罪が成立する）",
+  "answerEasy": "公文書偽造の罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "88916": {
+  "question": "一部の漁業権が期間満了で消滅すると開門の強制執行を阻止できるか？",
+  "questionEasy": "漁業をする権利の一部が期限切れになると、堤防排水門の開門を強制的にやめさせられるか？",
+  "answer": "阻止できない",
+  "answerEasy": "やめさせられない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52261": {
+  "question": "保険料の預金債権は保険会社と代理店のどちらに帰属するか？",
+  "questionEasy": "集めた保険料の預金は保険会社と代理店どちらのもの？",
+  "answer": "代理店（訴外会社）に帰属する",
+  "answerEasy": "代理店のものになる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53213": {
+  "question": "組合活動に関連する懲戒免職処分は裁量権の濫用か？",
+  "questionEasy": "組合活動を理由にした免職処分は権限の乱用にあたる？",
+  "answer": "濫用にあたらず処分は有効",
+  "answerEasy": "乱用にはあたらず免職は適法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61548": {
+  "question": "飲酒運転で事故を起こした被告人への懲役一年の実刑は量刑不当か？",
+  "questionEasy": "お酒を飲んで事故を起こした人への懲役一年は重すぎる？",
+  "answer": "量刑不当とはいえない",
+  "answerEasy": "重すぎるとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82801": {
+  "question": "国家公務員による政党機関紙の配布は罰則規定の対象になるか？",
+  "questionEasy": "国家公務員が選挙中に政党の新聞を配ると処罰の対象になる？",
+  "answer": "構成要件に該当せず、対象にならない",
+  "answerEasy": "処罰の対象にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "38179": {
+  "question": "農業委員会委員を代表者に含む解職請求署名を一括無効にできるか？",
+  "questionEasy": "農業委員会委員が代表者にいた署名をまとめて無効にできる？",
+  "answer": "できない（政令規定は請求手続に及ぶ限りで無効）",
+  "answerEasy": "できない（その政令の制限は請求段階には及ばない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57078": {
+  "question": "参議院議員選挙の定数配分の較差は憲法違反か？",
+  "questionEasy": "参議院選挙の一票の重さの差は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55211": {
+  "question": "手形金請求の訴え提起は原因債権の時効を中断するか？",
+  "questionEasy": "手形の支払請求の訴えは、もとの債権の時効も止めるか？",
+  "answer": "中断する効力を有する",
+  "answerEasy": "時効も止まる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51142": {
+  "question": "20万円超の罰金を略式命令で科すことは許されるか？",
+  "questionEasy": "正式な裁判なしに20万円超の罰金を命じてよいか？",
+  "answer": "許されない（手続違反）",
+  "answerEasy": "許されない（手続きの違反）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50400": {
+  "question": "通話を無断で傍受する捜査は、当時の法律上許されるか？",
+  "questionEasy": "通話をこっそり聞く捜査は、当時の法律で認められる？",
+  "answer": "一定の要件を満たせば許される",
+  "answerEasy": "条件を満たせば認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62565": {
+  "question": "適法な接見を開始直後に留置係官が中断させた行為は違法か？",
+  "questionEasy": "始まったばかりの面会を警察官が止めた行為は違法？",
+  "answer": "違法ではない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "33617": {
+  "question": "裁決書未作成は退去強制令書発付処分の取消事由になるか？",
+  "questionEasy": "裁決書を作らなかったことは強制退去処分を取り消す理由になる？",
+  "answer": "取消事由にはあたらない",
+  "answerEasy": "処分を取り消す理由にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53250": {
+  "question": "幼児の逸失利益から養育費を控除すべきか？",
+  "questionEasy": "亡くなった子どもの賠償額から養育費を差し引くべきか？",
+  "answer": "控除すべきでない",
+  "answerEasy": "差し引く必要はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93104": {
+  "question": "法的性別が女性の者にも認知の訴えで父子関係を形成できるか？",
+  "questionEasy": "戸籍上の性別が女性の人を相手に、子は「父」として認知を求められる？",
+  "answer": "求めることができる",
+  "answerEasy": "認知を求めることができる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61835": {
+  "question": "刑の執行猶予取消しの即時抗告棄却決定に対する特別抗告は認められるか？",
+  "questionEasy": "執行猶予取消しの決定への特別抗告は認められる？",
+  "answer": "認められない（抗告理由に当たらない）",
+  "answerEasy": "抗告の理由にならないので認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84662": {
+  "question": "刑務所収容中の被告人が職員に取下書を渡した時点で取下げの効力が生じるか？",
+  "questionEasy": "刑務所にいる被告人が職員に書類を渡した時点で手続きの取下げは成立するか？",
+  "answer": "成立する",
+  "answerEasy": "その時点で取下げは成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61561": {
+  "question": "煽動罪の成立に無許可の認識は必要か？",
+  "questionEasy": "デモが無許可と知らずに演説した人を罰せるか？",
+  "answer": "認識が必要で、証明がなければ罰せない",
+  "answerEasy": "知らなかった可能性があれば有罪にできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56979": {
+  "question": "戸籍の抹消が未完了でも台湾人との婚姻で日本国籍を失うか？",
+  "questionEasy": "戸籍の手続きが終わっていなくても台湾人と結婚すれば日本国籍を失う？",
+  "answer": "失う（婚姻届受理で国籍喪失）",
+  "answerEasy": "失う（結婚の届け出があれば十分）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "87586": {
+  "question": "現金交付を求める前の電話段階で詐欺未遂罪は成立するか？",
+  "questionEasy": "「お金を渡して」と言う前の電話だけでも詐欺未遂になるか？",
+  "answer": "成立する",
+  "answerEasy": "詐欺未遂になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "38159": {
+  "question": "採算性のない融資継続は銀行取締役の任務違背にあたるか？",
+  "questionEasy": "見込みのない融資を続けた銀行の頭取は会社への裏切りにあたるか？",
+  "answer": "任務違背にあたる",
+  "answerEasy": "会社への裏切りにあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54106": {
+  "question": "利息制限法超過の利息への弁済は他の有効な債務に充当されるか？",
+  "questionEasy": "法律の上限を超えた利息への支払いは、別の有効な借金の返済に回されるか？",
+  "answer": "充当される",
+  "answerEasy": "別の借金の返済に回される",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53822": {
+  "question": "売主が所有権移転登記を済ませた後でも手付解除は有効か？",
+  "questionEasy": "売主が登記を移した後でも手付を倍返しして契約を解除できる？",
+  "answer": "買主が未着手なら有効",
+  "answerEasy": "買主が動いていなければ解除できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55755": {
+  "question": "横領と窃盗の訴因は公訴事実の同一性があるか？",
+  "questionEasy": "横領と窃盗は同じ事件として扱えるか？",
+  "answer": "同一性がある",
+  "answerEasy": "同じ事件として扱える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61844": {
+  "question": "別件逮捕・勾留期間は無罪事件による拘禁として刑事補償の対象になるか？",
+  "questionEasy": "別の容疑で逮捕・勾留された期間は、無罪になった事件の補償の対象になる？",
+  "answer": "対象にはならない",
+  "answerEasy": "補償の対象にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51179": {
+  "question": "勤務時間外の公務員の投票勧誘運動への罰則適用は合憲か？",
+  "questionEasy": "仕事の外で公務員が投票を呼びかけた行為を罰するのは憲法違反？",
+  "answer": "憲法に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92467": {
+  "question": "タックスヘイブン対策税制の政令規定は法律の委任範囲を逸脱するか？",
+  "questionEasy": "タックスヘイブン課税の政令は、法律の委任を超えた違法なルールか？",
+  "answer": "逸脱せず、適法である",
+  "answerEasy": "法律の範囲内で適法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54970": {
+  "question": "生活保護の受給権は相続の対象になるか？",
+  "questionEasy": "生活保護を受ける権利は、死後に遺族へ引き継げる？",
+  "answer": "ならない（一身専属権）",
+  "answerEasy": "引き継げない（本人だけの権利）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62469": {
+  "question": "傷害保険の死亡保険金請求で偶然な事故の立証責任は請求人側にあるか？",
+  "questionEasy": "ケガの保険金をもらうとき「事故が偶然だった」と証明するのは請求する側？",
+  "answer": "請求人側が立証責任を負う",
+  "answerEasy": "保険金を請求する人が証明しなければならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51720": {
+  "question": "労基法60条3項違反の成人事件は家庭裁判所の専属管轄か？",
+  "questionEasy": "年少者の労働時間違反の事件は家庭裁判所だけが扱えるか？",
+  "answer": "専属管轄にあたる",
+  "answerEasy": "家庭裁判所だけが扱える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89571": {
+  "question": "後遺障害の逸失利益は定期金賠償の対象となるか？",
+  "questionEasy": "後遺障害で失う将来収入を毎月払いで賠償できる？",
+  "answer": "対象となり得る",
+  "answerEasy": "毎月払いで賠償できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91799": {
+  "question": "市庁舎前広場の集会不許可は国家賠償法上の違法行為か？",
+  "questionEasy": "市役所前広場での集会を禁じた処分は違法な公権力の行使か？",
+  "answer": "違法にあたらない",
+  "answerEasy": "違法な行為にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51986": {
+  "question": "妻名義の建物登記で土地賃借権を第三者に対抗できるか？",
+  "questionEasy": "妻の名前で登録した建物で借地権を守れるか？",
+  "answer": "対抗できない",
+  "answerEasy": "守れない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "69636": {
+  "question": "懲罰執行中の受刑者への接見を不許可にした刑務所の対応は違法か？",
+  "questionEasy": "懲罰中の受刑者に弁護士が会えなかったのは刑務所の違法行為？",
+  "answer": "違法ではない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61857": {
+  "question": "犯人が他人に自分の身代わりを命じた場合、犯人隠避教唆罪は成立するか？",
+  "questionEasy": "犯人が他人に自分の身代わりを頼んだ場合、罪に問えるか？",
+  "answer": "成立する",
+  "answerEasy": "罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "83185": {
+  "question": "輸入承認時の添付文書の副作用記載に製造物責任法上の欠陥はあるか？",
+  "questionEasy": "イレッサの説明書の副作用の書き方は法律上の欠陥にあたるか？",
+  "answer": "欠陥はない",
+  "answerEasy": "欠陥にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "90456": {
+  "question": "学術雑誌への論文掲載は薬事法66条1項の規制対象か？",
+  "questionEasy": "学術雑誌への論文掲載は薬の虚偽広告禁止の規制対象か？",
+  "answer": "規制対象にあたらない",
+  "answerEasy": "規制対象にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53316": {
+  "question": "利息制限法超過の過払い金返還請求権に5年の商事時効は適用されるか？",
+  "questionEasy": "借り過ぎた利息の返還を求める権利は5年で時効になる？",
+  "answer": "適用されず、民法の10年時効が適用される",
+  "answerEasy": "5年ではなく10年で時効になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81179": {
+  "question": "1人別枠方式による衆院小選挙区の区割りは憲法違反か？",
+  "questionEasy": "小選挙区の票の格差を生む「1人別枠方式」は憲法違反？",
+  "answer": "違反するに至っていたとはいえない",
+  "answerEasy": "憲法違反とまでは言えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52577": {
+  "question": "少年らの自白だけで犯行事実を認定できるか？",
+  "questionEasy": "少年たちの自白だけで犯人と認めてよいか？",
+  "answer": "慎重に再検討が必要（審理やり直し）",
+  "answerEasy": "そのまま信用するとは限らない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51192": {
+  "question": "公職選挙法の戸別訪問禁止規定は憲法21条に違反するか？",
+  "questionEasy": "選挙で家を訪ねて投票を頼むことを禁じる法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51190": {
+  "question": "判決後に妻が選任した弁護人は被告人のために控訴できるか？",
+  "questionEasy": "判決後に妻が頼んだ弁護士は被告人のために控訴できる？",
+  "answer": "できない",
+  "answerEasy": "控訴する権限はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51238": {
+  "question": "善意の第三者所有物も無条件に没収できるか？",
+  "questionEasy": "犯罪を知らなかった持ち主の船も没収できる？",
+  "answer": "できない（事前の知情が必要）",
+  "answerEasy": "知らなかった持ち主の物は没収できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62374": {
+  "question": "有責配偶者からの離婚請求は一切認められないか？",
+  "questionEasy": "婚姻を壊した側からの離婚請求は絶対に認められない？",
+  "answer": "特段の事情がなければ認められる",
+  "answerEasy": "例外的な事情がなければ認めてよい",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53218": {
+  "question": "共同相続人間の持分侵害に相続回復請求権の時効は適用されるか？",
+  "questionEasy": "一緒に相続した人の間で持分を侵害した場合に相続権の時効は使えるか？",
+  "answer": "悪意または合理的事由なき侵害には時効は適用されない",
+  "answerEasy": "知りながら侵害した場合は時効を使えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81993": {
+  "question": "覚せい剤の認識なしとした裁判員裁判の無罪判断は不合理か？",
+  "questionEasy": "缶の中身を知らなかったとした裁判員裁判の無罪判断は不合理？",
+  "answer": "不合理とはいえない",
+  "answerEasy": "不合理とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62292": {
+  "question": "地下鉄車内の商業宣伝放送は不法行為にあたるか？",
+  "questionEasy": "地下鉄の車内広告放送は違法な行為にあたる？",
+  "answer": "あたらない（適法）",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91265": {
+  "question": "逮捕事実のツイートを削除するようプラットフォームに求められるか？",
+  "questionEasy": "逮捕された事実のツイートを消すようSNS運営会社に求められる？",
+  "answer": "求められる（削除請求が認められる）",
+  "answerEasy": "求めることができる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53000": {
+  "question": "制限超過利息の任意弁済分は残存元本に充当されるか？",
+  "questionEasy": "法定上限を超えた利息の払い過ぎ分は、残りの借金返済に充てられるか？",
+  "answer": "充当される",
+  "answerEasy": "残りの借金の返済に充てられる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56376": {
+  "question": "令状に記載のない物の写真撮影は準抗告の対象となるか？",
+  "questionEasy": "令状に書かれていない物を警察が写真撮影したとき、その撮影に異議を申し立てられる？",
+  "answer": "対象とならない",
+  "answerEasy": "異議を申し立てる手続きは使えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51841": {
+  "question": "名義人の承諾があっても他人名義で供述書を作成すると私文書偽造罪が成立するか？",
+  "questionEasy": "交通違反の供述書を本人の許可を得て他人の名前で書いても文書偽造の罪になるか？",
+  "answer": "成立する（承諾は免責されない）",
+  "answerEasy": "罪になる（許可があっても関係ない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93869": {
+  "question": "県警察は過重業務で自殺した警察官の遺族に安全配慮義務違反の賠償責任を負うか？",
+  "questionEasy": "仕事の負担が重すぎて自殺した警察官の家族に、県は賠償責任を負うか？",
+  "answer": "責任を負う",
+  "answerEasy": "県は賠償責任を負う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50261": {
+  "question": "審査基準や中間結果の事前提供は収賄罪の「職務」に当たるか？",
+  "questionEasy": "審査中に情報を漏らす行為は収賄罪の「職務」になる？",
+  "answer": "当たる（職務に密接な関係のある行為として）",
+  "answerEasy": "なる（職務と深く関わる行為として）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61993": {
+  "question": "支払い能力のない会社に商品を買わせた取締役は不法行為責任を負うか？",
+  "questionEasy": "お金を払えない会社に商品を買わせた会社役員は損害賠償の責任を負う？",
+  "answer": "責任を負う",
+  "answerEasy": "損害賠償の責任を負う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53371": {
+  "question": "失職議員以外の議員も失職審査の申立ができるか？",
+  "questionEasy": "失職した議員以外の議員も、失職審査を求める申立ができる？",
+  "answer": "できない（申立権は失職した議員本人のみ）",
+  "answerEasy": "できない（申立できるのは失職した本人だけ）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56210": {
+  "question": "議会の議決がある支出でも住民訴訟で違法と争えるか？",
+  "questionEasy": "議会が認めた予算の支出でも住民が裁判で違法と訴えられるか？",
+  "answer": "争える（議決があっても違法な支出は違法）",
+  "answerEasy": "訴えられる（議会が認めても違法な支出は違法）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57885": {
+  "question": "警察官がつばをかけられたと認識して胸元をつかむ行為は適法な職務執行か？",
+  "questionEasy": "警察官がつばをかけられたと思い胸元をつかむのは正当な職務か？",
+  "answer": "適法な職務執行にあたる",
+  "answerEasy": "正当な職務の範囲内である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51245": {
+  "question": "両罰規定は故意・過失なき事業主に刑責を負わせ憲法39条違反か？",
+  "questionEasy": "会社の従業員の違反行為を、事業主も自動的に罰する規定は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62601": {
+  "question": "貸増しで返済期間が100日未満になった貸付けにみなし弁済は適用されるか？",
+  "questionEasy": "途中で借金を上乗せして返済期間が100日未満になった場合、利息の支払いは有効と認められる？",
+  "answer": "適用されない",
+  "answerEasy": "有効とは認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "87340": {
+  "question": "補欠選挙確定後も議員資格喪失決定の執行停止を求める利益はあるか？",
+  "questionEasy": "補欠選挙が確定した後でも、議員を辞めさせる決定を止めてもらう申立てはできる？",
+  "answer": "執行停止を求める利益はない",
+  "answerEasy": "決定を止めてもらう申立てはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50382": {
+  "question": "報道機関の取材ビデオテープの差押は憲法21条違反か？",
+  "questionEasy": "取材したビデオテープを捜査機関が押収するのは憲法違反？",
+  "answer": "違反しない（比較衡量で差押は合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64126": {
+  "question": "借地期間満了時に建物を地主へ贈与する特約は借地法で無効か？",
+  "questionEasy": "土地の借り期間が終わったら建物を地主にあげる約束は無効？",
+  "answer": "無効となりうる",
+  "answerEasy": "無効になりうる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50150": {
+  "question": "捜査中の被疑者に特別弁護人の選任は許可されるか？",
+  "questionEasy": "裁判前の捜査中に弁護士以外を弁護人にできるか？",
+  "answer": "許可されない（起訴後に限る）",
+  "answerEasy": "できない（裁判所に訴えが起こされた後だけ）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81997": {
+  "question": "家裁の命令で鑑定した医師にも秘密漏示罪は成立するか？",
+  "questionEasy": "裁判所に頼まれて鑑定した医師が秘密を漏らしたら罪になる？",
+  "answer": "成立する",
+  "answerEasy": "罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91858": {
+  "question": "名目だけ残業代に付け替えた賃金体系で割増賃金は支払われたか？",
+  "questionEasy": "通常賃金を名目上の残業代に置き換えた場合、残業代を払ったことになる？",
+  "answer": "支払われたとはいえない（審理やり直し）",
+  "answerEasy": "残業代を払ったことにはならない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52316": {
+  "question": "免責決定への不服申立期間は公告日から2週間か？",
+  "questionEasy": "破産の免責決定への異議は公告日から2週間以内？",
+  "answer": "そうである（公告日起算・2週間）",
+  "answerEasy": "公告日から2週間以内",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "80595": {
+  "question": "共犯者の翻した供述だけで被告人の有罪を認定できるか？",
+  "questionEasy": "仲間が後から変えた証言だけで有罪にできるか？",
+  "answer": "合理的な疑いが残り、認定できるとは限らない（審理やり直し）",
+  "answerEasy": "疑いが残るため、有罪とは言い切れない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50220": {
+  "question": "選挙運動での文書配布を制限する公職選挙法の規定は憲法違反か？",
+  "questionEasy": "選挙活動でビラなどを配ることを制限する法律は憲法違反？",
+  "answer": "憲法に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81663": {
+  "question": "養父と妻を殺害した被告人への死刑判決は是認されるか？",
+  "questionEasy": "養父と妻を殺した被告人への死刑は妥当か？",
+  "answer": "是認される（死刑はやむを得ない）",
+  "answerEasy": "死刑はやむを得ない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50258": {
+  "question": "戸別訪問を一律禁止する公職選挙法の規定は憲法31条に違反するか？",
+  "questionEasy": "選挙で家を一軒一軒まわる行為を一律に禁止する法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62053": {
+  "question": "無断転貸を理由に賃貸借契約を解除できるか？",
+  "questionEasy": "借主が無断で又貸しした場合、貸主は契約を解除できる？",
+  "answer": "信頼関係を壊さない転貸なら解除できない",
+  "answerEasy": "信頼関係を壊さない又貸しなら解除できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55035": {
+  "question": "兼任取締役が一方の会社の債務を他方の会社名義で保証することは商法265条の規制対象か？",
+  "questionEasy": "二つの会社の社長を兼ねる人が、一方の会社の借金をもう一方の会社として保証するとき、取締役会の承認が必要か？",
+  "answer": "規制対象にあたり、承認が必要",
+  "answerEasy": "取締役会の承認が必要な行為にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "38052": {
+  "question": "非嫡出子の相続分を嫡出子の半分とする規定は憲法14条1項に違反するか？",
+  "questionEasy": "婚外子の相続分を婚内子の半分とする法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56928": {
+  "question": "奄美群島復帰後、復帰前の密輸入行為は「刑の廃止」として免訴になるか？",
+  "questionEasy": "奄美群島が日本に戻った後、戻る前の密輸入は罰せられなくなるか？",
+  "answer": "なる（免訴）",
+  "answerEasy": "罰せられなくなる（免訴）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62503": {
+  "question": "出生から8か月余後の訴え提起でも「遅滞なく」に当たるか？",
+  "questionEasy": "出生から8か月以上たった訴えでも「遅れなかった」と言えるか？",
+  "answer": "当たる（日本国籍を取得）",
+  "answerEasy": "遅れたとは言えず日本国籍あり",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62392": {
+  "question": "河川区域かどうかの事前確認を求める訴えは適法か？",
+  "questionEasy": "川の区域かどうかを処分の前に裁判で確認できる？",
+  "answer": "特段の事情がない限り適法でない",
+  "answerEasy": "特別な事情がない限り認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91223": {
+  "question": "非占有者の公訴時効期間は業務上横領罪を基準とすべきか？",
+  "questionEasy": "物を占有していない共犯者の時効は業務上横領罪の長い期間で計算する？",
+  "answer": "横領罪の法定刑を基準とすべき",
+  "answerEasy": "軽い横領罪の期間（5年）で計算する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "37362": {
+  "question": "過払金返還請求権の消滅時効は取引終了時から進行するか？",
+  "questionEasy": "払いすぎたお金の返還請求権の時効は取引が終わった時から始まる？",
+  "answer": "取引終了時から進行する",
+  "answerEasy": "取引が終わった時点から始まる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50470": {
+  "question": "法令の公布は官報が一般に閲覧可能になった時点か？",
+  "questionEasy": "法律の公布は官報を誰でも読める状態になった時点か？",
+  "answer": "そう解すべき（公布済み・施行済み）",
+  "answerEasy": "そう解すべき（公布・施行されていた）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50379": {
+  "question": "スト決行を組合員に指示・伝達する行為は地方公務員法の「あおり」に当たるか？",
+  "questionEasy": "ストライキ実行を組合員に指示・伝達する行為は違法な「あおり」に当たるか？",
+  "answer": "当たる（違法）",
+  "answerEasy": "「あおり」に当たり違法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "34390": {
+  "question": "代理出産で生まれた子と卵子提供者の母子関係は日本法上成立するか？",
+  "questionEasy": "自分の卵子を使って他の女性に産んでもらった子は、法律上自分の子になるか？",
+  "answer": "成立しない",
+  "answerEasy": "法律上の母子関係は認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "76111": {
+  "question": "訴訟手続から排除されたこと自体で慰謝料請求権は生じるか？",
+  "questionEasy": "裁判に関われなかっただけで慰謝料を求められるか？",
+  "answer": "生じる可能性があり、審理やり直し",
+  "answerEasy": "請求できる可能性があり、裁判やり直し",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52661": {
+  "question": "海のままの状態の土地は私法上の所有権の客体となるか？",
+  "questionEasy": "昔から海のままの土地は、法律上「所有できる土地」といえる？",
+  "answer": "所有権の客体たる土地には当たらない",
+  "answerEasy": "「所有できる土地」とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92527": {
+  "question": "生殖腺除去手術を性別変更の要件とする規定は憲法13条違反か？",
+  "questionEasy": "性別を変えるために生殖腺除去手術を義務づける規定は憲法違反？",
+  "answer": "違反する（違憲・無効）",
+  "answerEasy": "憲法違反で無効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50747": {
+  "question": "芸術性・思想性の高い文書でも猥褻罪の対象になるか？",
+  "questionEasy": "芸術的・思想的な価値のある本でもわいせつ罪になるか？",
+  "answer": "なる（猥褻性があれば処罰対象）",
+  "answerEasy": "なる（わいせつ性があれば罰せられる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52574": {
+  "question": "登記をしないまま長年占有しても自主占有と認められるか？",
+  "questionEasy": "名義変更しないまま長年使い続けても「自分のもの」として占有していたといえるか？",
+  "answer": "認められる",
+  "answerEasy": "「自分のもの」として占有していたといえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56906": {
+  "question": "公益事業令の失効は「犯罪後に刑が廃止された」に当たるか？",
+  "questionEasy": "法律が期限切れになったら、以前の違反行為も罰せられなくなる？",
+  "answer": "当たる（処罰できない）",
+  "answerEasy": "罰せられなくなる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57151": {
+  "question": "戦時民事特別法に基づく調停に代わる裁判は憲法違反か？",
+  "questionEasy": "戦時中の法律による調停の代わりの裁判は憲法違反？",
+  "answer": "憲法違反にはあたらない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50789": {
+  "question": "選挙買収の共謀に供与相手や金額の細部協議は必要か？",
+  "questionEasy": "買収のおおまかな合意だけで共犯は成立する？",
+  "answer": "不要（おおまかな謀議で足りる）",
+  "answerEasy": "細かい打ち合わせがなくても共犯になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57713": {
+  "question": "使用者は労働者への損害賠償債権で賃金と相殺できるか？",
+  "questionEasy": "会社は労働者への損害賠償を理由に給料の支払いを拒めるか？",
+  "answer": "できない（相殺は許されない）",
+  "answerEasy": "拒めない（相殺は禁止される）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60165": {
+  "question": "最高裁の上告棄却決定に対して特別抗告は許されるか？",
+  "questionEasy": "最高裁が上告を退けた決定に、さらに不服申立はできる？",
+  "answer": "許されない",
+  "answerEasy": "できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "73132": {
+  "question": "国家公務員の争議行為を禁じる国公法98条2項は憲法28条に違反するか？",
+  "questionEasy": "国家公務員のストライキを禁じる法律は憲法違反か？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57858": {
+  "question": "事実誤認や法令違反の主張だけの上告は刑訴法の上告理由に当たるか？",
+  "questionEasy": "事実の認定ミスや法律違反の主張だけでは最高裁に上告できるか？",
+  "answer": "当たらない（上告棄却）",
+  "answerEasy": "上告の理由にならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93791": {
+  "question": "複合構造家屋の低層階の構造に応じた経年減点補正率の適用は評価基準に反するか？",
+  "questionEasy": "複合建物の下層階の構造で固定資産の経年評価をするのは違法か？",
+  "answer": "反しない（適法）",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81378": {
+  "question": "国歌斉唱時の起立命令は憲法19条に違反するか？",
+  "questionEasy": "国歌斉唱で起立を命じることは思想の自由を侵すか？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "思想の自由を侵すとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58902": {
+  "question": "起訴状に記載のない単独姦淫行為を情状として判示することは違法か？",
+  "questionEasy": "起訴状に書いていない犯罪を量刑の事情として示すのは違法？",
+  "answer": "違法でない（情状の判示に過ぎない）",
+  "answerEasy": "違法ではない（刑の重さを決める事情の説明に過ぎない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36426": {
+  "question": "会社分割で事業を引き継ぎ同名称を使う会社は預託金返還義務を負うか？",
+  "questionEasy": "会社分割で事業と名称を引き継いだ会社はゴルフ預託金を返す義務があるか？",
+  "answer": "特段の事情がない限り義務を負う",
+  "answerEasy": "特別な事情がない限り返す義務がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82208": {
+  "question": "町議会の請求権放棄議決は裁量権の逸脱・濫用か？",
+  "questionEasy": "町議会が損害賠償請求権を放棄した決議は違法か？",
+  "answer": "直ちにどちらとも言えない（審理やり直し）",
+  "answerEasy": "すぐには違法とも適法とも言えない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82059": {
+  "question": "訴因変更なしに実行行為を別の方法と認定できる場合はあるか？",
+  "questionEasy": "起訴状を変えずに犯行方法を別の認定にしてよい場合はある？",
+  "answer": "不意打ちでなく不利益でなければ可能",
+  "answerEasy": "驚かせず不利にならなければ許される",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50111": {
+  "question": "少年審判の不処分決定は刑事補償法の「無罪の裁判」に当たるか？",
+  "questionEasy": "少年審判で「非行なし」とされた決定は刑事補償の対象になるか？",
+  "answer": "当たらない（補償対象外）",
+  "answerEasy": "補償の対象にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62372": {
+  "question": "有責配偶者からの離婚請求は常に認められないか？",
+  "questionEasy": "婚姻を壊した側からの離婚請求は常に認められない？",
+  "answer": "常に認められないとは限らない（審理やり直し）",
+  "answerEasy": "常に認められないわけではない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50184": {
+  "question": "少年側の抗告で保護処分が取り消された後、検察官送致は許されるか？",
+  "questionEasy": "少年が抗告して保護処分が取り消された後、刑事裁判に回すことはできる？",
+  "answer": "許されない（送致は違法・無効）",
+  "answerEasy": "できない（刑事裁判に回すのは違法）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36416": {
+  "question": "婚姻なしに認知された子も届出で日本国籍を取得できるか？",
+  "questionEasy": "結婚していない父に認知された子も届出で日本国籍をもらえる？",
+  "answer": "取得できる",
+  "answerEasy": "国籍をもらえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54938": {
+  "question": "株主相互金融の優待金は法人税の損金に算入できるか？",
+  "questionEasy": "株主優待金を会社の税金計算上の経費にできる？",
+  "answer": "算入できない",
+  "answerEasy": "経費として認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51406": {
+  "question": "旅館の丹前を着たまま外出しても旅館に所持権があるか？",
+  "questionEasy": "旅館の丹前を着たまま外に出ても旅館のものといえる？",
+  "answer": "旅館に所持が存する",
+  "answerEasy": "旅館のものとみなされる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51768": {
+  "question": "選挙買収を共謀した仲間への資金交付は交付罪になるか？",
+  "questionEasy": "選挙で不正に使うお金を仲間に渡す行為は犯罪になるか？",
+  "answer": "交付罪が成立する",
+  "answerEasy": "犯罪として処罰される",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52585": {
+  "question": "抵当権者は所有者に代わり不法占有者へ明渡しを請求できるか？",
+  "questionEasy": "お金を貸した側は借主の代わりに不法占拠者へ建物の明渡しを求められる？",
+  "answer": "できる",
+  "answerEasy": "求められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "83877": {
+  "question": "血縁がないと知りながら認知した父は認知の無効を主張できるか？",
+  "questionEasy": "血のつながりがないと知って認知した父は、後から認知を無効にできる？",
+  "answer": "主張できる",
+  "answerEasy": "無効にできる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "87281": {
+  "question": "NHKは受信設備設置者に受信契約の締結を強制できるか？",
+  "questionEasy": "NHKはテレビを持つ人に契約を強制できるか？",
+  "answer": "強制できる（予備的請求を認容）",
+  "answerEasy": "強制できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52104": {
+  "question": "外国在住の近親者の緊急帰国旅費は損害賠償の対象か？",
+  "questionEasy": "外国にいる家族が急いで帰国した旅費も賠償してもらえる？",
+  "answer": "対象となる（通常損害）",
+  "answerEasy": "賠償してもらえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52501": {
+  "question": "売主が手付倍額を口頭で告げるだけで契約解除は成立するか？",
+  "questionEasy": "売主が「倍額を返す」と口で言うだけで契約をやめられる？",
+  "answer": "成立しない（現実の提供が必要）",
+  "answerEasy": "できない（実際にお金を渡す必要がある）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "33841": {
+  "question": "入学辞退後に授業料等を返還しない特約は公序良俗に反するか？",
+  "questionEasy": "大学に払った授業料を「辞退したら返さない」という約束は無効？",
+  "answer": "反しない（特約は有効）",
+  "answerEasy": "無効ではない（約束は有効）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93929": {
+  "question": "保育事業者が市町村に持つ債権は差押禁止の対象か？",
+  "questionEasy": "保育施設が市から受け取る予定のお金は差し押さえ禁止？",
+  "answer": "禁止の対象に当たらない",
+  "answerEasy": "差し押さえ禁止には当たらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92430": {
+  "question": "参院選の定数配分規定は投票価値の平等に反するか？",
+  "questionEasy": "参院選の議席の割り当て方は1票の格差の点で憲法違反？",
+  "answer": "反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53312": {
+  "question": "原因解明のみの海難審判裁決に対し受審人は第二審を請求できるか？",
+  "questionEasy": "懲戒なしで原因だけを認定した海難審判の判断に不服申立てはできる？",
+  "answer": "できない",
+  "answerEasy": "不服申立てはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52720": {
+  "question": "石油価格協定で損害を受けた消費者は損害額を立証できるか？",
+  "questionEasy": "石油会社の価格協定で損をした消費者は損害額を証明できるか？",
+  "answer": "立証がなければ損害は認められない",
+  "answerEasy": "証明できなければ損害とは認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81893": {
+  "question": "起立斉唱命令違反への戒告処分は裁量権の逸脱か？",
+  "questionEasy": "式典での起立を拒んだ教員への戒告処分は重すぎる？",
+  "answer": "逸脱にあたらない（適法）",
+  "answerEasy": "重すぎるとはいえない（適法）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55213": {
+  "question": "有責配偶者からの離婚請求は認められるか？",
+  "questionEasy": "婚姻破綻の原因を作った側からの離婚請求は認められる？",
+  "answer": "特段の事情がなければ認められる（審理やり直し）",
+  "answerEasy": "特別な事情がなければ認められる（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52336": {
+  "question": "衆議院小選挙区の区割り基準は憲法に違反するか？",
+  "questionEasy": "衆議院の選挙区の区切り方のルールは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36444": {
+  "question": "取材対象者が番組内容への期待・信頼を侵害されたことは不法行為になるか？",
+  "questionEasy": "取材を受けた人が「番組の内容が変わった」と訴えることはできる？",
+  "answer": "法的保護の対象にならず、不法行為は成立しない",
+  "answerEasy": "期待・信頼は法律で守られず、訴えは認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51103": {
+  "question": "ひき逃げの救護義務違反と報告義務違反は観念的競合か？",
+  "questionEasy": "ひき逃げの「救護しない」と「報告しない」は一罪として扱うか？",
+  "answer": "観念的競合（一罪）になる",
+  "answerEasy": "一罪として扱う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "83745": {
+  "question": "衆院小選挙区の区割りは合理的期間内に是正されたか？",
+  "questionEasy": "国会は違憲状態の選挙区割りを十分な期間内に直したか？",
+  "answer": "合理的期間内の是正がなく違憲とは言えない",
+  "answerEasy": "期間内に是正できなかったとは断言できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57020": {
+  "question": "控訴審は事実調べなしで一審より重い刑を科せるか？",
+  "questionEasy": "控訴審は証拠調べなしで一審より重い刑罰を下せるか？",
+  "answer": "科しても違法ではない",
+  "answerEasy": "重い刑を下しても違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55000": {
+  "question": "業務停止中の弁護士がした訴訟行為は無効か？",
+  "questionEasy": "業務停止中の弁護士が行った裁判手続きは無効？",
+  "answer": "無効ではなく有効",
+  "answerEasy": "無効にはならず有効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56331": {
+  "question": "前科照会への区長の漫然とした報告は違法な公権力の行使か？",
+  "questionEasy": "必要性を確かめずに前科を教えた区長の行為は違法か？",
+  "answer": "違法な公権力の行使にあたる",
+  "answerEasy": "違法な行為にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64249": {
+  "question": "工事請負契約に約款を用いると仲裁契約が成立するか？",
+  "questionEasy": "工事請負契約で約款を使うと仲裁の合意が成立する？",
+  "answer": "成立する",
+  "answerEasy": "仲裁の合意は成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82802": {
+  "question": "管理職の公務員が休日に政党機関紙を配布する行為は合憲的に処罰できるか？",
+  "questionEasy": "役職ある公務員が休日に政党の新聞を配ったことを罰するのは憲法違反？",
+  "answer": "処罰できる（合憲）",
+  "answerEasy": "憲法違反ではなく罰することができる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60154": {
+  "question": "再審請求に判決謄本の添付を求める規則は憲法32条に違反するか？",
+  "questionEasy": "再審を申し立てるとき判決書の写しを添えるよう求めるルールは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51150": {
+  "question": "覚せい剤密輸に関税法の脱税罪を適用するのは憲法違反か？",
+  "questionEasy": "覚せい剤を隠して持ち込んだ人に脱税の罪を問うのは憲法違反？",
+  "answer": "憲法違反にならない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "88095": {
+  "question": "前件勾留中に別件被疑事実の捜査を同時処理する義務はあるか？",
+  "questionEasy": "先に逮捕された件の勾留中に、別の容疑の捜査も一緒にする義務はある？",
+  "answer": "実質的同一性等のみから義務は認められない",
+  "answerEasy": "似た事件だというだけでは一緒に捜査する義務はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94179": {
+  "question": "性風俗特殊営業者を給付金の対象外にするのは憲法違反か？",
+  "questionEasy": "性風俗業者をコロナ給付金から除外するのは憲法違反？",
+  "answer": "憲法14条1項に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55871": {
+  "question": "都道府県議会の定数配分規定は議会の裁量権に委ねられるか？",
+  "questionEasy": "都道府県議会が議席の割り振りを自分たちで決める裁量は認められる？",
+  "answer": "原則として裁量権が認められる",
+  "answerEasy": "原則として議会の判断に委ねられる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51168": {
+  "question": "別件で算入済みの未決勾留と重複する期間を本刑に算入できるか？",
+  "questionEasy": "別の事件ですでに刑に充てた勾留期間を、また別の刑に二重に充てられるか？",
+  "answer": "算入できない",
+  "answerEasy": "二重に充てることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62624": {
+  "question": "後遺症を防げた可能性が証明されない場合も国の賠償責任は生じるか？",
+  "questionEasy": "後遺症が残らなかった可能性が証明されなくても国は賠償すべき？",
+  "answer": "生じない",
+  "answerEasy": "賠償責任は生じない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62335": {
+  "question": "物上保証人は同時競売でも後順位抵当権者に優先して代位できるか？",
+  "questionEasy": "複数の担保物件が同時に競売された場合も、物上保証人は後順位の抵当権者より先に権利を引き継げるか？",
+  "answer": "優先して代位できる",
+  "answerEasy": "後順位の権利者より先に権利を引き継げる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51859": {
+  "question": "無罪が各審級で段階的に確定した場合、刑事補償の請求先は最終審か？",
+  "questionEasy": "複数の審級で段階的に無罪が確定したとき、補償の請求は最後の裁判所にまとめてすべきか？",
+  "answer": "最終審（上告裁判所）が管轄",
+  "answerEasy": "最後に無罪を言い渡した裁判所にまとめて請求する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54004": {
+  "question": "供託官の取戻請求却下処分は行政処分として取消訴訟で争えるか？",
+  "questionEasy": "供託官が供託金の返還請求を断った行為は、行政の処分として裁判所に取消しを求められるか？",
+  "answer": "争える（行政処分にあたる）",
+  "answerEasy": "行政の処分にあたり、取消しを求められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50792": {
+  "question": "事前運動の総括主宰者にも加重処罰規定は適用されるか？",
+  "questionEasy": "立候補届出前の買収を仕切った人も重く罰せられる？",
+  "answer": "適用されない",
+  "answerEasy": "届出前の行為には重い罰則は適用されない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55759": {
+  "question": "被告人が他人の所有権侵害を理由に違憲を主張できるか？",
+  "questionEasy": "自分でない他人の財産が没収されたことを理由に憲法違反と訴えられる？",
+  "answer": "主張は許されない",
+  "answerEasy": "他人の権利を代わりに主張することはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50225": {
+  "question": "住居侵入罪とのぞき見罪は牽連犯として一罪になるか？",
+  "questionEasy": "家に侵入してのぞき見た場合、二つの罪はまとめて一罪になる？",
+  "answer": "なる（牽連犯として一罪）",
+  "answerEasy": "一罪にまとめて扱う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94176": {
+  "question": "ひとり親への児童扶養手当の併給調整は憲法14条に違反するか？",
+  "questionEasy": "ひとり親への児童扶養手当の支給制限は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "74540": {
+  "question": "国鉄職員のストライキを禁じた法律は憲法28条に違反するか？",
+  "questionEasy": "国鉄職員のストライキを禁じた法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50118": {
+  "question": "テレホンカードは刑法上の有価証券に当たるか？",
+  "questionEasy": "テレホンカードは刑法の「有価証券」にあたる？",
+  "answer": "当たる",
+  "answerEasy": "当たる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82117": {
+  "question": "虚偽記載後の株価下落損失も金商法21条の2の賠償対象になるか？",
+  "questionEasy": "嘘の決算書公表後に株価が下がった損失も賠償請求できるか？",
+  "answer": "賠償対象になる",
+  "answerEasy": "賠償を請求できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89197": {
+  "question": "児童ポルノ製造罪は製造時点で被写体が18歳未満であることを要するか？",
+  "questionEasy": "子どもの写真から作ったCGは、作った時点で子どもが18歳未満でないと罪にならない？",
+  "answer": "製造時点での年齢確認は不要",
+  "answerEasy": "作った時点で18歳未満である必要はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51116": {
+  "question": "違法掲示の選挙ポスターは妨害罪の保護対象になるか？",
+  "questionEasy": "違法な方法で貼られた選挙ポスターをはがしても選挙妨害罪になる？",
+  "answer": "保護対象とならない（無罪）",
+  "answerEasy": "選挙妨害罪にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52361": {
+  "question": "会社の取締役が被保険者を殺害した場合、会社への免責条項は適用されるか？",
+  "questionEasy": "会社の役員が保険の対象者を殺した場合、会社は保険金をもらえなくなる？",
+  "answer": "状況次第で適用されるが、本件は適用されない",
+  "answerEasy": "状況による。この事件では保険金は支払われる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50236": {
+  "question": "実行行為をしない者も大麻密輸の共同正犯になるか？",
+  "questionEasy": "自分で密輸しなくても共犯として罪に問われるか？",
+  "answer": "共同正犯が成立しうる",
+  "answerEasy": "共犯として罪に問われる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55859": {
+  "question": "非嫡出子の相続分を嫡出子の半分とする民法規定は憲法14条1項に違反するか？",
+  "questionEasy": "婚姻外で生まれた子の相続分を半分にする法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "66928": {
+  "question": "犬が近づいただけで転落した事故でも飼い主は賠償責任を負うか？",
+  "questionEasy": "犬が近づいただけで子どもが転落した事故でも飼い主は責任を負う？",
+  "answer": "責任を負う",
+  "answerEasy": "飼い主が責任を負う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61485": {
+  "question": "たばこの吸い殻の投げ捨てによる出火は証拠上認定できるか？",
+  "questionEasy": "たばこの吸い殻を捨てて火事を起こしたと証拠から言えるか？",
+  "answer": "合理的な疑いが残り認定できるとは限らない（審理やり直し）",
+  "answerEasy": "疑いが残り、有罪とは言い切れない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50255": {
+  "question": "国鉄機関士の出区点検は公務執行妨害罪の対象となる公務か？",
+  "questionEasy": "国鉄の機関士が行う出発前の車両点検は、公務執行妨害罪で守られる公務にあたる？",
+  "answer": "公務にあたる",
+  "answerEasy": "公務にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56959": {
+  "question": "第三者所有物を告知なしに没収する規定は憲法違反か？",
+  "questionEasy": "持ち主に弁明の機会を与えず財産を没収するのは憲法違反？",
+  "answer": "憲法31条・29条に違反する",
+  "answerEasy": "憲法違反にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53216": {
+  "question": "即時両建預金がある場合、実質貸付額を基準に利息制限法を適用すべきか？",
+  "questionEasy": "預金を差し引いた実際の貸付額をもとに利息の上限を計算すべきか？",
+  "answer": "適用すべき（審理やり直し）",
+  "answerEasy": "そう計算すべき（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51882": {
+  "question": "法定期間より短い借地権の存続期間の約定は無効か？",
+  "questionEasy": "法律で決まった期間より短い土地の借用期間の取り決めは無効？",
+  "answer": "無効となり、法定期間が適用される",
+  "answerEasy": "無効となり、法律どおりの期間になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56313": {
+  "question": "不当解雇後の中間収入を控除しないバックペイ命令は適法か？",
+  "questionEasy": "不当解雇中に他社で働いた収入を差し引かない賃金補填命令は適法？",
+  "answer": "裁量権の逸脱で違法",
+  "answerEasy": "裁量の範囲を超え違法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62424": {
+  "question": "非嫡出子の相続分を嫡出子の半分とする民法規定は憲法14条1項に違反するか？",
+  "questionEasy": "結婚していない親から生まれた子の相続分を半分にする法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52662": {
+  "question": "給与所得控除制度は憲法14条の平等原則に違反するか？",
+  "questionEasy": "給与所得者の税の仕組みは憲法の平等に違反する？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55847": {
+  "question": "差止仮処分命令に違反した新株発行は無効原因となるか？",
+  "questionEasy": "裁判所の禁止命令を無視して発行した新株は無効になるか？",
+  "answer": "無効原因となる",
+  "answerEasy": "無効の理由になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58088": {
+  "question": "航空自衛隊の一教官に禁錮4年の実刑は重すぎるか？",
+  "questionEasy": "組織の計画に従っただけの教官に禁錮4年は重すぎる？",
+  "answer": "重すぎる（執行猶予付き禁錮3年が相当）",
+  "answerEasy": "重すぎる（3年の執行猶予付きが妥当）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50299": {
+  "question": "工場の火気管理責任者は業務上失火罪の「業務」に当たるか？",
+  "questionEasy": "工場の火の管理責任者は業務上失火罪の対象になるか？",
+  "answer": "当たる（業務者に該当する）",
+  "answerEasy": "対象になる（業務者にあたる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84710": {
+  "question": "保安検査済みシールを密輸品に貼った時点で無許可輸出罪の実行着手があるか？",
+  "questionEasy": "偽の検査済みシールを密輸品のスーツケースに貼った時点で犯罪の実行が始まったといえるか？",
+  "answer": "実行の着手があった",
+  "answerEasy": "その時点で犯罪が始まったといえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50436": {
+  "question": "労働争議中の暴行・監禁行為は団体交渉権として許されるか？",
+  "questionEasy": "労働争議中の暴行や監禁は組合活動として許されるか？",
+  "answer": "許されない（刑事責任を免れない）",
+  "answerEasy": "許されない（犯罪になる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "34239": {
+  "question": "叔父と姪の内縁関係でも遺族厚生年金は受給できるか？",
+  "questionEasy": "叔父と姪が事実上の夫婦でも遺族年金をもらえる？",
+  "answer": "反倫理性が著しく低い特段の事情があれば受給できる",
+  "answerEasy": "反倫理的とは言えない特別な事情があればもらえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54775": {
+  "question": "参院選挙区の最大較差1対4.98は憲法違反か？",
+  "questionEasy": "1票の重さが最大約5倍違う参院選は憲法違反？",
+  "answer": "憲法違反ではない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61545": {
+  "question": "所有者でない共犯者にも関税法上の追徴を科せるか？",
+  "questionEasy": "密輸品を持っていない共犯者にも金銭的制裁を科せるか？",
+  "answer": "科せる（憲法にも違反しない）",
+  "answerEasy": "科すことができる（憲法違反でもない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62806": {
+  "question": "宗教団体内部の代表役員地位確認訴訟は裁判所が審理できるか？",
+  "questionEasy": "宗教団体のトップの地位をめぐる争いを裁判所は扱えるか？",
+  "answer": "扱えない（法律上の争訟に当たらない）",
+  "answerEasy": "裁判所では解決できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93789": {
+  "question": "複合構造家屋に低層階の構造の経年減点補正率を適用することは評価基準に反するか？",
+  "questionEasy": "複数の構造が混在する建物に、低い階の構造で決まる経年劣化率を使うのはルール違反？",
+  "answer": "反しない（適法）",
+  "answerEasy": "ルール違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "74510": {
+  "question": "バックペイ算定で中間収入を一切控除しないのは違法か？",
+  "questionEasy": "解雇中に別の仕事で得た収入を全く差し引かないのは違法？",
+  "answer": "合理的理由なく控除しないのは違法",
+  "answerEasy": "正当な理由なく差し引かないのは違法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51477": {
+  "question": "債権の存在が否定された場合も強制執行不正免脱罪は成立するか？",
+  "questionEasy": "借金がないと裁判で決まっても財産隠し罪は成立する？",
+  "answer": "成立しない（客観的な執行危険が必要）",
+  "answerEasy": "成立しない（現実の差押えリスクが必要）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54234": {
+  "question": "就業時間中の組合内部の団結強化目的のリボン着用は正当な組合活動か？",
+  "questionEasy": "仕事中に組合の団結を高める目的でリボンをつけるのは正当な組合活動？",
+  "answer": "正当な組合活動にあたらない",
+  "answerEasy": "正当な組合活動とは認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52571": {
+  "question": "根抵当権の競売申立ては貸金債権の消滅時効を中断するか？",
+  "questionEasy": "担保物件の競売申立ては借金の時効をリセットするか？",
+  "answer": "中断しない",
+  "answerEasy": "時効はリセットされない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51855": {
+  "question": "控訴審は「やむを得ない事由」の疎明なく新証拠を取り調べられるか？",
+  "questionEasy": "控訴審は特別な理由の証明なしに第一審で出なかった証拠を調べられる？",
+  "answer": "裁量で取り調べられる",
+  "answerEasy": "裁判所の判断で調べられる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "85144": {
+  "question": "物の製造方法でクレームを記載するPBP特許は明確性要件を常に満たすか？",
+  "questionEasy": "製品の作り方で権利範囲を書いた特許は、いつでも有効な記載といえる？",
+  "answer": "満たすとは限らない（物の構造等で直接特定できない場合のみ許容）",
+  "answerEasy": "いえない（物の特徴で書けない場合に限り許される）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58467": {
+  "question": "保険金詐欺目的の計画的な連続殺人に死刑を科すことは許されるか？",
+  "questionEasy": "保険金目的で複数の人を計画的に殺した場合、死刑にしてよいか？",
+  "answer": "許される（死刑は合憲・妥当）",
+  "answerEasy": "死刑にしてよい",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94152": {
+  "question": "表形式文書の欄単位で不開示情報の有無を判断すれば足りるか？",
+  "questionEasy": "表の欄ごとにまとめて非公開か判断すれば十分か？",
+  "answer": "常に欄単位で足りるとは限らない（審理やり直し）",
+  "answerEasy": "欄をさらに細かく分けて判断すべき場合もある（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61567": {
+  "question": "憲法違反を名目にした法令違反・事実誤認の主張は上告理由になるか？",
+  "questionEasy": "憲法違反と言い張っても実質が事実誤認なら裁判のやり直しを求められる？",
+  "answer": "上告理由にならない",
+  "answerEasy": "やり直しを求められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52233": {
+  "question": "特定法案への反対意見を公表した裁判官への戒告処分は正当か？",
+  "questionEasy": "法案に反対意見を公表した裁判官への戒告は正当？",
+  "answer": "正当である",
+  "answerEasy": "正当な処分である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50081": {
+  "question": "離婚係争中の親権者が子を連れ去る行為は違法性が阻却されるか？",
+  "questionEasy": "離婚争い中の親が子どもを強引に連れ去るのは犯罪になる？",
+  "answer": "阻却されない（略取罪が成立）",
+  "answerEasy": "犯罪になる（違法性は否定できない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "24926": {
+  "question": "保険料率を市長に一任する条例は憲法84条に違反するか？",
+  "questionEasy": "保険料の決め方を市長に任せる条例は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "73156": {
+  "question": "人口が基準の半数未満でも特例選挙区を存置できるか？",
+  "questionEasy": "人口が少なすぎる選挙区をそのまま残しておけるか？",
+  "answer": "裁量権の範囲内で存置できる",
+  "answerEasy": "条件を満たせば残しておける",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50831": {
+  "question": "争議脱落者の市電運転を組合員が阻止する行為は正当な争議行為か？",
+  "questionEasy": "ストを抜けた仲間の市電運転を体で止めるのは正当な組合活動？",
+  "answer": "具体的事情次第では正当行為となりうる",
+  "answerEasy": "状況によっては違法にならない場合もある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52213": {
+  "question": "法廷でのメモ一般禁止措置は国家賠償法上の違法か？",
+  "questionEasy": "裁判所がメモを一律禁止したことは違法な行為か？",
+  "answer": "特段の事情がなければ違法にならない",
+  "answerEasy": "特別な事情がなければ違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51344": {
+  "question": "余罪にも改正後の厳格な執行猶予条件が適用されるか？",
+  "questionEasy": "別の事件で刑が確定した後に出てきた犯罪にも、より厳しい刑猶予の条件が使われる？",
+  "answer": "適用されない（改正前の条件による）",
+  "answerEasy": "より厳しい条件は使われない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50907": {
+  "question": "芸術活動のための千円札模造品製造を処罰することは憲法違反か？",
+  "questionEasy": "芸術のために千円札そっくりのものを作って処罰されるのは憲法違反？",
+  "answer": "憲法違反にあたらない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53290": {
+  "question": "禁止された争議行為への参加を理由に懲戒処分できるか？",
+  "questionEasy": "法律で禁じられたストに参加した郵便局員を懲戒処分できる？",
+  "answer": "できる（処分は有効）",
+  "answerEasy": "処分できる（有効）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51153": {
+  "question": "覚せい剤密輸の申告義務違反に関税法違反罪を適用することは憲法38条1項に違反するか？",
+  "questionEasy": "覚せい剤を申告せずに持ち込もうとした人に関税法違反を問うのは黙秘権の侵害になるか？",
+  "answer": "違反しない",
+  "answerEasy": "黙秘権の侵害にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51910": {
+  "question": "不法行為の損害賠償に民法416条の予見可能性は類推適用されるか？",
+  "questionEasy": "故意・過失による損害賠償でも、予見できない損害は賠償しなくてよいか？",
+  "answer": "類推適用される",
+  "answerEasy": "予見できない損害は賠償しなくてよい",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56260": {
+  "question": "夫婦同居審判を非公開で行う家事審判法の規定は憲法違反か？",
+  "questionEasy": "夫婦の同居を命じる審判を非公開で行うのは憲法違反？",
+  "answer": "憲法に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "90820": {
+  "question": "架空取引債権者との和解が再生計画の不認可事由に当たるか？",
+  "questionEasy": "架空取引の疑いがある相手との和解は再生計画をやり直す理由になる？",
+  "answer": "不認可事由には当たらない",
+  "answerEasy": "やり直す理由にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52769": {
+  "question": "共有持分は特別縁故者への財産分与の対象になるか？",
+  "questionEasy": "共有している土地の持分も、縁故者への財産分与の対象になる？",
+  "answer": "なる（分与されない場合に他の共有者へ帰属）",
+  "answerEasy": "なる（分与されなければ他の共有者のものになる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "35764": {
+  "question": "税関の輸入禁制品通知処分が違法でも国家賠償責任は生じるか？",
+  "questionEasy": "税関の処分が違法でも、国への損害賠償請求は認められるか？",
+  "answer": "生じない（賠償請求は認められない）",
+  "answerEasy": "国への賠償は認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62414": {
+  "question": "千代田区を特例選挙区として存置した条例は適法か？",
+  "questionEasy": "千代田区だけ特別に1議席を残した条例は適法？",
+  "answer": "適法（都議会の裁量の範囲内）",
+  "answerEasy": "適法（都議会の判断として認められる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81353": {
+  "question": "1人別枠方式による選挙区割りは憲法違反か？",
+  "questionEasy": "小さい県を優遇する議席配分のルールは憲法違反？",
+  "answer": "違憲状態だが合理的期間内の是正義務違反なし",
+  "answerEasy": "問題はあるが違憲とまでは言えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52725": {
+  "question": "民法213条の通行権は残余地が第三者に譲渡されても存続するか？",
+  "questionEasy": "袋地の通行権は、隣の土地が他人に売られても消えないか？",
+  "answer": "消滅しない（存続する）",
+  "answerEasy": "消えずに残る",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54158": {
+  "question": "私生活での住居侵入罪が懲戒解雇事由の「会社の体面を著しく汚した」に当たるか？",
+  "questionEasy": "仕事と無関係な住居侵入罪の罰金刑で、会社が懲戒解雇できるか？",
+  "answer": "当たらない（懲戒解雇は無効）",
+  "answerEasy": "当たらない（クビにできない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50894": {
+  "question": "偽造免許証を運転中に携帯しただけで偽造公文書行使罪は成立するか？",
+  "questionEasy": "偽造した免許証を車の運転中に持っているだけで犯罪になる？",
+  "answer": "成立しない（提示等が必要）",
+  "answerEasy": "ならない（見せることが必要）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "69635": {
+  "question": "受刑者の弁護士接見に時間制限・職員立会いを課すのは憲法違反か？",
+  "questionEasy": "受刑者が弁護士と会う時間を30分以内に制限したり職員を立ち会わせたりするのは憲法違反？",
+  "answer": "憲法違反にならない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53854": {
+  "question": "受取人が白地のまま訴提起しても時効中断の効力は生じるか？",
+  "questionEasy": "受取人欄が空白の手形で訴訟を起こしても時効を止められる？",
+  "answer": "時効中断の効力が生じる",
+  "answerEasy": "空白のまま訴訟を起こしても時効を止められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53542": {
+  "question": "通路を開設したのが要役地所有者でなくても地役権を時効取得できるか？",
+  "questionEasy": "他の人が作った通路をずっと使っていれば、通行の権利を時効で得られるか？",
+  "answer": "できない（要役地所有者による開設が必要）",
+  "answerEasy": "得られるとは限らない（自分で通路を作った場合に限られる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52569": {
+  "question": "NTTはダイヤルQ2の通話料全額を契約者に請求できるか？",
+  "questionEasy": "NTTは高額になった情報サービスの料金を全部払わせられる？",
+  "answer": "信義則上、5割を超える請求は許されない",
+  "answerEasy": "危険の周知を怠ったNTTは半額分しか請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52168": {
+  "question": "相続財産が全くないと信じた相続人の熟慮期間はいつから始まるか？",
+  "questionEasy": "財産がないと思っていた相続人が相続を断れる期間はいつから？",
+  "answer": "財産の存在を認識した時から起算される",
+  "answerEasy": "借金などの存在を知った時から3か月が始まる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52433": {
+  "question": "政務調査費の調査研究報告書は会派の内部文書にあたるか？",
+  "questionEasy": "議会会派の調査研究報告書は身内だけの内部文書にあたる？",
+  "answer": "内部文書にあたり、提出義務なし",
+  "answerEasy": "身内だけの文書にあたり、提出しなくてよい",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51043": {
+  "question": "付審判で対象外の罪しか認定できなくても有罪とできるか？",
+  "questionEasy": "裁判所が審判に付した罪より軽い罪しか成立しなくても有罪にできる？",
+  "answer": "公訴事実の同一性がある限り有罪にできる",
+  "answerEasy": "事件のつながりがある限り有罪にできる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56270": {
+  "question": "都道府県条例による公衆浴場の配置基準は法律の委任範囲内か？",
+  "questionEasy": "都の条例で公衆浴場の設置場所を制限するのは法律の範囲内？",
+  "answer": "委任範囲内であり有効",
+  "answerEasy": "法律の範囲内で有効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62720": {
+  "question": "準抗告決定を無視して接見指定書の持参を求めた検察官行為は違法か？",
+  "questionEasy": "裁判所の決定を無視して接見書類の持参を求め続けた検察官の行為は違法？",
+  "answer": "違法ではない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53214": {
+  "question": "勤務評定反対闘争での違法行為を理由とする懲戒免職は裁量権の濫用か？",
+  "questionEasy": "勤務評定に反対する組合活動中の違法行為を理由に免職にするのは権限の乱用？",
+  "answer": "裁量権の濫用にあたらない（適法）",
+  "answerEasy": "権限の乱用にはあたらず、免職は適法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52161": {
+  "question": "自衛隊基地建設を目的とした土地売買は公序良俗違反か？",
+  "questionEasy": "自衛隊基地を造るための土地売買は無効になる？",
+  "answer": "公序良俗違反にはならない",
+  "answerEasy": "無効にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "37826": {
+  "question": "即決裁判で事実誤認を理由に控訴できない規定は憲法32条違反か？",
+  "questionEasy": "即決裁判で「事実が違う」と訴えて控訴できない仕組みは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62513": {
+  "question": "経営不振の第三セクターへの補助金支出は地方自治法に違反するか？",
+  "questionEasy": "赤字の第三セクターへの市の補助金支出は違法か？",
+  "answer": "違反しない（適法）",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62598": {
+  "question": "廃棄された証拠物につき被害者は国家賠償を請求できるか？",
+  "questionEasy": "警察が証拠物を捨てたことで被害者は賠償を求められる？",
+  "answer": "請求できない",
+  "answerEasy": "賠償は求められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62480": {
+  "question": "「POLO」を含む結合商標は混同を生ずるおそれがある商標に当たるか？",
+  "questionEasy": "「POLO」を含む組み合わせ商標は他社商品と混同されるおそれがある？",
+  "answer": "当たる（商標登録できない）",
+  "answerEasy": "混同のおそれがあり登録できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62553": {
+  "question": "文書公開から約4か月弱後の監査請求に正当な理由はあるか？",
+  "questionEasy": "書類をもらって約4か月弱後に監査を申し立てたのは遅すぎる？",
+  "answer": "正当な理由はなく、遅すぎる",
+  "answerEasy": "遅すぎて認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50264": {
+  "question": "改ざんを施した公文書のコピーは有印公文書偽造罪の客体になるか？",
+  "questionEasy": "公文書をコピーして改ざんしたものも文書偽造の罪の対象になる？",
+  "answer": "なる（偽造罪の客体に当たる）",
+  "answerEasy": "なる（文書偽造の罪が成立する）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52179": {
+  "question": "建築基準法65条は民法234条1項の特則にあたるか？",
+  "questionEasy": "防火地域の耐火建物は隣地境界線に接して建てられるか？",
+  "answer": "特則にあたり、民法の適用は排除される",
+  "answerEasy": "境界線に接して建てることが許される",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52502": {
+  "question": "経過措置のない定年制への就業規則変更は合理性を認められるか？",
+  "questionEasy": "経過措置なしで定年制を導入する就業規則の変更は有効？",
+  "answer": "合理性を認められる（有効）",
+  "answerEasy": "有効と認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52468": {
+  "question": "共有土地の一部持分に抵当権が設定された競売で法定地上権は成立するか？",
+  "questionEasy": "共有している土地の一部の持分だけに担保権をかけて競売されたとき、建物のために土地を使う権利は生まれるか？",
+  "answer": "原則として成立しない",
+  "answerEasy": "原則として認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "66829": {
+  "question": "子名義の建物登記でも借地権を第三者に対抗できるか？",
+  "questionEasy": "子の名前で登記した建物でも借地権を主張できる？",
+  "answer": "対抗できない",
+  "answerEasy": "主張できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60152": {
+  "question": "特別抗告係属中に執行猶予期間が満了すれば取消効果は消えるか？",
+  "questionEasy": "上訴している間に猶予期間が終わったら、取消しの効果はなくなる？",
+  "answer": "消えない（取消効果は存続）",
+  "answerEasy": "効果はなくならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54044": {
+  "question": "招集手続を欠く株主総会決議の不存在確認訴訟は適法か？",
+  "questionEasy": "正式な招集なしに行われた株主総会の決議は無効と裁判所に訴えられる？",
+  "answer": "適法であり、決議は存在しない",
+  "answerEasy": "裁判で争えるし、決議もない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58189": {
+  "question": "盗品と知らずに買ったという弁解を否定できる証拠は十分か？",
+  "questionEasy": "盗品と知らずに受け取ったという言い訳を否定できる証拠は十分？",
+  "answer": "十分ではない（無罪）",
+  "answerEasy": "証拠が足りない（無罪）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82641": {
+  "question": "2010年参院選の議員定数配分規定は憲法違反か？",
+  "questionEasy": "2010年の参院選で選挙区ごとの票の重みが違うのは憲法違反？",
+  "answer": "憲法違反には至っていない",
+  "answerEasy": "憲法違反とまではいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51016": {
+  "question": "無免許運転と酒酔い運転は観念的競合の関係にあるか？",
+  "questionEasy": "免許なし・酔い運転は「一つの行為」として一罪扱いか？",
+  "answer": "観念的競合の関係にある",
+  "answerEasy": "一つの行為として一罪扱いになる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51896": {
+  "question": "取締役会未承認の手形を善意の第三者に主張できるか？",
+  "questionEasy": "会社内部の手続き違反を知らずに手形を受け取った人に責任逃れを主張できる？",
+  "answer": "主張できない",
+  "answerEasy": "主張できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91176": {
+  "question": "調査文書の一部を一体的に不開示と判断してよいか？",
+  "questionEasy": "調査文書をまとめて非公開と判断してよいか？",
+  "answer": "情報ごとに個別に判断が必要（審理やり直し）",
+  "answerEasy": "情報ごとに個別に判断が必要（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54249": {
+  "question": "参議院選挙区間の最大1対5.26の票の格差は憲法違反か？",
+  "questionEasy": "参議院選挙で一票の重さが最大5倍以上違うのは憲法違反？",
+  "answer": "憲法違反にはあたらない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51070": {
+  "question": "集団行進で故意にだ行進をさせる行為は条例違反か？",
+  "questionEasy": "わざとだ行進をさせるよう煽る行為は条例違反？",
+  "answer": "条例違反にあたる",
+  "answerEasy": "条例違反にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62361": {
+  "question": "相続で取得した家屋に自ら住んでいなくても居住用財産の特別控除は受けられるか？",
+  "questionEasy": "相続で手に入れた家に自分では住んでいなくても税金の特別な割引を受けられる？",
+  "answer": "受けられない",
+  "answerEasy": "受けられない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64338": {
+  "question": "家族旅行は不在者投票の事由に該当するか？",
+  "questionEasy": "家族旅行を理由に期日前に投票できるか？",
+  "answer": "該当する場合がある",
+  "answerEasy": "条件次第で認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50281": {
+  "question": "民事上の所有権が将来否定される可能性があっても「他人の建造物」に当たるか？",
+  "questionEasy": "民事裁判で所有権がひっくり返る可能性があっても、他人の建物を壊した罪は成立する？",
+  "answer": "当たる（罪が成立する）",
+  "answerEasy": "成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50192": {
+  "question": "証拠の存在を附添人に知らせない審判手続は違法か？",
+  "questionEasy": "証拠の存在を弁護人に知らせなかった手続は違法？",
+  "answer": "違法とまではいえない",
+  "answerEasy": "違法とまではいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56360": {
+  "question": "飛行場騒音被害は公共性を理由に受忍限度内と言えるか？",
+  "questionEasy": "飛行場の騒音被害は公共性があれば我慢すべきと言えるか？",
+  "answer": "公共性だけで受忍限度内とは限らない（審理やり直し）",
+  "answerEasy": "公共性があるだけでは我慢の範囲内とは言えない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51842": {
+  "question": "訴因不特定で棄却された旧起訴に公訴時効を停止する効力はあるか？",
+  "questionEasy": "内容が不明確として退けられた以前の起訴でも、時効を止める効力はあるか？",
+  "answer": "特定の事実への訴追意思が認められれば効力はある",
+  "answerEasy": "どの事実を訴えたか分かれば時効を止める効力はある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82012": {
+  "question": "犯行時18歳の少年による母子殺害に死刑は相当か？",
+  "questionEasy": "18歳のときに母子を殺した少年への死刑は妥当？",
+  "answer": "相当である（死刑を是認）",
+  "answerEasy": "死刑は妥当である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57365": {
+  "question": "最高裁は抽象的な憲法問題を専門に審判する憲法裁判所か？",
+  "questionEasy": "最高裁は憲法問題だけを専門に裁く裁判所といえる？",
+  "answer": "そうではない（純粋な司法裁判所）",
+  "answerEasy": "違う（普通の裁判所として具体的な事件だけ扱う）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50283": {
+  "question": "大麻輸入罪と無許可輸入未遂罪は観念的競合か？",
+  "questionEasy": "大麻の密輸に関する二つの罪は一個の行為として扱われるか？",
+  "answer": "観念的競合にあたる",
+  "answerEasy": "一個の行為として同時に成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "70467": {
+  "question": "保証料なしで他人の債務を保証した行為は破産法の無償行為に当たるか？",
+  "questionEasy": "保証料を受け取らずに他人の借金を肩代わり保証した行為は、破産手続で取り消せる無償行為にあたるか？",
+  "answer": "当たる",
+  "answerEasy": "無償行為にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56235": {
+  "question": "取締役が会社に損害を与えない取引も商法265条の規制対象か？",
+  "questionEasy": "会社に損もなく私利もない取締役の取引も規制される？",
+  "answer": "規制対象にならない",
+  "answerEasy": "規制の対象にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "65305": {
+  "question": "遺留分権利者への価額弁償後も遺贈による譲渡所得課税は生じるか？",
+  "questionEasy": "相続で遺贈された財産について、遺留分の代わりにお金を払っても、被相続人への税は変わらないか？",
+  "answer": "生じる（課税に変動なし）",
+  "answerEasy": "税はそのまま変わらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81499": {
+  "question": "賃貸借終了時に保証金を返還しない敷引特約は消費者契約法で無効か？",
+  "questionEasy": "引っ越し後に保証金を返さない取り決めは消費者を守る法律で無効になる？",
+  "answer": "原則として無効にならない",
+  "answerEasy": "原則として無効にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36787": {
+  "question": "土地区画整理事業の事業計画決定は取消訴訟の対象となるか？",
+  "questionEasy": "土地区画整理の事業計画の決定を裁判で争えるか？",
+  "answer": "対象となる（処分性あり）",
+  "answerEasy": "裁判で争うことができる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52690": {
+  "question": "税関による外国からの猥褻物の輸入規制は憲法違反か？",
+  "questionEasy": "税関が外国からの猥褻物の輸入を止めるのは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "35488": {
+  "question": "禁錮刑を受けた公務員を失職させる規定は憲法違反か？",
+  "questionEasy": "禁錮刑を受けた公務員を辞めさせる法律は憲法違反？",
+  "answer": "憲法に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58422": {
+  "question": "法廷秩序維持法による監置の制裁手続は憲法に違反するか？",
+  "questionEasy": "法廷の秩序を乱した人を簡易な手続で拘束する法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56348": {
+  "question": "方式不備の遺言書に相続人が押印して補正した行為は相続欠格にあたるか？",
+  "questionEasy": "不完全な遺言書に相続人が印を押して整えた行為は、相続する資格を失う行為にあたる？",
+  "answer": "あたらない（欠格にならない）",
+  "answerEasy": "相続する資格を失わない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61172": {
+  "question": "住民票は刑法157条の「権利義務に関する公正証書」に当たるか？",
+  "questionEasy": "住民票に虚偽記載をさせる行為は刑法上の犯罪になる？",
+  "answer": "当たる（犯罪が成立する）",
+  "answerEasy": "なる（住民票も対象になる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50867": {
+  "question": "大学の演劇発表会への警察官立入りは学問の自由の問題か？",
+  "questionEasy": "大学での演劇発表会に警察が入ることは学問の自由の話か？",
+  "answer": "政治的活動への立入りは学問の自由の問題にならない",
+  "answerEasy": "政治的な活動には学問の自由は及ばない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50242": {
+  "question": "疾病への薬効を宣伝した食品成分の製品は医薬品に当たるか？",
+  "questionEasy": "食品と同じ成分でも「病気に効く」と宣伝すれば薬扱いになる？",
+  "answer": "当たる（薬事法上の医薬品に該当）",
+  "answerEasy": "薬として規制される",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50171": {
+  "question": "矢が外れても弓矢による狩猟の禁止規定違反になるか？",
+  "questionEasy": "矢が外れて鳥を捕れなくても弓矢で狙った行為は違法か？",
+  "answer": "違反にあたる",
+  "answerEasy": "違法にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89456": {
+  "question": "強制執行費用を不法行為の損害として請求できるか？",
+  "questionEasy": "強制執行にかかった費用を不法行為の損害として請求できる？",
+  "answer": "請求できない",
+  "answerEasy": "請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84038": {
+  "question": "控訴審は裁判員裁判の無罪判断を事実誤認として覆せるか？",
+  "questionEasy": "控訴審は裁判員が出した無罪を事実の誤りとして覆せる？",
+  "answer": "覆せる（経験則に照らして具体的に示せば）",
+  "answerEasy": "覆せる（経験則に反すると具体的に示せば）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62777": {
+  "question": "勾留満期前日の昼食時間中の接見拒否は違法か？",
+  "questionEasy": "勾留期限前日の昼休みに面会を断ったのは違法？",
+  "answer": "違法ではない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81409": {
+  "question": "国歌斉唱時の起立を命じる職務命令は憲法19条に違反するか？",
+  "questionEasy": "卒業式で国歌斉唱時に起立を命じる命令は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58226": {
+  "question": "執行猶予取消請求への即時抗告棄却に対する特別抗告は適法か？",
+  "questionEasy": "刑の執行猶予取消しの手続きへの不服申立ては認められる？",
+  "answer": "抗告理由に当たらず不適法",
+  "answerEasy": "申立ての理由として認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "38273": {
+  "question": "労災障害年金の将来給付分も保障事業の控除対象か？",
+  "questionEasy": "まだ受け取っていない将来の労災年金も差し引けるか？",
+  "answer": "控除の対象になる",
+  "answerEasy": "将来分も差し引ける",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51510": {
+  "question": "上告趣意書未提出でも大赦後に免訴判決はできるか？",
+  "questionEasy": "上告の理由書を出さなくても恩赦後に無罪放免にできる？",
+  "answer": "できる（免訴判決が可能）",
+  "answerEasy": "できる（免訴にできる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "34185": {
+  "question": "君が代ピアノ伴奏を命じた校長命令は憲法19条に違反するか？",
+  "questionEasy": "入学式で君が代を弾くよう命じた校長の命令は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93621": {
+  "question": "SACO見舞金の受諾書提出を条件とした不支給は国家賠償法上違法か？",
+  "questionEasy": "受諾書を出さないことを理由に見舞金を払わないのは違法？",
+  "answer": "違法にあたらない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52603": {
+  "question": "父の認知で婚姻外懐胎児童を除外する政令は法の委任の範囲内か？",
+  "questionEasy": "婚姻外で生まれた子を父が認知したら手当を打ち切れるよう定めた政令は法律の範囲内？",
+  "answer": "範囲を逸脱した違法・無効",
+  "answerEasy": "法律の範囲を超えた無効な規定",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50248": {
+  "question": "覚せい剤の密輸と無許可輸入は観念的競合か？",
+  "questionEasy": "覚せい剤の密輸と無許可輸入は「一つの行為」として扱えるか？",
+  "answer": "観念的競合にあたる",
+  "answerEasy": "一つの行為として扱える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36906": {
+  "question": "統合失調症の発病が20歳前でも初診日が20歳後なら年金受給資格はあるか？",
+  "questionEasy": "発病が20歳前でも初めて病院に行ったのが20歳後なら障害年金はもらえる？",
+  "answer": "受給資格はない",
+  "answerEasy": "障害年金はもらえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "38280": {
+  "question": "株主総会決議なき退職慰労金の返還請求は信義則違反になるか？",
+  "questionEasy": "会社が手続きを踏まずに払った退職金を後で返せと求めるのは許されない場合があるか？",
+  "answer": "特段の事情がなければ許されないとは限らない（審理やり直し）",
+  "answerEasy": "事情によっては許されない場合もある（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52178": {
+  "question": "仮払仮処分が取り消されたとき労働者に返還義務はあるか？",
+  "questionEasy": "裁判所の仮の賃金支払命令が取り消されたとき、労働者はお金を返さなければならないか？",
+  "answer": "現実の就労がない限り返還義務がある",
+  "answerEasy": "実際に働いていなければ返さなければならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62807": {
+  "question": "通信社配信記事であることだけで新聞社の過失は否定されるか？",
+  "questionEasy": "通信社から届いた記事を載せたことだけで新聞社の責任はなくなるか？",
+  "answer": "否定されるとは限らない（審理やり直し）",
+  "answerEasy": "それだけでは責任がなくなるとは言えない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62388": {
+  "question": "消防署職員の失火にも失火責任法は適用されるか？",
+  "questionEasy": "消防署職員の消し残しによる火災にも失火の特別ルールは使えるか？",
+  "answer": "適用される",
+  "answerEasy": "特別ルールが使われる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51171": {
+  "question": "船体に破損がなくても航行能力を失わせた行為は艦船の「破壊」にあたるか？",
+  "questionEasy": "船体が壊れていなくても船を動けなくしたら「艦船破壊」の罪になる？",
+  "answer": "あたる（成立する）",
+  "answerEasy": "罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62562": {
+  "question": "違憲の名目でも実質が事実誤認の上告は適法か？",
+  "questionEasy": "憲法違反と言っても中身が事実の間違いなら最高裁に訴えられる？",
+  "answer": "適法でない（上告できない）",
+  "answerEasy": "最高裁に訴えることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81307": {
+  "question": "株式交換に反対した株主の「公正な価格」は買取請求日を基準に算定すべきか？",
+  "questionEasy": "株式交換に反対した株主の株の買取価格は、請求した日の価格を基準にすべきか？",
+  "answer": "原則として買取請求日のナカリセバ価格による",
+  "answerEasy": "原則として、請求した日に株式交換がなければあったであろう価格による",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52784": {
+  "question": "開発工事完了後も開発許可の取消しを求める訴えの利益はあるか？",
+  "questionEasy": "開発工事が終わった後でも許可の取消しを裁判で求められるか？",
+  "answer": "訴えの利益はなく、訴え不適法",
+  "answerEasy": "工事完了後は取消しを求める利益がない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "80115": {
+  "question": "政務調査費の報告書と領収書は自己利用文書に当たるか？",
+  "questionEasy": "政務調査費の報告書や領収書は提出義務のない内部文書か？",
+  "answer": "当たる（提出義務なし）",
+  "answerEasy": "内部文書に当たり、提出しなくてよい",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "38232": {
+  "question": "銀行の貸出金評価に税法基準を用いると有価証券報告書の虚偽記載になるか？",
+  "questionEasy": "銀行が税金のルールで貸付金を評価すると書類の虚偽記載になる？",
+  "answer": "直ちに違法とはいえないとは限らない（審理やり直し）",
+  "answerEasy": "すぐ違法とは言えない場合もある（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92519": {
+  "question": "登記後に取得した債権との相殺合意を抵当権者に対抗できるか？",
+  "questionEasy": "抵当権の登記後に得た債権との相殺の取決めを、抵当権者に主張できる？",
+  "answer": "対抗できない",
+  "answerEasy": "抵当権者には主張できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56367": {
+  "question": "口頭弁論終結時に支給確定済みの遺族年金も損害額から控除すべきか？",
+  "questionEasy": "裁判終結時点で受け取りが確定していた遺族年金も損害賠償額から差し引くべきか？",
+  "answer": "控除すべきである",
+  "answerEasy": "差し引くべきである",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84333": {
+  "question": "株主は請求を立てずに独立当事者参加できるか？",
+  "questionEasy": "株主は自分の請求を示さず訴訟に加わって再審を求められる？",
+  "answer": "できない（再審の訴えは不適法）",
+  "answerEasy": "できない（再審の申立ては認められない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62386": {
+  "question": "有責配偶者からの離婚請求は常に認められないか？",
+  "questionEasy": "婚姻を壊した側からの離婚請求は必ず断られる？",
+  "answer": "特段の事情がなければ認められるとは限らない（審理やり直し）",
+  "answerEasy": "例外的に認められる場合もある（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50222": {
+  "question": "迎撃形態の兇器準備集合罪は相手の襲撃の蓋然性がなくても成立するか？",
+  "questionEasy": "相手が襲ってくる可能性がなくても凶器を持って集まる罪は成立するか？",
+  "answer": "成立する",
+  "answerEasy": "成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62611": {
+  "question": "内縁関係の者は遺族共済年金の「配偶者」に当たるか？",
+  "questionEasy": "婚姻届なしの事実上の夫婦も遺族年金をもらえる？",
+  "answer": "当たる場合がある（法律婚が形骸化していれば）",
+  "answerEasy": "法律上の婚姻が名ばかりなら、もらえる場合がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92395": {
+  "question": "期日延期・再指定後も訴え取下げ擬制は適用されるか？",
+  "questionEasy": "2回連続欠席後に裁判所が期日をやり直しても、訴えを取り下げたとみなされる？",
+  "answer": "適用される（取下げ擬制は排除されない）",
+  "answerEasy": "やり直しても訴えを取り下げたとみなされる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53348": {
+  "question": "相続税の連帯納付義務は別途の確定手続なく生じるか？",
+  "questionEasy": "他の相続人の税を連帯して払う義務は自動的に発生する？",
+  "answer": "法律上当然に生じ、別途の確定手続は不要",
+  "answerEasy": "自動的に発生し、別の手続は必要ない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62722": {
+  "question": "権限のない係員が検察官に連絡する間の約45分待機は違法か？",
+  "questionEasy": "警察の係員が検察官に連絡する間の約45分待機は違法？",
+  "answer": "合理的範囲内なら違法でない",
+  "answerEasy": "常識的な範囲内なら問題ない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "85546": {
+  "question": "夫婦同氏を定める民法の規定は憲法に違反するか？",
+  "questionEasy": "結婚したら同じ名字にしなければならない規定は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56353": {
+  "question": "選挙区間の投票価値の較差は違憲と断定できるか？",
+  "questionEasy": "選挙区によって一票の重さが違うのは憲法違反？",
+  "answer": "違憲とは断定できない",
+  "answerEasy": "憲法違反とは言い切れない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51888": {
+  "question": "盗まれた手形の振出人は所持人に手形金を支払う義務を負うか？",
+  "questionEasy": "盗まれた約束手形でも、振出人はお金を払わないといけない？",
+  "answer": "悪意・重過失の立証がなければ義務を負う",
+  "answerEasy": "相手の悪意などを証明できなければ払う義務がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "34710": {
+  "question": "口頭弁論終結後の騒音被害について将来分の賠償請求は適法か？",
+  "questionEasy": "裁判中に結審した後の騒音被害も同じ裁判で賠償請求できる？",
+  "answer": "適法でなく、請求できない",
+  "answerEasy": "できない（新たな訴えが必要）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50240": {
+  "question": "保証債務を負担させるだけで背任罪の「財産上の損害」になるか？",
+  "questionEasy": "お金がまだ出ていなくても保証を負わせただけで損害になるか？",
+  "answer": "なる（経済的価値の減少で足りる）",
+  "answerEasy": "なる（財産の価値が減れば損害）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62397": {
+  "question": "出生後認知だけでは国籍生来取得を認めない国籍法2条1号は憲法14条違反か？",
+  "questionEasy": "生まれた後に父親に認知されても日本国籍を取れない規定は憲法違反？",
+  "answer": "憲法14条1項に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "73141": {
+  "question": "最大較差1対3.18の議員定数配分は憲法違反か？",
+  "questionEasy": "議員一人当たりの票の重さが最大3倍超の差は憲法違反？",
+  "answer": "違反と断定できない（合憲）",
+  "answerEasy": "憲法違反とは言い切れない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62592": {
+  "question": "非嫡出子の相続分を嫡出子の半分とする規定は憲法14条1項に違反するか？",
+  "questionEasy": "婚姻外で生まれた子の相続分を半分にする法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54116": {
+  "question": "経営に関与しない代表取締役の任務懈怠と第三者の損害に相当因果関係はあるか？",
+  "questionEasy": "会社の経営に関わらなかった代表取締役は、取引で損をした第三者に責任を負うか？",
+  "answer": "相当因果関係は認められない",
+  "answerEasy": "責任を負わない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51866": {
+  "question": "拳銃発射は一項強盗殺人未遂罪ではなく二項強盗殺人未遂罪に当たるか？",
+  "questionEasy": "財物を既に逃走後の射殺は「債務免れ目的」の強盗殺人未遂になるか？",
+  "answer": "二項強盗殺人未遂罪に当たる",
+  "answerEasy": "財産上の利益を得るための強盗殺人未遂罪にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52315": {
+  "question": "株主代表訴訟で会社は取締役側に補助参加できるか？",
+  "questionEasy": "株主が起こした訴訟で会社は取締役の味方として参加できる？",
+  "answer": "特段の事情がない限り許される",
+  "answerEasy": "特別な事情がなければ参加できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55738": {
+  "question": "被告人が第三者の所有物没収を憲法違反として争えるか？",
+  "questionEasy": "被告人が他人の物の没収を憲法違反として訴えられる？",
+  "answer": "争えない",
+  "answerEasy": "他人の権利を代わりに訴えることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "33712": {
+  "question": "村外業者であることのみを理由とする指名回避は裁量権の逸脱か？",
+  "questionEasy": "村の外の業者だからという理由だけで入札から外すのは違法か？",
+  "answer": "逸脱にあたらないとは限らない（審理やり直し）",
+  "answerEasy": "違法ではないとは言い切れない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81743": {
+  "question": "飲酒で前方を認識できない状態での運転は危険運転致死傷罪にあたるか？",
+  "questionEasy": "お酒で前の車に気づけない状態での運転は危険運転罪になる？",
+  "answer": "あたる（危険運転致死傷罪が成立）",
+  "answerEasy": "危険運転罪が成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55126": {
+  "question": "重利予約は利息制限法の制限を超えて有効か？",
+  "questionEasy": "延滞利息を元本に組み入れる特約は利息の上限を超えて有効？",
+  "answer": "超える部分は無効",
+  "answerEasy": "上限を超えた分は無効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55087": {
+  "question": "裏書連続の手形で請求すれば手形法16条の主張があるとみなせるか？",
+  "questionEasy": "裏書がつながった手形で請求すれば、推定を受けると主張したとみなせるか？",
+  "answer": "みなせる",
+  "answerEasy": "主張したとみなせる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "82642": {
+  "question": "参議院選挙区の最大5倍の投票価値格差は憲法違反か？",
+  "questionEasy": "参院選で1票の重さが最大5倍違うのは憲法違反？",
+  "answer": "違憲状態だが、選挙は有効",
+  "answerEasy": "違憲状態だが、選挙は有効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55180": {
+  "question": "解体移転された建物の滅失登記は不動産登記法上適法か？",
+  "questionEasy": "いったん解体して別の場所に建て直した建物を「滅失」として登記するのは正しい？",
+  "answer": "適法である",
+  "answerEasy": "正しい登記である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "76088": {
+  "question": "末期がん患者の家族への告知を怠った病院に慰謝料義務はあるか？",
+  "questionEasy": "末期がんと知らされなかった家族は病院に慰謝料を請求できる？",
+  "answer": "義務違反があり慰謝料請求権が生じる",
+  "answerEasy": "請求できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54973": {
+  "question": "再更正処分で前の更正処分が取り消された場合、前の処分の取消訴訟は訴えの利益を失うか？",
+  "questionEasy": "税務署が新たな課税処分を出して前の処分を取り消したとき、前の処分を争う裁判は続けられる？",
+  "answer": "訴えの利益を失う",
+  "answerEasy": "前の処分を争う裁判は続けられない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64345": {
+  "question": "幼児が乗り越えられるフェンスのプールは国家賠償責任を負うか？",
+  "questionEasy": "幼児が乗り越えられるフェンスで囲まれたプールで溺死事故が起きたとき、管理者は賠償責任を負う？",
+  "answer": "責任を負う",
+  "answerEasy": "賠償責任を負う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93704": {
+  "question": "遺族の了承なく靖国神社へ父親の情報を提供した国の行為は違法か？",
+  "questionEasy": "国が遺族の同意なく靖国神社に父親の情報を渡したのは違法？",
+  "answer": "除斥期間が経過しており判断しない",
+  "answerEasy": "時効のような期限が過ぎているため判断しない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52730": {
+  "question": "差別用語を含む政見放送を削除して放送した行為は不法行為か？",
+  "questionEasy": "差別的な言葉を含む政見放送を削って放送したのは違法か？",
+  "answer": "不法行為に当たらない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57075": {
+  "question": "貸金庫の差押えで内容物を特定せず引渡請求できるか？",
+  "questionEasy": "貸金庫の中身を特定しなくても引き渡しを求められる？",
+  "answer": "できる（貸金庫の特定で足りる）",
+  "answerEasy": "できる（貸金庫を特定すれば十分）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52763": {
+  "question": "特許無効審判の再審判は前の取消判決の拘束力に従う義務があるか？",
+  "questionEasy": "一度取り消された特許無効の審判をやり直す際、前の裁判所の判断に従う必要があるか？",
+  "answer": "従う義務がある",
+  "answerEasy": "前の裁判の判断に従わなければならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50341": {
+  "question": "覚せい剤をコカインと誤認して所持した場合、麻薬所持罪が成立するか？",
+  "questionEasy": "覚せい剤をコカインと思い込んで持っていた場合、麻薬所持の罪になるか？",
+  "answer": "成立する",
+  "answerEasy": "麻薬所持の罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "70396": {
+  "question": "建物を譲り受けた者は前所有者への確定判決の承継人として強制執行を受けるか？",
+  "questionEasy": "建物を買い取った人は、前の持ち主への判決による強制執行を引き継いで受ける立場になるか？",
+  "answer": "口頭弁論終結前に譲り受けた者は承継人にあたらない",
+  "answerEasy": "裁判の審理が終わる前に買い取った人は、判決を引き継ぐ立場にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "66866": {
+  "question": "ストライキによる欠勤を通常欠勤と同扱いして一時金を減額するのは不当労働行為か？",
+  "questionEasy": "ストライキで休んだ日を普通の欠勤と同じ扱いにして賞与を減らすのは違法か？",
+  "answer": "不当労働行為にあたる",
+  "answerEasy": "労働者側への違法な不利益扱いにあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "65303": {
+  "question": "過収電気料金の返還合意が成立した年度に益金算入すべきか？",
+  "questionEasy": "電気料金の払いすぎ返金は合意した年の収益になる？",
+  "answer": "なる（合意成立時の事業年度に算入）",
+  "answerEasy": "合意した年度の収益になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51196": {
+  "question": "裁判官が別の目的を隠して刑務所に資料閲覧を求めた行為は職権濫用罪にあたるか？",
+  "questionEasy": "裁判官が目的を偽って刑務所に資料を見せるよう求めた行為は職権の濫用にあたる？",
+  "answer": "あたる（職権濫用罪が成立する）",
+  "answerEasy": "あたる（職権濫用になる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52699": {
+  "question": "接見指定書を遠隔地まで取りに来させた検察官の措置は違法か？",
+  "questionEasy": "弁護士に遠くの検察庁まで接見許可証を取りに来させたのは違法？",
+  "answer": "違法であり、国家賠償責任が生じる",
+  "answerEasy": "違法で、国が賠償しなければならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93177": {
+  "question": "訴訟記録の閲覧制限の申立ては要件を満たしているか？",
+  "questionEasy": "裁判の記録を他人に見せないよう求めた申立ては認められる？",
+  "answer": "要件を満たさず、認められない",
+  "answerEasy": "条件を満たしていないので認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57046": {
+  "question": "利息制限法超過分の弁済後20日以上経った明細書交付は18条書面の要件を満たすか？",
+  "questionEasy": "支払いから20日以上後に送られた明細書は、法律が定める受領書の要件を満たすか？",
+  "answer": "満たさない（任意弁済とみなされない）",
+  "answerEasy": "要件を満たさない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52606": {
+  "question": "知事が署名代行事務を拒否したことは著しく公益を害するか？",
+  "questionEasy": "知事が書類への署名代行を拒んだことは公益を大きく損なうか？",
+  "answer": "公益を著しく害することが明らか",
+  "answerEasy": "公益を大きく損なうことが明らか",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55203": {
+  "question": "森林法186条が共有森林の分割請求権を制限するのは憲法29条違反か？",
+  "questionEasy": "森林を共有する人の分割請求を制限する法律は憲法違反？",
+  "answer": "違反する（違憲・無効）",
+  "answerEasy": "憲法違反で無効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50763": {
+  "question": "詐欺罪と条例違反の間に公訴事実の同一性はあるか？",
+  "questionEasy": "詐欺の罪と条例違反は同じ事件として扱えるか？",
+  "answer": "同一性がある",
+  "answerEasy": "同じ事件として扱える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84339": {
+  "question": "量刑傾向から外れる重い刑は具体的根拠なしで許されるか？",
+  "questionEasy": "似た事件より重い刑を科すとき具体的な理由は必要か？",
+  "answer": "許されない（具体的・説得的な根拠が必要）",
+  "answerEasy": "必要。理由なく重い刑にはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93837": {
+  "question": "公定幅運賃を定める変更は裁量権の逸脱・濫用か？",
+  "questionEasy": "タクシー運賃の範囲を変更した行政の判断は違法か？",
+  "answer": "逸脱・濫用にあたらない",
+  "answerEasy": "違法とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50297": {
+  "question": "署名押印のないコピーの上告趣意書は有効か？",
+  "questionEasy": "サインのないコピーの上告理由書は有効？",
+  "answer": "特段の事情がなければ有効と認められる",
+  "answerEasy": "本人が作ったと認められれば有効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50306": {
+  "question": "少年審判での証拠調べの方法は家庭裁判所の完全な自由裁量か？",
+  "questionEasy": "少年審判での証拠の調べ方は裁判所が自由に決めてよいか？",
+  "answer": "完全な自由裁量ではなく合理的な裁量に限られる",
+  "answerEasy": "自由ではなく、少年の人権に配慮した合理的な範囲に限られる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84689": {
+  "question": "課税庁の減額更正後に増額更正された相続税に延滞税は発生するか？",
+  "questionEasy": "税務署が一度減らした相続税を再び増やした場合、延滞税は生じる？",
+  "answer": "発生しない",
+  "answerEasy": "延滞税は生じない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62365": {
+  "question": "自筆証書遺言の押印として指印は有効か？",
+  "questionEasy": "遺言書への指のスタンプは押印として認められる？",
+  "answer": "有効（押印要件を満たす）",
+  "answerEasy": "認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54038": {
+  "question": "物上保証人の債権者は時効援用権を代位行使できるか？",
+  "questionEasy": "他人の土地で担保を提供した人の債権者が、時効を代わりに主張できる？",
+  "answer": "できる（資力不足の場合に限り認められる）",
+  "answerEasy": "できる（債務者の財産が足りない場合に限り）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53835": {
+  "question": "登記懈怠への過料を非公開・非対審の手続で科すことは憲法違反か？",
+  "questionEasy": "登記をしなかった法人への制裁を非公開の手続で決めるのは憲法違反？",
+  "answer": "憲法に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53311": {
+  "question": "農地売払特別措置法の対価規定は憲法29条に違反するか？",
+  "questionEasy": "国有農地の売払い価格を定めた法律は財産権を侵害する？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "75360": {
+  "question": "公益事業令の一時失効は「刑の廃止」にあたり免訴となるか？",
+  "questionEasy": "法令が一時的に効力を失ったとき、その違反は罰せずに済むか？",
+  "answer": "あたる（免訴）",
+  "answerEasy": "罰せずに済む（免訴）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "33117": {
+  "question": "約6か月後の住民監査請求に正当な理由はあるか？",
+  "questionEasy": "新聞報道から約6か月後の住民の監査請求は認められる？",
+  "answer": "正当な理由はなく、認められない",
+  "answerEasy": "認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55157": {
+  "question": "保安林周辺の住民に指定解除処分の取消訴訟の原告適格は認められるか？",
+  "questionEasy": "保安林の近くに住む人は解除処分を裁判で争う資格があるか？",
+  "answer": "原則として認められない",
+  "answerEasy": "原則として裁判で争えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58331": {
+  "question": "控訴審で証人を直接尋問できなかったことは違憲か？",
+  "questionEasy": "控訴審で証人を自ら尋問できなかったことは憲法違反？",
+  "answer": "違憲の主張は前提を欠き、当たらない",
+  "answerEasy": "違反しない（主張の前提がそもそも成り立たない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "33470": {
+  "question": "勾留されていない事実の罰金刑に未決勾留日数を算入できるか？",
+  "questionEasy": "逮捕・勾留されていない犯罪の罰金に、勾留中の日数を差し引けるか？",
+  "answer": "算入できる（違法でない）",
+  "answerEasy": "差し引くことができる（違法ではない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53126": {
+  "question": "選挙区ごとの議員定数が人口比例でないと違憲か？",
+  "questionEasy": "議員の数が地域の人口に比例していないと憲法違反？",
+  "answer": "違憲ではない（国会の裁量の範囲）",
+  "answerEasy": "憲法違反ではない（国会が決める問題）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62789": {
+  "question": "死刑確定者の信書発送を制限する拘置所長の判断は裁量の範囲内か？",
+  "questionEasy": "死刑が確定した人の手紙を拘置所長が止めるのは許される判断か？",
+  "answer": "裁量の範囲内で適法",
+  "answerEasy": "許される判断の範囲内で問題ない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50356": {
+  "question": "有害図書の自動販売機への収納禁止は憲法違反か？",
+  "questionEasy": "有害図書を自動販売機で売れなくする規制は憲法違反？",
+  "answer": "憲法21条1項に違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62269": {
+  "question": "医師の注意義務の基準は診療当時の医療水準か？",
+  "questionEasy": "医師のミスかどうかは治療当時の医療レベルで判断する？",
+  "answer": "そのとおり（医療水準が基準）",
+  "answerEasy": "はい、当時の医療レベルが基準になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52768": {
+  "question": "不使用取消審判後の訴訟でも商標使用の立証は許されるか？",
+  "questionEasy": "審判で証明しなかった商標の使用を裁判で証明できるか？",
+  "answer": "許される",
+  "answerEasy": "裁判でも証明できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62313": {
+  "question": "和解で認めた商標の使用でも取消審判請求は信義則に反するか？",
+  "questionEasy": "一度認めた商標の使い方を後から取り消せと求めるのは反則か？",
+  "answer": "信義則に反しうる（審理やり直し）",
+  "answerEasy": "反則になりうる（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62683": {
+  "question": "仮差押命令発令時に建物が滅失していた場合、仮差押登記の回復を求める訴えの利益はあるか？",
+  "questionEasy": "建物がすでになくなっていたときに行われた仮差押えの登記を取り戻す裁判を起こす資格はあるか？",
+  "answer": "訴えの利益はない",
+  "answerEasy": "裁判を起こす資格がない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62378": {
+  "question": "参議院選挙の最大較差1対5.85は憲法違反か？",
+  "questionEasy": "参議院選挙で票の重みに最大5.85倍の差は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54777": {
+  "question": "県知事が公金で神社に玉串料を奉納するのは憲法違反か？",
+  "questionEasy": "県のお金で神社に玉串料を払うのは憲法違反？",
+  "answer": "憲法違反にあたる",
+  "answerEasy": "憲法違反にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57364": {
+  "question": "執行停止決定の後に述べた内閣総理大臣の異議は有効か？",
+  "questionEasy": "裁判所の停止決定の後に総理大臣が異議を言っても有効？",
+  "answer": "無効（決定前に述べることが要件）",
+  "answerEasy": "無効（決定の前に言わなければならない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62226": {
+  "question": "独善的行動を繰り返した公務員の分限免職処分は適法か？",
+  "questionEasy": "独善的な行動を繰り返した公務員をクビにした処分は正当？",
+  "answer": "適法である",
+  "answerEasy": "正当な処分である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51052": {
+  "question": "一時不停止と業務上過失傷害は観念的競合になるか？",
+  "questionEasy": "一時停止しなかった違反と事故の過失は「一つの行為」になる？",
+  "answer": "なる（観念的競合）",
+  "answerEasy": "一つの行為として扱われる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54950": {
+  "question": "債権完済後も手形を返さず手形金を請求するのは権利の濫用か？",
+  "questionEasy": "借金を全額返してもらった後も約束手形を返さずお金を請求するのは権利の乱用？",
+  "answer": "権利の濫用にあたり、支払拒絶できる",
+  "answerEasy": "権利の乱用にあたり、振出人は支払いを断れる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "80149": {
+  "question": "間接証拠だけで有罪と認定するのに審理は十分だったか？",
+  "questionEasy": "状況証拠だけで有罪とした審理は十分だったか？",
+  "answer": "十分とは限らない（審理やり直し）",
+  "answerEasy": "十分とは言えない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "85145": {
+  "question": "物の製造方法で特定する特許クレームは明確性要件を満たすか？",
+  "questionEasy": "物を製造方法で説明する特許の書き方は認められるか？",
+  "answer": "構造等で特定が不可能または非実際的な場合に限り認められる",
+  "answerEasy": "物の構造で説明できない特別な事情がある場合だけ認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52186": {
+  "question": "カラオケ店の客の歌唱も店の営業主による演奏権侵害になるか？",
+  "questionEasy": "カラオケ店で客が歌っても、店の側が著作権を侵害したことになるか？",
+  "answer": "なる（店が利用主体）",
+  "answerEasy": "なる（店が侵害の主体）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64211": {
+  "question": "破産会社の預金と手形債権の相殺で生じた利益は不当利得になるか？",
+  "questionEasy": "銀行が相殺で得た利益を返す義務はあるか？",
+  "answer": "不当利得にならない",
+  "answerEasy": "返す義務はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50116": {
+  "question": "強制送還後の検察官面前調書は常に証拠能力があるか？",
+  "questionEasy": "強制送還された外国人の検察官調書は必ず証拠にできるか？",
+  "answer": "常に認められるとは限らない",
+  "answerEasy": "必ず証拠にできるわけではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "90412": {
+  "question": "夫婦同氏を定める民法750条は憲法24条に違反するか？",
+  "questionEasy": "結婚したら同じ名字にしなければならない法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54074": {
+  "question": "有限会社の社員の共益権は相続の対象になるか？",
+  "questionEasy": "会社の社員の権利は亡くなった後に相続できる？",
+  "answer": "相続の対象になる",
+  "answerEasy": "相続できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62416": {
+  "question": "援護法が在日韓国人の軍人軍属を適用外とするのは憲法14条1項違反か？",
+  "questionEasy": "日本軍に服務した在日韓国人を補償対象から外す法律は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91243": {
+  "question": "国の規制権限不行使と福島原発事故に因果関係はあるか？",
+  "questionEasy": "国が対策を命じていれば原発事故を防げたといえるか？",
+  "answer": "因果関係は認められない",
+  "answerEasy": "防げたとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "63991": {
+  "question": "差押前に取得した反対債権で、弁済期の前後を問わず相殺できるか？",
+  "questionEasy": "差し押さえより前に持っていた債権なら、返済期限の前後に関係なく相殺できる？",
+  "answer": "相殺適状に達すれば対抗できる",
+  "answerEasy": "相殺できる状態になればいつでも相殺できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "85547": {
+  "question": "女性の再婚禁止期間を放置した国会の不作為は違法か？",
+  "questionEasy": "再婚禁止期間を直さなかった国会の行為は違法？",
+  "answer": "違法ではない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50544": {
+  "question": "累犯前科の認定にも刑訴305条の証拠調べが必要か？",
+  "questionEasy": "前科を理由に刑を重くするとき、正式な証拠調べが必要か？",
+  "answer": "必要である",
+  "answerEasy": "正式な証拠調べが必要",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92906": {
+  "question": "業務日報があれば事業場外みなし労働時間制の適用は否定されるか？",
+  "questionEasy": "日報を提出していれば労働時間を把握できたと言い切れるか？",
+  "answer": "言い切れるとは限らない（審理やり直し）",
+  "answerEasy": "日報だけでは言い切れない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50393": {
+  "question": "報道機関の取材ビデオテープの差押は憲法21条に違反するか？",
+  "questionEasy": "取材で撮ったビデオテープを警察が押収するのは憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62230": {
+  "question": "双方過失の同一事故による物損賠償債権に相殺禁止は適用されるか？",
+  "questionEasy": "両社の過失による事故の損害賠償を互いに差し引きできない？",
+  "answer": "適用される（相殺できない）",
+  "answerEasy": "差し引きは認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52604": {
+  "question": "嫡出推定で胎児認知できなかった子は生来的に日本国籍を取得できるか？",
+  "questionEasy": "戸籍の都合で胎児認知できなかった子も、生まれながらの日本国籍を取得できる？",
+  "answer": "特段の事情がある場合は取得できる",
+  "answerEasy": "一定の条件を満たせば取得できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51131": {
+  "question": "訴因に記載のない罰条を手続なしに適用できるか？",
+  "questionEasy": "起訴状に書いていない法律の条文を裁判所が勝手に使えるか？",
+  "answer": "防禦に実質的不利益がなければ適用できる",
+  "answerEasy": "実質的に不利益がなければ使える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52455": {
+  "question": "住民監査請求は対象行為を個別具体的に特定する必要があるか？",
+  "questionEasy": "住民が監査を求めるとき、問題の支出を一つ一つ具体的に示す必要があるか？",
+  "answer": "必要がある（特定なき請求は不適法）",
+  "answerEasy": "必要がある（特定されていない請求は不適法）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60091": {
+  "question": "いわゆるフランス式デモを禁じた条例の条件は憲法に違反するか？",
+  "questionEasy": "フランス式デモを禁止したデモ条例の条件は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92062": {
+  "question": "納骨堂から300m以内の住民は許可取消しを求める原告適格を持つか？",
+  "questionEasy": "納骨堂の近くに住む人は許可の取消しを裁判で求める資格があるか？",
+  "answer": "原告適格を有する",
+  "answerEasy": "裁判で取消しを求める資格がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54971": {
+  "question": "一時利用地を無視した換地処分の無効確認を求める適格はあるか？",
+  "questionEasy": "自分の仮の使用地を無視した土地割当の取消しを求める資格はある？",
+  "answer": "適格は認められない",
+  "answerEasy": "取消しを求める資格はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52548": {
+  "question": "一部請求で敗訴した債権の残部で相殺の抗弁を主張できるか？",
+  "questionEasy": "請求した金額の残りを使って相手の請求と相殺できるか？",
+  "answer": "権利濫用など特段の事情がない限り許される",
+  "answerEasy": "権利の乱用など特別な事情がなければ許される",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53260": {
+  "question": "原爆医療法は不法入国した外国人被爆者にも適用されるか？",
+  "questionEasy": "不法入国した外国人の被爆者も被爆者手帳をもらえるか？",
+  "answer": "適用される",
+  "answerEasy": "もらえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "76218": {
+  "question": "農地買収対価は公定価格を上限に個別事情で決定すべきか？",
+  "questionEasy": "農地の買い取り価格は法定の上限内で個別事情を考えて決める？",
+  "answer": "そのとおり（上限内で個別事情を考慮して決定する）",
+  "answerEasy": "そのとおり（上限の範囲でその土地の事情を考えて決める）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56279": {
+  "question": "慰藉料請求権は被害者の死亡で相続人に当然相続されるか？",
+  "questionEasy": "慰謝料を請求する権利は、被害者が死んだら遺族が引き継げる？",
+  "answer": "当然に相続される",
+  "answerEasy": "意思表示がなくても引き継げる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55173": {
+  "question": "違法支出に関与した議会議長は住民訴訟の「当該職員」に当たるか？",
+  "questionEasy": "違法な公金支出に関わった議会議長を住民訴訟で訴えられるか？",
+  "answer": "当たらない（財務会計権限なし）",
+  "answerEasy": "訴えられない（支出権限がない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54960": {
+  "question": "国税滞納処分による差押前から持つ相殺権は差押後も行使できるか？",
+  "questionEasy": "税金の滞納で債権が差し押さえられても、差押前からある相殺権は使えるか？",
+  "answer": "行使できる",
+  "answerEasy": "差押前からの相殺権は使える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53104": {
+  "question": "免職処分後に議員となった公務員に取消訴訟の利益はあるか？",
+  "questionEasy": "免職後に議員になった元公務員は免職取消しを訴えられる？",
+  "answer": "利益はある（訴えは認められる）",
+  "answerEasy": "訴える利益がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84098": {
+  "question": "暴力団員と告げずにゴルフ場の施設を利用する行為は詐欺罪にあたるか？",
+  "questionEasy": "暴力団員だと黙ってゴルフ場を使うのは詐欺罪になる？",
+  "answer": "詐欺罪にあたる",
+  "answerEasy": "詐欺罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62953": {
+  "question": "援護法・恩給法の国籍条項は憲法14条に違反するか？",
+  "questionEasy": "台湾出身の元軍人を給付から除く国籍の条件は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81724": {
+  "question": "混合診療の保険診療相当部分も保険給付の対象外となるか？",
+  "questionEasy": "保険外の治療と組み合わせると保険が全部使えなくなるか？",
+  "answer": "対象外となる（合憲）",
+  "answerEasy": "保険は全部使えなくなる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "35349": {
+  "question": "海外転出後の被爆者援護を失権とした通達の発出は国家賠償法上違法か？",
+  "questionEasy": "海外に移った被爆者の給付を打ち切る通達を出したことは違法？",
+  "answer": "違法であり、国に賠償責任がある",
+  "answerEasy": "違法で、国は損害を賠償すべき",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93820": {
+  "question": "新鑑定は再審を開始できる「明らかな証拠」にあたるか？",
+  "questionEasy": "新しい鑑定は有罪判決をやり直す証拠になるか？",
+  "answer": "あたらない",
+  "answerEasy": "やり直しの証拠にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54955": {
+  "question": "権限濫用を知る相手方への取引は会社に代金支払義務があるか？",
+  "questionEasy": "担当者の不正を知りながら取引した相手に会社は代金を払う義務があるか？",
+  "answer": "義務はない",
+  "answerEasy": "支払う義務はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51850": {
+  "question": "選挙買収と知りつつ物品を受け取る行為は「供与を受けた」に当たるか？",
+  "questionEasy": "買収目的と知りながら物品を受け取ると選挙違反になるか？",
+  "answer": "当たる（受供与罪が成立）",
+  "answerEasy": "選挙違反になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "90733": {
+  "question": "未成年の子がいる場合に性別変更を認めない規定は憲法違反か？",
+  "questionEasy": "未成年の子がいると戸籍の性別を変えられない決まりは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54202": {
+  "question": "違法な争議行為を含む闘争の資金でも組合費納付義務はあるか？",
+  "questionEasy": "法律違反のストを含む闘争のお金でも組合費を払う義務はある？",
+  "answer": "主体が違法でなければ納付義務がある",
+  "answerEasy": "違法行為が主でなければ払う義務がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62717": {
+  "question": "診療所の経営者は風俗営業許可の取消訴訟を起こせるか？",
+  "questionEasy": "診療所の経営者は近くの風俗営業の許可を裁判で争えるか？",
+  "answer": "原告適格を有する",
+  "answerEasy": "裁判を起こす資格がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62791": {
+  "question": "会社の異動命令は権利の濫用にあたるか？",
+  "questionEasy": "会社の転勤命令は権利の乱用にあたる？",
+  "answer": "あたらない（命令は有効）",
+  "answerEasy": "乱用ではなく命令は有効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52655": {
+  "question": "不当労働行為の成否は背景事情を含めて総合的に判断すべきか？",
+  "questionEasy": "会社の行為が不当労働行為かは交渉の経緯なども含めて判断すべきか？",
+  "answer": "総合的に判断すべきである",
+  "answerEasy": "交渉の経緯なども含めて総合的に判断すべきだ",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52726": {
+  "question": "水俣病認定の処分遅延は知事の違法な不法行為か？",
+  "questionEasy": "水俣病の認定が遅れたのは知事の違法な行為か？",
+  "answer": "遅延があっても直ちに違法とは限らない（審理やり直し）",
+  "answerEasy": "遅れただけで違法とは言えない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53722": {
+  "question": "外為管理法違反の貸金契約は私法上も無効か？",
+  "questionEasy": "外国為替の規制に違反したお金の貸し借りは、民事上も無効になる？",
+  "answer": "無効ではなく、支払義務が生じる",
+  "answerEasy": "無効にはならず、返す義務がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62941": {
+  "question": "幼児の逸失利益を物価上昇を考慮せず女子平均賃金で算定することは合理的か？",
+  "questionEasy": "亡くなった女の子の将来収入を女性平均賃金で物価上昇なしに計算するのは妥当？",
+  "answer": "不合理ではなく合理的な算定方法",
+  "answerEasy": "不合理ではなく正当な計算方法",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60025": {
+  "question": "違法な勾留中の供述調書を除いても有罪認定は可能か？",
+  "questionEasy": "違法に拘束中に作られた自白を除いても有罪といえる？",
+  "answer": "可能（他の証拠で認定できる）",
+  "answerEasy": "他の証拠で有罪と認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50355": {
+  "question": "閣議決定なしでも内閣総理大臣は大臣への指示権限を持つか？",
+  "questionEasy": "閣議での決定がなくても総理大臣は大臣に指示できる？",
+  "answer": "持つ（内閣の意思に反しない範囲で）",
+  "answerEasy": "内閣の意思に反しない限り指示できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51802": {
+  "question": "郵政職員の争議行為に伴う建造物侵入は違法性が阻却されるか？",
+  "questionEasy": "郵便局員のストに伴う建物への無断立入りは許されるか？",
+  "answer": "阻却されない（違法）",
+  "answerEasy": "許されない（違法）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51015": {
+  "question": "エンジン始動だけで酒酔い運転罪の「運転」に当たるか？",
+  "questionEasy": "お酒を飲んだ後エンジンをかけただけで飲酒運転になるか？",
+  "answer": "当たらない（発進操作の完了が必要）",
+  "answerEasy": "ならない（車を動かし始めるまで飲酒運転ではない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56042": {
+  "question": "農地買収の賃貸価格40〜48倍の対価は憲法の正当な補償か？",
+  "questionEasy": "農地改革で地主に払われた低額な対価は憲法上の正当な補償といえる？",
+  "answer": "正当な補償にあたる",
+  "answerEasy": "正当な補償といえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52692": {
+  "question": "旅券拒否の理由として根拠条文の記載だけで十分か？",
+  "questionEasy": "パスポート拒否の理由に法律の条文番号だけ書けばよい？",
+  "answer": "十分でなく、具体的事実の記載が必要",
+  "answerEasy": "条文番号だけでは足りず、具体的な事実も書く必要がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62004": {
+  "question": "金銭債務の遅延損害金を超える弁護士費用を請求できるか？",
+  "questionEasy": "お金の貸し借りで遅れたとき、弁護士費用も別に請求できる？",
+  "answer": "請求できない",
+  "answerEasy": "請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62995": {
+  "question": "物上保証人の不動産上の後順位抵当権者は民法392条2項後段で代位できるか？",
+  "questionEasy": "他人の土地・建物を担保にした場合、後順位の抵当権者は先順位抵当権を引き継げるか？",
+  "answer": "代位できない",
+  "answerEasy": "引き継ぐことはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62516": {
+  "question": "交際費支出情報は情報公開条例の非公開情報に当たるか？",
+  "questionEasy": "市職員の交際費の記録は、情報公開の対象外にできる？",
+  "answer": "支出目的の種類によって異なる",
+  "answerEasy": "何のための支出かによって結論が変わる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51793": {
+  "question": "無許可輸出罪で誤った判断でも検察が上告しなければ最高裁は審査できないか？",
+  "questionEasy": "検察が上告しなければ、裁判所の間違いをそのままにするしかないか？",
+  "answer": "審査できない（攻防の対象から外れる）",
+  "answerEasy": "もはや審査できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51608": {
+  "question": "反対尋問の機会なく作成された証人尋問調書を証拠とすることは憲法37条2項違反か？",
+  "questionEasy": "被告人が立ち会えずに作られた証人の調書を証拠に使うことは憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52229": {
+  "question": "災害死亡保険金の請求者が事故の偶発性を立証する責任を負うか？",
+  "questionEasy": "保険金をもらう側が「事故は偶然だった」と証明しなければならない？",
+  "answer": "請求者が立証責任を負う",
+  "answerEasy": "保険金をもらう側が証明しなければならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54123": {
+  "question": "親の死後も子との親子関係存在確認の訴えは認められるか？",
+  "questionEasy": "親が亡くなった後でも親子関係があるか確かめる裁判はできる？",
+  "answer": "認められる（検察官を相手方とする）",
+  "answerEasy": "できる（相手方は検察官になる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57786": {
+  "question": "国鉄側とA2側の連絡謀議の認定に疑いがあれば有罪全体に影響するか？",
+  "questionEasy": "二つの連絡謀議が疑わしければ、事件全体の有罪認定も揺らぐか？",
+  "answer": "揺らぐ（審理やり直し）",
+  "answerEasy": "揺らぐ（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "83104": {
+  "question": "構造計算書の偽装を見落とした建築確認は国家賠償法上違法か？",
+  "questionEasy": "耐震偽装を見逃した建築確認で国に賠償責任はある？",
+  "answer": "違法とはいえない（賠償責任なし）",
+  "answerEasy": "国に賠償責任はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51631": {
+  "question": "警察官の違法行為を口実にカメラを奪っても強盗罪は成立するか？",
+  "questionEasy": "警察官の違法行為があっても暴力でカメラを奪えば強盗になる？",
+  "answer": "成立する",
+  "answerEasy": "強盗罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50204": {
+  "question": "専売公社職員による立入禁止・退去命令の執行は公務執行妨害罪の対象か？",
+  "questionEasy": "国の公社の職員が出した立入禁止・退去命令への妨害は公務執行妨害罪になる？",
+  "answer": "なる（公務として保護される）",
+  "answerEasy": "公務執行妨害罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64370": {
+  "question": "居住開始後の借入金利子も譲渡所得の取得費に含まれるか？",
+  "questionEasy": "不動産に住み始めた後の借入利子も売却益の計算で費用になる？",
+  "answer": "含まれない",
+  "answerEasy": "費用として引けない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52934": {
+  "question": "既設業者が受ける営業上の利益は法的保護に値するか？",
+  "questionEasy": "すでに営業している浴場業者の利益は法律で守られる？",
+  "answer": "法的利益にあたり、保護される",
+  "answerEasy": "法律で守られる利益にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54837": {
+  "question": "一部の組合員だけが取引しても全組合員に連帯責任が生じるか？",
+  "questionEasy": "一部のメンバーだけが取引しても全員に支払い責任が生じるか？",
+  "answer": "生じる（全員が連帯して負う）",
+  "answerEasy": "生じる（全員が一緒に払う義務を負う）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61536": {
+  "question": "旅費法違反のとりきめと断定できるかの事実認定は十分だったか？",
+  "questionEasy": "旅費の取り決めが法律違反かどうかの事実確認は十分だったか？",
+  "answer": "十分とは限らない（審理やり直し）",
+  "answerEasy": "十分とは言えない（調べ直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56972": {
+  "question": "政治的活動を含む公開の学内集会に警察官が立ち入ることは大学の自治の侵害か？",
+  "questionEasy": "政治的な内容を含む大学の公開集会に警察官が入るのは大学の自治を侵すか？",
+  "answer": "侵害にあたらない",
+  "answerEasy": "自治の侵害にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53219": {
+  "question": "農地売払い対価を引き上げた特別措置法は憲法29条に違反するか？",
+  "questionEasy": "元の地主への農地の売値を上げた法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "61603": {
+  "question": "憲法違反の主張を装った実質的な事実誤認は上告理由になるか？",
+  "questionEasy": "憲法違反と言い換えた事実のまちがいの訴えは上告の理由になる？",
+  "answer": "上告理由にあたらない",
+  "answerEasy": "上告の理由とは認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52637": {
+  "question": "委任者は代弁済請求権を受働債権として自己の債権と相殺できるか？",
+  "questionEasy": "委任者は「代わりに払え」という請求権に対し自分の債権で相殺できる？",
+  "answer": "できない",
+  "answerEasy": "相殺はできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91708": {
+  "question": "令和3年衆院選の区割りは投票価値の平等に反するか？",
+  "questionEasy": "2021年衆院選の選挙区割りは1票の格差の点で憲法違反？",
+  "answer": "反する状態にはなく合憲",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50134": {
+  "question": "判決宣告後も弁護人選任の効力は存続するか？",
+  "questionEasy": "判決が言い渡された後も弁護人はまだ弁護人のままか？",
+  "answer": "存続する",
+  "answerEasy": "判決後も弁護人のままである",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62951": {
+  "question": "チェンソー振動障害に対し国に安全配慮義務違反はあったか？",
+  "questionEasy": "国はチェンソーの振動障害から作業員を守る義務を怠ったか？",
+  "answer": "義務違反はなかった",
+  "answerEasy": "義務を怠ったとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50849": {
+  "question": "点呼終了後に暴行を受けた助役は職務執行中といえるか？",
+  "questionEasy": "点呼が終わった直後に暴行された助役は仕事中といえる？",
+  "answer": "職務執行中とは限らない",
+  "answerEasy": "仕事中とは断言できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62527": {
+  "question": "非嫡出子の相続分を嫡出子の半分とする民法規定は憲法14条1項に違反するか？",
+  "questionEasy": "結婚していない親から生まれた子の相続分を半分にする法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51839": {
+  "question": "訴訟費用執行免除の申立に上訴権回復の規定は準用されるか？",
+  "questionEasy": "裁判費用の免除申立に、上訴できる権利を取り戻す手続きは使えるか？",
+  "answer": "準用されない",
+  "answerEasy": "使えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52338": {
+  "question": "在外国民に小選挙区等の投票を認めない制度は憲法違反か？",
+  "questionEasy": "海外に住む日本人を小選挙区などで投票できなくするのは憲法違反？",
+  "answer": "憲法違反であり国家賠償も認められる",
+  "answerEasy": "憲法違反で、国は賠償すべき",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "85917": {
+  "question": "設計担当者が施工部門への結露水排出の説明を怠ったことは業務上過失にあたるか？",
+  "questionEasy": "設計担当者が水抜き作業の必要性を施工部門に伝えなかったのは業務上の過失にあたる？",
+  "answer": "過失にあたる",
+  "answerEasy": "過失にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "80544": {
+  "question": "1つの行為で2つの道交法違反が成立する場合、重い罪の刑の上限を超えて罰金を科せるか？",
+  "questionEasy": "1つの行為で2つの道路交通法違反になるとき、重い方の罰金の上限を超えて罰金を科けるか？",
+  "answer": "科せない（重い罪の上限が処断刑の上限）",
+  "answerEasy": "科けない（重い方の上限が最大額）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93864": {
+  "question": "原発事故で電力会社役員に運転停止の業務上の注意義務はあるか？",
+  "questionEasy": "原発事故で電力会社の役員に発電所を止める義務はあった？",
+  "answer": "義務は認められない",
+  "answerEasy": "止める義務はなかった",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "86355": {
+  "question": "訴訟能力が回復不能な被告人の裁判を裁判所が打ち切れるか？",
+  "questionEasy": "裁判を受ける能力が永久に戻らない被告人の裁判を、裁判所が終わらせられるか？",
+  "answer": "打ち切れる（公訴棄却判決が可能）",
+  "answerEasy": "終わらせられる（訴追を退ける判決を出せる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51158": {
+  "question": "未決勾留と労役場留置が重なる期間も本刑に算入できるか？",
+  "questionEasy": "拘置所にいる間に別の罰金の労働も重なった日数を刑期に引けるか？",
+  "answer": "算入できない",
+  "answerEasy": "その重なった日数は刑期から引けない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52135": {
+  "question": "共同相続人間の相続権侵害に常に相続回復請求権の時効が適用されるか？",
+  "questionEasy": "共同相続人どうしの争いには必ず相続回復の時効ルールが使えるか？",
+  "answer": "常に適用されるとは限らない（審理やり直し）",
+  "answerEasy": "必ずしも使えるわけではない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81210": {
+  "question": "目撃者の証言だけで被告人の犯人性を認定できるか？",
+  "questionEasy": "目撃者の証言だけで犯人と断定できるか？",
+  "answer": "認定できる（信用性が高い）",
+  "answerEasy": "できる（証言の信用性が高い）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55067": {
+  "question": "取締役会の承認なき債務引受を会社は第三者に無効主張できるか？",
+  "questionEasy": "会社の取締役会の承認なしにした債務の肩代わりを、会社は取引相手に無効と言えるか？",
+  "answer": "相手方が悪意の場合に限り主張できる",
+  "answerEasy": "相手方が知っていた場合だけ無効と言える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57409": {
+  "question": "抵当権設定後の譲受人の滞納で抵当権者の保護適格は失われるか？",
+  "questionEasy": "土地を買った人が税金を滞納しても、元の抵当権は守られる？",
+  "answer": "直ちには失われない",
+  "answerEasy": "すぐに保護を失うわけではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50300": {
+  "question": "交付罪のみで起訴された場合、裁判所は供与罪の審理義務を負うか？",
+  "questionEasy": "金銭を渡した罪だけで起訴されたとき、裁判所はより重い罪も調べる義務があるか？",
+  "answer": "審理義務を負わない",
+  "answerEasy": "調べる義務はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51051": {
+  "question": "交通ルール違反の相手方を信頼して運転した場合も過失責任を負うか？",
+  "questionEasy": "信号を無視した相手の車と衝突しても運転手の過失になるか？",
+  "answer": "過失責任を負わない",
+  "answerEasy": "運転手の責任にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81982": {
+  "question": "国歌斉唱時の起立・斉唱を命じた職務命令に基づく義務は存在するか？",
+  "questionEasy": "卒業式などで君が代の起立・斉唱を命じた学校長の命令は守る義務がある？",
+  "answer": "義務は存在する（不存在とはいえない）",
+  "answerEasy": "命令に従う義務はある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62749": {
+  "question": "警察署の留置担当官が接見を遅らせたことは違法か？",
+  "questionEasy": "警察署の担当者が弁護士の面会を遅らせたのは違法？",
+  "answer": "合理的範囲内なら違法でない",
+  "answerEasy": "合理的な範囲なら違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "90039": {
+  "question": "孔子廟の使用料全額免除は政教分離原則に違反するか？",
+  "questionEasy": "公園内の孔子廟の使用料をタダにしたのは憲法違反？",
+  "answer": "違反する（免除は違憲無効）",
+  "answerEasy": "憲法違反で、免除は無効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60248": {
+  "question": "覚せい剤輸入などの弁護人の上告理由は適法な上告理由にあたるか？",
+  "questionEasy": "覚せい剤輸入などの弁護人の訴えは最高裁が審理すべき理由にあたる？",
+  "answer": "あたらない（上告棄却）",
+  "answerEasy": "あたらない（訴えは退けられた）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55860": {
+  "question": "最大較差1対3.18の定数配分規定は憲法違反か？",
+  "questionEasy": "1票の重さが最大3.18倍も違う選挙区割りは憲法違反？",
+  "answer": "違反とは断定できない",
+  "answerEasy": "憲法違反とは言い切れない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "80504": {
+  "question": "計画的に夫婦2名を殺害した被告人への死刑判決は是認されるか？",
+  "questionEasy": "夫婦2人を計画的に殺した被告人への死刑は妥当？",
+  "answer": "是認される（死刑が維持される）",
+  "answerEasy": "死刑はやむを得ない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89576": {
+  "question": "共同で不正を行った複数公務員の求償債務は連帯債務か？",
+  "questionEasy": "複数の職員が共同で不正をした場合、賠償金の返済義務は全員まとめて負うか？",
+  "answer": "連帯して負う",
+  "answerEasy": "全員が連帯して返済義務を負う",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50127": {
+  "question": "離れた2地点での速度違反は別々の罪として処罰できるか？",
+  "questionEasy": "離れた場所での速度超過は別々の犯罪として罰せられる？",
+  "answer": "別罪を構成し、それぞれ処罰できる",
+  "answerEasy": "別々の犯罪になり、それぞれ罰せられる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "86064": {
+  "question": "大規模な報道や抗議活動は管轄移転の要件を満たすか？",
+  "questionEasy": "大きな報道や抗議活動があれば裁判地を変えられるか？",
+  "answer": "満たさない",
+  "answerEasy": "それだけでは裁判地を変えられない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93213": {
+  "question": "盗んだ秘密鍵でNEMを移転する行為は電子計算機使用詐欺罪にあたるか？",
+  "questionEasy": "不正に入手した秘密鍵で暗号資産NEMを移転する行為はコンピュータ詐欺罪にあたる？",
+  "answer": "あたる（詐欺罪が成立する）",
+  "answerEasy": "コンピュータ詐欺罪にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "66248": {
+  "question": "制限超過の利息・損害金は残元本に充当されるか？",
+  "questionEasy": "法律の上限を超えた利息の支払いは借金の元本に充てられるか？",
+  "answer": "充当される（積極説を採用）",
+  "answerEasy": "元本に充てられる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52617": {
+  "question": "共有地の境界確定訴訟で同調しない共有者を被告にできるか？",
+  "questionEasy": "共有地の境界を決める裁判で、訴えに反対する共有者を被告にできる？",
+  "answer": "できる",
+  "answerEasy": "被告にできる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53212": {
+  "question": "国家公務員に団体協約締結権を認めない規定は憲法28条に違反するか？",
+  "questionEasy": "国家公務員に労働協約を結ぶ権利を認めない法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52783": {
+  "question": "埋立工事の公金支出の差止請求は、個別に特定しなくても適法か？",
+  "questionEasy": "工事に関する支出をまとめて止める訴えは、一つ一つ挙げなくても有効か？",
+  "answer": "工事自体を特定すれば足り、適法といえる",
+  "answerEasy": "工事を特定すれば十分で、訴えは有効といえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50290": {
+  "question": "国税犯則取締法の質問調査に黙秘権の保障は及ぶか？",
+  "questionEasy": "税務違反の調査で黙って答えない権利は認められるか？",
+  "answer": "及ぶ（黙秘権の保障は認められる）",
+  "answerEasy": "黙って答えない権利は認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91563": {
+  "question": "子が引渡しを拒絶しても間接強制決定は許されるか？",
+  "questionEasy": "子が「行きたくない」と言っても強制執行できる？",
+  "answer": "許される（間接強制を認める）",
+  "answerEasy": "できる（引渡し強制執行を認める）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58747": {
+  "question": "公労法違反の争議行為に労組法の刑事免責規定は適用されるか？",
+  "questionEasy": "法律で禁じられた公共企業体職員のストに刑事免責は認められる？",
+  "answer": "適用される",
+  "answerEasy": "刑事免責は認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50329": {
+  "question": "違法な捜査手続で得た尿の鑑定書に証拠能力はあるか？",
+  "questionEasy": "違法な手続きで集めた尿の検査結果は裁判で使えるか？",
+  "answer": "違法が重大でなければ証拠能力あり",
+  "answerEasy": "違法がひどくなければ証拠として使える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84332": {
+  "question": "選挙無効訴訟で他者の選挙権制限の違憲を主張できるか？",
+  "questionEasy": "選挙無効の裁判で他の人の選挙権を奪う法律が憲法違反だと訴えられる？",
+  "answer": "主張できない",
+  "answerEasy": "そのような訴えはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53179": {
+  "question": "振出日が白地の手形で提訴しても時効は中断されるか？",
+  "questionEasy": "振出日が空欄の約束手形で訴訟を起こしても時効は止まるか？",
+  "answer": "中断される",
+  "answerEasy": "時効は止まる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "58449": {
+  "question": "国選弁護費用を被告人に負担させる規定は憲法37条3項に違反するか？",
+  "questionEasy": "国が選んだ弁護士の費用を被告人に払わせる法律は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81379": {
+  "question": "処分基準の適用関係を示さない免許取消処分は違法か？",
+  "questionEasy": "どの基準を使ったか書かずに免許を取り消すのは違法？",
+  "answer": "違法（理由提示が不十分）",
+  "answerEasy": "違法（理由の説明が足りない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "85495": {
+  "question": "衆院小選挙区の選挙区割りは合理的期間内に是正されたか？",
+  "questionEasy": "一票の格差は憲法が求める期間内に直されたか？",
+  "answer": "合理的期間内に是正されており違憲ではない",
+  "answerEasy": "期間内に是正されており憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50275": {
+  "question": "わいせつ図画の販売等を罰する刑法175条は憲法に違反するか？",
+  "questionEasy": "わいせつな写真の販売などを罰する法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "90383": {
+  "question": "犯人が他人を教唆して自己を隠避させた場合、教唆犯は成立するか？",
+  "questionEasy": "犯人が人を使って自分を隠してもらった場合、教唆犯になる？",
+  "answer": "成立する",
+  "answerEasy": "教唆犯になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "63010": {
+  "question": "会費の使途決議が無効でも会員は返還請求できるか？",
+  "questionEasy": "お金の使い道の決議が無効でも会員は返金を求められる？",
+  "answer": "請求の法的根拠にならない",
+  "answerEasy": "返金を求める根拠にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64369": {
+  "question": "地方公務員の争議行為を禁じる地方公務員法の規定は憲法28条に違反するか？",
+  "questionEasy": "地方公務員のストライキを禁じる法律は憲法違反か？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81487": {
+  "question": "卒業式での大声抗議行為は表現の自由として保護されるか？",
+  "questionEasy": "卒業式で大声を上げた抗議行為は憲法で守られる？",
+  "answer": "保護されず、業務妨害罪が成立する",
+  "answerEasy": "守られず、業務を妨害した罪にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52723": {
+  "question": "担保放棄後に抵当不動産を取得した者も免責の効果を主張できるか？",
+  "questionEasy": "抵当権を放棄された後にその土地を買い取った人も責任の減少を主張できる？",
+  "answer": "主張できる",
+  "answerEasy": "主張できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36346": {
+  "question": "婚姻費用分担の審判は憲法32条の「裁判を受ける権利」の対象か？",
+  "questionEasy": "婚姻費用の分担を決める審判にも「裁判を受ける権利」は直接関係する？",
+  "answer": "対象にならない（直接の関係がない）",
+  "answerEasy": "直接は関係しない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50231": {
+  "question": "憲法違反の主張が実質的に法令違反にすぎない場合も特別抗告理由になるか？",
+  "questionEasy": "中身が法令違反の訴えを憲法違反として申し立てても認められる？",
+  "answer": "抗告理由に当たらない",
+  "answerEasy": "申し立ての理由として認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "32920": {
+  "question": "虚偽記載文書の非開示決定をした職員に国家賠償法上の過失はあるか？",
+  "questionEasy": "偽りの記載がある文書を非公開にした職員に賠償責任はある？",
+  "answer": "過失はなく、違法ではない",
+  "answerEasy": "責任を負わせることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52238": {
+  "question": "生命保険の解約返戻金を差し押さえた債権者は解約権を行使できるか？",
+  "questionEasy": "借金取りが生命保険を差し押さえて解約することはできる？",
+  "answer": "行使できる",
+  "answerEasy": "解約できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54713": {
+  "question": "暴力行為法違反のみで起訴された事件で告訴取下げを理由に公訴棄却できるか？",
+  "questionEasy": "暴力行為の罪だけで訴えた事件で、強姦罪の告訴取下げを理由に訴えを退けられるか？",
+  "answer": "許されない",
+  "answerEasy": "そのような理由で訴えを退けることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52600": {
+  "question": "条例に部分公開の明文規定がなくても裁判所は部分公開を命じられるか？",
+  "questionEasy": "条例に「一部だけ公開せよ」と書かれていなくても裁判所がその命令を出せるか？",
+  "answer": "命じられない",
+  "answerEasy": "裁判所はその命令を出せない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "66440": {
+  "question": "事故後10年以降の逸失利益は収入半減後も認められるか？",
+  "questionEasy": "事故から10年後、収入が半分になっても稼げたはずの利益は損害に含まれる？",
+  "answer": "含まれない（収入が生活費を下回るため認められない）",
+  "answerEasy": "含まれない（収入より生活費が多くなるため）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92808": {
+  "question": "過失相殺・因果関係の複雑さだけを理由に共通義務確認訴訟を棄却できるか？",
+  "questionEasy": "過失や原因の審理が複雑というだけで消費者団体の集団訴訟を退けられるか？",
+  "answer": "退けられない",
+  "answerEasy": "それだけでは退けられない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "70458": {
+  "question": "争議行為に単純参加した林野職員への懲戒処分は適法か？",
+  "questionEasy": "ストに加わっただけの国有林野職員を懲戒処分できる？",
+  "answer": "適法である",
+  "answerEasy": "処分できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50312": {
+  "question": "屋外広告物条例で広告物掲示を規制・処罰することは憲法21条に違反するか？",
+  "questionEasy": "広告物の貼り付けを条例で罰するのは表現の自由を侵害するか？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51945": {
+  "question": "労働者が自ら退職金を放棄する意思表示は全額払原則に反して無効か？",
+  "questionEasy": "退職時に自分から退職金を受け取らないと言った場合、その約束は無効になる？",
+  "answer": "無効ではない（自由な意思が明確なら有効）",
+  "answerEasy": "無効にならない（自分の意思で決めたなら有効）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51295": {
+  "question": "控訴審が一審と異なる時期に緊急逮捕の決意を認定することは違法か？",
+  "questionEasy": "二審が一審と違う時点で逮捕の決意があったと認定するのは違法？",
+  "answer": "違法ではない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51206": {
+  "question": "実際より多い未決勾留日数を本刑に算入することは違法か？",
+  "questionEasy": "実際より多い拘置日数を刑期に充てることは違法？",
+  "answer": "違法である",
+  "answerEasy": "違法である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54992": {
+  "question": "就業規則は労働者の同意なく法的拘束力を持つか？",
+  "questionEasy": "会社の就業規則は働く人の同意なしに効力を持つ？",
+  "answer": "合理的な内容であれば持つ",
+  "answerEasy": "合理的な内容なら同意なしに効力を持つ",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89768": {
+  "question": "有期契約社員への退職金不支給は労契法20条の不合理な相違か？",
+  "questionEasy": "期間限定の契約社員に退職金を払わないのは不合理な差別か？",
+  "answer": "不合理とは認められない",
+  "answerEasy": "不合理な差別にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51861": {
+  "question": "駅構内でのビラ配布を処罰することは表現の自由に違反するか？",
+  "questionEasy": "駅の中でビラを配ったことを罰するのは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50783": {
+  "question": "賄賂の没収不能時に追徴する金額は授受時の価額が基準か？",
+  "questionEasy": "受け取った賄賂を没収できないとき、追徴額は受け取った時の値段で決める？",
+  "answer": "授受時の価額が基準となる",
+  "answerEasy": "受け取った時の値段が基準",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92950": {
+  "question": "青色申告取消処分の前に防御機会を与えないのは憲法31条違反か？",
+  "questionEasy": "青色申告の取消し前に言い訳の機会を与えないのは憲法違反？",
+  "answer": "憲法31条に反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55007": {
+  "question": "利息の約定が利息制限法を超える場合、遅延損害金も同法の制限額に抑えられるか？",
+  "questionEasy": "借金の利息の上限を超えた約束があるとき、遅延損害金も同じ上限に制限されるか？",
+  "answer": "制限額までに抑えられる",
+  "answerEasy": "同じ上限を超えては請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53373": {
+  "question": "宗教的儀式で決まる代表役員の地位確認は裁判所で審理できるか？",
+  "questionEasy": "宗教の儀式で決まるトップの地位を裁判所は判断できる？",
+  "answer": "できない（法律上の争訟に当たらない）",
+  "answerEasy": "裁判所には判断できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81892": {
+  "question": "不起立行為のみを理由とする停職処分は裁量権の範囲内か？",
+  "questionEasy": "国歌斉唱で起立しなかっただけで停職処分は許されるか？",
+  "answer": "積極的妨害等がない限り許されない",
+  "answerEasy": "式典を妨害していなければ停職は重すぎる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91707": {
+  "question": "衆院小選挙区の最大較差2.079倍は憲法違反か？",
+  "questionEasy": "衆議院選挙の票の重みの差（最大約2倍）は憲法違反？",
+  "answer": "憲法違反の状態にはない",
+  "answerEasy": "憲法違反にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51004": {
+  "question": "密輸入品の追徴額は国内卸売価格（関税込）を基準とするか？",
+  "questionEasy": "密輸品の追徴金は関税を含む国内卸売価格で計算するか？",
+  "answer": "国内卸売価格（関税・内国消費税込）が基準となる",
+  "answerEasy": "関税などを含んだ国内の卸売価格が基準になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36415": {
+  "question": "出生後に父から認知された非嫡出子は国籍法3条1項で日本国籍を取得できるか？",
+  "questionEasy": "結婚していない日本人の父に後から認知された子は日本国籍を取れる？",
+  "answer": "取得できる",
+  "answerEasy": "日本国籍を取れる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52636": {
+  "question": "建物の登記名義人だが実際の所有者でない者は収去義務を負うか？",
+  "questionEasy": "建物の名義だけ持つ人は、土地の持ち主から建物を壊すよう求められたら応じる義務がある？",
+  "answer": "負わない",
+  "answerEasy": "義務はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93790": {
+  "question": "複合構造家屋に最長所定経過年数の経年減点補正率を適用することは評価基準に反するか？",
+  "questionEasy": "複数の構造が混じる建物の固定資産税算定で最も耐用年数が長い構造の補正率を使うことは違法か？",
+  "answer": "反しない（適法）",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89920": {
+  "question": "みそ漬けによる血痕の色調変化は再審開始の判断材料として十分に調査されたか？",
+  "questionEasy": "味噌に漬けると血の色が変わるかどうかの調査は十分だったか？",
+  "answer": "十分とは限らない（審理やり直し）",
+  "answerEasy": "十分だったとは言えない（調べ直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "88695": {
+  "question": "告知書受領拒否後に受領意思を示せば道路交通法130条2号に当たらないか？",
+  "questionEasy": "交通反則の告知書をいったん受け取り拒否した後で受け取る意思を示せば違反にならない？",
+  "answer": "なお当たる（信義則で否定できない）",
+  "answerEasy": "やはり違反にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52269": {
+  "question": "政党非所属候補者に政見放送を認めない規定は憲法14条1項違反か？",
+  "questionEasy": "政党に属さない候補者だけ政見放送できないのは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "64100": {
+  "question": "権利能力なき社団の代表者単独で総有権確認訴訟を提起できるか？",
+  "questionEasy": "法人格のない団体の代表者が一人で所有権確認の裁判を起こせるか？",
+  "answer": "構成員全員の合意がなければできない",
+  "answerEasy": "メンバー全員の同意なしには起こせない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52665": {
+  "question": "雑誌記事の事前差止め仮処分は憲法上の「検閲」に当たるか？",
+  "questionEasy": "裁判所が雑誌記事を事前に差し止めることは憲法違反の「検閲」にあたる？",
+  "answer": "当たらない（合憲）",
+  "answerEasy": "検閲にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "63031": {
+  "question": "投票用紙の差押えは投票の秘密に係る法的利益を侵害するか？",
+  "questionEasy": "投票済み用紙を警察に押収されたら投票の秘密が侵害された？",
+  "answer": "侵害したとはいえない",
+  "answerEasy": "秘密が侵害されたとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50924": {
+  "question": "強制わいせつ罪の成立に性的意図は必要か？",
+  "questionEasy": "わいせつ行為の罪は性的な気持ちなしでも成立する？",
+  "answer": "必要（性的意図がなければ成立しない）",
+  "answerEasy": "性的な気持ちがないと成立しない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53506": {
+  "question": "訴訟事件を非公開の非訟手続で終局裁判することは憲法違反か？",
+  "questionEasy": "公開の裁判なしに権利関係を確定する決定は憲法違反？",
+  "answer": "憲法32条・82条に違反する",
+  "answerEasy": "憲法違反にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50365": {
+  "question": "違法な連行後に得た証拠に証拠能力はあるか？",
+  "questionEasy": "違法な連行のあとに集めた証拠を裁判で使えるか？",
+  "answer": "ある（違法は重大でなく許容できる）",
+  "answerEasy": "使える（違法は重くないと判断）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52393": {
+  "question": "食品衛生法違反通知は取消訴訟の対象となる行政処分か？",
+  "questionEasy": "輸入食品への「法律違反」通知は裁判で争える処分か？",
+  "answer": "行政処分にあたり、取消訴訟の対象となる",
+  "answerEasy": "裁判で取り消しを求められる処分にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50224": {
+  "question": "薬品受け入れ中の過失による有害物質放出は公害罪法3条の「排出」か？",
+  "questionEasy": "薬品の受け入れ作業中の手違いで有害ガスが漏れた場合も公害罪にあたる？",
+  "answer": "あたらない",
+  "answerEasy": "公害罪にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "86652": {
+  "question": "警察に虚偽供述した行為は犯人隠避罪に当たるか？",
+  "questionEasy": "警察にうそをついて犯人をかばう行為は犯罪になる？",
+  "answer": "当たる（犯人隠避罪が成立）",
+  "answerEasy": "犯罪になる（犯人隠避罪が成立）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81615": {
+  "question": "虚偽記載と無関係な株価下落分は損害賠償から控除されるか？",
+  "questionEasy": "嘘の記載と関係ない原因で下がった株価の損失は賠償から除かれる？",
+  "answer": "控除される（ただし審理やり直し）",
+  "answerEasy": "除かれる（ただし計算はやり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55040": {
+  "question": "会社が政党へ政治資金を寄附する行為は会社の権利能力の範囲内か？",
+  "questionEasy": "会社が政党にお金を寄附することは会社として許される行為か？",
+  "answer": "権利能力の範囲内で有効",
+  "answerEasy": "会社として許される行為にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50213": {
+  "question": "執行猶予取消決定の告知後に猶予期間が経過しても取消効果は消えないか？",
+  "questionEasy": "執行猶予を取り消す決定が知らされた後に猶予期間が終わっても、取消しの効果はそのまま残る？",
+  "answer": "残る（取消効果は消えない）",
+  "answerEasy": "取消しの効果はそのまま残る",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51224": {
+  "question": "一審無罪後も控訴審は記録調査だけで被告人を勾留できるか？",
+  "questionEasy": "一審で無罪になった人を、控訴審は記録を見ただけで拘束できる？",
+  "answer": "できる",
+  "answerEasy": "拘束できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52376": {
+  "question": "取締役会が譲渡相手方を指定した後も株主は請求を撤回できるか？",
+  "questionEasy": "会社が株式の売却先を指定した後でも、株主は申請を取り消せる？",
+  "answer": "売渡請求前であれば撤回できる",
+  "answerEasy": "相手方から売渡請求が来るまでは取り消せる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "77012": {
+  "question": "農地改革の買収対価は憲法29条の正当な補償にあたるか？",
+  "questionEasy": "農地改革で払われた買収の値段は憲法が求める正当な補償といえる？",
+  "answer": "正当な補償にあたる",
+  "answerEasy": "憲法が求める補償といえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50165": {
+  "question": "刑の執行の可能性が消滅した未決勾留は刑事補償の対象になるか？",
+  "questionEasy": "刑が執行される余地がなくなった拘置期間は補償の対象になる？",
+  "answer": "対象になる",
+  "answerEasy": "補償の対象になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51857": {
+  "question": "会派内での議長候補選出行為は収賄罪の職務行為にあたるか？",
+  "questionEasy": "会派内での議長候補を決める行為は賄賂罪の対象になるか？",
+  "answer": "あたる（職務に密接な関係のある行為）",
+  "answerEasy": "なる（職務と密接に関わる行為）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "74521": {
+  "question": "登記簿を調べなくても土地の時効取得に必要な無過失は認められるか？",
+  "questionEasy": "登記簿を調べなくても、長く占有すれば土地の所有権を得られる？",
+  "answer": "認められる場合がある",
+  "answerEasy": "認められる場合がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50779": {
+  "question": "公務員の争議行為扇動を処罰する国公法の規定は憲法違反か？",
+  "questionEasy": "公務員のストを煽った行為を罰する法律は憲法違反？",
+  "answer": "限定的に解釈すれば違憲でない",
+  "answerEasy": "限定的に読めば憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84934": {
+  "question": "外れ馬券の購入代金は所得税法上の必要経費として控除できるか？",
+  "questionEasy": "外れ馬券の購入代金を収入から差し引いて税金を計算できる？",
+  "answer": "控除できる（必要経費に当たる）",
+  "answerEasy": "差し引いて計算できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52675": {
+  "question": "手形の漢数字「壱百円」は手形法6条1項の文字記載に当たるか？",
+  "questionEasy": "手形に漢数字で書いた金額は「文字での記載」として扱われるか？",
+  "answer": "当たる（手形金額は100円）",
+  "answerEasy": "文字での記載にあたる（金額は100円）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "81440": {
+  "question": "国歌斉唱時の起立を命じる職務命令は憲法19条に違反するか？",
+  "questionEasy": "卒業式で起立を命じる校長の命令は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55029": {
+  "question": "連帯保証人の一人への免除は他の連帯保証人にも効力が及ぶか？",
+  "questionEasy": "保証人の一人が債務を免除されたら、他の保証人も同じ恩恵を受けられる？",
+  "answer": "特約等がない限り及ばない",
+  "answerEasy": "特別な取り決めがなければ及ばない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52719": {
+  "question": "国立公園の吊り橋事故で国は国家賠償法上の費用負担者に当たるか？",
+  "questionEasy": "国立公園の吊り橋事故で国は賠償責任を負う費用負担者にあたる？",
+  "answer": "当たらない",
+  "answerEasy": "国は費用負担者にあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51136": {
+  "question": "短期の営業賭博から常習賭博の習癖を認定できるか？",
+  "questionEasy": "3日間だけ賭博営業をした人に「常習」は成り立つ？",
+  "answer": "認定できる",
+  "answerEasy": "常習と認められる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50906": {
+  "question": "国家公務員の争議行為を禁止する規定は憲法28条に違反するか？",
+  "questionEasy": "国家公務員のストライキを禁止する法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51195": {
+  "question": "郵便局長の命令による郵政事務官の警備行為は公務執行妨害罪の「職務」にあたるか？",
+  "questionEasy": "郵便局長の命令で行った警備行為を妨害したら公務執行妨害罪になる？",
+  "answer": "あたる（公務執行妨害罪が成立する）",
+  "answerEasy": "なる（公務執行妨害罪が成立する）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "36505": {
+  "question": "詐欺師が騙した被害者に渡した偽の配当金は損害額から差し引けるか？",
+  "questionEasy": "詐欺でだまし取った穴埋めに渡したお金は損害額から引けるか？",
+  "answer": "引けない（損益相殺は許されない）",
+  "answerEasy": "損害額から引くことはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50636": {
+  "question": "第三者所有物を告知・弁解機会なしに没収することは憲法違反か？",
+  "questionEasy": "他人の持ち物を本人に知らせず没収するのは憲法違反？",
+  "answer": "憲法31条・29条に違反する",
+  "answerEasy": "憲法違反にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62891": {
+  "question": "猥褻物に限定解釈すれば輸入禁制規定は合憲か？",
+  "questionEasy": "わいせつ物だけに絞って読めば輸入禁止の規定は憲法違反にならない？",
+  "answer": "合憲（限定解釈により違憲とならない）",
+  "answerEasy": "憲法違反にならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50269": {
+  "question": "条例の「淫行」規定は憲法に違反するか？",
+  "questionEasy": "青少年への「淫行」を禁じる条例は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51799": {
+  "question": "組合幹部による争議行為の扇動は地方公務員法違反として処罰されるか？",
+  "questionEasy": "組合幹部が学力調査を阻止するよう呼びかけた行為は犯罪になる？",
+  "answer": "処罰される（違法性は阻却されない）",
+  "answerEasy": "犯罪にあたる（無罪にはならない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62356": {
+  "question": "大臣就任祝賀式典への公金支出は社交儀礼の範囲を逸脱するか？",
+  "questionEasy": "大臣就任を祝う式典に町の公金を出したのは違法？",
+  "answer": "逸脱とは断定できず、違法でない",
+  "answerEasy": "違法とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55008": {
+  "question": "確定した取消決定後に申請なしで行った買収計画は違法か？",
+  "questionEasy": "いったん取り消しが確定した後、申請なしで再び行った買収計画は違法？",
+  "answer": "違法である",
+  "answerEasy": "違法である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54204": {
+  "question": "医療訴訟の因果関係は自然科学的証明が必要か？",
+  "questionEasy": "医療事故の原因の証明は完全な科学的証明が必要？",
+  "answer": "不要。高度の蓋然性の証明で足りる",
+  "answerEasy": "不要。「ほぼそう言える」程度の証明で十分",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51128": {
+  "question": "収賄訴因と贈賄訴因の間に公訴事実の同一性は認められるか？",
+  "questionEasy": "賄賂を受け取った側と渡した側の訴因は同じ事実として扱えるか？",
+  "answer": "認められる（同一性あり）",
+  "answerEasy": "同じ事実として扱える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57041": {
+  "question": "日本国内での米国特許侵害の誘導行為に不法行為は成立するか？",
+  "questionEasy": "日本で製造・輸出して米国の特許侵害を誘導した行為は違法か？",
+  "answer": "成立しない（違法とはいえない）",
+  "answerEasy": "違法とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51122": {
+  "question": "複数共犯者の自白だけで有罪認定することは憲法38条3項違反か？",
+  "questionEasy": "複数の共犯者が自白しているだけで有罪にするのは憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "80443": {
+  "question": "被告人が自ら作成した準抗告申立書は独立した申立てとして審査すべきか？",
+  "questionEasy": "被告人が自分で書いた申立書は、別の申立てとして内容を審査すべきか？",
+  "answer": "審査すべきとは限らない（審理やり直し）",
+  "answerEasy": "審査すべきかどうか再び検討が必要",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52712": {
+  "question": "違憲状態の定数配分で行われた選挙は無効か？",
+  "questionEasy": "1票の格差が違憲の状態で行われた選挙は無効？",
+  "answer": "無効とせず違法宣言にとどめる",
+  "answerEasy": "無効にはせず「違法だった」と宣言するにとどまる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62546": {
+  "question": "会議録未作成の段階で録音テープは情報公開の対象か？",
+  "questionEasy": "会議録がまだできていない録音テープを公開請求できる？",
+  "answer": "対象にならない",
+  "answerEasy": "公開請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "34801": {
+  "question": "衆院小選挙区の区割り規定は憲法に違反するか？",
+  "questionEasy": "衆院選の選挙区の区切り方は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "76124": {
+  "question": "嫡出推定が及ばない子の父子関係を第三者が訴えで争えるか？",
+  "questionEasy": "戸籍上の父と子の関係を、相続人が裁判で否定できるか？",
+  "answer": "争える（権利濫用の特段事情がない限り）",
+  "answerEasy": "否定できる（権利の乱用にならない限り）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54189": {
+  "question": "市が神式地鎮祭を主催し公金を支出したことは憲法違反か？",
+  "questionEasy": "市が神式の地鎮祭を開いて税金を使ったことは憲法違反？",
+  "answer": "違反する",
+  "answerEasy": "憲法違反である",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "85494": {
+  "question": "衆院選の選挙区割りは合理的期間内に是正されたか？",
+  "questionEasy": "衆院選の選挙区の区割りは十分な期間内に直されたか？",
+  "answer": "合理的期間内に是正されており、違憲ではない",
+  "answerEasy": "十分な期間内に直されており、憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50369": {
+  "question": "国選弁護人報酬額の決定に刑訴法上の不服申立は許されるか？",
+  "questionEasy": "国が選んだ弁護士への報酬額に刑事手続で不服を申し立てられる？",
+  "answer": "許されない",
+  "answerEasy": "申し立てることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51371": {
+  "question": "許可機関が廃止された条例違反は「刑が廃止された」場合に当たるか？",
+  "questionEasy": "許可を出す機関がなくなった条例に違反しても、罰則はなくなったといえる？",
+  "answer": "当たる（免訴が適切）",
+  "answerEasy": "罰則はなくなったといえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51819": {
+  "question": "農地を不正取得した行為に詐欺罪は成立するか？",
+  "questionEasy": "農地を騙し取った行為は詐欺罪になるか？",
+  "answer": "成立する",
+  "answerEasy": "詐欺罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52343": {
+  "question": "登記機関の還付通知拒否は行政処分に当たるか？",
+  "questionEasy": "登記機関が「還付しない」と伝えた通知は行政処分にあたる？",
+  "answer": "当たる",
+  "answerEasy": "行政処分にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "60138": {
+  "question": "尊属傷害致死罪の加重規定は憲法14条に違反するか？",
+  "questionEasy": "親族を傷つけた場合に刑を重くする規定は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51807": {
+  "question": "尊属殺人を重く罰する刑法200条は憲法14条に違反するか？",
+  "questionEasy": "親などを殺した場合だけ特別に重く罰する法律は憲法違反？",
+  "answer": "違反する（違憲・無効）",
+  "answerEasy": "憲法違反で無効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52169": {
+  "question": "遺族の同意なく故人を護国神社に合祀することは法的利益を侵害するか？",
+  "questionEasy": "遺族に無断で故人を神社に祀ることは法的に認められた利益を傷つけるか？",
+  "answer": "侵害しない",
+  "answerEasy": "傷つけない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53939": {
+  "question": "遺産分割の審判は憲法の裁判を受ける権利に違反するか？",
+  "questionEasy": "遺産分割を裁判所が決める審判は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51460": {
+  "question": "余罪に刑法25条2項の厳格な猶予条件を適用すべきか？",
+  "questionEasy": "確定前に犯した余罪にも厳しい執行猶予の条件が必要か？",
+  "answer": "不要。余罪には25条1項を適用する",
+  "answerEasy": "不要。余罪には緩やかな条件でよい",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62348": {
+  "question": "組合の無許可施設利用を拒否しても不当労働行為にならないか？",
+  "questionEasy": "会社が組合の無断施設利用を断っても不当労働行為にならない？",
+  "answer": "不当労働行為には当たらない",
+  "answerEasy": "会社の対応は違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "59654": {
+  "question": "事実誤認や法令違反は最高裁への上告理由になるか？",
+  "questionEasy": "事実の認定ミスや法律の使い方の誤りは最高裁に訴える理由になる？",
+  "answer": "上告理由にあたらない",
+  "answerEasy": "最高裁に訴える理由にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "65310": {
+  "question": "前訴で所有権が否定された後、相続による共有持分取得の主張は許されるか？",
+  "questionEasy": "以前の裁判で所有権が認められなかった後、相続で共有持分を持つと主張できる？",
+  "answer": "許されない（既判力に抵触する）",
+  "answerEasy": "できない（前の裁判の結論に縛られる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92170": {
+  "question": "酒気帯び運転で懲戒免職となった教員の退職手当全額不支給は裁量権の範囲内か？",
+  "questionEasy": "飲酒運転で懲戒免職になった教員の退職金を全額払わないのは許される範囲か？",
+  "answer": "裁量権の範囲内で適法",
+  "answerEasy": "許される範囲内で違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "84616": {
+  "question": "保安検査済みシール貼付の時点で無許可輸出罪の実行の着手が認められるか？",
+  "questionEasy": "偽の検査済みシールを荷物に貼った時点で密輸の「やろうとした」段階に入るか？",
+  "answer": "着手が認められる",
+  "answerEasy": "その時点で「やろうとした」に当たる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54275": {
+  "question": "住民訴訟で一部の原告だけが控訴した場合、全員を対象とした判決が必要か？",
+  "questionEasy": "住民訴訟で一部の人だけが控訴しても、全員まとめて判決しなければならない？",
+  "answer": "全員を名宛人とした判決が必要",
+  "answerEasy": "全員をまとめて判決しなければならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53233": {
+  "question": "メーデーで横断幕を掲げた郵便局員への戒告処分は適法か？",
+  "questionEasy": "メーデーで「内閣打倒」の横断幕を掲げた郵便局員への戒告は正当？",
+  "answer": "適法（戒告処分は有効）",
+  "answerEasy": "正当であり取り消せない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "70509": {
+  "question": "国庫基準額を超えた選挙経費の支出は「負担金」に当たるか？",
+  "questionEasy": "国の基準より多く支出した選挙費用は禁止される「負担金」にあたる？",
+  "answer": "当たらない",
+  "answerEasy": "禁止される「負担金」にはあたらない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62151": {
+  "question": "幼児を違法に奪った親権者の監護も人身保護法の「拘束」にあたるか？",
+  "questionEasy": "子を実力で奪った親による監護も人身保護法で救済できる「拘束」にあたる？",
+  "answer": "あたる（救済対象になる）",
+  "answerEasy": "あたる（救済できる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52986": {
+  "question": "仮換地の使用収益部分の指定なしに賃借人は仮換地を使用できるか？",
+  "questionEasy": "区画整理中、借地人は市からの割当てなしに仮の土地を使い続けられるか？",
+  "answer": "使用できない",
+  "answerEasy": "使い続けることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51091": {
+  "question": "共犯者の供述は憲法38条3項の「自白」に該当するか？",
+  "questionEasy": "共犯者の話は「自白」と同じルールで扱われるか？",
+  "answer": "該当しない",
+  "answerEasy": "「自白」とは同じに扱われない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52243": {
+  "question": "収去請求をしない不作為は住民訴訟の対象となる怠る事実か？",
+  "questionEasy": "施設を撤去しない放置は住民訴訟で訴える対象になる？",
+  "answer": "怠る事実として存在する",
+  "answerEasy": "放置という事実は訴える対象になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53408": {
+  "question": "法律の具体的委任なく命令で罰則を設けることは憲法違反か？",
+  "questionEasy": "法律の明確な委任なしに命令で罰則を定めることは憲法違反？",
+  "answer": "違反する（罰則規定は無効）",
+  "answerEasy": "憲法違反で、その罰則は無効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53181": {
+  "question": "複数管財人の一人が単独で振り出した手形は更生会社に効力を生じるか？",
+  "questionEasy": "会社再建中に複数いる管財人の一人が単独で振り出した手形は会社に有効か？",
+  "answer": "特段の事情があれば有効",
+  "answerEasy": "相手方が信じた等の事情があれば有効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57145": {
+  "question": "農地改革での山林買収対価は憲法の「正当な補償」に当たるか？",
+  "questionEasy": "農地改革で山林を買い上げた価格は憲法が求める適正な補償といえる？",
+  "answer": "正当な補償に当たる",
+  "answerEasy": "適正な補償といえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52216": {
+  "question": "衆院選の議員定数配分による投票価値の格差は憲法違反か？",
+  "questionEasy": "選挙区ごとに票の重さが違うのは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "73151": {
+  "question": "無権代理人が本人を共同相続した場合、無権代理行為は相続分の限度で有効になるか？",
+  "questionEasy": "代理権なく契約した人が、相手方本人を別の人と一緒に相続したとき、自分の取り分の範囲で契約は有効になるか？",
+  "answer": "有効にはならない",
+  "answerEasy": "有効にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50798": {
+  "question": "被告人だけが控訴した場合、控訴審は無罪部分を職権で有罪に変更できるか？",
+  "questionEasy": "被告人だけが控訴したとき、裁判所は無罪だった部分を有罪に直せるか？",
+  "answer": "許される限度をこえた違法な職権行使にあたる",
+  "answerEasy": "裁判所の権限をこえた違法な判断にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53257": {
+  "question": "青色申告への更正理由に根拠資料の摘示は必要か？",
+  "questionEasy": "税務署が申告を否認するとき根拠資料の提示は必要？",
+  "answer": "必要（摘示なき更正理由は不十分）",
+  "answerEasy": "必要（資料なき理由の記載は不十分）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "70485": {
+  "question": "成立後の口頭弁論調書の誤りは更正の明示なく訂正できるか？",
+  "questionEasy": "裁判所の手続記録の誤りは、こっそり書き直してよいか？",
+  "answer": "できない。更正であることの明示が必要",
+  "answerEasy": "だめ。訂正したことと内容を明記する必要がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50301": {
+  "question": "建造物以外への放火罪の成立に公共の危険発生の認識は必要か？",
+  "questionEasy": "建物以外への放火の罪は、周りに危険が及ぶと分かっていないと成立しない？",
+  "answer": "不要（認識なくても成立する）",
+  "answerEasy": "危険の認識がなくても罪は成立する",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89873": {
+  "question": "監査手続の一部省略が品質管理基準違反にあたるか判断するには何が必要か？",
+  "questionEasy": "監査手続を一部しかしなかった場合に基準違反かどうかは、何を調べて判断すべきか？",
+  "answer": "省略の理由等を踏まえた検討が必要（結論は審理やり直し）",
+  "answerEasy": "省略した理由なども含めて改めて審理する必要がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "59985": {
+  "question": "麻薬密輸に関税法違反と麻薬取締法違反の双方を問えるか？",
+  "questionEasy": "麻薬を密輸した行為に二つの罪を同時に問えるか？",
+  "answer": "問える（上告理由に当たらない）",
+  "answerEasy": "二つの罪を問うことができる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93735": {
+  "question": "千葉県議会の定数配分規定は憲法・公職選挙法に違反するか？",
+  "questionEasy": "千葉県議会の議員定数の割り当て方は憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50144": {
+  "question": "判例変更前の判例に従えば無罪となる行為を処罰することは憲法39条違反か？",
+  "questionEasy": "昔の最高裁の考えでは無罪になる行為を後から有罪にするのは憲法違反？",
+  "answer": "憲法39条には違反しない",
+  "answerEasy": "憲法違反にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53220": {
+  "question": "税関長の輸入禁制品通知は行政処分にあたるか？",
+  "questionEasy": "税関長の「輸入禁制品だ」という通知は、裁判で争える行政の決定にあたるか？",
+  "answer": "あたる（行政処分に該当する）",
+  "answerEasy": "あたる（裁判で争える決定だ）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56365": {
+  "question": "無権代理人が本人を共同相続した場合、その相続分の範囲で無権代理行為は有効になるか？",
+  "questionEasy": "代理権なく契約した人が本人を他の人と共に相続した場合、自分の取り分の範囲で契約は有効になる？",
+  "answer": "有効にはならない",
+  "answerEasy": "有効にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89764": {
+  "question": "裁判所職員に部下の論文公表を制止する注意義務はあるか？",
+  "questionEasy": "上司の裁判所職員は部下の論文掲載を止める義務があるか？",
+  "answer": "注意義務はない",
+  "answerEasy": "止める義務はない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92687": {
+  "question": "新証拠は再審開始を認める「明らかな証拠」に当たるか？",
+  "questionEasy": "新たな証拠は裁判をやり直す根拠になるか？",
+  "answer": "当たらない（再審不開始）",
+  "answerEasy": "やり直しの根拠にならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50340": {
+  "question": "選挙買収で共謀者への資金交付罪は供与罪に吸収されるか？",
+  "questionEasy": "選挙買収でお金を渡した罪は、見返りを渡した罪に飲み込まれる？",
+  "answer": "吸収される（一罪）",
+  "answerEasy": "飲み込まれて一つの罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50295": {
+  "question": "一回だけ試用してすぐ取り外しても有線電気通信妨害罪は成立するか？",
+  "questionEasy": "電話回線に不正機器を一回だけ試して外しても犯罪になる？",
+  "answer": "成立する（違法性は否定されない）",
+  "answerEasy": "犯罪になる（違法性はなくならない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93868": {
+  "question": "過重業務で自殺した警察官の上司に安全配慮義務違反があったか？",
+  "questionEasy": "仕事が重すぎて自殺した警察官の上司には、守る義務の違反があった？",
+  "answer": "義務違反があり、県は賠償責任を負う",
+  "answerEasy": "義務違反があり、県は損害を賠償しなければならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51279": {
+  "question": "控訴審は事実調査なしに第一審の無罪判決を破棄して有罪にできるか？",
+  "questionEasy": "高裁は証拠調べをせずに無罪判決をひっくり返して有罪にできる？",
+  "answer": "できない（自ら事実調査が必要）",
+  "answerEasy": "できない（自分で証拠を調べる必要がある）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "86834": {
+  "question": "JR西日本歴代社長にATSを整備するよう指示すべき業務上の注意義務はあったか？",
+  "questionEasy": "JR西日本の歴代社長に、安全装置を設置するよう指示する義務はあった？",
+  "answer": "注意義務はなかった",
+  "answerEasy": "指示する義務はなかった",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50048": {
+  "question": "組長が部下のけん銃所持を認識・容認していれば共謀共同正犯が成立するか？",
+  "questionEasy": "暴力団組長が部下のけん銃携行を知りながら受け入れていれば一緒に罪を犯したことになるか？",
+  "answer": "成立する",
+  "answerEasy": "一緒に罪を犯したことになる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "63048": {
+  "question": "登記簿の表題部への所有者記載は行政処分にあたるか？",
+  "questionEasy": "登記簿に所有者名を書き込む行為は行政の処分にあたる？",
+  "answer": "行政処分にあたる",
+  "answerEasy": "行政の処分にあたる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51188": {
+  "question": "執行猶予の同時取消は先行する取消決定の確定前でも許されるか？",
+  "questionEasy": "別の刑の執行猶予取消が確定する前に、同時に他の執行猶予も取り消せるか？",
+  "answer": "許される",
+  "answerEasy": "同時に取り消すことができる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52682": {
+  "question": "破産した法人の簡易保険還付金請求権は破産財団に属するか？",
+  "questionEasy": "破産した会社の簡易保険の払戻し金は、破産財団に入るか？",
+  "answer": "属する",
+  "answerEasy": "破産財団に入る",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "38347": {
+  "question": "市有地を神社敷地に無償提供することは憲法の政教分離原則に違反するか？",
+  "questionEasy": "市が持つ土地を神社のために無料で提供するのは憲法違反？",
+  "answer": "違反する（ただし撤去請求が唯一の解消手段とは限らない）",
+  "answerEasy": "憲法違反だが、撤去だけが解決策とは限らない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "91604": {
+  "question": "健康保険組合の被扶養者非該当通知は行政処分に当たるか？",
+  "questionEasy": "健康保険組合が「家族は扶養家族ではない」と伝える通知は、不服申立てができる公的な決定にあたる？",
+  "answer": "当たる（処分に該当する）",
+  "answerEasy": "あたる（異議申立ての対象になる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55025": {
+  "question": "元本完済後に払った金銭は不当利得として返還請求できるか？",
+  "questionEasy": "借金を払い終えた後に払ったお金は返してもらえるか？",
+  "answer": "返還請求できる",
+  "answerEasy": "返してもらえる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56324": {
+  "question": "書証の成立の真正についての自白は裁判所を拘束するか？",
+  "questionEasy": "証拠書類が本物だと認めた発言に裁判所は縛られる？",
+  "answer": "拘束しない",
+  "answerEasy": "裁判所は縛られない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "89717": {
+  "question": "タトゥー施術は医師法の「医行為」に当たるか？",
+  "questionEasy": "タトゥー施術は医師にしかできない行為か？",
+  "answer": "当たらない",
+  "answerEasy": "医師にしかできない行為ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51121": {
+  "question": "検察官も控訴した場合、控訴審は未決勾留日数を裁量で算入できるか？",
+  "questionEasy": "検察側も控訴した場合、裁判所は拘置期間を刑に自由に加算できる？",
+  "answer": "できない（法律上当然に全部通算される）",
+  "answerEasy": "できない（法律上、全部自動的に刑に加わる）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50092": {
+  "question": "弁護士でない親族が上訴を代理申立てできるか？",
+  "questionEasy": "弁護士でない家族が代わりに抗告を申し立てられる？",
+  "answer": "できない（明文規定がない以上不可）",
+  "answerEasy": "できない（法律の規定がないため）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "74552": {
+  "question": "無許可でも秩序を乱さないビラ配布は就業規則違反か？",
+  "questionEasy": "許可なしでも職場の秩序を乱さないビラ配りは社内規定違反？",
+  "answer": "違反にならない",
+  "answerEasy": "規定違反にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53185": {
+  "question": "祝賀行事終了後も再入国不許可処分の取消しを求める利益はあるか？",
+  "questionEasy": "お祝い行事が全て終わった後も、入国を断られた処分の取消しを求められる？",
+  "answer": "利益はすでに失われている",
+  "answerEasy": "訴える意味はなくなっている",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56328": {
+  "question": "宗教上の価値判断を必要とする寄附金返還請求は裁判所が審判できるか？",
+  "questionEasy": "宗教の教えの正しさを判断しないと決められない寄附金の返還訴訟は、裁判所で扱えるか？",
+  "answer": "扱えない（法律上の争訟にあたらない）",
+  "answerEasy": "裁判所では扱えない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52271": {
+  "question": "小選挙区の「一人別枠方式」は憲法に違反するか？",
+  "questionEasy": "各都道府県に1議席を先に配る仕組みは憲法違反？",
+  "answer": "違反しない（選挙は有効）",
+  "answerEasy": "憲法違反ではなく、選挙は有効",
+  "confident": false,
+  "model": "claude-sonnet-4-6"
+ },
+ "62709": {
+  "question": "賃貸人は転借人に通知せずに地代不払いを理由に解除できるか？",
+  "questionEasy": "土地を又借りしている人に知らせずに賃貸借契約を解除できる？",
+  "answer": "特段の事情がない限りできる",
+  "answerEasy": "特別な事情がなければ解除できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52584": {
+  "question": "駐車場専用使用権の分譲代金は管理組合に帰属するか？",
+  "questionEasy": "駐車場の使用権の売買代金はマンション管理組合のものか？",
+  "answer": "分譲業者に帰属する",
+  "answerEasy": "分譲業者のものになる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56361": {
+  "question": "市が忠魂碑の移設と慰霊祭費用の支出をしたことは政教分離に違反するか？",
+  "questionEasy": "市が忠魂碑を移設して慰霊祭にお金を出したことは憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "92565": {
+  "question": "選挙違反で当選無効となった元議員の活動は市に対して価値を持つか？",
+  "questionEasy": "選挙違反で当選が取り消された元議員の活動は、市への返還を免れる価値があるか？",
+  "answer": "価値を持たず、返還義務を免れない",
+  "answerEasy": "価値はなく、全額返す義務がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50137": {
+  "question": "酒類販売業の免許制を定めた酒税法の規定は憲法22条1項に違反するか？",
+  "questionEasy": "お酒を売るのに免許が必要だという法律は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57742": {
+  "question": "他人名義で登記した建物で土地賃借権を第三者に対抗できるか？",
+  "questionEasy": "他人の名前で登録した建物で借地権を主張できるか？",
+  "answer": "対抗できない",
+  "answerEasy": "主張できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "63047": {
+  "question": "競走専用車は物品税の普通乗用自動車に該当するか？",
+  "questionEasy": "レース専用車は「普通乗用車」として税金の対象になる？",
+  "answer": "該当する（課税対象になる）",
+  "answerEasy": "税金の対象になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50319": {
+  "question": "改ざんした公文書のコピー作成は有印公文書偽造罪に当たるか？",
+  "questionEasy": "公文書を改ざんして作ったコピーは文書偽造の罪になるか？",
+  "answer": "偽造罪に当たる",
+  "answerEasy": "文書偽造の罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "63053": {
+  "question": "現物分割できない共有物を競売以外の方法で分割できるか？",
+  "questionEasy": "共有の不動産を競売以外の方法で分けることはできる？",
+  "answer": "特段の事情があれば全面的価格賠償による分割も許される",
+  "answerEasy": "条件次第では一人が取得して他の人に代金を払う方法も認められる（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "51335": {
+  "question": "平和条約発効で占領法令違反の罪は廃止されたか？",
+  "questionEasy": "占領が終わったことで、占領中の罰則はなくなった？",
+  "answer": "廃止された（免訴）",
+  "answerEasy": "なくなった（罪に問えない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50332": {
+  "question": "約22時間連続の任意取調べ中の自白に任意性はあるか？",
+  "questionEasy": "約22時間ぶっ続けの取調べで得た自白は信用できるか？",
+  "answer": "任意性に疑いはなく証拠能力がある",
+  "answerEasy": "自白は本人の意思によるもので証拠として使える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "55877": {
+  "question": "別居中の夫が子を監護することは人身保護規則上の顕著な違法か？",
+  "questionEasy": "別居中の父親が子どもを手元で育てることは明らかな違法か？",
+  "answer": "明白に子の幸福に反しなければ違法とはいえない",
+  "answerEasy": "子どものためによくないと明らかでなければ違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52731": {
+  "question": "残業命令違反を理由とした懲戒解雇は権利の濫用か？",
+  "questionEasy": "手抜き作業の補正を命じた残業を拒んだことを理由に解雇するのは権利の乱用？",
+  "answer": "権利の濫用に当たらない",
+  "answerEasy": "権利の乱用にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62404": {
+  "question": "入会後のゴルフ場開場不能は支払停止の事由になるか？",
+  "questionEasy": "入会後にゴルフ場が開場できなくなっても分割払いを止められる？",
+  "answer": "支払停止の事由にならない",
+  "answerEasy": "払うのを止める理由にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "54168": {
+  "question": "債権譲渡の通知後に相殺適状となった反対債権でも譲受人に相殺を対抗できるか？",
+  "questionEasy": "借金を譲り受けた人に対し、元の債権者への貸しを使って相殺を主張できるか？",
+  "answer": "対抗できる",
+  "answerEasy": "相殺を主張できる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50122": {
+  "question": "重度の聴覚・音声障害で意思疎通が困難な被告人に訴訟能力はあるか？",
+  "questionEasy": "耳が聞こえず言葉も手話も文字も分からない被告人は裁判を受ける能力があるか？",
+  "answer": "疑いがあり、公判手続を停止すべき",
+  "answerEasy": "能力があるか疑わしく、裁判を止めるべき",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "57036": {
+  "question": "被害者の死亡後の介護費用も交通事故の損害として請求できるか？",
+  "questionEasy": "事故後に別の原因で亡くなった後の介護費用も賠償請求できる？",
+  "answer": "請求できない",
+  "answerEasy": "請求できない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "56273": {
+  "question": "婚姻費用の分担を定める審判は公開の法廷で行う必要があるか？",
+  "questionEasy": "夫婦の生活費の分担を決める審判は公開の裁判でないといけないか？",
+  "answer": "必要はない（非訟事件のため合憲）",
+  "answerEasy": "必要はない（家庭内の問題として非公開でよい）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "63035": {
+  "question": "相続で共有になった担保物件の共有者は各1名として頭数を数えるか？",
+  "questionEasy": "担保物件を相続で共有した人は、それぞれ別々に1人と数えるべき？",
+  "answer": "各共有持分権者をそれぞれ1名と数える",
+  "answerEasy": "相続人それぞれを1人として数える",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "52765": {
+  "question": "使用者によるチェック・オフ中止は不当労働行為に当たるか？",
+  "questionEasy": "会社が組合費の給与天引きをやめたのは違法な組合妨害か？",
+  "answer": "当たらない",
+  "answerEasy": "組合妨害にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "37542": {
+  "question": "住民訴訟で自治体が回収した額は弁護士報酬算定の重要な考慮要素か？",
+  "questionEasy": "住民訴訟で市が取り戻したお金は弁護士費用の計算に重要か？",
+  "answer": "重要な考慮要素となる",
+  "answerEasy": "重要な計算要素になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "62613": {
+  "question": "帳簿を持ちながら提示拒否した事業者は仕入税額控除を受けられるか？",
+  "questionEasy": "帳簿があっても税務調査で見せなかったら税金の控除を受けられる？",
+  "answer": "受けられない（保存要件を満たさない）",
+  "answerEasy": "受けられない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50200": {
+  "question": "検察官の起訴が裁量権の逸脱でも直ちに無効になるか？",
+  "questionEasy": "検察官の起訴が不当でも、すぐに無効になるか？",
+  "answer": "直ちに無効にはならない",
+  "answerEasy": "すぐに無効にはならない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "53375": {
+  "question": "効力が既に失われた行政処分の取消訴訟は適法か？",
+  "questionEasy": "期限切れで効力がなくなった命令の取消しを裁判で求められる？",
+  "answer": "適法でない（訴えの利益が消滅）",
+  "answerEasy": "求めることはできない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "93159": {
+  "question": "強制不妊手術被害者の賠償請求権は除斥期間で消滅するか？",
+  "questionEasy": "強制不妊手術の被害者の賠償請求権は時間切れで消えるか？",
+  "answer": "消滅しない（除斥期間の主張は権利濫用）",
+  "answerEasy": "消えない（国の時間切れ主張は認められない）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "50303": {
+  "question": "侮辱罪（刑法231条）の「人」に法人は含まれるか？",
+  "questionEasy": "会社も侮辱罪で守られる「人」にあたるか？",
+  "answer": "含まれる（法人にも侮辱罪が成立）",
+  "answerEasy": "あたる（会社への侮辱も侮辱罪になる）",
   "confident": true,
   "model": "claude-sonnet-4-6"
  }
