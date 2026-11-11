@@ -82,36 +82,49 @@ def slug_of(href):
     m = re.search(r"/saibankan/([^/]+)/(?:index\.html?)?$", url)
     return m.group(1) if m else None
 
-def crawl_current(fetch_detail=True, sleep=1.5):
-    import requests
+def parse_list(html):
+    """一覧ページから現職を取り出す。
+    以前は「<dl> ごとに最初の <dt> のリンク1件」だけを拾っていたため、
+    新任の行が既存の <dl> に追記されたり、別の組み方（表など）で足されたりすると読み飛ばしていた。
+    ページの組み方に頼らず、個別ページ（/saibankan/<スラッグ>/）へのリンクをすべて拾う。
+    """
     from bs4 import BeautifulSoup
-    r = requests.get(LIST_URL, headers=HEADERS, timeout=30)
-    r.raise_for_status(); r.encoding = r.apparent_encoding
-    soup = BeautifulSoup(r.text, "html.parser")
-    judges = []; role = None
-    for el in soup.find_all(["h3","dl"]):
-        if el.name=="h3":
-            t = el.get_text(strip=True)
-            if "長官" in t: role="長官"
-            elif "判事" in t: role="判事"
-            continue
-        a = el.select_one("dt a")
-        if not a: continue
-        href = a.get("href","")
+    soup = BeautifulSoup(html, "html.parser")
+    judges = []; seen = set()
+    for a in soup.find_all("a", href=True):
+        href = a.get("href", "")
         slug = slug_of(href)
-        if not slug:
-            # 拾えなかったリンクは必ずログに出す（黙って読み飛ばすと、新任が入らない原因に気づけない）
-            print(f"  注意: リンクの形式を読めず読み飛ばしました: {a.get_text(strip=True)} -> {href}", file=sys.stderr)
+        if not slug or slug in ("hanzi_itiran",) or slug in seen:
             continue
-        if slug in ("hanzi_itiran",): continue
         name = a.get_text(strip=True)
-        dd = el.select_one("dd"); court=None
-        if dd:
-            cm = re.search(r"(大法廷|第[一二三]小法廷)", dd.get_text())
+        # 氏名らしくないリンク（案内文など）は対象外
+        if not re.fullmatch(r"[\u3400-\u9fff\uf900-\ufaff々〆ぁ-んァ-ヶー\s\u3000]{2,12}", name or ""):
+            print(f"  注意: 氏名と判断できず読み飛ばしました: {name} -> {href}", file=sys.stderr)
+            continue
+        seen.add(slug)
+        # 役職：直前の見出し（「最高裁判所長官」「最高裁判所判事」）
+        h = a.find_previous(["h2", "h3", "h4"])
+        ht = h.get_text(strip=True) if h else ""
+        role = "長官" if "長官" in ht else "判事"
+        # 所属：同じ行にある「第◯小法廷」。<dt>の隣の<dd>、無ければ行（tr / li / dl）の文字から探す
+        court = None
+        dt = a.find_parent("dt")
+        dd = dt.find_next_sibling("dd") if dt else None
+        row = dd or a.find_parent(["tr", "li", "dl"])
+        if row:
+            cm = re.search(r"(大法廷|第[一二三]小法廷)", row.get_text())
             court = cm.group(1) if cm else None
         judges.append({"judgeId":slug,"name":name,"nameNormalized":norm_name(name),
             "role":role,"division":court,"status":"現職",
             "detailUrl":urljoin(LIST_URL, href),"reading":None,"birth":None,"career":[]})
+    return judges
+
+def crawl_current(fetch_detail=True, sleep=1.5):
+    import requests
+    r = requests.get(LIST_URL, headers=HEADERS, timeout=30)
+    r.raise_for_status(); r.encoding = r.apparent_encoding
+    judges = parse_list(r.text)
+    print("一覧から取得: " + "、".join(f"{j['name']}({j['judgeId']})" for j in judges), file=sys.stderr)
     if fetch_detail:
         for j in judges:
             try:
