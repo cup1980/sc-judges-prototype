@@ -1,0 +1,113 @@
+name: case-questions
+
+# 第6段：個別意見のある判例に「問い形式タイトル」と「最高裁の答え」を付ける。
+#
+# 実行順:
+#   1. mode=preview … 対象件数とプロンプト例を確認（AI不要・無料）
+#   2. mode=submit  … バッチ投入（test_limit=20 でまず試すこと）
+#   3. mode=collect … 時間を置いてから結果を取得（public/data/case_questions.json）
+#   4. mode=merge   … 判例シャードと cases_index.json に反映（AI不要・無料。サイトに反映される）
+#
+# 注意: 第4段・第5段とは別の batch_state を使うが、
+#       push競合を避けるため他の書き込みワークフローと同時実行はしないこと。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "実行モード"
+        required: true
+        type: choice
+        default: "preview"
+        options:
+          - "preview"
+          - "submit"
+          - "collect"
+          - "merge"
+      test_limit:
+        description: "preview/submitの最大件数（0=未処理全部。試すときは20。新しい判例から順）"
+        required: false
+        default: "0"
+      regenerate:
+        description: "true なら生成済みも含めて作り直す（submit用）"
+        required: false
+        type: choice
+        default: "false"
+        options:
+          - "false"
+          - "true"
+      dry_run:
+        description: "merge用。true なら書き換えず件数の確認だけ行う"
+        required: false
+        type: choice
+        default: "false"
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: case-questions
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: ${{ inputs.mode == 'submit' || inputs.mode == 'collect' }}
+        run: pip install anthropic
+
+      - name: Run case questions
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          TEST_LIMIT: ${{ inputs.test_limit }}
+          REGENERATE: ${{ inputs.regenerate == 'true' && '1' || '' }}
+          DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
+        run: python scripts/case_questions.py
+
+      - name: Upload result as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: case-questions-${{ inputs.mode }}
+          path: |
+            public/data/case_questions.json
+            public/data/question_batch_state.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit & push if changed
+        if: ${{ inputs.mode != 'preview' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in public/data/case_questions.json \
+                   public/data/question_batch_state.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          # merge は判例シャードと一覧インデックスを書き換える
+          git add public/app-data/cases public/app-data/cases_index.json
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+            exit 0
+          fi
+          # submit / collect はサイトの表示に影響しないのでデプロイを省く
+          if [ "${{ inputs.mode }}" = "merge" ]; then
+            git commit -m "chore: merge case questions into app-data"
+          else
+            git commit -m "chore: case questions (${{ inputs.mode }}) [skip ci]"
+          fi
+          for i in $(seq 1 5); do
+            git pull --rebase origin main && git push origin main && exit 0
+            echo "retry $i/5..."; sleep 10
+          done
+          exit 1

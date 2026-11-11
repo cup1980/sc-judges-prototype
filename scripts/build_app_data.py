@@ -134,6 +134,11 @@ def main():
     for r in summary:
         smap[str(r.get("hanreiId"))] = r.get("aiSummary") or {}
 
+    # 問い形式タイトル（case_questions.py の出力）。作り直しても消えないようここで載せる。
+    # エラーと、AIが確信なしとしたものは出さない（case_questions.py の merge と同じ条件）。
+    questions = {h: v for h, v in (load("case_questions.json") or {}).items()
+                 if not v.get("error") and v.get("confident") and v.get("question")}
+
     os.makedirs(os.path.join(OUT, "cases"), exist_ok=True)
 
     cases_index = []
@@ -163,6 +168,12 @@ def main():
             "dis": any(o.get("opinionType") in ("反対意見", "追加反対意見") for o in ops),
             "tags": s.get("tags") or [],
         })
+        q = questions.get(hid)
+        if q:
+            for short, f in (("q", "question"), ("qe", "questionEasy"),
+                             ("a", "answer"), ("ae", "answerEasy")):
+                if q.get(f):
+                    cases_index[-1][short] = q[f]
 
         for o in ops:
             nm = o.get("judge")  # パイプラインで正規化済みの氏名（appとの突合キー）
@@ -194,6 +205,10 @@ def main():
             "summaryTags": s.get("tags") or [],
             "noText": bool(s.get("noText")),
         }
+        if q:
+            for f in ("question", "questionEasy", "answer", "answerEasy"):
+                if q.get(f):
+                    shard_data[shard][hid][f] = q[f]
 
     cases_index.sort(key=lambda c: c["sd"], reverse=True)
     for jid, lst in judge_index.items():

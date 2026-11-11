@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+case_questions.py（第6段）
+
+個別意見のある判例に「問い形式タイトル」を付ける。
+
+背景:
+  判例一覧の事件名は「損害賠償請求事件」のように中身が分からない。
+  何が争われたのかを一文の問い（例「夫婦別姓を認めない規定は憲法違反か？」）と
+  最高裁の答え（例「違反しない」）で示し、トップページや一覧の入口にする。
+
+MODE=preview : 対象件数と、プロンプトの実例1件を表示する（AI不要・無料）
+MODE=submit  : 未生成の判例をバッチ投入。batch_id を保存。
+MODE=collect : 結果を取得して public/data/case_questions.json にマージ。
+MODE=merge   : case_questions.json を判例シャードと cases_index.json に反映する
+               （AI不要・無料。サイトに反映される）。
+
+対象: 個別意見の要約があり、本件固有の論述（substantive）を1件以上持つ判例。
+
+入力: public/app-data/cases/*.json      （判決要約＋個別意見の要約。統合済みのもの）
+      public/data/text_index.jsonl.gz   （判決本文。冒頭だけを参考として渡す）
+出力: public/data/case_questions.json      {判例ID: {question, questionEasy, answer, answerEasy, confident}}
+      public/data/question_batch_state.json （batch_id。第4段・第5段とは別ファイル）
+      public/app-data/cases/*.json         （merge。question / questionEasy / answer / answerEasy）
+      public/app-data/cases_index.json     （merge。q / qe / a / ae）
+
+環境変数:
+  MODE        preview / submit / collect / merge（必須）
+  TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20）。新しい判例から順に投入する
+  MODEL       既定 claude-sonnet-4-6（第5段と同じ）
+  TEXT_HEAD   判決本文の冒頭を何字まで渡すか（既定 2000。0で渡さない）
+  REGENERATE  1 なら生成済みも含めて全部作り直す
+  DRY_RUN     merge用。1 なら書き換えず件数確認のみ
+実行前: pip install anthropic（submit / collect のみ必要）
+"""
+import glob
+import gzip
+import json
+import os
+import re
+import sys
+
+SHARD_DIR = "public/app-data/cases"
+CASES_INDEX = "public/app-data/cases_index.json"
+TEXT_INDEX = "public/data/text_index.jsonl.gz"
+OUT_JSON = "public/data/case_questions.json"
+STATE_JSON = "public/data/question_batch_state.json"
+
+MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+TEXT_HEAD = int(os.environ.get("TEXT_HEAD", "2000"))
+MAX_OPINIONS = 6          # 1判例あたりプロンプトに載せる意見の上限
+MAX_OP_SUMMARY = 300      # 意見要約1件あたりの上限文字数
+Q_MAX, A_MAX = 45, 30     # 保存時の上限（プロンプトの指示は 30字 / 20字）
+
+ERA = {"令和": 2018, "平成": 1988, "昭和": 1925, "大正": 1911, "明治": 1867}
+DATE_RE = re.compile(r"(令和|平成|昭和|大正|明治)\s*(元|\d+)年\s*(\d+)月\s*(\d+)日")
+
+SYSTEM = (
+    "あなたは最高裁判所の判例を一般読者向けに紹介する編集者です。"
+    "判例ごとに、その事件で最高裁が判断した中心的な争点を、一文の問いとして示します。"
+    "与えられた資料にない事実や結論を補ってはいけません。"
+    "特定の立場に誘導する言い回しは避け、中立な問いにしてください。"
+)
+
+PROMPT = """次は最高裁の判例1件についての資料です。この事件で最高裁が判断した中心的な争点を、読者が一目で内容をつかめる「問い」にしてください。
+
+【事件名】{caseName}
+【裁判年月日】{date}
+【分野】{field}
+【判決の結果】{outcome}
+【判決の要約】{summary}
+【判決のポイント】{legalPoint}
+
+【個別意見（裁判官ごとの要約）】
+{opinions}
+{textblock}
+以下のJSONだけを出力してください。前置き・後書き・コードブロックは不要です。
+
+{{
+  "question": "30字以内の疑問文。「はい／いいえ」で答えられる形が望ましい。事件の具体的な中身が分かること。例「夫婦別姓を認めない規定は憲法違反か？」。悪い例「上告は認められるか？」「原判決は正しいか？」（中身が分からない）",
+  "questionEasy": "同じ問いを、法律用語を使わず30字以内で。例「夫婦が別々の名字を選べないのは憲法違反？」",
+  "answer": "最高裁（多数意見）の答えを20字以内で。例「違反しない（合憲）」「認められる」",
+  "answerEasy": "同じ答えを、法律用語を使わず20字以内で。例「憲法違反ではない」",
+  "confident": true または false（資料から争点と最高裁の答えの両方をはっきり読み取れたら true。推測が混じるなら false）
+}}"""
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def sort_date(s):
+    m = DATE_RE.search(s or "")
+    if not m:
+        return 0
+    yy = 1 if m.group(2) == "元" else int(m.group(2))
+    return (ERA[m.group(1)] + yy) * 10000 + int(m.group(3)) * 100 + int(m.group(4))
+
+
+# ── 対象の収集 ───────────────────────────────────────────────────────
+
+def load_shards():
+    paths = sorted(glob.glob(os.path.join(SHARD_DIR, "*.json")))
+    if not paths:
+        sys.exit(f"{SHARD_DIR} にシャードがありません。")
+    return [(p, json.load(open(p, encoding="utf-8"))) for p in paths]
+
+
+def collect_targets(shards):
+    """{判例ID: レコード}。本件固有の論述がある意見要約を1件以上持つ判例。"""
+    out = {}
+    for _, data in shards:
+        for hid, rec in data.items():
+            ops = rec.get("individualOpinions") or []
+            if any(o.get("summary") and o.get("substantive") for o in ops):
+                out[hid] = rec
+    return out
+
+
+def load_text_heads(ids):
+    """判決本文の冒頭 TEXT_HEAD 字。無ければ空（参考情報なので必須ではない）。"""
+    heads = {}
+    if TEXT_HEAD <= 0 or not os.path.exists(TEXT_INDEX):
+        return heads
+    with gzip.open(TEXT_INDEX, "rt", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            o = json.loads(line)
+            hid = str(o.get("hanreiId"))
+            if hid in ids and o.get("chars", 0) > 0:
+                heads[hid] = (o.get("text") or "")[:TEXT_HEAD]
+    return heads
+
+
+def opinion_names(op):
+    js = op.get("judges")
+    if js:
+        return "・".join(j.get("name") or "" for j in js)
+    return op.get("judge") or ""
+
+
+def build_prompt(rec, head):
+    ops = [o for o in (rec.get("individualOpinions") or []) if o.get("summary")]
+    # 本件固有の論述があるものを先に。引用のみの意見は後回し
+    ops.sort(key=lambda o: 0 if o.get("substantive") else 1)
+    lines = []
+    for o in ops[:MAX_OPINIONS]:
+        lines.append(
+            f"・{opinion_names(o)}（{o.get('opinionType') or ''}／{o.get('stance') or ''}）"
+            f"{o.get('headline') or ''}：{(o.get('summary') or '')[:MAX_OP_SUMMARY]}"
+        )
+    textblock = f"\n【判決本文の冒頭（参考）】\n{head}\n" if head else ""
+    return PROMPT.format(
+        caseName=rec.get("caseName") or "",
+        date=rec.get("date") or "",
+        field=rec.get("field") or "",
+        outcome=rec.get("outcome") or "（記載なし）",
+        summary=rec.get("summary") or "（なし）",
+        legalPoint=rec.get("legalPoint") or "（なし）",
+        opinions="\n".join(lines),
+        textblock=textblock,
+    )
+
+
+def load_done():
+    if os.path.exists(OUT_JSON):
+        return json.load(open(OUT_JSON, encoding="utf-8"))
+    return {}
+
+
+def todo_list(targets, done):
+    force = os.environ.get("REGENERATE", "").lower() in ("1", "true", "yes")
+    ids = [h for h in targets if force or h not in done or done[h].get("error")]
+    # 新しい判例から。試運転（TEST_LIMIT）で最近の事件を確認できるようにする
+    ids.sort(key=lambda h: sort_date(targets[h].get("date")), reverse=True)
+    limit = int(os.environ.get("TEST_LIMIT", "0") or 0)
+    if limit:
+        ids = ids[:limit]
+        log(f"TEST_LIMIT={limit} 試運転モード")
+    return ids
+
+
+# ── preview ──────────────────────────────────────────────────────────
+
+def preview():
+    targets = collect_targets(load_shards())
+    done = load_done()
+    ids = todo_list(targets, done)
+    heads = load_text_heads(set(ids))
+    chars = sum(len(build_prompt(targets[h], heads.get(h, ""))) for h in ids)
+    print(f"対象の判例        : {len(targets)}")
+    print(f"生成済み          : {sum(1 for v in done.values() if not v.get('error'))}")
+    print(f"今回の投入対象    : {len(ids)}")
+    print(f"本文冒頭を渡せる  : {sum(1 for h in ids if heads.get(h))}")
+    print(f"プロンプト総文字数: {chars}（1件平均 {chars // max(len(ids), 1)}字）")
+    if ids:
+        print("-" * 46)
+        print(f"プロンプト例（判例ID {ids[0]}）:")
+        print(build_prompt(targets[ids[0]], heads.get(ids[0], "")))
+
+
+# ── submit ───────────────────────────────────────────────────────────
+
+def submit(client):
+    # 未回収のバッチが残っているのに次を投入すると、前の結果を取り損ねる
+    if os.path.exists(STATE_JSON):
+        st = json.load(open(STATE_JSON, encoding="utf-8"))
+        if not st.get("collected"):
+            sys.exit(f"未回収のバッチ {st.get('batch_id')} があります。先に MODE=collect を実行してください。")
+
+    targets = collect_targets(load_shards())
+    ids = todo_list(targets, load_done())
+    if not ids:
+        print("投入対象がありません。")
+        return
+    heads = load_text_heads(set(ids))
+
+    # custom_id は英数字・ハイフン・アンダースコアのみ。判例IDは数字なのでそのまま使える
+    reqs = [{
+        "custom_id": f"q{hid}",
+        "params": {
+            "model": MODEL,
+            "max_tokens": 500,
+            "system": SYSTEM,
+            "messages": [{"role": "user",
+                          "content": build_prompt(targets[hid], heads.get(hid, ""))}],
+        },
+    } for hid in ids]
+
+    batch = client.messages.batches.create(requests=reqs)
+    json.dump({"batch_id": batch.id, "submitted": len(reqs), "collected": False},
+              open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"投入完了: batch_id={batch.id} / {len(reqs)}件")
+    print("→ 時間を置いてから MODE=collect を実行してください。")
+
+
+# ── collect ──────────────────────────────────────────────────────────
+
+def parse(text):
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", text, re.S)
+        if not m:
+            raise ValueError(f"JSON抽出失敗: {text[:100]}")
+        return json.loads(m.group(0))
+
+
+def collect(client):
+    if not os.path.exists(STATE_JSON):
+        sys.exit(f"{STATE_JSON} がありません。先に submit してください。")
+    state = json.load(open(STATE_JSON, encoding="utf-8"))
+    batch_id = state["batch_id"]
+    b = client.messages.batches.retrieve(batch_id)
+    log(f"batch {batch_id} / status={b.processing_status} / {b.request_counts}")
+    if b.processing_status != "ended":
+        print("まだ処理中です。しばらく置いてから再実行してください。")
+        return
+
+    done = load_done()
+    ok = err = unsure = 0
+    for entry in client.messages.batches.results(batch_id):
+        hid = entry.custom_id[1:]
+        if entry.result.type == "succeeded":
+            try:
+                d = parse(entry.result.message.content[0].text)
+                q = (d.get("question") or "").strip()
+                if not q:
+                    raise ValueError("question が空")
+                done[hid] = {
+                    "question": q[:Q_MAX],
+                    "questionEasy": (d.get("questionEasy") or "").strip()[:Q_MAX],
+                    "answer": (d.get("answer") or "").strip()[:A_MAX],
+                    "answerEasy": (d.get("answerEasy") or "").strip()[:A_MAX],
+                    "confident": bool(d.get("confident", False)),
+                    "model": MODEL,
+                }
+                ok += 1
+                if not done[hid]["confident"]:
+                    unsure += 1
+            except Exception as e:
+                done[hid] = {"error": f"parse: {str(e)[:80]}"}
+                err += 1
+        else:
+            done[hid] = {"error": str(entry.result.type)}
+            err += 1
+
+    json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    state["collected"] = True
+    json.dump(state, open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"取得完了: 成功{ok}（うち確信なし{unsure}・サイトには出さない） / 失敗{err} / 累計{len(done)}")
+    print("→ 内容を確認してから MODE=merge を実行してください。")
+
+
+# ── merge ────────────────────────────────────────────────────────────
+
+SHARD_FIELDS = ("question", "questionEasy", "answer", "answerEasy")
+INDEX_FIELDS = (("q", "question"), ("qe", "questionEasy"),
+                ("a", "answer"), ("ae", "answerEasy"))
+
+
+def usable(done):
+    """サイトに出すもの。エラーと、AIが確信なしとしたものは除く。"""
+    return {h: v for h, v in done.items()
+            if not v.get("error") and v.get("confident") and v.get("question")}
+
+
+def merge():
+    dry = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")
+    if not os.path.exists(OUT_JSON):
+        sys.exit(f"{OUT_JSON} がありません。先に collect してください。")
+    qs = usable(load_done())
+    print(f"反映する問い: {len(qs)}件")
+
+    # 判例シャード。無くなった問いは取り除く（何度実行しても同じ結果になる）
+    touched = hit = 0
+    for path, data in load_shards():
+        changed = False
+        for hid, rec in data.items():
+            v = qs.get(hid)
+            for f in SHARD_FIELDS:
+                new = v.get(f) if v else None
+                if new:
+                    if rec.get(f) != new:
+                        rec[f] = new
+                        changed = True
+                elif f in rec:
+                    del rec[f]
+                    changed = True
+            if v:
+                hit += 1
+        if changed:
+            touched += 1
+            if not dry:
+                json.dump(data, open(path, "w", encoding="utf-8"),
+                          ensure_ascii=False, separators=(",", ":"))
+
+    # 一覧用インデックス
+    index = json.load(open(CASES_INDEX, encoding="utf-8"))
+    idx_changed = 0
+    for c in index:
+        v = qs.get(str(c.get("id")))
+        for short, f in INDEX_FIELDS:
+            new = v.get(f) if v else None
+            if new:
+                if c.get(short) != new:
+                    c[short] = new
+                    idx_changed += 1
+            elif short in c:
+                del c[short]
+                idx_changed += 1
+    if idx_changed and not dry:
+        json.dump(index, open(CASES_INDEX, "w", encoding="utf-8"), ensure_ascii=False)
+
+    print(f"シャードに反映    : {hit}件（{touched}ファイル更新）")
+    print(f"cases_index の変更: {idx_changed}項目")
+    if dry:
+        print("DRY_RUN のため書き込みませんでした。")
+
+
+def main():
+    mode = os.environ.get("MODE", "").lower()
+    if mode == "preview":
+        preview()
+    elif mode == "merge":
+        merge()
+    elif mode in ("submit", "collect"):
+        import anthropic
+        client = anthropic.Anthropic()
+        submit(client) if mode == "submit" else collect(client)
+    else:
+        sys.exit("MODE に preview / submit / collect / merge のいずれかを指定してください。")
+
+
+if __name__ == "__main__":
+    main()
