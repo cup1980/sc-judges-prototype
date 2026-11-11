@@ -1,0 +1,162 @@
+{
+ "94454": {
+  "question": "令和4年改正の衆院小選挙区割りは違憲で選挙は無効か？",
+  "questionEasy": "国会議員選挙の区割りは憲法違反で選挙をやり直すべき？",
+  "answer": "違憲とはいえず、無効にならない",
+  "answerEasy": "憲法違反ではなく、やり直し不要",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95271": {
+  "question": "盗撮を禁じる府県条例は軽犯罪法に違反し憲法94条に反するか？",
+  "questionEasy": "盗撮を禁じる府県の条例は国の軽犯罪法に違反する？",
+  "answer": "矛盾抵触なく合憲",
+  "answerEasy": "条例は法律に違反しない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95548": {
+  "question": "被保佐人の警備員欠格規定を放置した立法不作為は違法か？",
+  "questionEasy": "障害者を警備員にできない法律を放置したのは違法？",
+  "answer": "違法とはいえない",
+  "answerEasy": "違法とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95340": {
+  "question": "区域外避難者への仮設住宅打ち切りは裁量権の逸脱か？",
+  "questionEasy": "原発事故の避難者の仮設住宅を打ち切ったのは違法？",
+  "answer": "裁量権の逸脱にあたらない（適法）",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94240": {
+  "question": "既存傷病で減額処理をしない場合も保険会社の代位範囲は限定されるか？",
+  "questionEasy": "持病による減額手続きをしなくても保険会社が請求できる範囲は狭まる？",
+  "answer": "限定される",
+  "answerEasy": "手続きの有無にかかわらず範囲は狭まる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "96060": {
+  "question": "不貞行為の過失判断に婚姻破綻の認識可能性も検討すべきか？",
+  "questionEasy": "浮気相手の責任判断で、夫婦仲の破綻も考慮すべき？",
+  "answer": "検討すべきで、原判決は誤り",
+  "answerEasy": "破綻かどうかも調べ直す必要がある",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "96463": {
+  "question": "30年間信託を終了できない条項は有効で受託者解任は認められないか？",
+  "questionEasy": "30年間は信託をやめられない約束は有効で兄の解任は無理？",
+  "answer": "原審の判断は誤りで差戻し",
+  "answerEasy": "高裁の判断は間違いで再審理へ",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94225": {
+  "question": "2013年の生活保護基準引下げに基づく保護変更決定は適法か？",
+  "questionEasy": "2013年の生活保護費の引下げ決定は取り消せる？",
+  "answer": "取消請求は認容、国賠請求は棄却",
+  "answerEasy": "引下げ決定は取り消せるが、国への賠償請求は認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95768": {
+  "question": "ヒグマ駆除目的の発砲を理由とした銃所持許可取消は裁量権の逸脱か？",
+  "questionEasy": "ヒグマを駆除するために撃ったことを理由に銃の許可を取り消すのは行き過ぎ？",
+  "answer": "裁量権の逸脱・濫用で違法",
+  "answerEasy": "行き過ぎた処分で取り消すべき",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94272": {
+  "question": "振り込め詐欺の出し子に電子計算機使用詐欺の共謀は成立するか？",
+  "questionEasy": "ATMから現金を引き出す役は振り込め詐欺グループと共犯になる？",
+  "answer": "共謀は成立する（有罪）",
+  "answerEasy": "共犯として有罪になる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "96730": {
+  "question": "施設解体費用は火災事故との因果関係が認められ、損益相殺の先後関係の判断は誤りか？",
+  "questionEasy": "火災で壊れた施設の解体費用は賠償対象？節約費用の差し引き方も間違い？",
+  "answer": "いずれも原審の判断は誤りと認定",
+  "answerEasy": "高裁の判断は2点とも間違いとされた",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "96536": {
+  "question": "相続した借入金債務の免除益は非課税所得に当たるか？",
+  "questionEasy": "相続した借金を後で免除されたとき、税金はかからない？",
+  "answer": "原審の非課税判断は誤りとして破棄差戻し",
+  "answerEasy": "課税できないとした判断は間違いとして審理やり直し",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94456": {
+  "question": "衆院選の小選挙区の一票の格差は違憲か？",
+  "questionEasy": "選挙区によって一票の重みが違いすぎるのは憲法違反？",
+  "answer": "違憲とまではいえず、選挙は有効",
+  "answerEasy": "憲法違反とまではいえず、選挙は有効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94453": {
+  "question": "衆院小選挙区の最大較差2倍超は違憲状態で選挙無効か？",
+  "questionEasy": "1票の重さが2倍以上違う選挙区割りは違憲で選挙やり直し？",
+  "answer": "違憲状態でも選挙は無効にならない",
+  "answerEasy": "選挙のやり直しは認められない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95904": {
+  "question": "量産される実用品の椅子のデザインは著作物に当たるか？",
+  "questionEasy": "大量生産される実用的な椅子のデザインは著作権で守られる？",
+  "answer": "著作物に当たらない",
+  "answerEasy": "著作権では守られない",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95385": {
+  "question": "秘密保持義務を理由に信託契約の内容を明示せず第三者異議は認められるか？",
+  "questionEasy": "弁護士が守秘義務を理由に契約内容を言わずに差押えを止められる？",
+  "answer": "認められるか審理が必要（差戻し）",
+  "answerEasy": "そのままでは認められず、審理をやり直す",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95265": {
+  "question": "LPガス供給契約の設置費用条項は違約金条項に当たるか？",
+  "questionEasy": "ガス供給をやめた際の設置費用請求は違約金にあたる？",
+  "answer": "違約金条項に当たり、全部無効",
+  "answerEasy": "違約金にあたるため無効",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "96174": {
+  "question": "外国通貨間の交換取引で生じた為替差益に所得税は課されるか？",
+  "questionEasy": "外国のお金を別の外国通貨に換えた際の儲けに税金はかかる？",
+  "answer": "課税対象となる（雑所得が生じる）",
+  "answerEasy": "税金がかかる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "95412": {
+  "question": "参道上空に商業ビルが建つ土地は固定資産税の非課税対象か？",
+  "questionEasy": "お寺の参道の上にビルが建つ土地は税金がかからない？",
+  "answer": "非課税にならない（課税適法）",
+  "answerEasy": "税金がかかる",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ },
+ "94423": {
+  "question": "部下へのハラスメントを理由とした消防職員の懲戒免職処分は適法か？",
+  "questionEasy": "部下へのハラスメントを理由に消防職員をクビにするのは許される？",
+  "answer": "適法（裁量権の逸脱・濫用なし）",
+  "answerEasy": "許される（免職は正当）",
+  "confident": true,
+  "model": "claude-sonnet-4-6"
+ }
+}
