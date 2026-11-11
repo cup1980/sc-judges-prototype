@@ -135,9 +135,9 @@ def main():
         smap[str(r.get("hanreiId"))] = r.get("aiSummary") or {}
 
     # 問い形式タイトル（case_questions.py の出力）。作り直しても消えないようここで載せる。
-    # エラーと、AIが確信なしとしたものは出さない（case_questions.py の merge と同じ条件）。
-    questions = {h: v for h, v in (load("case_questions.json") or {}).items()
-                 if not v.get("error") and v.get("confident") and v.get("question")}
+    # 出す・出さないの条件は case_questions.py の publishable() に一本化している。
+    from case_questions import publishable
+    questions = publishable(load("case_questions.json") or {})
 
     os.makedirs(os.path.join(OUT, "cases"), exist_ok=True)
 

@@ -53,7 +53,8 @@ TEXT_HEAD = int(os.environ.get("TEXT_HEAD", "1500"))
 TEXT_TAIL = int(os.environ.get("TEXT_TAIL", "1200"))
 MAX_OPINIONS = 6          # 1判例あたりプロンプトに載せる意見の上限
 MAX_OP_SUMMARY = 300      # 意見要約1件あたりの上限文字数
-Q_MAX, A_MAX = 45, 30     # 保存時の上限（プロンプトの指示は 30字 / 20字）
+Q_MAX, A_MAX = 45, 40     # サイトに出す上限（プロンプトの指示は 30字 / 20字）。
+                          # 途中で切ると意味が変わるため切り詰めはせず、超えたものは出さない
 
 ERA = {"令和": 2018, "平成": 1988, "昭和": 1925, "大正": 1911, "明治": 1867}
 DATE_RE = re.compile(r"(令和|平成|昭和|大正|明治)\s*(元|\d+)年\s*(\d+)月\s*(\d+)日")
@@ -91,7 +92,8 @@ PROMPT = """次は最高裁の判例1件についての資料です。この事�
    差し戻しで結論が出ていないときは「〜とは限らない（審理やり直し）」のように、最高裁が示した範囲だけを書く。
 4. 答えは【多数意見の結論部分】に書かれていることだけに基づく。個別意見（反対意見・意見）の主張を最高裁の答えにしない。
 5. やさしい版は、意味を広げたり変えたりしない。人の立場や属性を表す言葉（例「被保佐人」）は別の言葉に置き換えず、必要なら短い説明を添える。
-6. 字数を守る。
+6. 「本件」「上告人」「被上告人」「原審」のような、判決文を読んでいないと分からない言葉を問いと答えに使わない。
+7. 字数を守る。収まらないときは、説明を足すのではなく言葉を削る。
 
 以下のJSONだけを出力してください。前置き・後書き・コードブロックは不要です。
 
@@ -314,10 +316,10 @@ def collect(client):
                 if not q:
                     raise ValueError("question が空")
                 done[hid] = {
-                    "question": q[:Q_MAX],
-                    "questionEasy": (d.get("questionEasy") or "").strip()[:Q_MAX],
-                    "answer": (d.get("answer") or "").strip()[:A_MAX],
-                    "answerEasy": (d.get("answerEasy") or "").strip()[:A_MAX],
+                    "question": q,
+                    "questionEasy": (d.get("questionEasy") or "").strip(),
+                    "answer": (d.get("answer") or "").strip(),
+                    "answerEasy": (d.get("answerEasy") or "").strip(),
                     "confident": bool(d.get("confident", False)),
                     "model": MODEL,
                 }
@@ -345,18 +347,34 @@ INDEX_FIELDS = (("q", "question"), ("qe", "questionEasy"),
                 ("a", "answer"), ("ae", "answerEasy"))
 
 
-def usable(done):
-    """サイトに出すもの。エラーと、AIが確信なしとしたものは除く。"""
-    return {h: v for h, v in done.items()
-            if not v.get("error") and v.get("confident") and v.get("question")}
+def publishable(done):
+    """サイトに出す問い。{判例ID: {question, answer, questionEasy?, answerEasy?}}
+    エラー、AIが確信なしとしたもの、長すぎるものは出さない。
+    やさしい版だけが長すぎる場合は、やさしい版だけを外す（表示側は通常版で代用する）。
+    build_app_data.py もこの関数を使う（条件を1か所にまとめるため）。
+    """
+    out = {}
+    for hid, v in done.items():
+        q, a = v.get("question") or "", v.get("answer") or ""
+        if v.get("error") or not v.get("confident") or not q or not a:
+            continue
+        if len(q) > Q_MAX or len(a) > A_MAX:
+            continue
+        rec = {"question": q, "answer": a}
+        qe, ae = v.get("questionEasy") or "", v.get("answerEasy") or ""
+        if qe and ae and len(qe) <= Q_MAX and len(ae) <= A_MAX:
+            rec["questionEasy"], rec["answerEasy"] = qe, ae
+        out[hid] = rec
+    return out
 
 
 def merge():
     dry = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")
     if not os.path.exists(OUT_JSON):
         sys.exit(f"{OUT_JSON} がありません。先に collect してください。")
-    qs = usable(load_done())
-    print(f"反映する問い: {len(qs)}件")
+    done = load_done()
+    qs = publishable(done)
+    print(f"反映する問い: {len(qs)}件（生成済み {len(done)}件のうち）")
 
     # 判例シャード。無くなった問いは取り除く（何度実行しても同じ結果になる）
     touched = hit = 0
