@@ -1,73 +1,292 @@
-# React + TypeScript + Vite
+# 最高裁ウォッチ（sc-judges.net）
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+最高裁判所の裁判官と判例を、個別意見（反対意見・補足意見・意見）を軸に整理する非公式サイト。
 
-Currently, two official plugins are available:
+| 項目 | 内容 |
+|---|---|
+| 公開URL | https://sc-judges.net |
+| 構成 | React（Vite）の単一ページアプリ。`src/App.jsx` 1ファイル |
+| 公開 | Vercel。`main` に push すると自動でビルド・公開 |
+| データ更新 | GitHub Actions（Python）。結果をリポジトリにコミット |
+| AI | Anthropic API。判決要約・個別意見要約・問いの生成 |
+| 規模（2026-11-11時点） | 判例 29,446件 ／ 裁判官 197名（現職15・退官182）／ 個別意見の要約 1,471件 ／ 問い 740件 |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 1. 全体の流れ
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```mermaid
+flowchart LR
+  A[裁判所サイト] -->|第1段 一覧| B[opinions_list_stage1.json]
+  A -->|PDF| C[第3段 個別意見の抽出<br>opinions_detail.json]
+  B --> C
+  C --> D[第4段 判決の要約<br>opinions_summary.json]
+  C --> E[本文インデックス<br>text_index.jsonl.gz]
+  E --> F[第5段 個別意見の要約<br>opinion_summaries.json]
+  D --> G[build_app_data<br>public/app-data]
+  F -->|merge| G
+  G --> H[第6段 問いの生成<br>case_questions.json]
+  H -->|merge| G
+  E --> T[テーマ別<br>topics.json]
+  T --> G
+  G -->|push| V[Vercel ビルド・公開]
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- `public/data/` … 作業用データ（各段の出力）。サイトは直接読まない。
+- `public/app-data/` … サイトが読むデータ。`public/data/` から生成する。
+- どの段も「未処理のものだけ処理する」作り。やり直したいときは、対象を消してから再実行する（→ 5章）。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 2. 更新フロー
+
+### 2-1. 毎日（自動）：新着判例の取り込み
+
+ワークフロー `daily-update`。毎日 19:17（日本時間）。
+
+| 順 | 処理 | スクリプト |
+|---|---|---|
+| 1 | 直近180日の一覧を取り直し、新しい判例を見つける | `scraper_stage1.py` |
+| 2 | 未処理の件数を数える。0件ならここで終了（約1分） | `daily_update.py pending` |
+| 3 | 個別意見・裁判体の抽出（第3段） | `scraper_stage3_full.py` |
+| 4 | 判決の要約（第4段） | `scraper_stage4_full.py` |
+| 5 | 本文インデックスに追加 | `build_text_index.py` |
+| 6 | 個別意見の要約（第5段） | `opinion_summaries.py`（extract → direct） |
+| 7 | サイト用データを作り直し、要約を統合 | `build_app_data.py` → `merge_opinion_summaries.py` |
+| 8 | 問いの生成と反映（第6段） | `case_questions.py`（direct → merge） |
+| 9 | テーマ別の更新 | `count_topics.py` → `build_topics.py` |
+| 10 | コミット → Vercel が公開 | |
+
+- PDFは裁判所サイトから直接取得する（Xserver のコピーは使わない）。
+- AIはその場で1件ずつ呼ぶ（バッチではない）。新着は1日数件のため。
+- 途中で失敗しても、翌日の実行で残りを拾う。
+- 手動実行では `mode=check`（確認だけ・書き込まない）と `mode=run` を選べる。
+
+### 2-2. 毎月（自動）：裁判官の更新
+
+ワークフロー `build-judges`。毎月2日 3:00（日本時間）。手動実行も可。
+
+| 順 | 処理 |
+|---|---|
+| 1 | 裁判所サイトの一覧から現職を取得（個別ページへのリンクをすべて拾う） |
+| 2 | 前回は現職で今回いない人を `judges_archive.json` に保管し、退官者として引き継ぐ（URL・生年月日・略歴を維持） |
+| 3 | サイト用の `app-data/judges.json` に反映（判例データには触れない） |
+| 4 | コミット → Vercel が公開 |
+
+- 退官・就任は手作業なしで反映される。
+- 退官日は定年（70歳の誕生日の前日）で自動計算。定年前の退官は検知日が仮に入るので、`build_judges.py` の `RETIRED_RAW` に1行足して正す。
+- 現職が15名でないときは、ログに注意が出る。
+
+### 2-3. 公開（自動）：push → Vercel
+
+`npm run build` が次の順で走る。
+
+| 順 | 処理 | スクリプト |
+|---|---|---|
+| 1 | 注目記事のリンク検証（不一致ならビルド失敗） | `check-notable-links.mjs` |
+| 2 | アプリ本体のビルド | `vite build` |
+| 3 | サイトマップ・robots.txt | `gen-sitemap.mjs` |
+| 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
+| 5 | トップ用データ `home.json`（今日の問い・割れた判決） | `gen-home.mjs` |
+| 6 | 静的HTML化（裁判官・注目記事／判例／テーマ／トップ） | `prerender-*.mjs` |
+
+### 2-4. 手元での作業
+
+```bash
+bash scripts/sync.sh                   # 取り込みだけ（Actionsの結果を手元に反映）
+bash scripts/sync.sh "コミットの説明"   # 取り込み → コミット → push
 ```
+
+Actions がコミットするたびに手元は古くなる。作業前に必ず取り込む。
+
+### 2-5. 手で行う更新
+
+| やりたいこと | 編集するもの | その後 |
+|---|---|---|
+| お知らせを足す | `public/news.json` の先頭に1行 | push |
+| テーマを足す・調整する | `public/data/topics_keywords.json` | `build-topics` を実行 |
+| テーマの解説文 | `public/data/topics_essays.json` | `build-topics` を実行 |
+| 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
+| 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
+| 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |
+
+---
+
+## 3. ファイル一覧
+
+### 3-1. ワークフロー（`.github/workflows/`）
+
+**定常運用**
+
+| ファイル | 起動 | 用途 | サイト反映 |
+|---|---|---|---|
+| `daily-update.yml` | 毎日19:17／手動 | 新着判例の取り込み（2-1） | する |
+| `build-judges.yml` | 毎月2日／手動 | 裁判官の更新（2-2） | する |
+| `build-topics.yml` | 手動 | テーマ別の集計と公開 | する |
+
+**まとめて処理するとき（バッチ・全件）**
+
+| ファイル | 用途 | サイト反映 |
+|---|---|---|
+| `scrape-list-csv.yml` | 第1段：期間を指定して一覧を取得 | しない |
+| `stage3-opinions.yml` | 第3段：個別意見の抽出（Xserver のPDFを読む） | しない |
+| `stage4-submit.yml` / `stage4-collect.yml` | 第4段：判決要約をバッチ投入／回収 | しない |
+| `stage4-summary.yml` | 第4段：その場で要約（バッチでない版） | しない |
+| `build-text-index.yml` | 本文インデックスの作成 | しない |
+| `opinion-summaries.yml` | 第5段：extract / submit / collect / fixnames | fixnames のみ |
+| `merge-opinion-summaries.yml` | 第5段の要約を判例データに統合 | する |
+| `case-questions.yml` | 第6段：preview / submit / collect / merge | merge のみ |
+| `build-app-data.yml` | サイト用データを全件作り直す | する |
+
+**補修・調査**
+
+| ファイル | 用途 |
+|---|---|
+| `patch-casenum.yml` | 事件名・分野を全データでそろえる |
+| `patch-notext-summary.yml` | 本文が取れないPDFの要約を「抽出不可」に確定 |
+| `check-review.yml` / `check-summary.yml` | 要チェック件数・要約の状態を表示するだけ |
+| `count-topics.yml` | テーマのキーワードのヒット数を調べるだけ |
+
+### 3-2. スクリプト（`scripts/`）
+
+**データ取得・生成（Python）**
+
+| ファイル | 段 | 用途 | 主な出力 |
+|---|---|---|---|
+| `scraper_stage1.py` | 1 | 判例一覧の取得（既存に統合して保存） | `opinions_list_stage1.json` |
+| `casenum.py` | 1 | 事件番号の分解・分野判定（共通部品） | — |
+| `make_csv.py` | 1 | 一覧をCSVに書き出す | `opinions_list_stage1.csv` |
+| `scraper_stage3_full.py` | 3 | PDFから個別意見・裁判体を抽出 | `opinions_detail.json` |
+| `scraper_stage4_full.py` | 4 | 判決の要約（その場で） | `opinions_summary.json` |
+| `scraper_stage4_batch.py` | 4 | 判決の要約（バッチ） | 同上、`batch_state.json` |
+| `make_review_list.py` | 4 | 要チェック案件の一覧 | `review_list.csv` |
+| `build_text_index.py` | — | 判決本文のインデックス | `text_index.jsonl.gz` |
+| `opinion_summaries.py` | 5 | 個別意見の本文切り出しと要約 | `opinion_bodies.json`、`opinion_summaries.json` |
+| `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合 | `app-data/cases/*.json` |
+| `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映 | `case_questions.json`、`app-data` |
+| `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
+| `build_judges.py` | — | 裁判官一覧（現職の取得＋退官の引き継ぎ） | `judges.json`、`judges_archive.json` |
+| `build_app_data.py` | — | サイト用データの生成。`JUDGES_ONLY=1` で裁判官だけ | `app-data/` 一式 |
+| `daily_update.py` | — | 日次更新の補助（期間・未処理件数・PDF確認） | — |
+
+**補修（Python）**
+
+| ファイル | 用途 |
+|---|---|
+| `fix_judge_names.py` | 裁判官名の欠字・字体ずれを名簿に合わせて修復 |
+| `patch_casenum.py` | 事件名・分野を全データでそろえる |
+| `reset_stage3.py` | 第3段で失敗した分を未処理に戻す |
+| `reset_needsreview.py` | 要チェックの分を未処理に戻す |
+| `reset_summary.py` | 再要約が必要な分を未処理に戻す |
+
+**ビルド時（Node）**
+
+| ファイル | 用途 | 出力（`dist/`） |
+|---|---|---|
+| `check-notable-links.mjs` | 注目記事のリンク検証 | — |
+| `gen-sitemap.mjs` | サイトマップ・robots.txt | `sitemap*.xml`、`robots.txt` |
+| `gen-copair.mjs` | 現職どうしの対立・同調の集計 | `app-data/copair.json` |
+| `gen-home.mjs` | トップ用データ | `app-data/home.json` |
+| `prerender-seo.mjs` | 裁判官・注目記事の静的HTML | `judge/`、`opinion/` |
+| `prerender-cases-seo.mjs` | 個別意見のある判例の静的HTML | `case/` |
+| `prerender-topics-seo.mjs` | テーマ別の静的HTML | `topics/` |
+| `prerender-home-seo.mjs` | トップの静的HTML | `index.html` |
+
+**その他**
+
+| ファイル | 用途 |
+|---|---|
+| `sync.sh` | git の取り込み・コミット・push を1コマンドで |
+
+### 3-3. データ
+
+**作業用（`public/data/`）**
+
+| ファイル | 中身 |
+|---|---|
+| `opinions_list_stage1.json` / `.csv` | 判例一覧（第1段） |
+| `opinions_detail.json` | 判例ごとの個別意見・裁判体（第3段） |
+| `opinions_summary.json` | 判決の要約（第4段） |
+| `text_index.jsonl.gz` | 判決本文（2000年以降・大法廷・個別意見ありが対象） |
+| `opinion_bodies.json` | 個別意見ごとの本文（第5段） |
+| `opinion_summaries.json` | 個別意見ごとの要約（第5段） |
+| `case_questions.json` | 問いと最高裁の答え（第6段） |
+| `judges.json` | 裁判官一覧（現職＋退官） |
+| `judges_archive.json` | 退官者の現職時代の情報（引き継ぎ用） |
+| `topics_keywords.json` / `topics_essays.json` | テーマの辞書／解説文（手で編集） |
+| `topic_hits.json` | テーマ集計の調査用結果 |
+| `batch_state.json` / `opinion_batch_state.json` / `question_batch_state.json` | 第4・5・6段のバッチの投入状態 |
+| `review_list.csv` / `recheck_after_patch.json` / `opinion_extract_debug.json` | 要チェック一覧・やり直し対象・取りこぼしの記録 |
+
+**サイト用（`public/app-data/`）**
+
+| ファイル | 中身 | 作るもの |
+|---|---|---|
+| `cases_index.json` | 判例一覧（検索・一覧用。問い `q` / 答え `a` を含む） | `build_app_data.py`、`case_questions.py` |
+| `cases/0〜49.json` | 判例の本文データ（要約・個別意見・問い）。判例IDを50で割った余りで分割 | 同上＋`merge_opinion_summaries.py` |
+| `judges.json` | 裁判官一覧 | `build_app_data.py` |
+| `judge_index.json` | 裁判官ごとの個別意見の一覧 | `build_app_data.py` |
+| `topics.json` | テーマ別 | `build_topics.py` |
+| `meta.json` | 件数・分割数・生成日時 | `build_app_data.py` |
+| `copair.json` / `home.json` | 対立マトリクス／トップ用（ビルド時に `dist/` へ生成。リポジトリには無い） | `gen-*.mjs` |
+
+**その他**
+
+| ファイル | 中身 |
+|---|---|
+| `public/news.json` | トップの「お知らせ」（手で編集） |
+| `public/privacy.html` | プライバシーポリシー |
+| `src/notable_opinions.json` | 注目の個別意見（編集記事） |
+
+### 3-4. 画面（`src/`）
+
+| ファイル | 用途 |
+|---|---|
+| `App.jsx` | アプリ本体。表示版は冒頭の `APP_VERSION`（変更履歴も冒頭コメント） |
+| `main.jsx` / `index.css` | 起動部分 |
+| `notable_opinions.json` | 注目の個別意見 |
+
+URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判例ID>`、`/opinion/<id>`、`/topics/<slug>`、`/guide/<名前>`、`/about` など。
+
+---
+
+## 4. 設定
+
+| 場所 | 名前 | 用途 |
+|---|---|---|
+| GitHub Secrets | `ANTHROPIC_API_KEY` | AIの呼び出し |
+| Vercel 環境変数 | `SITE_URL` | サイトマップ・静的HTMLの正規URL（未設定だと vercel.app になる） |
+| Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告 |
+| Vercel 環境変数 | `VITE_CONTACT_EMAIL`、`VITE_CONTACT_URL`、`VITE_SITE_OPERATOR`、`VITE_PRIVACY_URL`、`VITE_GTM_ID` | 問い合わせ先・運営者表示・計測 |
+
+AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで変更可）
+
+| 段 | モデル |
+|---|---|
+| 第4段（現職が関与した判例） | `claude-sonnet-4-6` |
+| 第4段（それ以外） | `claude-haiku-4-5-20251001` |
+| 第5段・第6段 | `claude-sonnet-4-6` |
+
+---
+
+## 5. 運用ルールと注意点
+
+1. **書き込むワークフローを同時に動かさない。** push が競合する。`daily-update`（毎日19:17）の時間帯も避ける。
+2. **バッチは「投入 → 回収」の順を守る。** 状態ファイルは段ごとに1件だけ。回収前に次を投入しない（第6段は投入時に検査して止める）。
+3. **やり直しは「消してから再実行」。** どの段も処理済みを飛ばすため、`reset_*.py` や各ワークフローの `regenerate` / `reset_*` 入力で対象を未処理に戻す。
+4. **`build-app-data` を単独で実行したら、続けて `merge-opinion-summaries` を実行する。** 作り直すと個別意見の要約が外れるため（問いは自動で載る）。`daily-update` はこの順で実行している。
+5. **Xserver のPDFコピー（`https://cup1980.xsrv.jp/pdf/`）には新着分が入らない。** 全件処理系（`stage3-opinions` など）は Xserver を読むので、使う前に新着分のPDFを置く。
+6. **バッチの `custom_id` に日本語は使えない**（英数字・ハイフン・アンダースコアのみ）。
+7. **Actions の無料枠は月2,000分。** 日次は未処理0件なら約1分。全件処理は 500〜1,000件ずつに分ける。
+8. **AIの出力は全件を人が確認しているわけではない。** 誤りを見つけたら `case_questions.json` などの該当レコードを直すか消して再生成する。
+9. **`package-lock.json` は `package.json` と一致していない**（`npm ci` は失敗する。Vercel は `npm install` で動いている）。
+
+---
+
+## 6. 既知の課題
+
+| 課題 | 内容 |
+|---|---|
+| `public/data/` が公開されている | `public/` 配下のため、作業用データ（約117MB）もサイトから取得できる状態。`public/` の外へ移すのが望ましい（全スクリプトのパス変更が必要） |
+| AdSense | 「有用性の低いコンテンツ」で不承認が続いている |
+| 個別意見の抽出 | 第3段で `needsReview` が残っている判例がある |

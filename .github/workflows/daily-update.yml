@@ -55,7 +55,7 @@ env:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20   # 通常は数分。暴走しても20分で止める
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,8 +65,9 @@ jobs:
 
       - name: 第1段 一覧の取得（直近ぶん）
         run: |
-          python scripts/daily_update.py range >> "$GITHUB_ENV"
-          # 上の行で書いた期間は次のステップから有効になるため、ここでは直接読み込む
+          # 期間（YEAR_FROM など）はこのステップの中だけで使う。
+          # $GITHUB_ENV に書くと後のステップにも残り、同じ名前の変数を別の意味で読む
+          # スクリプト（build_text_index.py の YEAR_FROM＝西暦の下限）が誤動作する。
           set -a; eval "$(python scripts/daily_update.py range)"; set +a
           OUT_JSON=public/data/opinions_list_stage1.json python scripts/scraper_stage1.py
           rm -f public/data/new_ids.txt
@@ -108,6 +109,8 @@ jobs:
       - name: 本文インデックス
         if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
         env:
+          YEAR_FROM: "2000"   # 西暦の下限（既定値を明示。第1段の和暦の年と混同しない）
+          MAX_TODO: "200"     # 新着は数件のはず。これを超えたら設定ミスとみなして止める
           WORKERS: "2"
           SLEEP: "1"
         run: python scripts/build_text_index.py

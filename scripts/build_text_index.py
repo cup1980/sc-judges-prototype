@@ -27,6 +27,7 @@ XserverのPDFから判決本文を抽出し、トピック検索用のインデ�
   SLEEP      各取得の間隔秒（既定 0.3）
   LIMIT      先頭N件だけ処理（試運転用。既定 0＝全件）
   EXTRA_IDS  追加で必ず含める hanreiId をカンマ区切りで指定
+  MAX_TODO   今回の処理件数がこれを超えたら何もせず中止（既定 0＝無制限。日次更新で指定）
 実行前: pip install requests pdfminer.six
 """
 
@@ -176,6 +177,13 @@ def main():
         todo = todo[:LIMIT]
         print(f"LIMIT={LIMIT} 試運転モード", file=sys.stderr)
     print(f"今回処理 {len(todo)}件", file=sys.stderr)
+
+    # 安全装置：日次更新では新着の数件しか処理しないはず。
+    # 設定ミスで全件を取りに行くと、裁判所サイトに大量のアクセスをしてしまうため止める。
+    max_todo = int(os.environ.get("MAX_TODO", "0") or 0)
+    if max_todo and len(todo) > max_todo:
+        sys.exit(f"処理対象が{len(todo)}件あり、上限（MAX_TODO={max_todo}）を超えています。"
+                 "設定を確認してください。中止します。")
 
     if not todo:
         print("処理対象なし。終了します。", file=sys.stderr)
