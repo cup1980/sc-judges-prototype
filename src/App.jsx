@@ -2213,7 +2213,7 @@ function StaticPage({ id, openPage }) {
 const SITE_NAME = "最高裁ウォッチ";
 // ヘッダー説明文の人数。データ読込後は実データの人数に置き換わる（退官・就任を手で直さなくてよい）。
 // この値は読込前の仮表示。実データとずれると一瞬だけ数字が変わるので、気づいたら合わせておく。
-const JUDGE_COUNT = { active: 14, retired: 182 };
+const JUDGE_COUNT = { active: 15, retired: 182 };
 const SITE_SUFFIX = "｜" + SITE_NAME;
 const HOME_TITLE = SITE_NAME + "｜最高裁判所の裁判官・判例データベース";
 const TITLE_MAX = 20; // 詳細ページの個別名（事件名・氏名）の最大文字数

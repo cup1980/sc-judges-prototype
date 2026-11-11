@@ -73,6 +73,15 @@ def parse_judge_page(url):
                 i+=1
     return {"reading":reading,"birth":birth,"career":career}
 
+def slug_of(href):
+    """個別ページへのリンクから裁判官のスラッグ（URLの名前部分）を取り出す。
+    リンクの書き方は人によって違うことがある（"./miura/index.html" / "yamamoto/index.html" /
+    "/saikosai/about/saibankan/xxx/" など）ので、絶対URLに直してから末尾のフォルダ名を取る。
+    """
+    url = urljoin(LIST_URL, href or "").split("#")[0].split("?")[0]
+    m = re.search(r"/saibankan/([^/]+)/(?:index\.html?)?$", url)
+    return m.group(1) if m else None
+
 def crawl_current(fetch_detail=True, sleep=1.5):
     import requests
     from bs4 import BeautifulSoup
@@ -89,9 +98,11 @@ def crawl_current(fetch_detail=True, sleep=1.5):
         a = el.select_one("dt a")
         if not a: continue
         href = a.get("href","")
-        m = re.search(r"\./?([^/]+)/index\.html$", href)
-        if not m: continue
-        slug = m.group(1)
+        slug = slug_of(href)
+        if not slug:
+            # 拾えなかったリンクは必ずログに出す（黙って読み飛ばすと、新任が入らない原因に気づけない）
+            print(f"  注意: リンクの形式を読めず読み飛ばしました: {a.get_text(strip=True)} -> {href}", file=sys.stderr)
+            continue
         if slug in ("hanzi_itiran",): continue
         name = a.get_text(strip=True)
         dd = el.select_one("dd"); court=None
