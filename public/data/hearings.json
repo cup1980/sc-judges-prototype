@@ -74,5 +74,44 @@
   "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_62.pdf",
   "firstSeen": "2026-11-12",
   "lastSeen": "2026-11-12"
+ },
+ "2026-11-17|令和6(受)2433": {
+  "id": "2026-11-17|令和6(受)2433",
+  "date": "2026-11-17",
+  "time": "15:00",
+  "dateText": "令和8年11月17日 午後3時00分",
+  "caseNumberText": "令和6年(受)第2433号",
+  "caseKeys": [
+   "令和6(受)2433"
+  ],
+  "caseName": "求償金",
+  "lowerCourts": "第一審 大阪地裁堺支部 平成31年(ワ) 第356号 第二審 大阪高裁 令和5年(ネ) 第1555号",
+  "kind": "弁論",
+  "division": "第三小法廷",
+  "presiding": "林道晴",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_2433.pdf",
+  "firstSeen": "2026-11-12",
+  "lastSeen": "2026-11-12"
+ },
+ "2026-11-18|令和6(行ツ)193": {
+  "id": "2026-11-18|令和6(行ツ)193",
+  "date": "2026-11-18",
+  "time": "15:00",
+  "dateText": "令和8年11月18日 午後3時00分",
+  "caseNumberText": "令和6年(行ツ)第193号・令和6年(行ヒ)第230号",
+  "caseKeys": [
+   "令和6(行ツ)193",
+   "令和6(行ヒ)230"
+  ],
+  "caseName": "受刑者選挙権確認等",
+  "lowerCourts": "第一審 東京地裁 令和4年(行ウ) 第369号 第二審 東京高裁 令和5年(行コ) 第222号",
+  "kind": "判決",
+  "division": "大法廷",
+  "presiding": "今崎幸彦",
+  "note": "抽選",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_193.pdf",
+  "firstSeen": "2026-11-12",
+  "lastSeen": "2026-11-12"
  }
 }
