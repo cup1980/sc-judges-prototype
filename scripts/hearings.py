@@ -185,7 +185,9 @@ def parse_list(html):
             else:
                 last_time = None
             last_text = dt
-        no_text = text("no")
+        # 事件番号はセルの中で改行されている（「令和6年(受)⏎第2433号」）。表示用に詰め、
+        # 複数あるときは「・」でつなぐ
+        no_text = re.sub(r"号\s+(?=(?:令和|平成|昭和))", "号・", re.sub(r"\)\s+第", ")第", text("no")))
         keys = case_keys(no_text)
         if not last_date or not keys:
             continue
