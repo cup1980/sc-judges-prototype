@@ -719416,6 +719416,24 @@
     "unanimous": false,
     "individualOpinions": [
       {
+        "judge": "岡村和美",
+        "opinionType": "意見",
+        "bodyLength": 1039,
+        "jointWith": [
+          "尾島明"
+        ],
+        "judgeId": "Okamura"
+      },
+      {
+        "judge": "尾島明",
+        "opinionType": "意見",
+        "bodyLength": 1039,
+        "jointWith": [
+          "岡村和美"
+        ],
+        "judgeId": "ojima"
+      },
+      {
         "judge": "高須順一",
         "opinionType": "意見",
         "bodyLength": 4319,
@@ -719428,6 +719446,7 @@
         "judgeId": "miura"
       }
     ],
+    "concurrences": [],
     "panel": [
       {
         "name": "三浦守",
@@ -721975,8 +721994,52 @@
       {
         "judge": "宮川美津子",
         "opinionType": "補足意見",
-        "bodyLength": 8024,
+        "bodyLength": 4975,
         "judgeId": "miyagawa"
+      },
+      {
+        "judge": "今崎幸彦",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "岡村和美",
+          "平木正洋",
+          "中村愼"
+        ],
+        "judgeId": "imasaki"
+      },
+      {
+        "judge": "岡村和美",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "今崎幸彦",
+          "平木正洋",
+          "中村愼"
+        ],
+        "judgeId": "Okamura"
+      },
+      {
+        "judge": "平木正洋",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "今崎幸彦",
+          "岡村和美",
+          "中村愼"
+        ],
+        "judgeId": "hiraki"
+      },
+      {
+        "judge": "中村愼",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "今崎幸彦",
+          "岡村和美",
+          "平木正洋"
+        ],
+        "judgeId": "nakamura"
       },
       {
         "judge": "石兼公博",
@@ -722105,8 +722168,52 @@
       {
         "judge": "宮川美津子",
         "opinionType": "補足意見",
-        "bodyLength": 8024,
+        "bodyLength": 4975,
         "judgeId": "miyagawa"
+      },
+      {
+        "judge": "今崎幸彦",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "岡村和美",
+          "平木正洋",
+          "中村愼"
+        ],
+        "judgeId": "imasaki"
+      },
+      {
+        "judge": "岡村和美",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "今崎幸彦",
+          "平木正洋",
+          "中村愼"
+        ],
+        "judgeId": "Okamura"
+      },
+      {
+        "judge": "平木正洋",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "今崎幸彦",
+          "岡村和美",
+          "中村愼"
+        ],
+        "judgeId": "hiraki"
+      },
+      {
+        "judge": "中村愼",
+        "opinionType": "意見",
+        "bodyLength": 3044,
+        "jointWith": [
+          "今崎幸彦",
+          "岡村和美",
+          "平木正洋"
+        ],
+        "judgeId": "nakamura"
       },
       {
         "judge": "石兼公博",
