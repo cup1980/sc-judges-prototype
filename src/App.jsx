@@ -98,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.25";
+const APP_VERSION = "v0.1.26";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1645,12 +1645,17 @@ const splitLabel = (c) => {
 function HomeFeed({ openCase, judges, onJudge }) {
   const [list, setList] = useState(null);
   const [news, setNews] = useState([]);
+  const [hearings, setHearings] = useState([]);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
     let alive = true;
     fetch(`${DATA_BASE}/home.json`).then(r => (r.ok ? r.json() : null))
       .then(d => { if (alive) setList(d && Array.isArray(d.cases) ? d.cases : []); })
       .catch(() => { if (alive) setList([]); });
+    // 開廷期日：scripts/hearings.py が毎日更新する（これからの判決・弁論と、出た判決の結果）
+    fetch(`${DATA_BASE}/hearings.json`).then(r => (r.ok ? r.json() : null))
+      .then(d => { if (alive) setHearings(d && Array.isArray(d.items) ? d.items : []); })
+      .catch(() => {});
     // お知らせ：public/news.json を手で編集する（[{date:"YYYY-MM-DD", text:"…"}]。新しいものを上に足す）
     fetch("/news.json").then(r => (r.ok ? r.json() : []))
       .then(d => { if (alive) setNews(Array.isArray(d) ? d.filter(n => n && n.date && n.text) : []); })
@@ -1680,6 +1685,18 @@ function HomeFeed({ openCase, judges, onJudge }) {
     }
     return [...groups.values()];
   }, [list]);
+
+  // これからの最高裁：今日以降の期日（早い順）と、直近14日に出た判決（新しい順）
+  const schedule = useMemo(() => {
+    const t = jstToday();
+    const d0 = new Date(Date.UTC(Math.floor(t / 10000), Math.floor(t / 100) % 100 - 1, t % 100) - 14 * 86400000);
+    const from = d0.getUTCFullYear() * 10000 + (d0.getUTCMonth() + 1) * 100 + d0.getUTCDate();
+    return {
+      today: t,
+      upcoming: hearings.filter(h => h.d >= t),
+      decided: hearings.filter(h => h.d < t && h.d >= from && h.kind === "判決").reverse(),
+    };
+  }, [hearings]);
 
   // 新着の個別意見つき判決：結論は一致したが補足意見・意見が付いたものを新しい順に5件。
   // 反対意見つきは「新着の割れた判決」に出るので、ここには出さない（重複させない）。
@@ -1729,7 +1746,7 @@ function HomeFeed({ openCase, judges, onJudge }) {
     return best ? { ...best, days: Math.round((best.info.retireDate - start) / 86400000) } : null;
   }, [judges]);
 
-  if (!today && !nextRetire && !news.length) return null;
+  if (!today && !nextRetire && !news.length && !hearings.length) return null;
   const label = { fontSize: 11, fontWeight: 700, letterSpacing: 1 };
   const card = { background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "18px 20px" };
   const todaySplit = today ? splitLabel(today) : "";
@@ -1759,6 +1776,63 @@ function HomeFeed({ openCase, judges, onJudge }) {
               最高裁の答えを見る
             </button>
           )}
+        </div>
+      )}
+
+      {/* これからの最高裁（開廷期日） */}
+      {(schedule.upcoming.length > 0 || schedule.decided.length > 0) && (
+        <div style={{ ...card, marginBottom: 14 }}>
+          <div style={{ ...label, color: "#6d28d9", marginBottom: 4 }}>これからの最高裁</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>最高裁が公表している判決・弁論の予定です。判決が出たら、結果をここに載せます。</div>
+          {schedule.upcoming.map((h, i) => {
+            const wd = "日月火水木金土"[new Date(Date.UTC(Math.floor(h.d / 10000), Math.floor(h.d / 100) % 100 - 1, h.d % 100)).getUTCDay()];
+            const isToday = h.d === schedule.today;
+            const ben = h.kind === "弁論";
+            return (
+              <div key={`${h.d}-${h.no}`} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+                <div style={{ flexShrink: 0, width: 64, textAlign: "center", padding: "6px 4px", borderRadius: 10, background: isToday ? "#6d28d9" : "#ede9fe", color: isToday ? "white" : "#5b21b6", lineHeight: 1.3 }}>
+                  <div style={{ fontSize: 16, fontWeight: 700 }}>{Math.floor(h.d / 100) % 100}/{h.d % 100}</div>
+                  <div style={{ fontSize: 10.5, fontWeight: 700 }}>{isToday ? "本日" : `（${wd}）`}{h.t ? ` ${h.t}` : ""}</div>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 4 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, padding: "1px 8px", borderRadius: 6, background: ben ? "#dbeafe" : "#fee2e2", color: ben ? "#1e40af" : "#991b1b" }}>{h.kind}</span>
+                    {h.div && <span style={{ fontSize: 11, fontWeight: 700, padding: "1px 8px", borderRadius: 6, background: h.div === "大法廷" ? "#0f172a" : "#f1f5f9", color: h.div === "大法廷" ? "white" : "#475569" }}>{h.div}</span>}
+                    {h.n > 1 && <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 6, background: "#f1f5f9", color: "#475569" }}>同種{h.n}件</span>}
+                  </div>
+                  <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{h.q || `${h.name}事件`}</div>
+                  {h.sum && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: 4 }}>{h.sum}</div>}
+                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4, lineHeight: 1.7 }}>
+                    {h.q ? `${h.name}　` : ""}{h.no}{h.presiding ? `　裁判長：${h.presiding}` : ""}{h.note ? `　傍聴：${h.note}` : ""}
+                    {h.gaiyo && <>　<a href={h.gaiyo} target="_blank" rel="noopener noreferrer" style={{ color: "#6d28d9" }}>事案の概要（裁判所PDF）</a></>}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {schedule.decided.length > 0 && (
+            <div style={{ marginTop: schedule.upcoming.length ? 6 : 0, paddingTop: schedule.upcoming.length ? 10 : 0, borderTop: schedule.upcoming.length ? "1px solid #e2e8f0" : "none" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 2 }}>判決が出ました</div>
+              {schedule.decided.map((h, i) => {
+                const c = h.caseId && list ? list.find(x => x.id === h.caseId) : null;
+                const sp = c ? splitLabel(c) : "";
+                const activate = () => h.caseId && openCase(h.caseId);
+                return (
+                  <div key={`${h.d}-${h.no}`} onClick={activate} role={h.caseId ? "button" : undefined} tabIndex={h.caseId ? 0 : undefined} onKeyDown={h.caseId ? keyActivate(activate) : undefined}
+                    style={{ padding: "8px 0", cursor: h.caseId ? "pointer" : "default", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{Math.floor(h.d / 100) % 100}/{h.d % 100}　{h.div}{h.n > 1 ? `　同種${h.n}件` : ""}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{h.rq || h.q || `${h.name}事件`}</div>
+                    {h.ra
+                      ? <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {h.ra}{sp ? `（${sp}）` : ""}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></div>
+                      : <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{h.caseId ? "判決が掲載されました ▶" : "判決文が公開され次第、結果を載せます。"}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 10, lineHeight: 1.7 }}>
+            ※ 最高裁が二審の結論を変えるときは、原則として弁論を開きます。弁論が開かれる事件は、結論が見直される可能性があります。問いと説明は、裁判所が公表した「事案の概要」をもとにAIが作成したものです。
+          </div>
         </div>
       )}
 

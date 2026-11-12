@@ -8,6 +8,7 @@ name: daily-update
 #   第3段 個別意見の抽出 → 第4段 判決の要約 → 本文インデックス
 #   → 第5段 個別意見の要約 → app-data 再生成 → 第6段 問いの生成 → テーマ別の更新
 #   → コミット（Vercel が再デプロイ）
+#   開廷期日（これからの判決・弁論）は、新着判例の有無にかかわらず毎日取り込む。
 #
 # PDFの取得元:
 #   これまでは Xserver に手で置いたコピーを読んでいたが、日次では裁判所サイトから直接取る
@@ -75,6 +76,17 @@ jobs:
           set -a; eval "$(python scripts/daily_update.py range)"; set +a
           OUT_JSON=public/data/opinions_list_stage1.json python scripts/scraper_stage1.py
           rm -f public/data/new_ids.txt
+
+      # 開廷期日（これからの判決・弁論）。check モードでは書き込まず、読み取った内容をログに出す
+      - name: 開廷期日の取得
+        env:
+          DRY_RUN: ${{ env.MODE_IN != 'run' && '1' || '' }}
+        # 失敗しても判例の取り込みは止めない（警告だけ出す）
+        run: |
+          python scripts/hearings.py fetch >> "$GITHUB_ENV" || {
+            echo "::warning::開廷期日の取得に失敗しました"
+            echo "HEARINGS_TODO=0" >> "$GITHUB_ENV"
+          }
 
       - name: 指定した判例を未抽出に戻す
         if: ${{ env.MODE_IN == 'run' && inputs.reextract_ids != '' }}
@@ -152,6 +164,21 @@ jobs:
         run: |
           python scripts/count_topics.py
           python scripts/build_topics.py
+
+      # 開廷期日は、新着判例の有無にかかわらず毎日処理する
+      - name: 開廷期日の説明を生成
+        if: ${{ env.MODE_IN == 'run' && env.HEARINGS_TODO != '0' }}
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          pip install -q pdfminer.six anthropic
+          python scripts/hearings.py describe
+
+      - name: 開廷期日をサイト用に出力（判決が出たものは結果とつなぐ）
+        if: ${{ env.MODE_IN == 'run' }}
+        continue-on-error: true
+        run: python scripts/hearings.py publish
 
       - name: 残りの未処理を表示
         if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}

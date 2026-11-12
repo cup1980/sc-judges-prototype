@@ -55,7 +55,8 @@ flowchart LR
 | 7 | サイト用データを作り直し、要約を統合 | `build_app_data.py` → `merge_opinion_summaries.py` |
 | 8 | 問いの生成と反映（第6段） | `case_questions.py`（direct → merge） |
 | 9 | テーマ別の更新 | `count_topics.py` → `build_topics.py` |
-| 10 | コミット → Vercel が公開 | |
+| 10 | 開廷期日の取り込み（新着判例の有無にかかわらず毎日）。一覧の取得 → 「事案の概要」PDFから問いと説明を生成 → 判決が出たものは結果とつなぐ | `hearings.py`（fetch → describe → publish） |
+| 11 | コミット → Vercel が公開 | |
 
 - PDFは裁判所サイトから直接取得する（Xserver のコピーは使わない）。
 - AIはその場で1件ずつ呼ぶ（バッチではない）。新着は1日数件のため。
@@ -170,6 +171,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `build_judges.py` | — | 裁判官一覧（現職の取得＋退官の引き継ぎ） | `judges.json`、`judges_archive.json` |
 | `build_app_data.py` | — | サイト用データの生成。`JUDGES_ONLY=1` で裁判官だけ | `app-data/` 一式 |
 | `daily_update.py` | — | 日次更新の補助（期間・未処理件数・PDF確認） | — |
+| `hearings.py` | — | 開廷期日の取り込み・説明の生成・サイト用データの出力 | `hearings.json`、`hearing_briefs.json`、`app-data/hearings.json` |
 
 **補修（Python）**
 
@@ -214,6 +216,8 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `opinion_bodies.json` | 個別意見ごとの本文（第5段） |
 | `opinion_summaries.json` | 個別意見ごとの要約（第5段） |
 | `case_questions.json` | 問いと最高裁の答え（第6段） |
+| `hearings.json` | 開廷期日の行（裁判所の表の1行＝1件。過ぎた期日も蓄積） |
+| `hearing_briefs.json` | 開廷期日の問いと説明（「事案の概要」PDFごと。AI） |
 | `judges.json` | 裁判官一覧（現職＋退官） |
 | `judges_archive.json` | 退官者の現職時代の情報（引き継ぎ用） |
 | `topics_keywords.json` / `topics_essays.json` | テーマの辞書／解説文（手で編集） |
@@ -230,6 +234,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `judges.json` | 裁判官一覧 | `build_app_data.py` |
 | `judge_index.json` | 裁判官ごとの個別意見の一覧 | `build_app_data.py` |
 | `topics.json` | テーマ別 | `build_topics.py` |
+| `hearings.json` | これからの判決・弁論と、出た判決の結果（同じ日・同じ事案は1件にまとめる） | `hearings.py` |
 | `meta.json` | 件数・分割数・生成日時 | `build_app_data.py` |
 | `copair.json` / `home.json` | 対立マトリクス／トップ用（ビルド時に `dist/` へ生成。リポジトリには無い） | `gen-*.mjs` |
 
