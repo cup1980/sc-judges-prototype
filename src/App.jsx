@@ -98,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.24";
+const APP_VERSION = "v0.1.25";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1681,6 +1681,22 @@ function HomeFeed({ openCase, judges, onJudge }) {
     return [...groups.values()];
   }, [list]);
 
+  // 新着の個別意見つき判決：結論は一致したが補足意見・意見が付いたものを新しい順に5件。
+  // 反対意見つきは「新着の割れた判決」に出るので、ここには出さない（重複させない）。
+  // 当日の大法廷判決のように、結論は全員一致でも理由が分かれた判決を拾うための枠。
+  const fresh = useMemo(() => {
+    if (!list) return [];
+    const groups = new Map();
+    for (const c of list) {
+      if (c.dn) continue;
+      const k = `${c.dt}|${c.t}`;
+      const g = groups.get(k);
+      if (g) g.more++;
+      else if (groups.size < 5) groups.set(k, { c, more: 0 });
+    }
+    return [...groups.values()];
+  }, [list]);
+
   // 過去の今日の判決：今日と同じ月日の判決を最大3件。
   // その日に該当が無い年もあるので、無ければ1日ずつ（最大6日前まで）さかのぼって探す
   const anniv = useMemo(() => {
@@ -1743,6 +1759,34 @@ function HomeFeed({ openCase, judges, onJudge }) {
               最高裁の答えを見る
             </button>
           )}
+        </div>
+      )}
+
+      {/* 新着の個別意見つき判決 */}
+      {fresh.length > 0 && (
+        <div style={{ ...card, marginBottom: 14 }}>
+          <div style={{ ...label, color: "#1d4ed8", marginBottom: 4 }}>新着の判決</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>結論は一致したものの、裁判官が補足意見や意見を付けた最近の判決です。</div>
+          <div>
+            {fresh.map(({ c, more }, i) => {
+              const activate = () => openCase(c.id);
+              const grand = c.div === "大法廷";
+              return (
+                <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
+                  style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+                  <div style={{ flexShrink: 0, width: 64, textAlign: "center", padding: "6px 4px", borderRadius: 10, background: grand ? "#0f172a" : "#dbeafe", color: grand ? "white" : "#1e40af", fontWeight: 700, lineHeight: 1.3 }}>
+                    {grand && <div style={{ fontSize: 11 }}>大法廷</div>}
+                    <div style={{ fontSize: 11 }}>意見 {c.opi}件</div>
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}</div>
+                    <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>
+                    <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>{c.dt}　{c.div}{more ? `　ほか同種${more}件` : ""}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

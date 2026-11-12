@@ -38,6 +38,10 @@ on:
         description: "何日前までさかのぼって一覧を取り直すか（既定180）"
         required: false
         default: "180"
+      reextract_ids:
+        description: "個別意見の抽出からやり直す判例ID（カンマ区切り。通常は空。mode=run のときだけ有効）"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -71,6 +75,12 @@ jobs:
           set -a; eval "$(python scripts/daily_update.py range)"; set +a
           OUT_JSON=public/data/opinions_list_stage1.json python scripts/scraper_stage1.py
           rm -f public/data/new_ids.txt
+
+      - name: 指定した判例を未抽出に戻す
+        if: ${{ env.MODE_IN == 'run' && inputs.reextract_ids != '' }}
+        env:
+          IDS: ${{ inputs.reextract_ids }}
+        run: python scripts/reset_cases.py
 
       - name: 未処理の件数を確認
         run: python scripts/daily_update.py pending >> "$GITHUB_ENV"

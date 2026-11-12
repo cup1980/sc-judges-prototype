@@ -65,8 +65,10 @@ MAX_BODY = 20000          # 極端に長い意見はこの文字数で切る（�
 # 本文側では各氏名に展開して両方から引けるようにする。
 # 「各」は7名連名などの見出しに付く（「…同天野武一の各補足意見」）
 NAME = r"[^、。，．\s]{2,8}"
-NAMES = NAME + r"(?:\s*[，、]\s*同\s*" + NAME + r")*"
-OTYPE = r"(?:追加)?(?:反対|補足|少数)?意見"
+# 連名の最後は「及び同」でつながることがある（「A、同B及び同Cの共同意見」）
+NAMES = NAME + r"(?:\s*(?:[，、]|及び)\s*同\s*" + NAME + r")*"
+# 「共同意見」「共同補足意見」「共同反対意見」も見出しとして拾う（種別は第3段の値を使う）
+OTYPE = r"(?:共同)?(?:追加)?(?:反対|補足|少数)?意見"
 HEAD_RE = re.compile(
     r"裁判官\s*(" + NAMES + r")\s*の\s*各?\s*(" + OTYPE + r")"
     r"\s*は[，、]?\s*(?:次|つぎ)のとおりで"
@@ -462,6 +464,20 @@ def direct(client):
     bodies = json.load(open(BODIES_JSON, encoding="utf-8"))
     done = load_done()
 
+    # 本文の切り出しが変わった意見は要約し直す。
+    # 見出しの取りこぼしを直すと、直前の意見の本文（これまで次の意見まで含んでいた）が
+    # 短くなる。古い要約は別の意見の内容が混ざっているので作り直す。
+    stale = [k for k, v in bodies.items()
+             if k in done and not done[k].get("error")
+             and done[k].get("bodyLength") != v["bodyLength"]]
+    if len(stale) > 50:
+        log(f"本文が変わった意見が{len(stale)}件あります。多すぎるため自動では作り直しません"
+            "（切り出しの条件を変えた場合は、内容を確認してから RESUMMARIZE を使ってください）。")
+    else:
+        for k in stale:
+            log(f"  本文が変わったため要約し直します: {k}")
+            done.pop(k)
+
     todo = []
     for key, v in bodies.items():
         if key in done:
@@ -487,9 +503,15 @@ def direct(client):
     log(f"その場で要約する意見: {len(todo)}件")
 
     ok = err = 0
+    made = {}   # (判例ID, 本文) → 要約。連名の共同意見は同じ本文が人数分あるので使い回す
     for key, v in todo:
         base = {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")}
         base["bodyLength"] = v["bodyLength"]
+        same = made.get((v["hanreiId"], v["body"]))
+        if same:
+            done[key] = dict(base, **same)
+            ok += 1
+            continue
         prompt = PROMPT.format(
             caseName=v.get("caseName") or "",
             date=v.get("date") or "",
@@ -516,6 +538,9 @@ def direct(client):
                              stance=d.get("stance") or "",
                              substantive=bool(d.get("substantive", True)),
                              model=MODEL)
+            made[(v["hanreiId"], v["body"])] = {
+                k: done[key][k] for k in ("headline", "summary", "headlineEasy",
+                                          "summaryEasy", "stance", "substantive", "model")}
             ok += 1
         except Exception as e:
             done[key] = dict(base, error=f"parse: {str(e)[:80]}")
