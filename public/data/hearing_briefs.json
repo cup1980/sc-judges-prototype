@@ -1,12 +1,13 @@
 {
  "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_193.pdf": {
-  "question": "受刑者の選挙権を剥奪する規定は憲法違反か？",
-  "questionEasy": "刑務所にいる人から選挙権を奪うのは憲法違反か？",
+  "question": "受刑者に選挙権を認めない規定は憲法違反か？",
+  "questionEasy": "刑務所にいる人が投票できないのは憲法違反か？",
   "summary": "懲役7年の刑を受けていた受刑者が、禁錮以上の刑の執行中は選挙権を持てないと定めた公職選挙法の規定は違憲だとして、国に対し選挙・国民審査で投票できる地位の確認と損害賠償を求めた事件。二審の東京高裁は、当該規定は憲法に反しないと判断し、主な請求を棄却・却下した。最高裁大法廷が、規定の合憲性と立法不作為の違法性を審理する。",
   "lower": "二審は合憲と判断し請求を棄却・却下",
   "confident": true,
   "model": "claude-sonnet-4-6",
-  "chars": 997
+  "chars": 997,
+  "edited": "2026-11-13 評価を含む言葉（剥奪・奪う）を中立な表現に手で修正"
  },
  "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_2433.pdf": {
   "question": "保険会社が自賠責から受け取った金額を賠償請求額から差し引くべきか？",
