@@ -17,5 +17,8 @@
   "confident": true,
   "model": "claude-sonnet-4-6",
   "chars": 739
+ },
+ "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_62.pdf": {
+  "error": "gone: HTTP 404"
  }
 }
