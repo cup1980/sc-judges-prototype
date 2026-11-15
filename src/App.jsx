@@ -98,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.27";
+const APP_VERSION = "v0.1.28";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1812,7 +1812,7 @@ const splitLabel = (c) => {
   return `反対意見 ${c.dn}人`;
 };
 
-function HomeFeed({ openCase, judges, onJudge }) {
+function HomeFeed({ openCase, judges, onJudge, openPage }) {
   const [list, setList] = useState(null);
   const [news, setNews] = useState([]);
   const [hearings, setHearings] = useState([]);
@@ -2100,6 +2100,19 @@ function HomeFeed({ openCase, judges, onJudge }) {
         </div>
       )}
 
+      {/* 診断への入口 */}
+      {openPage && (
+        <div onClick={() => openPage("shindan")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("shindan"))}
+          style={{ ...card, marginBottom: 14, cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ ...label, color: "#b91c1c", marginBottom: 4 }}>判決くらべ</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>あなたの考えに近い裁判官は？</div>
+            <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginTop: 2 }}>意見が分かれた実際の事件に答えると、同じ結論だった現職の裁判官が分かります（約3分）。</div>
+          </div>
+          <div style={{ flexShrink: 0, fontSize: 13, fontWeight: 700, color: "white", background: "#0f172a", borderRadius: 10, padding: "10px 16px" }}>やってみる ▶</div>
+        </div>
+      )}
+
       {/* お知らせ（新しい順に3件） */}
       {news.length > 0 && (
         <div style={{ ...card, padding: "14px 20px" }}>
@@ -2313,7 +2326,7 @@ function parseLoc() {
   if (seg[0] === "case" && seg[1]) return { kind: "case", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "guide" && seg[1]) return { kind: "page", id: "guide-" + decodeURIComponent(seg[1]) };
-  if (["about", "privacy", "contact"].includes(seg[0])) return { kind: "page", id: seg[0] };
+  if (["about", "privacy", "contact", "shindan"].includes(seg[0])) return { kind: "page", id: seg[0] };
   if (seg[0] === "topics" && seg[1]) return { kind: "topic", slug: decodeURIComponent(seg[1]) };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "opinions" };
 }
@@ -2467,6 +2480,191 @@ const SITE_PAGES = {
 };
 
 // 固定ページの表示コンポーネント
+// =====================
+// あなたに近い裁判官は？（/shindan）
+// 設問は src/quiz.json（人が書く）。各裁判官の立場はビルド時に判例データから付ける
+// （scripts/gen-quiz.mjs → app-data/quiz.json）。回答はブラウザの中だけで扱い、保存も送信もしない。
+// =====================
+const QUIZ_MIN_OVERLAP = 3; // 関与した設問がこれ未満の裁判官は、順位に入れない（偶然の影響が大きいため）
+
+function QuizPage({ judges, openCase, onJudgeId }) {
+  const [quiz, setQuiz] = useState(undefined); // undefined=読込中, null=取得失敗
+  const [step, setStep] = useState(-1);         // -1=はじめに, 0..n-1=設問, n=結果
+  const [answers, setAnswers] = useState({});   // { 判例ID: "yes" | "no" | "skip" }
+  useEffect(() => {
+    let alive = true;
+    fetch(`${DATA_BASE}/quiz.json`).then(r => (r.ok ? r.json() : null))
+      .then(d => { if (alive) setQuiz(d && Array.isArray(d.items) && d.items.length ? d.items : null); })
+      .catch(() => { if (alive) setQuiz(null); });
+    return () => { alive = false; };
+  }, []);
+  const top = () => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+
+  const card = { background: "white", border: "1px solid #e2e8f0", borderRadius: 16, padding: "22px 24px", marginBottom: 14 };
+  const note = { fontSize: 11.5, color: "#94a3b8", lineHeight: 1.8 };
+  const btn = { border: "none", cursor: "pointer", borderRadius: 10, padding: "12px 18px", fontSize: 14, fontWeight: 700, fontFamily: "inherit" };
+
+  if (quiz === undefined) return <div style={{ ...card, color: "#94a3b8", fontSize: 13 }}>読み込んでいます…</div>;
+  if (quiz === null) return <div style={{ ...card, color: "#64748b", fontSize: 13 }}>設問を読み込めませんでした。時間をおいて開き直してください。</div>;
+  const n = quiz.length;
+  const nameOf = (id) => { const j = (judges || []).find(x => x.id === id); return j ? j.name : id; };
+
+  // ── はじめに ──
+  if (step < 0) {
+    return (
+      <div style={{ maxWidth: 680, margin: "0 auto" }}>
+        <div style={{ ...card, background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", border: "none" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: "#f87171", marginBottom: 10 }}>判決くらべ</div>
+          <div style={{ fontSize: 22, fontWeight: 700, color: "white", lineHeight: 1.5, marginBottom: 10 }}>あなたの考えに近い裁判官は？</div>
+          <div style={{ fontSize: 13.5, color: "#cbd5e1", lineHeight: 1.9, marginBottom: 18 }}>
+            最高裁で裁判官の意見が分かれた{n}の事件について、あなたならどう判断するかを答えてください。最後に、同じ結論だった現職の裁判官と、事件ごとの実際の結果を表示します。
+          </div>
+          <button type="button" style={{ ...btn, background: "#f87171", color: "white" }} onClick={() => { setStep(0); top(); }}>はじめる（{n}問・約3分）</button>
+        </div>
+        <div style={{ ...note, padding: "0 4px" }}>
+          ※ 設問は、反対意見が付いた実際の判決から選んでいます。背景の説明は短くまとめたもので、実際の事件にはここに書ききれない事情があります。回答はこの画面の中だけで使い、保存も送信もしません。
+        </div>
+      </div>
+    );
+  }
+
+  // ── 設問 ──
+  if (step < n) {
+    const it = quiz[step];
+    const pick = (v) => { setAnswers(a => ({ ...a, [it.id]: v })); setStep(step + 1); top(); };
+    const cur = answers[it.id];
+    const opt = (v) => ({ ...btn, display: "block", width: "100%", textAlign: "left", marginBottom: 10, background: cur === v ? "#0f172a" : "#f1f5f9", color: cur === v ? "white" : "#0f172a", border: "1px solid " + (cur === v ? "#0f172a" : "#e2e8f0") });
+    return (
+      <div style={{ maxWidth: 680, margin: "0 auto" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+          <div style={{ flex: 1, height: 6, borderRadius: 3, background: "#e2e8f0", overflow: "hidden" }}>
+            <div style={{ width: `${(step / n) * 100}%`, height: "100%", background: "#0f172a" }} />
+          </div>
+          <div style={{ fontSize: 12, color: "#64748b", fontVariantNumeric: "tabular-nums" }}>{step + 1} / {n}</div>
+        </div>
+        <div style={card}>
+          <div style={{ display: "inline-block", fontSize: 11, fontWeight: 700, padding: "2px 10px", borderRadius: 999, background: "#f1f5f9", color: "#475569", marginBottom: 12 }}>{it.tag}</div>
+          <div style={{ fontSize: 14, color: "#334155", lineHeight: 1.9, marginBottom: 16 }}>{it.bg}</div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", lineHeight: 1.6, marginBottom: 18 }}>{it.q}</div>
+          <button type="button" style={opt("yes")} onClick={() => pick("yes")}>{it.yes}</button>
+          <button type="button" style={opt("no")} onClick={() => pick("no")}>{it.no}</button>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
+            <button type="button" onClick={() => { setStep(step - 1); top(); }} style={{ background: "none", border: "none", color: "#64748b", fontSize: 13, cursor: "pointer", padding: "6px 0", fontFamily: "inherit" }}>← 戻る</button>
+            <button type="button" onClick={() => pick("skip")} style={{ background: "none", border: "none", color: "#64748b", fontSize: 13, cursor: "pointer", padding: "6px 0", fontFamily: "inherit" }}>わからない・とばす →</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── 結果 ──
+  const answered = quiz.filter(it => answers[it.id] === "yes" || answers[it.id] === "no");
+  const withCourt = answered.filter(it => answers[it.id] === it.majority).length;
+  // 裁判官ごとの一致：その裁判官が関与し、あなたが答えた設問のうち、同じ側だった数
+  const tally = new Map();
+  for (const it of answered) {
+    const userMajor = answers[it.id] === it.majority;
+    for (const jid of it.members) {
+      const judgeMajor = !it.dis.includes(jid);
+      const t = tally.get(jid) || { id: jid, n: 0, m: 0 };
+      t.n++;
+      if (judgeMajor === userMajor) t.m++;
+      tally.set(jid, t);
+    }
+  }
+  const all = [...tally.values()].sort((a, b) => b.m / b.n - a.m / a.n || b.n - a.n);
+  const ranked = all.filter(t => t.n >= QUIZ_MIN_OVERLAP);
+  const few = all.filter(t => t.n < QUIZ_MIN_OVERLAP);
+  const best = ranked.length ? ranked.filter(t => t.m / t.n === ranked[0].m / ranked[0].n) : [];
+  const restart = () => { setAnswers({}); setStep(-1); top(); };
+  const th = { fontSize: 11.5, color: "#64748b", fontWeight: 600, padding: "6px 8px", textAlign: "right", borderBottom: "1px solid #e2e8f0" };
+  const td = { fontSize: 13, color: "#0f172a", padding: "8px 8px", textAlign: "right", borderBottom: "1px solid #f1f5f9", fontVariantNumeric: "tabular-nums" };
+  const linkBtn = { background: "none", border: "none", padding: 0, color: "#1d4ed8", cursor: "pointer", fontFamily: "inherit", fontSize: "inherit", fontWeight: 700, textDecoration: "underline", textDecorationColor: "#bfdbfe" };
+
+  return (
+    <div style={{ maxWidth: 680, margin: "0 auto" }}>
+      <div style={{ ...card, background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", border: "none" }}>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: "#f87171", marginBottom: 10 }}>結果</div>
+        {answered.length === 0 ? (
+          <div style={{ fontSize: 15, color: "white", lineHeight: 1.8 }}>答えた設問がありません。もう一度お試しください。</div>
+        ) : (
+          <>
+            <div style={{ fontSize: 13, color: "#cbd5e1", marginBottom: 4 }}>最高裁の結論と同じだったのは</div>
+            <div style={{ fontSize: 30, fontWeight: 700, color: "white", lineHeight: 1.3, marginBottom: 14 }}>
+              {answered.length}問中 {withCourt}問
+            </div>
+            {best.length > 0 && (
+              <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: 12, padding: "14px 16px" }}>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 6 }}>あなたと同じ結論がいちばん多かった現職の裁判官</div>
+                {best.slice(0, 4).map(t => (
+                  <div key={t.id} style={{ fontSize: 17, fontWeight: 700, color: "white", lineHeight: 1.7 }}>
+                    <span onClick={() => onJudgeId && onJudgeId(t.id)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudgeId && onJudgeId(t.id))} style={{ cursor: "pointer", textDecoration: "underline", textDecorationColor: "#64748b" }}>{nameOf(t.id)}</span>
+                    <span style={{ fontSize: 13, fontWeight: 400, color: "#cbd5e1", marginLeft: 10 }}>関与した{t.n}問中 {t.m}問で同じ</span>
+                  </div>
+                ))}
+                {best.length > 4 && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>ほか{best.length - 4}名が同じ一致数です（下の表をご覧ください）。</div>}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {all.length > 0 && (
+        <div style={card}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>現職の裁判官との一致</div>
+          <div style={{ ...note, marginBottom: 10 }}>それぞれの裁判官が関与し、あなたが答えた設問のうち、同じ結論だった数です。裁判官によって関与した設問が違うため、順位ではなく目安として見てください。</div>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr><th style={{ ...th, textAlign: "left" }}>裁判官</th><th style={th}>同じ結論</th><th style={th}>関与した設問</th></tr></thead>
+            <tbody>
+              {ranked.map(t => (
+                <tr key={t.id}>
+                  <td style={{ ...td, textAlign: "left" }}><button type="button" style={linkBtn} onClick={() => onJudgeId && onJudgeId(t.id)}>{nameOf(t.id)}</button></td>
+                  <td style={td}>{t.m}問</td><td style={td}>{t.n}問</td>
+                </tr>
+              ))}
+              {few.map(t => (
+                <tr key={t.id}>
+                  <td style={{ ...td, textAlign: "left", color: "#64748b" }}><button type="button" style={{ ...linkBtn, color: "#64748b", fontWeight: 400 }} onClick={() => onJudgeId && onJudgeId(t.id)}>{nameOf(t.id)}</button></td>
+                  <td style={{ ...td, color: "#64748b" }}>{t.m}問</td><td style={{ ...td, color: "#64748b" }}>{t.n}問</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {few.length > 0 && <div style={{ ...note, marginTop: 8 }}>※ 灰色の裁判官は、関与した設問が{QUIZ_MIN_OVERLAP}問未満のため、いちばん近い裁判官の判定には含めていません（就任から日が浅いなど）。</div>}
+        </div>
+      )}
+
+      <div style={card}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 10 }}>事件ごとの結果</div>
+        {quiz.map((it, i) => {
+          const a = answers[it.id];
+          const same = a === it.majority;
+          const split = it.pn > it.dn ? `${it.pn - it.dn}対${it.dn}` : `反対意見 ${it.dn}人`;
+          return (
+            <div key={it.id} style={{ padding: "14px 0", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+              <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 2 }}>{it.tag}　{it.dt}　{it.div}</div>
+              <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{it.q}</div>
+              <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8, marginTop: 6 }}>
+                最高裁の結論：<b>{it[it.majority]}</b>（{split}）<br />
+                反対意見：{it.disNames.join("、")}（{it[it.majority === "yes" ? "no" : "yes"]}）<br />
+                あなたの答え：{a === "yes" || a === "no" ? <><b>{it[a]}</b>　<span style={{ color: "#64748b" }}>{same ? "最高裁と同じ" : "反対意見と同じ"}</span></> : <span style={{ color: "#94a3b8" }}>とばしました</span>}
+              </div>
+              <button type="button" style={{ ...linkBtn, fontSize: 12.5, marginTop: 6 }} onClick={() => openCase(it.id)}>判決と個別意見を読む ▶</button>
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+        <button type="button" style={{ ...btn, background: "#0f172a", color: "white" }} onClick={restart}>もう一度やってみる</button>
+      </div>
+      <div style={{ ...note, padding: "0 4px" }}>
+        ※ 「反対意見」の欄は、反対意見の結論を選択肢の言葉で要約したもので、理由は裁判官ごとに異なります。結論が同じで理由が違う「意見」や補足意見を書いた裁判官は、最高裁の結論と同じ側として数えています。設問は{n}問だけで、裁判官の考え方の全体を表すものではありません。
+      </div>
+    </div>
+  );
+}
+
 function StaticPage({ id, openPage }) {
   const pg = SITE_PAGES[id];
   if (!pg) return null;
@@ -2594,7 +2792,10 @@ export default function App() {
   // ページタイトル・description・canonical を現在の状態から一元的に決める
   useEffect(() => {
     let title, desc;
-    if (sitePage && SITE_PAGES[sitePage]) {
+    if (sitePage === "shindan") {
+      title = "あなたの考えに近い裁判官は？" + SITE_SUFFIX;
+      desc = "最高裁で意見が分かれた実際の事件について、あなたならどう判断するかを答えると、同じ結論だった現職の裁判官と、事件ごとの結果が分かります。";
+    } else if (sitePage && SITE_PAGES[sitePage]) {
       title = SITE_PAGES[sitePage].title.split(" — ")[0] + SITE_SUFFIX;
       desc = SITE_PAGES[sitePage].desc;
     } else if (selectedOpinion) {
@@ -3121,7 +3322,7 @@ export default function App() {
               <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
-                {filterType === "全て" && !query && <HomeFeed openCase={openCase} judges={liveJudges} onJudge={openJudge} />}
+                {filterType === "全て" && !query && <HomeFeed openCase={openCase} judges={liveJudges} onJudge={openJudge} openPage={openPage} />}
                 {/* フィルター */}
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>意見種別で絞り込む</div>
@@ -3511,7 +3712,10 @@ export default function App() {
         )}
 
         {/* 固定ページ（サイト情報・解説） */}
-        {tab === "__page" && sitePage && (
+        {tab === "__page" && sitePage === "shindan" && (
+          <QuizPage judges={liveJudges} openCase={openCase} onJudgeId={openJudgeById} />
+        )}
+        {tab === "__page" && sitePage && sitePage !== "shindan" && (
           <StaticPage id={sitePage} openPage={openPage} />
         )}
 

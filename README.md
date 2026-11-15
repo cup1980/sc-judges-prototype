@@ -111,6 +111,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | テーマを足す・調整する | `data/topics_keywords.json` | `build-topics` を実行 |
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
+| 診断の設問を足す・直す | `src/quiz.json`（反対意見が付いた判例のIDを使う。`majority` は最高裁の結論が `yes` と `no` のどちらか） | push |
 | 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
 | 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |
 
@@ -194,6 +195,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `gen-copair.mjs` | 現職どうしの対立・同調の集計 | `app-data/copair.json` |
 | `gen-home.mjs` | トップ用データ | `app-data/home.json` |
 | `gen-report.mjs` | 現職裁判官の判断の記録（裁判官ページと在任・国民審査タブで使う） | `app-data/report.json` |
+| `gen-quiz.mjs` | 「あなたの考えに近い裁判官は？」（`/shindan`）の設問に、各裁判官の立場を付ける。設問の条件を満たさないとビルドを止める | `app-data/quiz.json` |
 | `prerender-seo.mjs` | 裁判官・注目記事の静的HTML | `judge/`、`opinion/` |
 | `prerender-cases-seo.mjs` | 個別意見のある判例の静的HTML | `case/` |
 | `prerender-topics-seo.mjs` | テーマ別の静的HTML | `topics/` |
@@ -247,6 +249,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `public/news.json` | トップの「お知らせ」（手で編集） |
 | `public/privacy.html` | プライバシーポリシー |
 | `src/notable_opinions.json` | 注目の個別意見（編集記事） |
+| `src/quiz.json` | 診断（`/shindan`）の設問。背景・問い・選択肢・最高裁の結論がどちらか（手で編集） |
 
 ### 3-4. 画面（`src/`）
 

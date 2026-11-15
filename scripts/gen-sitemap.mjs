@@ -48,7 +48,7 @@ const mainUrls = [];
 for (const p of ["/", "/judges", "/cases", "/matrix", "/timeline", "/topics"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, p === "/" ? "1.0" : "0.8"));
 }
-for (const p of ["/about", "/privacy", "/contact", "/guide/kokumin-shinsa", "/guide/saikosai", "/guide/kobetsu-iken"]) {
+for (const p of ["/about", "/privacy", "/contact", "/shindan", "/guide/kokumin-shinsa", "/guide/saikosai", "/guide/kobetsu-iken"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, "0.6"));
 }
 for (const j of judges) {
