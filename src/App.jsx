@@ -98,7 +98,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.26";
+const APP_VERSION = "v0.1.27";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1049,6 +1049,8 @@ function TenureTimeline({ judges, onJudge }) {
         </p>
       </div>
 
+      <ReviewCompare rows={rows} onJudge={onJudge} />
+
       {/* 凡例 */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 10, fontSize: 11, color: "#64748b" }}>
         {Object.entries(BG_STYLE).map(([k, v]) => (
@@ -1145,6 +1147,62 @@ function TenureTimeline({ judges, onJudge }) {
   );
 }
 
+// 現職全員の「判断の記録」を横並びで見る表（在任・国民審査タブ）。
+// 国民審査を受ける裁判官を先頭に置き、印を付ける。データは report.json（JudgeReport と共通）。
+function ReviewCompare({ rows, onJudge }) {
+  const [rep, setRep] = useState(null);
+  useEffect(() => { let alive = true; loadReport().then(d => { if (alive) setRep(d); }); return () => { alive = false; }; }, []);
+  if (!rep || !rep.judges || !rows || !rows.length) return null;
+  const list = [...rows].sort((a, b) => (a.reviewed === b.reviewed ? a.apptT - b.apptT : a.reviewed ? 1 : -1));
+  const th = { fontSize: 11.5, color: "#64748b", fontWeight: 600, padding: "6px 8px", textAlign: "right", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" };
+  const td = { fontSize: 13, color: "#0f172a", padding: "8px 8px", textAlign: "right", borderBottom: "1px solid #f1f5f9", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
+  return (
+    <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 20 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>現職裁判官の判断の記録</div>
+      <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10, lineHeight: 1.7 }}>
+        裁判所サイトに掲載された判例のうち、各裁判官が関与したものの件数です。🗳️ は次の国民審査を受ける裁判官。名前を押すと詳しい記録を見られます。
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
+          <thead>
+            <tr>
+              <th style={{ ...th, textAlign: "left" }}>裁判官</th>
+              <th style={th}>関与</th><th style={th}>個別意見を書いた</th><th style={th}>反対意見</th><th style={th}>意見</th><th style={th}>補足意見</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map(j => {
+              const m = rep.judges[j.id];
+              const activate = () => onJudge && onJudge(j);
+              return (
+                <tr key={j.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ cursor: onJudge ? "pointer" : "default" }}>
+                  <td style={{ ...td, textAlign: "left" }}>
+                    {!j.reviewed && <span title="次の国民審査を受ける" style={{ marginRight: 4 }}>🗳️</span>}
+                    <span style={{ fontWeight: 700 }}>{j.name}</span>
+                    <span style={{ fontSize: 11, color: "#64748b", marginLeft: 6 }}>{j.background}</span>
+                  </td>
+                  {m && m.n > 0 ? (
+                    <>
+                      <td style={td}>{m.n}</td>
+                      <td style={td}>{m.op}<span style={{ fontSize: 11, color: "#64748b", marginLeft: 4 }}>{pctText(m.op, m.n)}</span></td>
+                      <td style={td}>{m.dis}</td><td style={td}>{m.iken}</td><td style={td}>{m.hosoku}</td>
+                    </>
+                  ) : (
+                    <td style={{ ...td, textAlign: "left", color: "#94a3b8", fontSize: 12 }} colSpan={5}>掲載された判例はまだありません</td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.7, marginTop: 8 }}>
+        ※ 掲載されるのは最高裁の事件の一部です。就任からの期間が違うため、件数をそのまま比べることはできません。「個別意見を書いた」の割合は、関与した判例に対するものです（現職の平均 {pctText(rep.avg.op, rep.avg.n)}）。件数は判断の記録であり、裁判官の評価ではありません。
+      </div>
+    </div>
+  );
+}
+
 // 個人詳細ページ用：その裁判官1名分の在任ミニバー（現職のみ表示）
 function TenureMiniBar({ judge }) {
   if (!judge || judge.status !== "active") return null;
@@ -1197,7 +1255,117 @@ function TenureMiniBar({ judge }) {
   );
 }
 
-function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFilter, onClearTopic }) {
+// =====================
+// 判断の記録（現職裁判官の集計）
+// データはビルド時生成の app-data/report.json（scripts/gen-report.mjs）。
+// 取得できない・関与0件のときは何も描画しない。
+// =====================
+let reportPromise = null;
+const loadReport = () => {
+  if (!reportPromise) reportPromise = fetch(`${DATA_BASE}/report.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return reportPromise;
+};
+const pctText = (a, b) => (b > 0 ? (a === 0 ? "0%" : `${(a / b * 100).toFixed(a / b < 0.1 ? 1 : 0)}%`) : "—");
+const ymText = (sd) => (sd ? `${Math.floor(sd / 10000)}年${Math.floor(sd / 100) % 100}月` : "");
+
+function JudgeReport({ judge, judges, onJudgeId }) {
+  const [rep, setRep] = useState(null);
+  useEffect(() => { let alive = true; loadReport().then(d => { if (alive) setRep(d); }); return () => { alive = false; }; }, []);
+  const me = rep && rep.judges && rep.judges[judge.id];
+  if (!me || !me.n) return null;
+  const nameOf = (id) => { const j = (judges || []).find(x => x.judgeId === id); return j ? j.name : id; };
+  const tile = { flex: "1 1 150px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px" };
+  const lab = { fontSize: 12, color: "#64748b", marginBottom: 4 };
+  const num = { fontSize: 24, fontWeight: 700, color: "#0f172a", lineHeight: 1.2 };
+  const sub = { fontSize: 11.5, color: "#64748b", marginTop: 4, lineHeight: 1.5 };
+  const th = { fontSize: 11.5, color: "#64748b", fontWeight: 600, padding: "6px 8px", textAlign: "right", borderBottom: "1px solid #e2e8f0" };
+  const td = { fontSize: 13, color: "#0f172a", padding: "7px 8px", textAlign: "right", borderBottom: "1px solid #f1f5f9", fontVariantNumeric: "tabular-nums" };
+  const rivals = (me.rivals || []).filter(r => r.o >= 2); // 1件だけの食い違いは偶然の範囲なので出さない
+  const allies = me.allies || [];
+  const chip = { fontSize: 12.5, padding: "5px 11px", borderRadius: 16, border: "1px solid #e2e8f0", background: "white", color: "#0f172a", cursor: "pointer", fontFamily: "inherit" };
+  const fields = ["民事", "刑事", "行政"].filter(f => me.fields && me.fields[f] && me.fields[f].n > 0);
+  return (
+    <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 16 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>判断の記録</div>
+      <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 12 }}>
+        裁判所サイトに掲載された判例のうち、この裁判官が関与したもの（{ymText(me.from)}〜{ymText(me.to)}）の集計です。
+      </div>
+
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+        <div style={tile}>
+          <div style={lab}>関与した判例</div>
+          <div style={num}>{me.n}<span style={{ fontSize: 13, marginLeft: 3 }}>件</span></div>
+        </div>
+        <div style={tile}>
+          <div style={lab}>個別意見を書いた判例</div>
+          <div style={num}>{me.op}<span style={{ fontSize: 13, marginLeft: 3 }}>件</span></div>
+          <div style={sub}>関与した判例の {pctText(me.op, me.n)}（現職の平均 {pctText(rep.avg.op, rep.avg.n)}）</div>
+        </div>
+        <div style={tile}>
+          <div style={lab}>反対意見が付いた判例</div>
+          <div style={num}>{me.split}<span style={{ fontSize: 13, marginLeft: 3 }}>件</span></div>
+          <div style={sub}>多数側 {me.split - me.splitDis}件・反対側 {me.splitDis}件{me.lone > 0 ? `（うち1人だけの反対 ${me.lone}件）` : ""}</div>
+        </div>
+      </div>
+
+      {fields.length > 0 && (
+        <div style={{ overflowX: "auto", marginBottom: 12 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr>
+                <th style={{ ...th, textAlign: "left" }}>分野</th>
+                <th style={th}>関与</th><th style={th}>反対意見</th><th style={th}>意見</th><th style={th}>補足意見</th>
+              </tr>
+            </thead>
+            <tbody>
+              {fields.map(f => (
+                <tr key={f}>
+                  <td style={{ ...td, textAlign: "left" }}>{f}</td>
+                  <td style={td}>{me.fields[f].n}</td><td style={td}>{me.fields[f].dis}</td><td style={td}>{me.fields[f].iken}</td><td style={td}>{me.fields[f].hosoku}</td>
+                </tr>
+              ))}
+              <tr>
+                <td style={{ ...td, textAlign: "left", fontWeight: 700, borderBottom: "none" }}>合計</td>
+                <td style={{ ...td, fontWeight: 700, borderBottom: "none" }}>{me.n}</td><td style={{ ...td, fontWeight: 700, borderBottom: "none" }}>{me.dis}</td><td style={{ ...td, fontWeight: 700, borderBottom: "none" }}>{me.iken}</td><td style={{ ...td, fontWeight: 700, borderBottom: "none" }}>{me.hosoku}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {rivals.length > 0 && (
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ ...lab, marginBottom: 6 }}>判断が分かれた相手（どちらか一方だけが反対意見を書いた判例）</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {rivals.map(r => (
+              <button key={r.id} type="button" style={chip} onClick={() => onJudgeId && onJudgeId(r.id)}>
+                {nameOf(r.id)}　<b>{r.o}件</b><span style={{ color: "#64748b" }}>／同席{r.n}件</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {allies.length > 0 && (
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ ...lab, marginBottom: 6 }}>一緒に反対意見を書いた相手</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {allies.map(r => (
+              <button key={r.id} type="button" style={chip} onClick={() => onJudgeId && onJudgeId(r.id)}>
+                {nameOf(r.id)}　<b>{r.d}件</b>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.7 }}>
+        ※ 最高裁の事件の大半は掲載されないため、ここにあるのは一部です。「意見」は結論が同じで理由が異なるもの、「補足意見」は多数意見に加わったうえで付け足すもので、どちらも多数側として数えています。件数は判断の記録であり、裁判官の評価ではありません。{me.n < 20 ? "関与した判例が少ないため、割合は参考値です。" : ""}
+      </div>
+    </div>
+  );
+}
+
+function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFilter, onClearTopic, onJudgeId }) {
   const [showOnlyOpinions, setShowOnlyOpinions] = useState(false);
   const [careerOpen, setCareerOpen] = useState(false);
   const careerRef = useRef(null);
@@ -1284,6 +1452,8 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
           {totalIndiv > 0 && <button onClick={() => scrollToRef(opinionsRef)} style={chipAccent}>個別意見 {totalIndiv}件 ↓</button>}
         </div>
       )}
+
+      <JudgeReport judge={judge} judges={appData && appData.judges} onJudgeId={onJudgeId} />
 
       {Object.keys(fieldTally).length > 0 && (
         <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "16px 18px", marginBottom: 16 }}>
@@ -3025,6 +3195,7 @@ export default function App() {
             judge={selectedJudge}
             appData={appData}
             openCase={openCase}
+            onJudgeId={openJudgeById}
             topicFilter={judgeTopicFilter}
             onClearTopic={() => setJudgeTopicFilter(null)}
             onBack={() => { const y = judgeListScrollY.current; setSelectedJudge(null); setJudgeTopicFilter(null); replaceUrl("/judges"); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }}

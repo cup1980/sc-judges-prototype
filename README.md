@@ -91,6 +91,7 @@ flowchart LR
 | 3 | サイトマップ・robots.txt | `gen-sitemap.mjs` |
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・割れた判決） | `gen-home.mjs` |
+| 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |
 | 6 | 静的HTML化（裁判官・注目記事／判例／テーマ／トップ） | `prerender-*.mjs` |
 
 ### 2-4. 手元での作業
@@ -192,6 +193,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `gen-sitemap.mjs` | サイトマップ・robots.txt | `sitemap*.xml`、`robots.txt` |
 | `gen-copair.mjs` | 現職どうしの対立・同調の集計 | `app-data/copair.json` |
 | `gen-home.mjs` | トップ用データ | `app-data/home.json` |
+| `gen-report.mjs` | 現職裁判官の判断の記録（裁判官ページと在任・国民審査タブで使う） | `app-data/report.json` |
 | `prerender-seo.mjs` | 裁判官・注目記事の静的HTML | `judge/`、`opinion/` |
 | `prerender-cases-seo.mjs` | 個別意見のある判例の静的HTML | `case/` |
 | `prerender-topics-seo.mjs` | テーマ別の静的HTML | `topics/` |
@@ -236,7 +238,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `topics.json` | テーマ別 | `build_topics.py` |
 | `hearings.json` | これからの判決・弁論と、出た判決の結果（同じ日・同じ事案は1件にまとめる） | `hearings.py` |
 | `meta.json` | 件数・分割数・生成日時 | `build_app_data.py` |
-| `copair.json` / `home.json` | 対立マトリクス／トップ用（ビルド時に `dist/` へ生成。リポジトリには無い） | `gen-*.mjs` |
+| `copair.json` / `home.json` / `report.json` | 対立マトリクス／トップ用／判断の記録（ビルド時に `dist/` へ生成。リポジトリには無い） | `gen-*.mjs` |
 
 **その他**
 
