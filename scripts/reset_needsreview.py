@@ -11,8 +11,8 @@ stage3-opinions の reset_needs_review=true 実行時に、抽出の前に呼ば
 """
 import json, os
 
-DETAIL = "public/data/opinions_detail.json"
-RECHECK = "public/data/recheck_after_patch.json"
+DETAIL = "data/opinions_detail.json"
+RECHECK = "data/recheck_after_patch.json"
 
 
 def main():

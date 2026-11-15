@@ -13,21 +13,21 @@ opinion_summaries.py（第5段）
   種別バッジだけでは中身が伝わらない。ここを埋める。
 
 MODE=extract : text_index.jsonl.gz から各裁判官の意見本文を切り出す。
-               → public/data/opinion_bodies.json
+               → data/opinion_bodies.json
                （AI不要。何件正しく切り出せるか確認してから submit する）
 MODE=submit  : 未要約の意見をバッチ投入。batch_id を保存。
                要約は一般向け(headline/summary)とやさしい版(headlineEasy/summaryEasy)を
                1回の呼び出しで両方生成する（同じ本文を2回投げるとコストが倍になるため）。
-MODE=collect : 結果を取得して public/data/opinion_summaries.json にマージ。
+MODE=collect : 結果を取得して data/opinion_summaries.json にマージ。
 MODE=direct  : 未要約の意見を、その場で1件ずつ要約して保存する（毎日の自動更新用）。
                バッチは半額だが結果が出るまで待つ必要があり、新着の数件を当日中に
                反映できない。件数が少ない日次更新ではこちらを使う。
 
-入力: public/data/opinions_detail.json  （誰がどの種別の意見を書いたか）
-      public/data/text_index.jsonl.gz   （判決本文。build_text_index.py の出力）
-出力: public/data/opinion_bodies.json    （意見ごとの本文）
-      public/data/opinion_summaries.json （意見ごとの要約）
-      public/data/opinion_batch_state.json（batch_id。第4段とは別ファイル）
+入力: data/opinions_detail.json  （誰がどの種別の意見を書いたか）
+      data/text_index.jsonl.gz   （判決本文。build_text_index.py の出力）
+出力: data/opinion_bodies.json    （意見ごとの本文）
+      data/opinion_summaries.json （意見ごとの要約）
+      data/opinion_batch_state.json（batch_id。第4段とは別ファイル）
 
 環境変数:
   MODE        extract / submit / collect（必須）
@@ -45,12 +45,12 @@ import time
 
 import anthropic
 
-DETAIL_JSON = "public/data/opinions_detail.json"
-TEXT_INDEX = "public/data/text_index.jsonl.gz"
-BODIES_JSON = "public/data/opinion_bodies.json"
-OUT_JSON = "public/data/opinion_summaries.json"
-STATE_JSON = "public/data/opinion_batch_state.json"
-DEBUG_JSON = "public/data/opinion_extract_debug.json"
+DETAIL_JSON = "data/opinions_detail.json"
+TEXT_INDEX = "data/text_index.jsonl.gz"
+BODIES_JSON = "data/opinion_bodies.json"
+OUT_JSON = "data/opinion_summaries.json"
+STATE_JSON = "data/opinion_batch_state.json"
+DEBUG_JSON = "data/opinion_extract_debug.json"
 
 MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
 MIN_BODY = int(os.environ.get("MIN_BODY", "200"))

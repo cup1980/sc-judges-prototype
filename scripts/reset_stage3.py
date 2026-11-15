@@ -25,7 +25,7 @@ import os
 import shutil
 import sys
 
-TARGET = os.environ.get("DETAIL_JSON", "public/data/opinions_detail.json")
+TARGET = os.environ.get("DETAIL_JSON", "data/opinions_detail.json")
 DRY_RUN = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")
 
 

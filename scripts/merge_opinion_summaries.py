@@ -11,7 +11,7 @@ merge_opinion_summaries.py
   種別バッジだけでは中身が伝わらない。チップを開いたときに読めるよう、
   各意見に headline / summary / stance を持たせる。
 
-入力: public/data/opinion_summaries.json
+入力: data/opinion_summaries.json
       public/app-data/cases/*.json
       public/app-data/meta.json
 出力: public/app-data/cases/*.json（individualOpinions[] に要約を追記）
@@ -34,7 +34,7 @@ import os
 import re
 import sys
 
-SUMMARIES = "public/data/opinion_summaries.json"
+SUMMARIES = "data/opinion_summaries.json"
 META = "public/app-data/meta.json"
 SHARD_DIR = "public/app-data/cases"
 DRY_RUN = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")

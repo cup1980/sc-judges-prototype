@@ -23,12 +23,12 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //          例: 「損害賠償代位」→政教分離、「選挙無効請求事件」→一票の格差、「殺人被告事件」→オウム真理教。
 //   データ … app-data/topics.json（判例IDで固定。データ更新でトピックの中身は揺れない）。
 //   生成経路 … build_text_index.py（PDF本文抽出）→ count_topics.py（辞書を当てて判定）→ build_topics.py（公開用に変換）。
-//              辞書は public/data/topics_keywords.json。ワークフロー build-topics.yml で集計〜生成まで一括実行。
+//              辞書は data/topics_keywords.json。ワークフロー build-topics.yml で集計〜生成まで一括実行。
 //   誤爆対策 … 辞書は primary(主要語)/support(補助語)/min_count(最低出現回数)の3点で判定。
 //              support は単独では拾わない（例:「利息制限法」だけで昭和の農地事件を拾う類を防ぐ）。
 //              事件名に primary を含む場合は出現回数を問わず採用（最も確実な根拠）。
 //   トピック追加時 … topics_keywords.json に1件足して build-topics を実行するだけ。JSX変更不要。
-//   解説 … public/data/topics_essays.json に人が書いた記事を置き、build_topics.py が topics.json へ取り込む。
+//   解説 … data/topics_essays.json に人が書いた記事を置き、build_topics.py が topics.json へ取り込む。
 //          判例の要約ではなく、事件どうしのつながりと変化を書く（例:「オウムから統一教会へ」）。
 //          テーマページをリンク集で終わらせないための中核であり、サイトの独自性そのもの。
 //   SEO … /topics と /topics/<slug> を prerender-topics-seo.mjs が静的HTML化する。
@@ -63,7 +63,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.16 (file v81): [機能] 「🏷 テーマ別」タブ新設(/topics)＝争点ごとに判例を束ねて表示。全10テーマ・延べ210件。
 //                       判決本文から抽出したキーワードで判定するため、事件名からは中身が分からない判例も拾える。
 //                       データは app-data/topics.json（判例IDで固定）。テーマ選択時はSEOタイトル・descriptionも切替。
-//                       テーマの追加・調整は public/data/topics_keywords.json の編集＋build-topics 実行のみで完結。
+//                       テーマの追加・調整は data/topics_keywords.json の編集＋build-topics 実行のみで完結。
 //   v0.1.17 (file v82): [UX] テーマ別の判例カードに争点の一行要約を表示（結果バッジだけでは事件の中身が伝わらないため）。
 //                       [Fix] テーマ→判例詳細を閉じると「判例を探す」へ飛んでいたのを、元のテーマへ戻すよう修正。
 //                       [Fix] /topics を TAB_PATH・PATH_TAB に登録（直リンク・履歴が効くように）。

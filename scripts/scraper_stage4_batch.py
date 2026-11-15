@@ -4,7 +4,7 @@
 第4段 Batch版: Message Batches API で要約（50%オフ・非同期）。
 
 MODE=submit : 未処理を選び、PDF取得→gist抽出→プロンプト化してバッチ投入。
-              batch_id を public/data/batch_state.json に保存。
+              batch_id を data/batch_state.json に保存。
 MODE=collect: batch_id の結果を取得し summary にマージ。
               まだ処理中なら「処理中」と表示して終了（時間を置いて再実行）。
 
@@ -29,7 +29,7 @@ from scraper_stage4_full import (
 )
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
-STATE_JSON = "public/data/batch_state.json"
+STATE_JSON = "data/batch_state.json"
 
 
 def build_prompt(rec):

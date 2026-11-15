@@ -12,7 +12,7 @@ case_questions.py（第6段）
 
 MODE=preview : 対象件数と、プロンプトの実例1件を表示する（AI不要・無料）
 MODE=submit  : 未生成の判例をバッチ投入。batch_id を保存。
-MODE=collect : 結果を取得して public/data/case_questions.json にマージ。
+MODE=collect : 結果を取得して data/case_questions.json にマージ。
 MODE=direct  : 未生成の判例を、その場で1件ずつ生成して保存する（毎日の自動更新用。
                バッチは結果待ちが要るため、新着の数件を当日中に反映したいときはこちら）。
 MODE=merge   : case_questions.json を判例シャードと cases_index.json に反映する
@@ -21,9 +21,9 @@ MODE=merge   : case_questions.json を判例シャードと cases_index.json に
 対象: 個別意見の要約があり、本件固有の論述（substantive）を1件以上持つ判例。
 
 入力: public/app-data/cases/*.json      （判決要約＋個別意見の要約。統合済みのもの）
-      public/data/text_index.jsonl.gz   （判決本文。冒頭と、多数意見の結論部分を渡す）
-出力: public/data/case_questions.json      {判例ID: {question, questionEasy, answer, answerEasy, confident}}
-      public/data/question_batch_state.json （batch_id。第4段・第5段とは別ファイル）
+      data/text_index.jsonl.gz   （判決本文。冒頭と、多数意見の結論部分を渡す）
+出力: data/case_questions.json      {判例ID: {question, questionEasy, answer, answerEasy, confident}}
+      data/question_batch_state.json （batch_id。第4段・第5段とは別ファイル）
       public/app-data/cases/*.json         （merge。question / questionEasy / answer / answerEasy）
       public/app-data/cases_index.json     （merge。q / qe / a / ae）
 
@@ -46,9 +46,9 @@ import sys
 
 SHARD_DIR = "public/app-data/cases"
 CASES_INDEX = "public/app-data/cases_index.json"
-TEXT_INDEX = "public/data/text_index.jsonl.gz"
-OUT_JSON = "public/data/case_questions.json"
-STATE_JSON = "public/data/question_batch_state.json"
+TEXT_INDEX = "data/text_index.jsonl.gz"
+OUT_JSON = "data/case_questions.json"
+STATE_JSON = "data/question_batch_state.json"
 
 MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
 TEXT_HEAD = int(os.environ.get("TEXT_HEAD", "1500"))

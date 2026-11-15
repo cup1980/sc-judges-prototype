@@ -81,11 +81,11 @@ jobs:
         with:
           name: opinion-summaries-${{ inputs.mode }}
           path: |
-            public/data/opinions_detail.json
-            public/data/opinion_bodies.json
-            public/data/opinion_summaries.json
-            public/data/opinion_batch_state.json
-            public/data/opinion_extract_debug.json
+            data/opinions_detail.json
+            data/opinion_bodies.json
+            data/opinion_summaries.json
+            data/opinion_batch_state.json
+            data/opinion_extract_debug.json
           if-no-files-found: ignore
           retention-days: 14
 
@@ -94,11 +94,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # モードによって生成されるファイルが異なるため、存在するものだけを対象にする
-          for f in public/data/opinions_detail.json \
-                   public/data/opinion_bodies.json \
-                   public/data/opinion_summaries.json \
-                   public/data/opinion_batch_state.json \
-                   public/data/opinion_extract_debug.json; do
+          for f in data/opinions_detail.json \
+                   data/opinion_bodies.json \
+                   data/opinion_summaries.json \
+                   data/opinion_batch_state.json \
+                   data/opinion_extract_debug.json; do
             [ -f "$f" ] && git add "$f"
           done
           # fixnames は判例シャードも書き換えるので必ず含める。

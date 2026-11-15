@@ -29,8 +29,8 @@ jobs:
           python - << 'EOF'
           import json, os
           MAX = int(os.environ["MAX_LEN"])
-          SUM = "public/data/opinions_summary.json"
-          DET = "public/data/opinions_detail.json"
+          SUM = "data/opinions_summary.json"
+          DET = "data/opinions_detail.json"
 
           detail = json.load(open(DET, encoding="utf-8"))
           plen = {str(r.get("hanreiId")): (r.get("pdfTextLength") or 0) for r in detail}
@@ -63,7 +63,7 @@ jobs:
           rm -f _patched.txt
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add public/data/opinions_summary.json
+          git add data/opinions_summary.json
           git commit -m "fix: mark no-text (image-only)判例 as 抽出不可 in summary" || { echo "変更なし"; exit 0; }
           git pull --rebase
           git push

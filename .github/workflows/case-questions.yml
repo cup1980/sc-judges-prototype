@@ -5,7 +5,7 @@ name: case-questions
 # 実行順:
 #   1. mode=preview … 対象件数とプロンプト例を確認（AI不要・無料）
 #   2. mode=submit  … バッチ投入（test_limit=20 でまず試すこと）
-#   3. mode=collect … 時間を置いてから結果を取得（public/data/case_questions.json）
+#   3. mode=collect … 時間を置いてから結果を取得（data/case_questions.json）
 #   4. mode=merge   … 判例シャードと cases_index.json に反映（AI不要・無料。サイトに反映される）
 #
 # 注意: 第4段・第5段とは別の batch_state を使うが、
@@ -80,8 +80,8 @@ jobs:
         with:
           name: case-questions-${{ inputs.mode }}
           path: |
-            public/data/case_questions.json
-            public/data/question_batch_state.json
+            data/case_questions.json
+            data/question_batch_state.json
           if-no-files-found: ignore
           retention-days: 14
 
@@ -90,8 +90,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in public/data/case_questions.json \
-                   public/data/question_batch_state.json; do
+          for f in data/case_questions.json \
+                   data/question_batch_state.json; do
             [ -f "$f" ] && git add "$f"
           done
           # merge は判例シャードと一覧インデックスを書き換える

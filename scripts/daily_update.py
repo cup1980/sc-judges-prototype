@@ -24,7 +24,7 @@ import json
 import os
 import sys
 
-DATA = "public/data"
+DATA = "data"
 OFFICIAL_PDF_BASE = "https://www.courts.go.jp/assets/hanrei/"
 
 

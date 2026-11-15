@@ -27,8 +27,8 @@ v8: P11 旧字/新字の混在を吸収（結語と本文で同一人物名の�
 （v4までの確定事項）
   - needsReview = 結語が予告した集合 − 本文見出し集合 − 同調集合 が空でないとき true。
   - NAME_FIX で字形ずれ補正（泉治→泉徳治）。ITAIJI 変換。concurrences 出力。
-入力 : public/data/opinions_list_stage1.json, public/data/judges.json
-出力 : public/data/opinions_detail.json
+入力 : data/opinions_list_stage1.json, data/judges.json
+出力 : data/opinions_detail.json
 分割実行: 既処理スキップ、1回 BATCH 件。環境変数: PDF_BASE / BATCH / SLEEP
 実行前: pip install requests pdfminer.six
 """
@@ -42,9 +42,9 @@ SLEEP = float(os.environ.get("SLEEP", "0.1"))
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 RETRIES = int(os.environ.get("RETRIES", "4"))
 
-LIST_JSON = "public/data/opinions_list_stage1.json"
-JUDGES_JSON = "public/data/judges.json"
-OUT_JSON = "public/data/opinions_detail.json"
+LIST_JSON = "data/opinions_list_stage1.json"
+JUDGES_JSON = "data/judges.json"
+OUT_JSON = "data/opinions_detail.json"
 
 # 意見タイプ語（内部に空白/改行が割り込んでも一致するよう \s* を許容）
 # v9: 「共同意見」「共同補足意見」「共同反対意見」に対応（令和8年ごろからの書き方。

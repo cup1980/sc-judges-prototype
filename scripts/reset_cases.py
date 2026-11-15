@@ -21,7 +21,7 @@ import os
 import re
 import sys
 
-DETAIL_JSON = "public/data/opinions_detail.json"
+DETAIL_JSON = "data/opinions_detail.json"
 MAX_IDS = 50   # 入力ミスで大量にやり直さないための上限
 
 

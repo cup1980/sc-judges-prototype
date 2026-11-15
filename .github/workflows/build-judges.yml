@@ -26,11 +26,11 @@ jobs:
 
       - name: Build judges.json
         run: |
-          mkdir -p public/data
-          # 前回の public/data/judges.json と見比べて、一覧から外れた現職（＝退官）を
+          mkdir -p data
+          # 前回の data/judges.json と見比べて、一覧から外れた現職（＝退官）を
           # judges_archive.json に保管し、退官者として引き継ぐ（詳細は build_judges.py 冒頭）
           python scripts/build_judges.py
-          mv judges.json public/data/judges.json
+          mv judges.json data/judges.json
 
       # サイトが読むのは public/app-data/judges.json。ここを更新しないと、
       # 退官した裁判官が「現職」のまま表示され続ける（判例シャードには触れない）
@@ -43,8 +43,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/judges.json public/app-data/judges.json public/app-data/meta.json
-          [ -f public/data/judges_archive.json ] && git add public/data/judges_archive.json
+          git add data/judges.json public/app-data/judges.json public/app-data/meta.json
+          [ -f data/judges_archive.json ] && git add data/judges_archive.json
           if git diff --staged --quiet; then
             echo "変更なし。コミットしません。"
           else

@@ -32,8 +32,8 @@ flowchart LR
   G -->|push| V[Vercel ビルド・公開]
 ```
 
-- `public/data/` … 作業用データ（各段の出力）。サイトは直接読まない。
-- `public/app-data/` … サイトが読むデータ。`public/data/` から生成する。
+- `data/` … 作業用データ（各段の出力）。`public/` の外に置いているので、サイトからは取得できない（2026-11-16 に `public/data/` から移動）。
+- `public/app-data/` … サイトが読むデータ。`data/` から生成する。
 - どの段も「未処理のものだけ処理する」作り。やり直したいときは、対象を消してから再実行する（→ 5章）。
 
 ---
@@ -108,8 +108,8 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | やりたいこと | 編集するもの | その後 |
 |---|---|---|
 | お知らせを足す | `public/news.json` の先頭に1行 | push |
-| テーマを足す・調整する | `public/data/topics_keywords.json` | `build-topics` を実行 |
-| テーマの解説文 | `public/data/topics_essays.json` | `build-topics` を実行 |
+| テーマを足す・調整する | `data/topics_keywords.json` | `build-topics` を実行 |
+| テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
 | 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
 | 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |
@@ -207,7 +207,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 
 ### 3-3. データ
 
-**作業用（`public/data/`）**
+**作業用（`data/`）**
 
 | ファイル | 中身 |
 |---|---|
@@ -298,6 +298,5 @@ AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで
 | 課題 | 内容 |
 |---|---|
 | 個別意見の見出しの書き方 | 第3段は見出しの文言で個別意見を見つける。新しい書き方（例：令和8年からの「共同意見」）が出ると取りこぼす。大法廷判決は判決文の「なお、裁判官…の…意見がある。」とサイトの件数を見比べるとよい |
-| `public/data/` が公開されている | `public/` 配下のため、作業用データ（約117MB）もサイトから取得できる状態。`public/` の外へ移すのが望ましい（全スクリプトのパス変更が必要） |
 | AdSense | 「有用性の低いコンテンツ」で不承認が続いている |
 | 個別意見の抽出 | 第3段で `needsReview` が残っている判例がある |

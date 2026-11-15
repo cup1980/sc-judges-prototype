@@ -14,7 +14,7 @@ jobs:
         run: |
           python - << 'EOF'
           import json
-          d = json.load(open('public/data/opinions_detail.json', encoding='utf-8'))
+          d = json.load(open('data/opinions_detail.json', encoding='utf-8'))
           nr = [r for r in d if r.get('needsReview')]
           print('=========================================')
           print('全件               :', len(d))

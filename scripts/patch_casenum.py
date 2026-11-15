@@ -8,14 +8,14 @@ casenum.repair_record を使い、以下3ファイルの caseNumber/caseName/fie
 「処理済みスキップ」で古いままになるため、ここで直接そろえる。
 
 対象:
-  public/data/opinions_list_stage1.json
-  public/data/opinions_detail.json
-  public/data/opinions_summary.json
+  data/opinions_list_stage1.json
+  data/opinions_detail.json
+  data/opinions_summary.json
 
 モード（環境変数 DRY_RUN）:
   "true"（既定） … 下見。何件直るか集計表示するだけで書き込まない。
   "false"        … 実際に修正して保存。caseName を新たに復旧した hanreiId を
-                   public/data/recheck_after_patch.json に書き出す
+                   data/recheck_after_patch.json に書き出す
                    （= stage4-summary で再要約すべき候補）。
 
 依存: 標準ライブラリ + casenum.py のみ（pip install 不要）。
@@ -25,11 +25,11 @@ import os, sys, json
 import casenum
 
 TARGETS = [
-    "public/data/opinions_list_stage1.json",
-    "public/data/opinions_detail.json",
-    "public/data/opinions_summary.json",
+    "data/opinions_list_stage1.json",
+    "data/opinions_detail.json",
+    "data/opinions_summary.json",
 ]
-RECHECK_OUT = "public/data/recheck_after_patch.json"
+RECHECK_OUT = "data/recheck_after_patch.json"
 
 
 def process_file(path, dry_run):

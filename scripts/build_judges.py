@@ -4,7 +4,7 @@
 judges.json 生成（統合版）
 - 現職15名: 一覧ページ＋各個別ページから 氏名/読み/生年/略歴 を取得（経歴入り）
 - 退官181名: 本ファイル埋め込みの一覧から 氏名/読み/任命日/退官日/前職 を取得（経歴は薄め）
-- 計196名を public/data/judges.json （実行時は judges.json）に出力
+- 計196名を data/judges.json （実行時は judges.json）に出力
 実行前: pip install requests beautifulsoup4
 
 退官の引き継ぎ（v2）:
@@ -12,7 +12,7 @@ judges.json 生成（統合版）
   一覧から消え、以前は judges.json からも丸ごと消えていた（サイト側は古いデータのまま
   「現職」と表示され続けていた）。次のようにして引き継ぐ。
   1. 前回の judges.json（PREV_JSON）で現職だった人が今回の一覧にいなければ、
-     その人の情報を public/data/judges_archive.json に保管する。
+     その人の情報を data/judges_archive.json に保管する。
   2. 退官者として出力するとき、保管した judgeId・生年月日・略歴を引き継ぐ
      （judgeId を変えないので /judge/<id> のURLと、判例データ側の judgeId がそのまま使える）。
   3. RETIRED_RAW に行が無い人は、任命日・退官日・前職を略歴から自動で補う
@@ -21,8 +21,8 @@ judges.json 生成（統合版）
 
 環境変数:
   OUT_JSON      出力先（既定 judges.json）
-  PREV_JSON     前回の出力（既定 public/data/judges.json）
-  ARCHIVE_JSON  退官者の保管先（既定 public/data/judges_archive.json）
+  PREV_JSON     前回の出力（既定 data/judges.json）
+  ARCHIVE_JSON  退官者の保管先（既定 data/judges_archive.json）
   MIN_CURRENT   現職がこれ未満なら取得失敗とみなして中止（既定 10）
 """
 import re, json, time, sys, os, datetime
@@ -65,7 +65,8 @@ def parse_judge_page(url):
         lines = [l.strip() for l in mcar.group(1).split("\n") if l.strip()]
         i = 0
         while i < len(lines):
-            ym = re.match(r"(昭和|平成|令和)\s*(\d+|元)年(\d+月\d+日)?$", lines[i])
+            # 日付だけの行。「平成2年」「平成2年4月」「令和8年10月27日」、全角数字のどれでも拾う
+            ym = re.match(r"(昭和|平成|令和)\s*([0-9０-９]+|元)\s*年\s*(?:[0-9０-９]+\s*月\s*(?:[0-9０-９]+\s*日)?)?$", lines[i])
             if ym and i+1 < len(lines):
                 career.append({"date":lines[i],"event":lines[i+1]}); i+=2
             else:
@@ -413,8 +414,8 @@ def build_retired(existing_norms, archive=None, today=None):
 if __name__ == "__main__":
     fetch = "--no-detail" not in sys.argv
     out = os.environ.get("OUT_JSON", "judges.json")
-    prev_path = os.environ.get("PREV_JSON", "public/data/judges.json")
-    archive_path = os.environ.get("ARCHIVE_JSON", "public/data/judges_archive.json")
+    prev_path = os.environ.get("PREV_JSON", "data/judges.json")
+    archive_path = os.environ.get("ARCHIVE_JSON", "data/judges_archive.json")
     today = datetime.date.today()
 
     current = crawl_current(fetch_detail=fetch)

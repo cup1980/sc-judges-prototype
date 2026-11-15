@@ -13,8 +13,8 @@ v2: 判例カードに出す一行要約（gist）をシャードから取り込
     「棄却」だけでは誰が何を求めた事件か伝わらないため、争点と結論を1文で添える。
     優先順は legalPoint（争点と判断の核心）→ summary。どちらも無ければ空。
 
-入力: public/data/topic_hits.json
-      public/data/topics_essays.json（人が書いた解説文。任意）
+入力: data/topic_hits.json
+      data/topics_essays.json（人が書いた解説文。任意）
       public/app-data/cases_index.json
       public/app-data/cases/*.json（要約の取得元）
       public/app-data/meta.json（シャード数）
@@ -36,8 +36,8 @@ import re
 import sys
 from datetime import date
 
-HITS = "public/data/topic_hits.json"
-ESSAYS = "public/data/topics_essays.json"
+HITS = "data/topic_hits.json"
+ESSAYS = "data/topics_essays.json"
 INDEX = "public/app-data/cases_index.json"
 META = "public/app-data/meta.json"
 SHARD_DIR = "public/app-data/cases"

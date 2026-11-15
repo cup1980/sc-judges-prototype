@@ -1,6 +1,6 @@
 name: build-app-data
 
-# パイプライン成果物（public/data/）からアプリ同梱用データ（public/app-data/）を生成しコミットする。
+# パイプライン成果物（data/）からアプリ同梱用データ（public/app-data/）を生成しコミットする。
 # 手動実行（workflow_dispatch）。第3段・第4段を更新したら回す。
 on:
   workflow_dispatch:

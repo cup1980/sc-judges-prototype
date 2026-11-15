@@ -6,16 +6,16 @@
 - needsSummaryReview（第4段：AI要約が崩れた/失敗）
 のいずれかが立った案件を抽出し、CSVに出す。
 
-入力: public/data/opinions_summary.json（無ければ opinions_detail.json）
-出力: public/data/review_list.csv
+入力: data/opinions_summary.json（無ければ opinions_detail.json）
+出力: data/review_list.csv
 列: hanreiId, caseName, needsReview, needsSummaryReview, summaryError, fullTextPdf, detailUrl
 
 使い方: python make_review_list.py
 """
 import os, json, csv, sys
 
-CANDIDATES = ["public/data/opinions_summary.json", "public/data/opinions_detail.json"]
-OUT = "public/data/review_list.csv"
+CANDIDATES = ["data/opinions_summary.json", "data/opinions_detail.json"]
+OUT = "data/review_list.csv"
 
 def main():
     src = next((p for p in CANDIDATES if os.path.exists(p)), None)

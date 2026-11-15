@@ -74,8 +74,8 @@ jobs:
           # $GITHUB_ENV に書くと後のステップにも残り、同じ名前の変数を別の意味で読む
           # スクリプト（build_text_index.py の YEAR_FROM＝西暦の下限）が誤動作する。
           set -a; eval "$(python scripts/daily_update.py range)"; set +a
-          OUT_JSON=public/data/opinions_list_stage1.json python scripts/scraper_stage1.py
-          rm -f public/data/new_ids.txt
+          OUT_JSON=data/opinions_list_stage1.json python scripts/scraper_stage1.py
+          rm -f data/new_ids.txt
 
       # 開廷期日（これからの判決・弁論）。check モードでは書き込まず、読み取った内容をログに出す
       - name: 開廷期日の取得
@@ -161,6 +161,10 @@ jobs:
 
       - name: テーマ別の更新
         if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        env:
+          # 2件のテーマ（特殊詐欺）を公開しているため、既定の3ではなく2にそろえる。
+          # ここを既定のままにすると、日次更新のたびに2件のテーマが消える。
+          MIN_CASES: "2"
         run: |
           python scripts/count_topics.py
           python scripts/build_topics.py
@@ -189,7 +193,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data public/app-data
+          git add data public/app-data
           if git diff --staged --quiet; then
             echo "変更なし。"
             exit 0

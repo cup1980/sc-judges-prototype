@@ -4,11 +4,11 @@
 第4段（全件処理版）v4：判例をAI要約する。
 v4変更: RateLimitError時に自動リトライ（最大3回、60/120/180s待機）
 
-- 入力: public/data/opinions_detail.json（第3段の出力）
+- 入力: data/opinions_detail.json（第3段の出力）
 - 各判例: XserverのPDF取得 → 要点抽出 → モデル振り分け → 要約5項目を生成
 - モデル振り分け: hasActiveJudge=true → Sonnet（質重視）、false → Haiku（コスト）
 - 出力5項目: summary / summaryEasy / legalPoint / dissent / tags
-- 出力先: public/data/opinions_summary.json
+- 出力先: data/opinions_summary.json
 - 分割実行: 既処理スキップ。1回 BATCH 件。50件ごとに途中保存。
 
 環境変数: ANTHROPIC_API_KEY, PDF_BASE, BATCH, SLEEP,
@@ -28,8 +28,8 @@ MODEL_ACTIVE = os.environ.get("MODEL_ACTIVE", "claude-sonnet-4-6")
 MODEL_OTHER  = os.environ.get("MODEL_OTHER",  "claude-haiku-4-5-20251001")
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 
-DETAIL_JSON = "public/data/opinions_detail.json"
-OUT_JSON    = "public/data/opinions_summary.json"
+DETAIL_JSON = "data/opinions_detail.json"
+OUT_JSON    = "data/opinions_summary.json"
 
 TAGS = ["憲法・人権","家族法","労働","税務","選挙","社会保障","知的財産",
         "倒産・債権","不動産・借地借家","損害賠償・交通","消費者","出入国・難民"]

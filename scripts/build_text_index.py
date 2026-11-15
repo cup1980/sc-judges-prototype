@@ -12,8 +12,8 @@ XserverのPDFから判決本文を抽出し、トピック検索用のインデ�
   昭和20〜40年代の判例（全体の7割）はトピック対象にならないため除外。
   大法廷条件で古い有名判例（砂川・猿払など）は拾える。
 
-入力 : public/data/opinions_detail.json
-出力 : public/data/text_index.jsonl.gz
+入力 : data/opinions_detail.json
+出力 : data/text_index.jsonl.gz
         1行1判例 {"hanreiId","caseNumber","caseName","date","sd","division","text","chars"}
 
 リジューム:
@@ -50,8 +50,8 @@ SLEEP = float(os.environ.get("SLEEP", "0.3"))
 LIMIT = int(os.environ.get("LIMIT", "0"))
 EXTRA_IDS = {s.strip() for s in (os.environ.get("EXTRA_IDS", "")).split(",") if s.strip()}
 
-DETAIL_JSON = "public/data/opinions_detail.json"
-OUT_PATH = "public/data/text_index.jsonl.gz"
+DETAIL_JSON = "data/opinions_detail.json"
+OUT_PATH = "data/text_index.jsonl.gz"
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 RETRIES = 4

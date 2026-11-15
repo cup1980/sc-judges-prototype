@@ -67,20 +67,20 @@ jobs:
           YEAR_TO:    ${{ inputs.year_to }}
           MONTH_TO:   ${{ inputs.month_to }}
           DAY_TO:     ${{ inputs.day_to }}
-          OUT_JSON:   "public/data/opinions_list_stage1.json"
+          OUT_JSON:   "data/opinions_list_stage1.json"
         run: |
-          mkdir -p public/data
+          mkdir -p data
           python scripts/scraper_stage1.py
 
       - name: Make CSV
         run: |
-          python scripts/make_csv.py public/data/opinions_list_stage1.json public/data/opinions_list_stage1.csv
+          python scripts/make_csv.py data/opinions_list_stage1.json data/opinions_list_stage1.csv
 
       - name: Commit & push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/opinions_list_stage1.json public/data/opinions_list_stage1.csv
+          git add data/opinions_list_stage1.json data/opinions_list_stage1.csv
           if git diff --staged --quiet; then
             echo "変更なし。コミットしません。"
           else

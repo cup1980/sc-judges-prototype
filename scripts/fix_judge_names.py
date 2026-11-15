@@ -32,7 +32,7 @@ import sys
 
 import glob
 
-JUDGES = "public/data/judges.json"
+JUDGES = "data/judges.json"
 SHARD_DIR = "public/app-data/cases"
 
 
@@ -41,9 +41,9 @@ def targets():
     シャードを外すと、要約との突き合わせや裁判官ページへのリンクが外れる。
     """
     t = [
-        "public/data/opinions_detail.json",
-        "public/data/opinion_bodies.json",
-        "public/data/opinion_summaries.json",
+        "data/opinions_detail.json",
+        "data/opinion_bodies.json",
+        "data/opinion_summaries.json",
     ]
     return t + sorted(glob.glob(os.path.join(SHARD_DIR, "*.json")))
 DRY_RUN = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")

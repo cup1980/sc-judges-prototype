@@ -4,7 +4,7 @@
 build_app_data.py（v2）
 アプリ同梱用データを public/app-data/ に生成する。
 
-入力（public/data/）:
+入力（data/）:
   opinions_detail.json, opinions_summary.json, judges.json
 出力（public/app-data/）:
   judges.json        … 判事一覧（あれば公式196名。コピー）
@@ -30,7 +30,7 @@ v2変更点:
 """
 import json, os, sys, re, datetime
 
-SRC = "public/data"
+SRC = "data"
 OUT = "public/app-data"
 SHARDS = int(os.environ.get("SHARDS", "50"))
 
@@ -54,7 +54,7 @@ def load(name):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
 
 # --- 判事の出身（複数ラベル）・就任日などを導出 ---
-PRIMARY_OVERRIDE = {"岡村和美": "行政官"}  # 弁護士登録→検事→消費者庁長官（枠は行政官）
+PRIMARY_OVERRIDE = {"岡村和美": "行政官", "山元裕史": "検察官"}  # 山元: 前次長検事（略歴の自動判定が効かないため指定）  # 弁護士登録→検事→消費者庁長官（枠は行政官）
 
 def career_tags(career):
     tags = []
@@ -132,7 +132,7 @@ def judges_only():
     """判事一覧だけを app-data に反映する。判例データには触れない。"""
     judges = [enrich_judge(j) for j in (load("judges.json") or [])]
     if not judges:
-        sys.exit("public/data/judges.json が読めません。")
+        sys.exit("data/judges.json が読めません。")
     json.dump(judges, open(os.path.join(OUT, "judges.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
     meta_path = os.path.join(OUT, "meta.json")

@@ -10,15 +10,15 @@ hearings.py
   「予告 → 結果（最高裁の答え・割れ方）」をつなげる。
 
 使い方:
-  python scripts/hearings.py fetch     一覧を取得して public/data/hearings.json に蓄積。
+  python scripts/hearings.py fetch     一覧を取得して data/hearings.json に蓄積。
                                        説明が未生成の件数を HEARINGS_TODO=件数 で出力（$GITHUB_ENV 用）
   python scripts/hearings.py describe  「事案の概要」PDFを読み、問いと説明をAIで生成（その場で1件ずつ）
   python scripts/hearings.py publish   判例データと突き合わせ、サイト用の public/app-data/hearings.json を出力
 
 入力: 裁判所サイト（一覧ページ、事案の概要PDF）
       public/app-data/cases_index.json （判決が出たあとの突き合わせ用）
-出力: public/data/hearings.json        期日の行（裁判所の表の1行＝1件。蓄積）
-      public/data/hearing_briefs.json  事案の概要PDFごとの問いと説明（AI）
+出力: data/hearings.json        期日の行（裁判所の表の1行＝1件。蓄積）
+      data/hearing_briefs.json  事案の概要PDFごとの問いと説明（AI）
       public/app-data/hearings.json    サイト用（同じ日・同じ事案の行は1件にまとめる）
 
 環境変数:
@@ -39,8 +39,8 @@ from urllib.parse import urljoin
 LIST_URL = "https://www.courts.go.jp/saikosai/kengaku/saikousai_kijitsu/index.html"
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 
-ROWS_JSON = "public/data/hearings.json"
-BRIEFS_JSON = "public/data/hearing_briefs.json"
+ROWS_JSON = "data/hearings.json"
+BRIEFS_JSON = "data/hearing_briefs.json"
 CASES_INDEX = "public/app-data/cases_index.json"
 OUT_JSON = "public/app-data/hearings.json"
 

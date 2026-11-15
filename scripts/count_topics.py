@@ -15,10 +15,10 @@ v1からの変更点（誤爆対策）:
   - score を付与し、確度の高い順に並べる。
 
 入力:
-  public/data/text_index.jsonl.gz
-  public/data/topics_keywords.json
+  data/text_index.jsonl.gz
+  data/topics_keywords.json
 出力:
-  public/data/topic_hits.json   トピックごとの該当判例
+  data/topic_hits.json   トピックごとの該当判例
   標準出力に集計表
 
 使い方:
@@ -32,9 +32,9 @@ import os
 import re
 import sys
 
-INDEX = "public/data/text_index.jsonl.gz"
-TOPICS = "public/data/topics_keywords.json"
-OUT = "public/data/topic_hits.json"
+INDEX = "data/text_index.jsonl.gz"
+TOPICS = "data/topics_keywords.json"
+OUT = "data/topic_hits.json"
 
 SAMPLE = int(os.environ.get("SAMPLE", "8"))
 

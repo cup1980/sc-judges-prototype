@@ -14,8 +14,8 @@ stage4-submit の reset_resummary=true 実行時に、submit の前に呼ばれ�
 """
 import json, os
 
-SUMMARY = "public/data/opinions_summary.json"
-RECHECK = "public/data/recheck_after_patch.json"
+SUMMARY = "data/opinions_summary.json"
+RECHECK = "data/recheck_after_patch.json"
 
 
 def main():
