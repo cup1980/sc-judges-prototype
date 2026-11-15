@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-第4段（全件処理版）v4：判例をAI要約する。
+第4段（全件処理版）v5：判例をAI要約する。
+v5変更: 要約の材料を rich_gist（多数意見の冒頭＋結論部分）に変更。事案の取り違えを防ぐ。
+        ※ バッチ版（scraper_stage4_batch.py）は従来の extract_gist のまま。作り直しは resummarize.py。
 v4変更: RateLimitError時に自動リトライ（最大3回、60/120/180s待機）
 
 - 入力: data/opinions_detail.json（第3段の出力）
@@ -50,6 +52,8 @@ PROMPT = """次の最高裁判例の要点をもとに要約してください�
 - 個別意見: {opinionsInfo}
 
 # 判決の要点（本文から抽出）
+※ ここに書かれていない事実を推測で補わないこと。何についての規定・処分・契約なのかが
+  読み取れないときは、具体的な内容を作らず「本件規定」のような表現のままにする。
 {gist}
 
 # 出力（このJSON形式のみ。説明やマークダウンは付けない）
@@ -98,6 +102,28 @@ def extract_gist(text, max_chars=1800):
         excerpt = "【本文抜粋】" + body[:1500]
         g = (g + "\n" + excerpt).strip() if g else excerpt
     return g[:max_chars]
+
+
+# 個別意見の見出し（連名・共同意見を含む）。ここより前が多数意見
+OPINION_HEAD_RE = re.compile(
+    r"裁判官[^。]{2,60}?の\s*各?\s*(?:共同)?(?:追加)?(?:反対|補足|少数)?意見\s*は[，、]?\s*(?:次|つぎ)\s*のとおりで")
+PANEL_HEAD_RE = re.compile(r"[（(]\s*裁\s*判\s*長\s*裁\s*判\s*官")
+
+
+def rich_gist(text, head=2500, tail=1500):
+    """要約の材料（v5）。多数意見の冒頭 head 字と、結論部分（末尾 tail 字）を渡す。
+
+    extract_gist は「本件は…事案である。」の一文が見つからないと、主文と結論だけ
+    （「本件規定は…」のように中身の分からない文）をAIに渡してしまい、AIが事案を
+    推測で作ることがあった（例: 警備業法の欠格条項の事件を「退職手当の規定」と要約）。
+    冒頭には事案と事実関係が、末尾には結論が書かれているので、その両方を渡す。
+    """
+    text = normalize(text)
+    m = OPINION_HEAD_RE.search(text) or PANEL_HEAD_RE.search(text)
+    body = re.sub(r"\s+", " ", text[:m.start()] if m else text).strip()
+    if len(body) <= head + tail:
+        return "【本文（個別意見を除く全文）】" + body
+    return "【本文の冒頭】" + body[:head] + "\n【多数意見の結論部分】" + body[-tail:]
 
 
 # ── API呼び出し ──────────────────────────────────────────────────────────
@@ -184,7 +210,7 @@ def main():
             r = requests.get(
                 f"{PDF_BASE}hanrei-pdf-{hid}.pdf", headers=HEADERS, timeout=60)
             r.raise_for_status()
-            gist = extract_gist(extract_text(io.BytesIO(r.content)))
+            gist = rich_gist(extract_text(io.BytesIO(r.content)))   # v5: 冒頭＋結論部分を渡す
             summary = summarize(client, model, rec, gist)
             out = dict(rec)
             out["aiSummary"] = summary

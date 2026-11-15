@@ -1,0 +1,106 @@
+name: resummarize
+
+# 判決の要約（第4段）を、材料を増やして作り直す。
+# 従来は判決文の抜粋（最大1,800字）だけをAIに渡しており、事案を取り違えた要約があった。
+# 対象は、本文を保持している判例のうち、従来の材料に事案の説明が入らなかったもの（scope=weak）。
+#
+# 実行順:
+#   1. mode=preview … 対象件数とプロンプト例を確認（AI不要・無料）
+#   2. mode=submit  … バッチ投入（test_limit=20 でまず試すこと）
+#   3. mode=collect … 時間を置いてから結果を取得。publish=true ならサイトにも反映する
+#
+# 置き換える前の要約は data/summary_backup.json に残る。
+# 注意: 他の書き込みワークフロー（daily-update は毎日19:17）と時間が重ならないようにすること。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "実行モード"
+        required: true
+        type: choice
+        default: "preview"
+        options:
+          - "preview"
+          - "submit"
+          - "collect"
+      scope:
+        description: "weak=事案の説明が材料に入らなかった判例だけ / all=本文を保持している判例すべて"
+        required: true
+        type: choice
+        default: "weak"
+        options:
+          - "weak"
+          - "all"
+      test_limit:
+        description: "preview/submitの最大件数（0=全部。試すときは20。新しい判例から順）"
+        required: false
+        default: "0"
+      publish:
+        description: "collect用。true=サイトに反映する / false=データだけ保存（内容を確認してから反映したいとき）"
+        required: true
+        type: choice
+        default: "true"
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resummarize
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic requests pdfminer.six
+
+      - name: Run resummarize
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          SCOPE: ${{ inputs.scope }}
+          TEST_LIMIT: ${{ inputs.test_limit }}
+        run: python scripts/resummarize.py
+
+      # サイト用データを作り直す（判例シャードを作り直すと個別意見の要約と問いが外れるので、続けて統合する）
+      - name: Reflect to app-data
+        if: ${{ inputs.mode == 'collect' && inputs.publish == 'true' }}
+        run: |
+          python scripts/build_app_data.py
+          python scripts/merge_opinion_summaries.py
+          MODE=merge python scripts/case_questions.py
+          python scripts/hearings.py publish
+
+      - name: Commit & push if changed
+        if: ${{ inputs.mode != 'preview' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in data/opinions_summary.json data/summary_backup.json data/resummary_batch_state.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git add public/app-data
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+            exit 0
+          fi
+          if [ "${{ inputs.mode }}" = "collect" ] && [ "${{ inputs.publish }}" = "true" ]; then
+            git commit -m "chore: resummarize (publish)"
+          else
+            git commit -m "chore: resummarize (${{ inputs.mode }}) [skip ci]"
+          fi
+          for i in $(seq 1 5); do
+            git pull --rebase origin main && git push origin main && exit 0
+            echo "retry $i/5..."; sleep 10
+          done
+          exit 1

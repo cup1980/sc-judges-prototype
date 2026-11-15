@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+resummarize.py
+
+判決の要約（第4段）を、材料を増やして作り直す。
+
+背景:
+  第4段は判決文から「主文・事案の一文・結論」を抜き出した最大1,800字だけをAIに渡していた。
+  「本件は…事案である。」の一文が見つからない判例では、AIが「本件規定」などの言葉から
+  事案を推測して書いてしまうことがあった（警備業法の欠格条項の事件を「退職手当の規定」と要約）。
+  ここでは、その条件に当てはまる判例を、多数意見の冒頭と結論部分を渡して要約し直す。
+
+MODE=preview : 対象件数とプロンプト例を表示（AI不要・無料）
+MODE=submit  : バッチ投入。batch_id を保存。
+MODE=collect : 結果を取得し、data/opinions_summary.json の要約を置き換える。
+               置き換える前の要約は data/summary_backup.json に残す。
+  ※ collect のあと、サイトに反映するには build_app_data.py → merge_opinion_summaries.py →
+     case_questions.py (MODE=merge) を実行する（resummarize ワークフローは自動で行う）。
+
+対象（SCOPE）:
+  weak（既定）… 本文インデックスにあり、従来の材料に事案の説明が入らなかった判例
+  all         … 本文インデックスにある判例すべて
+  どちらも、手で直した要約（summaryEdited）と、すでに作り直した要約（resummarized）は除く。
+  本文インデックスに無い判例（主に2000年より前で、大法廷でも個別意見つきでもないもの）は
+  本文を保持していないため対象外。
+
+入力: data/text_index.jsonl.gz, data/opinions_detail.json, data/opinions_summary.json
+出力: data/opinions_summary.json, data/summary_backup.json, data/resummary_batch_state.json
+
+環境変数:
+  MODE        preview / submit / collect（必須）
+  SCOPE       weak / all（既定 weak）
+  TEST_LIMIT  submitで投入する最大件数（0=全部。試すときは 20）。新しい判例から順
+  MODEL       既定 claude-sonnet-4-6
+実行前: pip install anthropic requests pdfminer.six
+"""
+import datetime
+import gzip
+import json
+import os
+import re
+import sys
+
+from scraper_stage4_full import PROMPT, SYSTEM, TAGS, extract_gist, opinions_info, rich_gist
+
+TEXT_INDEX = "data/text_index.jsonl.gz"
+DETAIL_JSON = "data/opinions_detail.json"
+SUMMARY_JSON = "data/opinions_summary.json"
+BACKUP_JSON = "data/summary_backup.json"
+STATE_JSON = "data/resummary_batch_state.json"
+MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+SCOPE = os.environ.get("SCOPE", "weak").lower()
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def load_texts():
+    out = {}
+    with gzip.open(TEXT_INDEX, "rt", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            o = json.loads(line)
+            if o.get("chars", 0) > 0:
+                out[str(o["hanreiId"])] = (o.get("text") or "", o.get("sd") or 0)
+    return out
+
+
+def is_weak(text):
+    """従来の材料（extract_gist）に、事案の説明が入っていなかったか。"""
+    g = extract_gist(text)
+    return "【事案】" not in g and "【本文抜粋】" not in g
+
+
+def targets(texts, summary):
+    ids = []
+    for hid, (text, sd) in texts.items():
+        rec = summary.get(hid)
+        if not rec or rec.get("summaryEdited") or rec.get("resummarized"):
+            continue
+        if SCOPE == "all" or is_weak(text):
+            ids.append((sd, hid))
+    ids.sort(reverse=True)   # 新しい判例から
+    ids = [h for _, h in ids]
+    limit = int(os.environ.get("TEST_LIMIT", "0") or 0)
+    if limit:
+        ids = ids[:limit]
+        log(f"TEST_LIMIT={limit} 試運転モード")
+    return ids
+
+
+def build_prompt(rec, text):
+    return PROMPT.format(
+        caseName=rec.get("caseName", ""),
+        court=rec.get("court", ""),
+        division=rec.get("division", "") or "",
+        judgeKind=rec.get("judgeKind", ""),
+        outcome=rec.get("outcome", "") or "（記載なし）",
+        field=rec.get("field", "") or "（不明）",
+        opinionsInfo=opinions_info(rec),
+        gist=rich_gist(text),
+        tags="/".join(TAGS),
+    )
+
+
+def load_all():
+    texts = load_texts()
+    detail = {str(r["hanreiId"]): r for r in json.load(open(DETAIL_JSON, encoding="utf-8"))}
+    slist = json.load(open(SUMMARY_JSON, encoding="utf-8"))
+    summary = {str(r["hanreiId"]): r for r in slist}
+    return texts, detail, slist, summary
+
+
+def preview():
+    texts, detail, _, summary = load_all()
+    ids = targets(texts, summary)
+    chars = sum(len(build_prompt(detail.get(h) or summary[h], texts[h][0])) for h in ids)
+    print(f"本文インデックス  : {len(texts)}")
+    print(f"対象（SCOPE={SCOPE}）: {len(ids)}")
+    print(f"プロンプト総文字数: {chars}（1件平均 {chars // max(len(ids), 1)}字）")
+    if ids:
+        h = ids[0]
+        print("-" * 46)
+        print(f"今の要約（判例ID {h}）: {(summary[h].get('aiSummary') or {}).get('summary')}")
+        print("-" * 46)
+        print(build_prompt(detail.get(h) or summary[h], texts[h][0]))
+
+
+def submit(client):
+    if os.path.exists(STATE_JSON):
+        st = json.load(open(STATE_JSON, encoding="utf-8"))
+        if not st.get("collected"):
+            sys.exit(f"未回収のバッチ {st.get('batch_id')} があります。先に MODE=collect を実行してください。")
+    texts, detail, _, summary = load_all()
+    ids = targets(texts, summary)
+    if not ids:
+        print("投入対象がありません。")
+        return
+    reqs = [{
+        "custom_id": f"s{h}",
+        "params": {"model": MODEL, "max_tokens": 1200, "system": SYSTEM,
+                   "messages": [{"role": "user",
+                                 "content": build_prompt(detail.get(h) or summary[h], texts[h][0])}]},
+    } for h in ids]
+    batch = client.messages.batches.create(requests=reqs)
+    json.dump({"batch_id": batch.id, "submitted": len(reqs), "collected": False},
+              open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"投入完了: batch_id={batch.id} / {len(reqs)}件")
+    print("→ 時間を置いてから MODE=collect を実行してください。")
+
+
+def parse(text):
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", text, re.S)
+        if not m:
+            raise ValueError(f"JSON抽出失敗: {text[:100]}")
+        return json.loads(m.group(0))
+
+
+def collect(client):
+    if not os.path.exists(STATE_JSON):
+        sys.exit(f"{STATE_JSON} がありません。先に submit してください。")
+    state = json.load(open(STATE_JSON, encoding="utf-8"))
+    b = client.messages.batches.retrieve(state["batch_id"])
+    log(f"batch {state['batch_id']} / status={b.processing_status} / {b.request_counts}")
+    if b.processing_status != "ended":
+        print("まだ処理中です。しばらく置いてから再実行してください。")
+        return
+
+    slist = json.load(open(SUMMARY_JSON, encoding="utf-8"))
+    summary = {str(r["hanreiId"]): r for r in slist}
+    backup = json.load(open(BACKUP_JSON, encoding="utf-8")) if os.path.exists(BACKUP_JSON) else {}
+    today = datetime.date.today().isoformat()
+    ok = err = 0
+    for entry in client.messages.batches.results(state["batch_id"]):
+        hid = entry.custom_id[1:]
+        rec = summary.get(hid)
+        if not rec or entry.result.type != "succeeded":
+            err += 1
+            continue
+        try:
+            d = parse(entry.result.message.content[0].text)
+            if not (d.get("summary") or "").strip():
+                raise ValueError("summary が空")
+        except Exception as e:
+            log(f"  失敗 {hid}: {str(e)[:80]}")   # 失敗したものは元の要約のまま残す
+            err += 1
+            continue
+        if hid not in backup:
+            backup[hid] = rec.get("aiSummary")
+        rec["aiSummary"] = {
+            "summary": d.get("summary") or "",
+            "summaryEasy": d.get("summaryEasy") or "",
+            "legalPoint": d.get("legalPoint") or "",
+            "dissent": d.get("dissent") or "",
+            "tags": [t for t in (d.get("tags") or []) if t in TAGS][:3],
+        }
+        rec["model"] = MODEL
+        rec["resummarized"] = today
+        rec.pop("needsSummaryReview", None)
+        rec.pop("summaryError", None)
+        ok += 1
+
+    json.dump(slist, open(SUMMARY_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    json.dump(backup, open(BACKUP_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    state["collected"] = True
+    json.dump(state, open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"取得完了: 置き換え{ok} / 失敗{err}（元の要約のまま） / 退避 {len(backup)}件")
+
+
+def main():
+    mode = os.environ.get("MODE", "").lower()
+    if mode == "preview":
+        preview()
+    elif mode in ("submit", "collect"):
+        import anthropic
+        client = anthropic.Anthropic()
+        (submit if mode == "submit" else collect)(client)
+    else:
+        sys.exit("MODE に preview / submit / collect のいずれかを指定してください。")
+
+
+if __name__ == "__main__":
+    main()

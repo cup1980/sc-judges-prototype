@@ -142,6 +142,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `merge-opinion-summaries.yml` | 第5段の要約を判例データに統合 | する |
 | `case-questions.yml` | 第6段：preview / submit / collect / merge | merge のみ |
 | `build-app-data.yml` | サイト用データを全件作り直す | する |
+| `resummarize.yml` | 判決要約の作り直し（材料を増やして再生成）：preview / submit / collect | collect（publish=true）のみ |
 
 **補修・調査**
 
@@ -165,6 +166,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `scraper_stage4_full.py` | 4 | 判決の要約（その場で） | `opinions_summary.json` |
 | `scraper_stage4_batch.py` | 4 | 判決の要約（バッチ） | 同上、`batch_state.json` |
 | `make_review_list.py` | 4 | 要チェック案件の一覧 | `review_list.csv` |
+| `resummarize.py` | 4 | 判決要約の作り直し（多数意見の冒頭と結論部分を渡す）。元の要約は `summary_backup.json` に退避 | `opinions_summary.json` |
 | `build_text_index.py` | — | 判決本文のインデックス | `text_index.jsonl.gz` |
 | `opinion_summaries.py` | 5 | 個別意見の本文切り出しと要約 | `opinion_bodies.json`、`opinion_summaries.json` |
 | `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合 | `app-data/cases/*.json` |
@@ -291,7 +293,8 @@ AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで
 5. **Xserver のPDFコピー（`https://cup1980.xsrv.jp/pdf/`）には新着分が入らない。** 全件処理系（`stage3-opinions` など）は Xserver を読むので、使う前に新着分のPDFを置く。
 6. **バッチの `custom_id` に日本語は使えない**（英数字・ハイフン・アンダースコアのみ）。
 7. **Actions の無料枠は月2,000分。** 日次は未処理0件なら約1分。全件処理は 500〜1,000件ずつに分ける。
-8. **AIの出力は全件を人が確認しているわけではない。** 誤りを見つけたら `case_questions.json` などの該当レコードを直すか消して再生成する。
+8. **判決要約（第4段）は、判決文の一部だけをAIに渡して作っている。** 2026-11-16 以前の要約は抜粋（最大1,800字）が材料で、事案を取り違えたものがあった。日次更新は多数意見の冒頭と結論部分を渡す方式（`rich_gist`）に変更済み。過去分は `resummarize` で作り直す。本文を保持していない判例（主に2000年より前）は作り直せない。
+8-2. **AIの出力は全件を人が確認しているわけではない。** 誤りを見つけたら `case_questions.json` などの該当レコードを直すか消して再生成する。
 9. **`package-lock.json` は `package.json` と一致していない**（`npm ci` は失敗する。Vercel は `npm install` で動いている）。
 
 ---
