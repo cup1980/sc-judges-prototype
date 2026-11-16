@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.29";
+const APP_VERSION = "v0.1.30";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2691,10 +2691,10 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
   if (b.t === "table") {
     return (
       <div style={{ overflowX: "auto", margin: "4px 0 14px" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: b.head.length > 2 ? 460 : 0 }}>
-          <thead><tr>{b.head.map((h, i) => <th key={i} style={{ fontSize: 12, color: "#64748b", fontWeight: 600, textAlign: "left", padding: "7px 10px", borderBottom: "1px solid #cbd5e1", whiteSpace: "nowrap" }}>{h}</th>)}</tr></thead>
+        <table style={{ width: "100%", borderCollapse: "collapse", }}>
+          <thead><tr>{b.head.map((h, i) => <th key={i} style={{ fontSize: 12, color: "#64748b", fontWeight: 600, textAlign: "left", padding: "7px 10px", borderBottom: "1px solid #cbd5e1", whiteSpace: b.head.length <= 3 ? "nowrap" : "normal" }}>{h}</th>)}</tr></thead>
           <tbody>{b.rows.map((r, i) => (
-            <tr key={i}>{r.map((c, j) => <td key={j} style={{ fontSize: 13.5, lineHeight: 1.75, color: "#0f172a", padding: "9px 10px", borderBottom: "1px solid #f1f5f9", verticalAlign: "top", fontWeight: j === 0 ? 700 : 400, whiteSpace: j === 0 ? "nowrap" : "normal" }}>{c}</td>)}</tr>
+            <tr key={i}>{r.map((c, j) => <td key={j} style={{ fontSize: 13.5, lineHeight: 1.75, color: "#0f172a", padding: "9px 10px", borderBottom: "1px solid #f1f5f9", verticalAlign: "top", fontWeight: j === 0 ? 700 : 400, whiteSpace: j === 0 && b.head.length <= 3 ? "nowrap" : "normal" }}>{c}</td>)}</tr>
           ))}</tbody>
         </table>
       </div>
@@ -2773,7 +2773,13 @@ function GuideIndex({ openPage }) {
 
 function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
   const pg = SITE_PAGES[id];
-  if (!pg) return null;
+  // 存在しないページ（古いリンクや入力ミス）でも白紙にしない
+  if (!pg) return (
+    <div style={{ maxWidth: 720, margin: "0 auto", background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "24px 22px", fontSize: 14, lineHeight: 1.9, color: "#334155" }}>
+      お探しのページが見つかりませんでした。
+      <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: "#1d4ed8", cursor: "pointer", textDecoration: "underline", marginLeft: 6 }}>解説の一覧を見る</span>
+    </div>
+  );
   const guides = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
