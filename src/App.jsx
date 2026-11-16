@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.35";
+const APP_VERSION = "v0.1.36";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1819,20 +1819,27 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
   const [newsShown, setNewsShown] = useState(3);
   const [hearings, setHearings] = useState([]);
   const [revealed, setRevealed] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     let alive = true;
-    fetch(`${DATA_BASE}/home.json`).then(r => (r.ok ? r.json() : null))
-      .then(d => { if (alive) setList(d && Array.isArray(d.cases) ? d.cases : []); })
-      .catch(() => { if (alive) setList([]); });
-    // 開廷期日：scripts/hearings.py が毎日更新する（これからの判決・弁論と、出た判決の結果）
-    fetch(`${DATA_BASE}/hearings.json`).then(r => (r.ok ? r.json() : null))
-      .then(d => { if (alive) setHearings(d && Array.isArray(d.items) ? d.items : []); })
-      .catch(() => {});
-    // お知らせ：public/news.json を手で編集する（新しいものを上に足す）
-    // [{date:"YYYY-MM-DD", text:"…"}]。本文中に [見出し](/guide/…) と書くと、その部分がリンクになる
-    fetch("/news.json").then(r => (r.ok ? r.json() : []))
-      .then(d => { if (alive) setNews(Array.isArray(d) ? d.filter(n => n && n.date && n.text) : []); })
-      .catch(() => {});
+    // 3つのデータをまとめて待ってから一度に表示する（枠が1つずつ遅れて出て、画面がずれるのを防ぐ）。
+    // トップを直接開いたときは、index.html の先読み（window.__homePre）を使う。
+    const get = (url) => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const pre = (typeof window !== "undefined" && window.__homePre) || {};
+    Promise.all([
+      pre.home || get(`${DATA_BASE}/home.json`),
+      // 開廷期日：scripts/hearings.py が毎日更新する（これからの判決・弁論と、出た判決の結果）
+      pre.hearings || get(`${DATA_BASE}/hearings.json`),
+      // お知らせ：public/news.json を手で編集する（新しいものを上に足す）
+      // [{date:"YYYY-MM-DD", text:"…"}]。本文中に [見出し](/guide/…) と書くと、その部分がリンクになる
+      pre.news || get("/news.json"),
+    ]).then(([h, hr, nw]) => {
+      if (!alive) return;
+      setList(h && Array.isArray(h.cases) ? h.cases : []);
+      setHearings(hr && Array.isArray(hr.items) ? hr.items : []);
+      setNews(Array.isArray(nw) ? nw.filter(n => n && n.date && n.text) : []);
+      setReady(true);
+    });
     return () => { alive = false; };
   }, []);
 
@@ -1919,6 +1926,8 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
     return best ? { ...best, days: Math.round((best.info.retireDate - start) / 86400000) } : null;
   }, [judges]);
 
+  // 読み込み中は画面1枚ぶんの場所を空けておく（下の一覧が先に出て、あとから押し下げられるのを防ぐ）
+  if (!ready) return <div aria-hidden="true" style={{ minHeight: "100vh" }} />;
   if (!today && !nextRetire && !news.length && !hearings.length) return null;
   const label = { fontSize: 11, fontWeight: 700, letterSpacing: 1 };
   const card = { background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "18px 20px" };
