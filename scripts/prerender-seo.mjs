@@ -113,6 +113,18 @@ for (const j of judges) {
 
 // ---------- 注目の個別意見 ----------
 const opinions = readJSON(NOTABLE);
+
+// 一覧（/opinions）
+{
+  const canonical = `${SITE_URL}/opinions`;
+  const title = `注目の個別意見｜${SITE_NAME}`;
+  const desc = "最高裁判所の判決に付された反対意見・補足意見・意見のうち、注目されたものを背景や意義の解説つきで紹介します。";
+  const bodyHtml = `<article><h1>注目の個別意見</h1><p>${esc(desc)}</p><ul>` + opinions.filter(o => o.id).map(o =>
+    `<li><a href="${SITE_URL}/opinion/${encodeURIComponent(o.id)}">${esc(o.caseName)}</a>（${o.judgeName ? `${esc(o.judgeName)}判事・` : ""}${esc(o.opinionType || "")}・${esc(o.date || "")}）</li>`).join("") + `</ul></article>`;
+  const dir = path.join(DIST, "opinions"); fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), render({ title, desc, canonical, bodyHtml,
+    jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" } }));
+}
 let nOp = 0;
 for (const o of opinions) {
   if (!o.id) continue;

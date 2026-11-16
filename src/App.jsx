@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.36";
+const APP_VERSION = "v0.1.37";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1813,7 +1813,7 @@ const splitLabel = (c) => {
   return `反対意見 ${c.dn}人`;
 };
 
-function HomeFeed({ openCase, judges, onJudge, openPage }) {
+function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinions }) {
   const [list, setList] = useState(null);
   const [news, setNews] = useState([]);
   const [newsShown, setNewsShown] = useState(3);
@@ -1841,6 +1841,14 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
       setReady(true);
     });
     return () => { alive = false; };
+  }, []);
+
+  // 注目の個別意見：日替わりで3件（日付から決まるので、全員に同じものが出る）
+  const picks = useMemo(() => {
+    const n = NOTABLE_OPINIONS.length;
+    if (!n) return [];
+    const start = (Math.imul(jstToday(), 40503) >>> 0) % n;
+    return [0, 1, 2].map(k => NOTABLE_OPINIONS[(start + k * Math.max(1, Math.floor(n / 3))) % n]).filter((o, i, arr) => arr.indexOf(o) === i);
   }, []);
 
   // 今日の問い：日付から決まる1件（全員に同じものが出る。日付が変われば入れ替わる）
@@ -2112,6 +2120,32 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
         </div>
       )}
 
+      {/* 注目の個別意見（日替わり3件） */}
+      {onOpinion && picks.length > 0 && (
+        <div style={{ ...card, marginBottom: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
+            <div style={{ ...label, color: "#7c3aed" }}>注目の個別意見</div>
+            <span onClick={onAllOpinions} role="button" tabIndex={0} onKeyDown={keyActivate(onAllOpinions)} style={{ fontSize: 12, color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>すべて見る（{NOTABLE_OPINIONS.length}件）</span>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 8 }}>背景や意義の解説をつけた個別意見です。毎日入れ替わります。</div>
+          {picks.map((o, i) => {
+            const ts = OPINION_TYPE_STYLE[o.opinionType] || {};
+            const activate = () => onOpinion(o);
+            return (
+              <div key={o.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
+                style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+                <span style={{ flexShrink: 0, width: 64, textAlign: "center", fontSize: 11, fontWeight: 700, lineHeight: 1.4, padding: "5px 4px", borderRadius: 8, background: ts.bg || "#f1f5f9", color: ts.text || "#334155", border: `1px solid ${ts.border || "#e2e8f0"}` }}>{String(o.opinionType || "").replace(/（.*）/, "")}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{o.caseName}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
+                  <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: 2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{o.aiSummary || o.significance || ""}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>{o.date}{o.judgeName ? `　${o.judgeName}判事` : "　裁判官全員一致"}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* 診断への入口 */}
       {openPage && (
         <div onClick={() => openPage("shindan")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("shindan"))}
@@ -2352,8 +2386,8 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
 }
 
 // ===== URLルーティング（History API・依存ライブラリなし）=====
-const TAB_PATH = { opinions: "/", judges: "/judges", cases: "/cases", matrix: "/matrix", timeline: "/timeline", topics: "/topics" };
-const PATH_TAB = { "": "opinions", opinions: "opinions", judges: "judges", cases: "cases", matrix: "matrix", timeline: "timeline", topics: "topics" };
+const TAB_PATH = { home: "/", opinions: "/opinions", judges: "/judges", cases: "/cases", matrix: "/matrix", timeline: "/timeline", topics: "/topics" };
+const PATH_TAB = { "": "home", opinions: "opinions", judges: "judges", cases: "cases", matrix: "matrix", timeline: "timeline", topics: "topics" };
 function parseLoc() {
   const seg = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/");
   const topic = new URLSearchParams(window.location.search).get("topic") || null;
@@ -2364,7 +2398,7 @@ function parseLoc() {
   if (seg[0] === "guide") return { kind: "page", id: "guide" };
   if (["about", "privacy", "contact", "shindan"].includes(seg[0])) return { kind: "page", id: seg[0] };
   if (seg[0] === "topics" && seg[1]) return { kind: "topic", slug: decodeURIComponent(seg[1]) };
-  return { kind: "tab", tab: PATH_TAB[seg[0]] || "opinions" };
+  return { kind: "tab", tab: PATH_TAB[seg[0]] || "home" };
 }
 function buildPath(kind, arg, topic) {
   if (kind === "judge") return `/judge/${encodeURIComponent(arg)}` + (topic ? `?topic=${encodeURIComponent(topic)}` : "");
@@ -2760,6 +2794,17 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
   return null;
 }
 
+// 上部ナビゲーションの項目（PCはタブ、スマホはメニュー）
+const NAV_TABS = [
+  { key: "home",     icon: "🏠", label: "ホーム" },
+  { key: "opinions", icon: "📝", label: "注目の個別意見" },
+  { key: "judges",   icon: "👤", label: "裁判官一覧" },
+  { key: "cases",    icon: "🔎", label: "判例を探す" },
+  { key: "matrix",   icon: "📊", label: "分野マトリクス" },
+  { key: "timeline", icon: "📅", label: "在任・国民審査" },
+  { key: "topics",   icon: "🏷", label: "テーマ別" },
+];
+
 // 文中リンクの色。青にせず、まわりの文字色を少し薄くした色＋下線で示す
 const LINK_COLOR = "color-mix(in srgb, currentColor 68%, transparent)";
 
@@ -2883,6 +2928,7 @@ const detailTitle = (name, kind) => `${clipTitle(name)}｜${kind}${SITE_SUFFIX}`
 // description（共通枠＋固有要素）。一覧・トップは固定文、詳細はデータから生成。
 const HOME_DESC = "最高裁判所の全裁判官と判例を、経歴・個別意見・判決結果から検索できる非公式データベース。";
 const LIST_DESC = {
+  opinions: "最高裁判所の判決に付された反対意見・補足意見・意見のうち、注目されたものを背景や意義の解説つきで紹介します。",
   judges: "現職・退任を含む最高裁判所の裁判官一覧。出身や就任時期、関与した判例から探せます。",
   cases: "最高裁判所の判例（約29,000件）を、分野・法廷・キーワードで検索できます。",
   matrix: "裁判官×分野（人権・家族・労働など）で個別意見の傾向を一覧できます。",
@@ -2911,7 +2957,7 @@ const setCanonical = (href) => {
 };
 
 export default function App() {
-  const [tab, setTab] = useState("opinions"); // opinions | judges | cases | matrix | timeline | topics
+  const [tab, setTab] = useState("home"); // home | opinions | judges | cases | matrix | timeline | topics
   const [topicsData, setTopicsData] = useState(null);   // app-data/topics.json
   const [activeTopic, setActiveTopic] = useState(null); // 選択中トピックのslug
   const caseFromTopic = useRef(null); // テーマ別から判例を開いたとき、閉じたら同じテーマへ戻すため
@@ -2987,7 +3033,8 @@ export default function App() {
       desc = d
         ? clipDesc(`${d.caseName}（${d.date || ""}${d.division ? "・最高裁判所 " + d.division : ""}）の要旨・判決結果・個別意見。`)
         : "最高裁判所の判例の要旨・判決結果・個別意見。";
-    } else if (tab === "judges") { title = "裁判官一覧" + SITE_SUFFIX; desc = LIST_DESC.judges; }
+    } else if (tab === "opinions") { title = "注目の個別意見" + SITE_SUFFIX; desc = LIST_DESC.opinions; }
+    else if (tab === "judges") { title = "裁判官一覧" + SITE_SUFFIX; desc = LIST_DESC.judges; }
     else if (tab === "cases") { title = "判例検索" + SITE_SUFFIX; desc = LIST_DESC.cases; }
     else if (tab === "matrix") { title = "分野別マトリクス" + SITE_SUFFIX; desc = LIST_DESC.matrix; }
     else if (tab === "timeline") { title = "在任タイムライン・国民審査" + SITE_SUFFIX; desc = LIST_DESC.timeline; }
@@ -3113,11 +3160,11 @@ export default function App() {
     if (jd) openJudge(jd, topic);
     else { setSelectedJudge(null); setTab("judges"); }
   };
-  // ヘッダーのタイトル → トップ（注目の個別意見）へ
+  // ヘッダーのタイトル → ホームへ
   const goHome = () => {
     setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null); setJudgeTopicFilter(null);
     setFilterType("全て");
-    changeTab("opinions");
+    changeTab("home");
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
   };
   // 注目の個別意見（編集記事）を開く
@@ -3233,7 +3280,13 @@ export default function App() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  const compactTabs = vw < 480;
+  const compactTabs = vw < 720; // これより狭い画面ではタブをメニューボタンにまとめる
+  const [menuOpen, setMenuOpen] = useState(false);
+  // ホームで検索語を入れたら「判例を探す」で結果を出す（ホーム自体には検索結果の一覧がないため）
+  useEffect(() => {
+    if (tab === "home" && !sitePage && query.trim()) setTab("cases");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, tab]);
   const toggleJudge = (id) => {
     setOpenJudges(prev => {
       const next = new Set(prev);
@@ -3251,7 +3304,7 @@ export default function App() {
     if (tab === "opinions") {
       if (filterType !== "全て") sp.set("type", filterType);
       const qs = sp.toString();
-      return "/" + (qs ? "?" + qs : "");
+      return "/opinions" + (qs ? "?" + qs : "");
     }
     if (tab === "judges") {
       if (judgeStatus !== "現職") sp.set("status", judgeStatus);
@@ -3436,33 +3489,51 @@ export default function App() {
         background: "#1e293b",
         boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
       }}>
-        <div style={{
-          maxWidth: 860, margin: "0 auto", padding: "0 12px",
-          display: "flex", gap: 2,
-          flexWrap: "nowrap", overflowX: "auto",
-          WebkitOverflowScrolling: "touch", scrollbarWidth: "none",
-        }}>
-          {[
-            { key: "opinions", long: "📝 注目の個別意見", short: "📝 意見" },
-            { key: "judges",   long: "👤 裁判官一覧",     short: "👤 一覧" },
-            { key: "cases",    long: "🔎 判例を探す",     short: "🔎 判例" },
-            { key: "matrix",   long: "📊 分野マトリクス", short: "📊 分野" },
-            { key: "timeline", long: "📅 在任・国民審査", short: "📅 在任" },
-            { key: "topics",   long: "🏷 テーマ別",       short: "🏷 テーマ" },
-          ].map(t => (
-            <button key={t.key} onClick={() => changeTab(t.key)} style={{
-              flex: compactTabs ? "1 1 0" : "0 0 auto",
-              whiteSpace: "nowrap",
-              padding: compactTabs ? "12px 8px" : "12px 18px",
-              border: "none", cursor: "pointer",
-              fontSize: compactTabs ? 12 : 13, fontWeight: 700,
-              background: "transparent",
-              color: tab === t.key ? "#fff" : "#94a3b8",
-              borderBottom: tab === t.key ? "3px solid #f87171" : "3px solid transparent",
-              transition: "color 0.2s",
-            }}>{compactTabs ? t.short : t.long}</button>
-          ))}
-        </div>
+        {compactTabs ? (
+          /* スマホ：メニューボタン（押すと項目の一覧が開く） */
+          <div style={{ maxWidth: 860, margin: "0 auto", padding: "0 12px", position: "relative" }}>
+            <button type="button" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen} aria-label="メニュー"
+              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 4px", border: "none", background: "transparent", color: "#fff", cursor: "pointer", fontSize: 14, fontWeight: 700, fontFamily: "inherit", textAlign: "left" }}>
+              <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>{menuOpen ? "✕" : "☰"}</span>
+              <span style={{ flex: 1 }}>{(() => { const cur = !sitePage && NAV_TABS.find(t => t.key === tab); return cur ? `${cur.icon} ${cur.label}` : "メニュー"; })()}</span>
+              <span style={{ fontSize: 11, fontWeight: 400, color: "#94a3b8" }}>{menuOpen ? "閉じる" : "メニュー"}</span>
+            </button>
+            {menuOpen && (
+              <div style={{ position: "absolute", left: 0, right: 0, top: "100%", background: "#1e293b", borderTop: "1px solid #334155", boxShadow: "0 12px 24px rgba(0,0,0,0.3)", padding: "4px 12px 10px", zIndex: 60 }}>
+                {NAV_TABS.map(t => {
+                  const on = !sitePage && tab === t.key;
+                  return (
+                    <button key={t.key} type="button" onClick={() => { setMenuOpen(false); changeTab(t.key); }}
+                      style={{ display: "block", width: "100%", textAlign: "left", padding: "13px 8px", border: "none", borderBottom: "1px solid #334155", background: "transparent", cursor: "pointer", fontSize: 15, fontWeight: 700, fontFamily: "inherit", color: on ? "#fff" : "#cbd5e1", borderLeft: on ? "3px solid #f87171" : "3px solid transparent" }}>
+                      <span style={{ marginRight: 10 }}>{t.icon}</span>{t.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div style={{
+            maxWidth: 860, margin: "0 auto", padding: "0 12px",
+            display: "flex", gap: 2,
+            flexWrap: "nowrap", overflowX: "auto",
+            WebkitOverflowScrolling: "touch", scrollbarWidth: "none",
+          }}>
+            {NAV_TABS.map(t => (
+              <button key={t.key} onClick={() => changeTab(t.key)} style={{
+                flex: "0 0 auto",
+                whiteSpace: "nowrap",
+                padding: "12px 13px",
+                border: "none", cursor: "pointer",
+                fontSize: 13, fontWeight: 700,
+                background: "transparent",
+                color: tab === t.key ? "#fff" : "#94a3b8",
+                borderBottom: tab === t.key ? "3px solid #f87171" : "3px solid transparent",
+                transition: "color 0.2s",
+              }}>{t.icon} {t.label}</button>
+            ))}
+          </div>
+        )}
         {/* 全体横断検索 */}
         <div style={{ background: "#0f172a" }}>
           <div style={{ maxWidth: 860, margin: "0 auto", padding: "8px 12px", display: "flex", alignItems: "center", gap: 8 }}>
@@ -3491,14 +3562,19 @@ export default function App() {
 
       <div style={{ maxWidth: 860, margin: "0 auto", padding: "24px 16px" }}>
 
-        {/* 個別意見タブ */}
+        {/* ホーム */}
+        {tab === "home" && (
+          <HomeFeed openCase={openCase} judges={liveJudges} onJudge={openJudge} openPage={openPage}
+            onOpinion={openOpinion} onAllOpinions={() => changeTab("opinions")} />
+        )}
+
+        {/* 注目の個別意見タブ */}
         {tab === "opinions" && (
           <div>
             {selectedOpinion ? (
               <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
-                {filterType === "全て" && !query && <HomeFeed openCase={openCase} judges={liveJudges} onJudge={openJudge} openPage={openPage} />}
                 {/* フィルター */}
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>意見種別で絞り込む</div>

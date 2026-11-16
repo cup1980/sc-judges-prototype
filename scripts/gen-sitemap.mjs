@@ -45,7 +45,7 @@ try { cases = readJSON(path.join(APPDATA, "cases_index.json")); } catch { cases 
 
 // ---- main sitemap（静的ページ＋判事＋注目記事）----
 const mainUrls = [];
-for (const p of ["/", "/judges", "/cases", "/matrix", "/timeline", "/topics"]) {
+for (const p of ["/", "/opinions", "/judges", "/cases", "/matrix", "/timeline", "/topics"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, p === "/" ? "1.0" : "0.8"));
 }
 // 解説は src/guides.json から（記事を足せば自動で載る）
