@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.32";
+const APP_VERSION = "v0.1.34";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1829,7 +1829,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
       .then(d => { if (alive) setHearings(d && Array.isArray(d.items) ? d.items : []); })
       .catch(() => {});
     // お知らせ：public/news.json を手で編集する（新しいものを上に足す）
-    // [{date:"YYYY-MM-DD", text:"…", links:[{label:"解説一覧", href:"/guide"}]}]。links は省略可、href はサイト内のパス
+    // [{date:"YYYY-MM-DD", text:"…"}]。本文中に [見出し](/guide/…) と書くと、その部分がリンクになる
     fetch("/news.json").then(r => (r.ok ? r.json() : []))
       .then(d => { if (alive) setNews(Array.isArray(d) ? d.filter(n => n && n.date && n.text) : []); })
       .catch(() => {});
@@ -2004,7 +2004,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
             </div>
           )}
           <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 10, lineHeight: 1.7 }}>
-            ※ 最高裁が二審の結論を変えるときは、原則として弁論を開きます。弁論が開かれる事件は、結論が見直される可能性があります（<span onClick={() => openPage && openPage("guide-benron")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage && openPage("guide-benron"))} style={{ color: "#6d28d9", cursor: "pointer", textDecoration: "underline" }}>くわしく</span>）。問いと説明は、裁判所が公表した「事案の概要」をもとにAIが作成したものです。
+            ※ 最高裁が二審の結論を変えるときは、原則として弁論を開きます。弁論が開かれる事件は、結論が見直される可能性があります（<span onClick={() => openPage && openPage("guide-benron")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage && openPage("guide-benron"))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>くわしく</span>）。問いと説明は、裁判所が公表した「事案の概要」をもとにAIが作成したものです。
           </div>
         </div>
       )}
@@ -2121,7 +2121,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
         <div style={{ ...card, marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
             <div style={{ ...label, color: "#0f766e" }}>基礎から知る</div>
-            <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ fontSize: 12, color: "#1d4ed8", cursor: "pointer", textDecoration: "underline" }}>すべて見る</span>
+            <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ fontSize: 12, color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>すべて見る</span>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {GUIDES.map(g => (
@@ -2139,13 +2139,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
           {news.slice(0, newsShown).map((n, i) => (
             <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", fontSize: 12.5, lineHeight: 1.7, borderTop: i ? "1px solid #f1f5f9" : "none" }}>
               <span style={{ flexShrink: 0, color: "#94a3b8" }}>{String(n.date).replace(/-/g, ".")}</span>
-              <span style={{ color: "#334155" }}>
-                {n.text}
-                {(n.links || []).map((l, k) => (
-                  <a key={k} href={l.href} onClick={e => { if (String(l.href).startsWith("/")) { e.preventDefault(); goPath(l.href); } }}
-                    style={{ marginLeft: 8, color: "#1d4ed8", whiteSpace: "nowrap" }}>{l.label} ▶</a>
-                ))}
-              </span>
+              <span style={{ color: "#334155" }}><NewsText text={n.text} /></span>
             </div>
           ))}
           {news.length > newsShown && (
@@ -2586,7 +2580,7 @@ function QuizPage({ judges, openCase, onJudgeId }) {
   const restart = () => { setAnswers({}); setStep(-1); top(); };
   const th = { fontSize: 11.5, color: "#64748b", fontWeight: 600, padding: "6px 8px", textAlign: "right", borderBottom: "1px solid #e2e8f0" };
   const td = { fontSize: 13, color: "#0f172a", padding: "8px 8px", textAlign: "right", borderBottom: "1px solid #f1f5f9", fontVariantNumeric: "tabular-nums" };
-  const linkBtn = { background: "none", border: "none", padding: 0, color: "#1d4ed8", cursor: "pointer", fontFamily: "inherit", fontSize: "inherit", fontWeight: 700, textDecoration: "underline", textDecorationColor: "#bfdbfe" };
+  const linkBtn = { background: "none", border: "none", padding: 0, color: LINK_COLOR, cursor: "pointer", fontFamily: "inherit", fontSize: "inherit", fontWeight: 700, textDecoration: "underline" };
 
   return (
     <div style={{ maxWidth: 680, margin: "0 auto" }}>
@@ -2757,6 +2751,21 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
   return null;
 }
 
+// 文中リンクの色。青にせず、まわりの文字色を少し薄くした色＋下線で示す
+const LINK_COLOR = "color-mix(in srgb, currentColor 68%, transparent)";
+
+// お知らせの本文。「[見出し](/guide/…)」と書いた部分をリンクにする
+function NewsText({ text }) {
+  const parts = String(text).split(/(\[[^\]]+\]\([^)]+\))/);
+  return parts.map((t, i) => {
+    const m = t.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (!m) return t;
+    const href = m[2];
+    return <a key={i} href={href} onClick={e => { if (href.startsWith("/")) { e.preventDefault(); goPath(href); } }}
+      style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{m[1]}</a>;
+  });
+}
+
 // サイト内のパス（"/guide" など）へ、ページを読み込み直さずに移動する
 function goPath(href) {
   window.history.pushState({}, "", href);
@@ -2798,7 +2807,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
   if (!pg) return (
     <div style={{ maxWidth: 720, margin: "0 auto", background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "24px 22px", fontSize: 14, lineHeight: 1.9, color: "#334155" }}>
       お探しのページが見つかりませんでした。
-      <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: "#1d4ed8", cursor: "pointer", textDecoration: "underline", marginLeft: 6 }}>解説の一覧を見る</span>
+      <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline", marginLeft: 6 }}>解説の一覧を見る</span>
     </div>
   );
   const guides = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
@@ -2807,7 +2816,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "24px 22px" }}>
         {id.startsWith("guide-") && (
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
-            <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: "#1d4ed8", cursor: "pointer", textDecoration: "underline" }}>基礎から知る</span>
+            <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>基礎から知る</span>
             {pg.group ? `　/　${pg.group}` : ""}
           </div>
         )}
@@ -2844,7 +2853,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
       {id.startsWith("guide-") && guides.length > 0 && (
         <div style={{ marginTop: 14, fontSize: 12.5, color: "#475569" }}>
           あわせて読む：{guides.map((g, i) => (
-            <span key={g}>{i > 0 && "／"}<span onClick={() => openPage(g)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage(g))} style={{ color: "#1d4ed8", cursor: "pointer", textDecoration: "underline" }}>{SITE_PAGES[g].title.split(" — ")[0]}</span></span>
+            <span key={g}>{i > 0 && "／"}<span onClick={() => openPage(g)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage(g))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>{SITE_PAGES[g].title.split(" — ")[0]}</span></span>
           ))}
         </div>
       )}
