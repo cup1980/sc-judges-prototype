@@ -1,0 +1,126 @@
+// prerender-guides-seo.mjs
+// 解説ページ（/guide, /guide/<slug>）を、初回HTMLに固有の title / description / canonical /
+// OGP / JSON-LD / 本文テキストを埋め込んだ静的HTMLとして出力する。
+// SPAはそのまま起動して、この本文を置き換える（prerender-topics-seo.mjs と同じ方式）。
+//
+//  - 本文は src/guides.json（手で編集）。画面側の描画は src/App.jsx の StaticPage / GuideBlock。
+//  - 「実例」の判例は cases_index.json から選ぶ。選び方は App.jsx の pickGuideCases と同じにしておく。
+//  - 出力: dist/guide/index.html, dist/guide/<slug>/index.html
+//
+// 実行: vite build の後（package.json の build）。
+
+import fs from "node:fs";
+import path from "node:path";
+
+const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
+const SITE_NAME = "最高裁ウォッチ";
+const DIST = "dist";
+const OG_IMAGE = `${SITE_URL}/og.png`;
+
+const readJSON = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+const guides = readJSON("src/guides.json");
+const idxPath = path.join(DIST, "app-data", "cases_index.json");
+const idxRaw = fs.existsSync(idxPath) ? readJSON(idxPath) : [];
+const casesIndex = Array.isArray(idxRaw) ? idxRaw : (idxRaw.cases || []);
+const template = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+
+function pickGuideCases(query, limit) {
+  const q = query || {};
+  if (q.ids) {
+    const by = new Map(casesIndex.map(c => [c.id, c]));
+    return q.ids.map(id => by.get(String(id))).filter(Boolean);
+  }
+  const out = [];
+  for (const c of casesIndex) {
+    if (!c.q || !c.a) continue;
+    if (q.sym && !(c.no || "").includes(`(${q.sym})`)) continue;
+    if (q.div && c.div !== q.div) continue;
+    if (q.outcome && c.outcome !== q.outcome) continue;
+    if (q.outcomePrefix && !(c.outcome || "").startsWith(q.outcomePrefix)) continue;
+    out.push(c);
+    if (out.length >= (limit || 5)) break;
+  }
+  return out;
+}
+
+function blockHtml(b) {
+  if (b.t === "p" || b.t === "note") return `<p>${esc(b.text)}</p>`;
+  if (b.t === "list") return `<ul>${b.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  if (b.t === "table") {
+    return `<table><thead><tr>${b.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
+      b.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+  }
+  if (b.t === "flow") return `<ol>${b.steps.map(s => `<li><strong>${esc(s.label)}　${esc(s.title)}</strong> ${esc(s.text)}</li>`).join("")}</ol>`;
+  if (b.t === "cases") {
+    const list = pickGuideCases(b.query, b.limit);
+    if (!list.length) return "";
+    return `<p>実例：${esc(b.title)}</p><ul>` + list.map(c =>
+      `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>` +
+      `${c.a ? ` → ${esc(c.a)}` : ""}（${esc(c.date)}・${esc(c.div)}${c.outcome ? `・${esc(c.outcome)}` : ""}・${esc(c.no)}）</li>`).join("") + `</ul>`;
+  }
+  return "";
+}
+
+function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
+  return [
+    `<meta name="description" content="${esc(desc)}">`,
+    `<link rel="canonical" href="${esc(canonical)}">`,
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:url" content="${esc(canonical)}">`,
+    `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
+    `<meta property="og:image" content="${esc(OG_IMAGE)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(desc)}">`,
+    `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>`,
+  ].join("\n    ");
+}
+
+function render({ title, desc, canonical, jsonld, type, bodyHtml }) {
+  let html = template;
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
+  // 雛形（トップ用）の description / canonical / OGP が残っていれば外してから入れ直す
+  html = html.replace(/\s*<meta name="description"[^>]*>/gi, "").replace(/\s*<link rel="canonical"[^>]*>/gi, "")
+    .replace(/\s*<meta property="og:[^>]*>/gi, "").replace(/\s*<meta name="twitter:[^>]*>/gi, "");
+  html = html.replace(/<\/head>/i, `    ${headMeta({ title, desc, canonical, jsonld, type })}\n  </head>`);
+  const seo = `<div data-seo-prerender>${bodyHtml}</div>`;
+  if (/<div id="root">\s*<\/div>/i.test(html)) html = html.replace(/<div id="root">\s*<\/div>/i, `<div id="root">${seo}</div>`);
+  else html = html.replace(/(<div id="root"[^>]*>)/i, `$1${seo}`);
+  return html;
+}
+
+function writePage(segments, html) {
+  const dir = path.join(DIST, ...segments);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), html);
+}
+
+// 一覧
+{
+  const canonical = `${SITE_URL}/guide`;
+  const title = `基礎から知る（解説一覧）｜${SITE_NAME}`;
+  const desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味など、最高裁の判例を読むときの疑問を実例つきで解説します。";
+  const bodyHtml = `<h1>基礎から知る</h1><ul>` + guides.map(g =>
+    `<li><a href="${SITE_URL}/guide/${g.slug}">${esc(g.title.split(" — ")[0])}</a> — ${esc(g.desc)}</li>`).join("") + `</ul>`;
+  writePage(["guide"], render({ title, desc, canonical, bodyHtml,
+    jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" } }));
+}
+
+for (const g of guides) {
+  const canonical = `${SITE_URL}/guide/${g.slug}`;
+  const title = `${g.title}｜${SITE_NAME}`;
+  const sections = g.sections.map(sec =>
+    `<h2>${esc(sec.h)}</h2>` + (sec.blocks || []).map(blockHtml).join("") + (sec.p || []).map(t => `<p>${esc(t)}</p>`).join("")).join("");
+  const bodyHtml = `<p><a href="${SITE_URL}/guide">基礎から知る</a></p><h1>${esc(g.title)}</h1>` +
+    (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections;
+  const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
+    inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), publisher: { "@type": "Organization", name: SITE_NAME } };
+  writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, jsonld, type: "article", bodyHtml }));
+}
+console.log(`[prerender-guides] 解説 ${guides.length} 本と一覧を出力しました`);

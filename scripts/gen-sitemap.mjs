@@ -48,7 +48,9 @@ const mainUrls = [];
 for (const p of ["/", "/judges", "/cases", "/matrix", "/timeline", "/topics"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, p === "/" ? "1.0" : "0.8"));
 }
-for (const p of ["/about", "/privacy", "/contact", "/shindan", "/guide/kokumin-shinsa", "/guide/saikosai", "/guide/kobetsu-iken"]) {
+// 解説は src/guides.json から（記事を足せば自動で載る）
+const GUIDE_SLUGS = JSON.parse(fs.readFileSync("src/guides.json", "utf8")).map(g => g.slug);
+for (const p of ["/about", "/privacy", "/contact", "/shindan", "/guide", ...GUIDE_SLUGS.map(s => "/guide/" + s)]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, "0.6"));
 }
 for (const j of judges) {

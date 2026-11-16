@@ -37,11 +37,8 @@ const topicsData = readJSON(TOPICS, { topics: [] });
 const topics = topicsData.topics || [];
 const notable = readJSON(NOTABLE, []);
 
-const GUIDES = [
-  ["kokumin-shinsa", "国民審査とは", "最高裁裁判官を国民がチェックする制度のしくみ"],
-  ["saikosai", "最高裁のしくみ", "大法廷・小法廷、15人の裁判官、裁判の流れ"],
-  ["kobetsu-iken", "個別意見の読み方", "反対意見・補足意見・意見の違い"],
-];
+// 解説の一覧は src/guides.json から（記事を足せば自動で載る）
+const GUIDES = JSON.parse(fs.readFileSync("src/guides.json", "utf8")).map(g => [g.slug, g.title.split(" — ")[0], g.desc]);
 
 const title = `${SITE_NAME}｜最高裁判所の裁判官・判例データベース`;
 const desc = clip(

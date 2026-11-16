@@ -1,4 +1,5 @@
 import NOTABLE_OPINIONS from "./notable_opinions.json";
+import GUIDES from "./guides.json";
 import { useState, useRef, useEffect, useMemo } from "react";
 
 // =====================
@@ -98,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.28";
+const APP_VERSION = "v0.1.29";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2001,7 +2002,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
             </div>
           )}
           <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 10, lineHeight: 1.7 }}>
-            ※ 最高裁が二審の結論を変えるときは、原則として弁論を開きます。弁論が開かれる事件は、結論が見直される可能性があります。問いと説明は、裁判所が公表した「事案の概要」をもとにAIが作成したものです。
+            ※ 最高裁が二審の結論を変えるときは、原則として弁論を開きます。弁論が開かれる事件は、結論が見直される可能性があります（<span onClick={() => openPage && openPage("guide-benron")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage && openPage("guide-benron"))} style={{ color: "#6d28d9", cursor: "pointer", textDecoration: "underline" }}>くわしく</span>）。問いと説明は、裁判所が公表した「事案の概要」をもとにAIが作成したものです。
           </div>
         </div>
       )}
@@ -2113,6 +2114,22 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
         </div>
       )}
 
+      {/* 解説への入口 */}
+      {openPage && (
+        <div style={{ ...card, marginBottom: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
+            <div style={{ ...label, color: "#0f766e" }}>基礎から知る</div>
+            <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ fontSize: 12, color: "#1d4ed8", cursor: "pointer", textDecoration: "underline" }}>すべて見る</span>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {GUIDES.map(g => (
+              <button key={g.slug} type="button" onClick={() => openPage("guide-" + g.slug)}
+                style={{ fontSize: 13, padding: "7px 12px", borderRadius: 999, border: "1px solid #e2e8f0", background: "#f8fafc", color: "#0f172a", cursor: "pointer", fontFamily: "inherit" }}>{g.short}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* お知らせ（新しい順に3件） */}
       {news.length > 0 && (
         <div style={{ ...card, padding: "14px 20px" }}>
@@ -2161,7 +2178,7 @@ function CaseCard({ c, onClick }) {
 }
 
 // 判例詳細（シャードから取得した本文を表示）
-function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJudge, pdfUrl, courtsUrl }) {
+function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJudge, pdfUrl, courtsUrl, openPage }) {
   const resolve = resolveJudge || resolveAppJudge;
   // 解説の難易度。normal=一般向け（既定）/ easy=やさしい解説
   const [caseLevel, setCaseLevel] = useState("normal");
@@ -2185,6 +2202,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
             {data.date}　最高裁判所 {data.division}　{data.judgeKind}
             {data.caseNumber ? `　事件番号: ${data.caseNumber}` : ""}
+            {openPage && data.caseNumber && <span onClick={() => openPage("guide-jiken-bango")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-jiken-bango"))} title="事件番号の読み方" style={{ marginLeft: 6, cursor: "pointer", textDecoration: "underline", color: "#cbd5e1" }}>読み方</span>}
           </div>
         )}
       </div>
@@ -2201,7 +2219,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, padding: "16px 18px", borderRadius: 12, background: os.bg, border: `1.5px solid ${os.border}` }}>
                   <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "white", fontSize: 20 }}>{os.icon}</div>
                   <div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 1, marginBottom: 2, opacity: 0.8 }}>判決の結果 ・ {os.label}</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 1, marginBottom: 2, opacity: 0.8 }}>判決の結果 ・ {os.label}{openPage && <span onClick={() => openPage("guide-kekka-no-kotoba")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-kekka-no-kotoba"))} style={{ marginLeft: 8, letterSpacing: 0, fontWeight: 400, cursor: "pointer", textDecoration: "underline" }}>この言葉の意味</span>}</div>
                     <div style={{ fontSize: 16, fontWeight: 700, color: os.text }}>{data.outcome}</div>
                   </div>
                 </div>
@@ -2326,6 +2344,7 @@ function parseLoc() {
   if (seg[0] === "case" && seg[1]) return { kind: "case", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "guide" && seg[1]) return { kind: "page", id: "guide-" + decodeURIComponent(seg[1]) };
+  if (seg[0] === "guide") return { kind: "page", id: "guide" };
   if (["about", "privacy", "contact", "shindan"].includes(seg[0])) return { kind: "page", id: seg[0] };
   if (seg[0] === "topics" && seg[1]) return { kind: "topic", slug: decodeURIComponent(seg[1]) };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "opinions" };
@@ -2450,33 +2469,7 @@ const SITE_PAGES = {
     ],
     contactForm: true,
   },
-  "guide-kokumin-shinsa": {
-    title: "国民審査とは — 最高裁裁判官を国民がチェックする制度",
-    desc: "最高裁判所裁判官の国民審査のしくみをわかりやすく解説。対象になる裁判官、×印の意味、過去の結果まで。",
-    sections: [
-      { h: "国民審査とは", p: ["国民審査は、最高裁判所の裁判官が適任かどうかを国民が直接審査する制度です。日本国憲法第79条2項に定められており、国民が司法に対して直接意思を示せる、数少ない機会のひとつです。", "衆議院議員総選挙の投票所で、選挙の投票用紙とは別に国民審査の投票用紙が渡されます。用紙には審査対象の裁判官の氏名が印刷されており、「辞めさせたい」と思う裁判官の欄に×印を書きます。×印が有効投票の過半数に達した裁判官は罷免（辞めさせられること）されます。何も書かずに投票した場合は信任として扱われます。"], svg: "ballot" },
-      { h: "どの裁判官が対象になるのか", p: ["審査を受けるのは、任命後はじめて行われる衆議院議員総選挙のタイミングを迎えた裁判官です。一度審査を受けた後は、10年を経過するたびに、その後最初の総選挙で再び審査を受けますが、最高裁裁判官の定年は70歳のため、実際に再審査まで在任する例はほとんどありません。", "なお、総選挙の直前に任命された裁判官は、審査の告示に間に合わないため対象から外れ、次の総選挙で審査を受けます。当サイトの「在任・国民審査」タブでは、次の総選挙で審査を受ける予定の裁判官をいつでも確認できます。"] },
-      { h: "これまでの結果", p: ["国民審査は1949年の第1回以来行われていますが、罷免された裁判官は一人もいません。×の割合は例年おおむね1割前後にとどまっています。制度が形骸化しているという批判がある一方、2022年には最高裁が在外邦人に国民審査の投票を認めていないことを違憲と判断するなど、制度のあり方自体が司法の場で問われる場面もありました。", "罷免の例がないとしても、×の割合は裁判官ごとに差が出ます。どの裁判官がどんな判断をしてきたかを知ることが、意味のある一票につながります。当サイトの裁判官ページや対立マトリクスを、判断材料としてご活用ください。"] },
-    ],
-  },
-  "guide-saikosai": {
-    title: "最高裁判所のしくみ — 15人の裁判官と大法廷・小法廷",
-    desc: "最高裁判所の構成、長官と判事の選ばれ方、大法廷と小法廷の違い、違憲審査権までを解説。",
-    sections: [
-      { h: "15人の裁判官", p: ["最高裁判所は、長官1名と判事14名の計15名の裁判官で構成されます。長官は内閣の指名に基づいて天皇が任命し、判事は内閣が任命します。つまり、最高裁の人事はときの内閣が実質的に決めており、これが国民審査という民主的チェックが用意されている理由でもあります。", "裁判官の出身分野には慣行があり、裁判官（キャリア裁判官）・弁護士・検察官・行政官・学者から、おおよその枠でバランスを取って選ばれてきました。出身分野によって判断の傾向に違いが出ることもあり、当サイトでは各裁判官の出身を色分けして表示しています。"] },
-      { h: "大法廷と小法廷", p: ["最高裁の審理は、15人全員で構成する大法廷と、5人ずつの3つの小法廷（第一・第二・第三）で行われます。通常の事件は小法廷で審理されますが、法令が憲法に適合するかを新たに判断するときや、これまでの最高裁判例を変更するときは、大法廷で審理しなければなりません。", "つまり「大法廷判決」は、それだけで重要判例のサインです。当サイトの判例検索では法廷ごとの絞り込みができます。"], svg: "courts" },
-      { h: "終審裁判所としての役割", p: ["最高裁は上告審（原則として第三審）であり、その判断に不服を申し立てる先はありません。また、法律・命令などが憲法に適合するかを最終的に決定する違憲審査の終審裁判所でもあります（憲法81条）。", "裁判官の定年は70歳です（裁判所法50条）。任命時の年齢は60歳前後が多いため、在任期間は平均して6年前後となり、内閣が交代するたびに最高裁の顔ぶれも少しずつ入れ替わっていきます。当サイトの在任タイムラインで、現在の構成と今後の交代予定を確認できます。"] },
-    ],
-  },
-  "guide-kobetsu-iken": {
-    title: "個別意見の読み方 — 反対意見・補足意見・意見の違い",
-    desc: "最高裁判決に付される個別意見（反対意見・補足意見・意見）の違いと、そこから何が読み取れるかを解説。",
-    sections: [
-      { h: "個別意見とは", p: ["最高裁判所の裁判では、各裁判官が自分の意見を判決文の中で表明することが法律で定められています（裁判所法11条）。これは最高裁だけの制度で、高裁や地裁の判決に裁判官個人の意見が付されることはありません。", "合議の結論となった「多数意見」に対し、それ以外の意見をまとめて「個別意見」と呼びます。個別意見には次の3種類があります。"] },
-      { h: "3種類の個別意見", p: ["補足意見は、多数意見に賛成したうえで、理由を補ったり自分の考えを付け加えたりするものです。結論も理由も多数意見と同じ側にあります。", "意見は、結論には賛成するものの、そこに至る理由づけが多数意見とは異なるものです。結論同旨・理由別、と覚えると分かりやすいでしょう。", "反対意見は、結論そのものに反対するものです。「この上告は棄却すべきでない」「原判決は破棄すべきだ」といった形で、多数意見と真っ向から対立します。当サイトの対立マトリクスは、この反対意見をもとに「誰と誰の結論が割れたか」を集計しています。"], svg: "opinions" },
-      { h: "個別意見から何が読み取れるか", p: ["反対意見は単なる負けた意見ではありません。時代が変わって判例が変更されるとき、かつての反対意見が新しい多数意見の土台になることがあります。少数意見は「未来の多数意見」と呼ばれることもあるほどです。", "また、どの裁判官がどんな事件で個別意見を書くかには、その裁判官の価値観や専門性が表れます。国民審査で判断するとき、経歴だけでなく個別意見を見ることで、その裁判官の「考え方」に一歩踏み込むことができます。当サイトの注目の個別意見では、重要判例の個別意見を編集記事として読みやすくまとめています。"] },
-    ],
-  },
+  // 解説（guide-*）は src/guides.json にある。下で SITE_PAGES に加える。
 };
 
 // 固定ページの表示コンポーネント
@@ -2665,18 +2658,144 @@ function QuizPage({ judges, openCase, onJudgeId }) {
   );
 }
 
-function StaticPage({ id, openPage }) {
+// 解説（/guide/<slug>）を固定ページとして登録する。本文は src/guides.json（手で編集）。
+for (const g of GUIDES) SITE_PAGES["guide-" + g.slug] = g;
+
+// 解説の本文中に出す「実例」。cases_index から条件に合う判例を新しい順に選ぶ。
+// 条件: ids（判例IDを指定）/ sym（事件番号の符号）/ div（法廷）/ outcome（結果が一致）/ outcomePrefix（結果の先頭が一致）
+// 問い（q）が付いている判例だけを対象にする。scripts/prerender-guides-seo.mjs にも同じ処理がある。
+function pickGuideCases(casesIndex, query, limit) {
+  const q = query || {};
+  if (q.ids) {
+    const by = new Map((casesIndex || []).map(c => [c.id, c]));
+    return q.ids.map(id => by.get(String(id))).filter(Boolean);
+  }
+  const out = [];
+  for (const c of casesIndex || []) {
+    if (!c.q || !c.a) continue;
+    if (q.sym && !(c.no || "").includes(`(${q.sym})`)) continue;
+    if (q.div && c.div !== q.div) continue;
+    if (q.outcome && c.outcome !== q.outcome) continue;
+    if (q.outcomePrefix && !(c.outcome || "").startsWith(q.outcomePrefix)) continue;
+    out.push(c);
+    if (out.length >= (limit || 5)) break;
+  }
+  return out;
+}
+
+function GuideBlock({ b, casesIndex, openCase, vw }) {
+  const para = { fontSize: 14.5, lineHeight: 2, color: "#334155", margin: "0 0 12px" };
+  if (b.t === "p") return <p style={para}>{b.text}</p>;
+  if (b.t === "note") return <div style={{ ...para, background: "#f8fafc", borderLeft: "3px solid #94a3b8", borderRadius: "0 8px 8px 0", padding: "10px 14px", fontSize: 13.5 }}>{b.text}</div>;
+  if (b.t === "list") return <ul style={{ ...para, paddingLeft: 22 }}>{b.items.map((x, i) => <li key={i} style={{ marginBottom: 4 }}>{x}</li>)}</ul>;
+  if (b.t === "table") {
+    return (
+      <div style={{ overflowX: "auto", margin: "4px 0 14px" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: b.head.length > 2 ? 460 : 0 }}>
+          <thead><tr>{b.head.map((h, i) => <th key={i} style={{ fontSize: 12, color: "#64748b", fontWeight: 600, textAlign: "left", padding: "7px 10px", borderBottom: "1px solid #cbd5e1", whiteSpace: "nowrap" }}>{h}</th>)}</tr></thead>
+          <tbody>{b.rows.map((r, i) => (
+            <tr key={i}>{r.map((c, j) => <td key={j} style={{ fontSize: 13.5, lineHeight: 1.75, color: "#0f172a", padding: "9px 10px", borderBottom: "1px solid #f1f5f9", verticalAlign: "top", fontWeight: j === 0 ? 700 : 400, whiteSpace: j === 0 ? "nowrap" : "normal" }}>{c}</td>)}</tr>
+          ))}</tbody>
+        </table>
+      </div>
+    );
+  }
+  if (b.t === "flow") {
+    const narrow = vw < 620;
+    return (
+      <div style={{ display: "flex", flexDirection: narrow ? "column" : "row", alignItems: "stretch", gap: 0, margin: "6px 0 16px" }}>
+        {b.steps.map((st, i) => (
+          <div key={i} style={{ display: "contents" }}>
+            {i > 0 && (
+              <div style={{ display: "flex", flexDirection: narrow ? "row" : "column", alignItems: "center", justifyContent: "center", gap: 4, padding: narrow ? "6px 0" : "0 8px", color: "#64748b", fontSize: 11.5, fontWeight: 700, whiteSpace: "nowrap" }}>
+                <span>{b.arrows && b.arrows[i - 1]}</span><span aria-hidden="true">{narrow ? "↓" : "→"}</span>
+              </div>
+            )}
+            <div style={{ flex: 1, background: i === b.steps.length - 1 ? "#0f172a" : "#f8fafc", color: i === b.steps.length - 1 ? "white" : "#0f172a", border: "1px solid " + (i === b.steps.length - 1 ? "#0f172a" : "#e2e8f0"), borderRadius: 10, padding: "12px 14px" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.7, marginBottom: 2 }}>{st.label}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.5 }}>{st.title}</div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.7, marginTop: 4, opacity: 0.85 }}>{st.text}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (b.t === "cases") {
+    const list = pickGuideCases(casesIndex, b.query, b.limit);
+    if (!list.length) return null;
+    return (
+      <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px", margin: "6px 0 14px" }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>実例：{b.title}</div>
+        {list.map((c, i) => {
+          const activate = () => openCase && openCase(c.id);
+          return (
+            <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "9px 0", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.55 }}>{c.q || c.name}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></div>
+              {c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>}
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 3 }}>{c.date}　{c.div}　{c.kind}{c.outcome ? `・${c.outcome}` : ""}　{c.no}</div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  return null;
+}
+
+// 解説の一覧（/guide）
+function GuideIndex({ openPage }) {
+  const groups = [];
+  for (const g of GUIDES) { let x = groups.find(k => k.name === g.group); if (!x) groups.push(x = { name: g.group, items: [] }); x.items.push(g); }
+  return (
+    <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "24px 22px" }}>
+        <h1 style={{ fontSize: 20, margin: "0 0 6px", lineHeight: 1.5 }}>基礎から知る</h1>
+        <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#64748b", margin: "0 0 18px" }}>最高裁の判例を読むときに出てくる疑問を、実際の判例とあわせて解説します。</p>
+        {groups.map(gr => (
+          <div key={gr.name} style={{ marginBottom: 18 }}>
+            <h2 style={{ fontSize: 15, margin: "0 0 8px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{gr.name}</h2>
+            {gr.items.map((g, i) => {
+              const activate = () => openPage("guide-" + g.slug);
+              return (
+                <div key={g.slug} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "12px 2px", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></div>
+                  <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginTop: 2 }}>{g.desc}</div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
   const pg = SITE_PAGES[id];
   if (!pg) return null;
   const guides = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 12, padding: "24px 22px" }}>
+        {id.startsWith("guide-") && (
+          <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
+            <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: "#1d4ed8", cursor: "pointer", textDecoration: "underline" }}>基礎から知る</span>
+            {pg.group ? `　/　${pg.group}` : ""}
+          </div>
+        )}
         <h1 style={{ fontSize: 20, margin: "0 0 16px", lineHeight: 1.5 }}>{pg.title}</h1>
+        {pg.points && pg.points.length > 0 && (
+          <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 16px", marginBottom: 20 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>このページの要点</div>
+            <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 1.9, color: "#0f172a" }}>{pg.points.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          </div>
+        )}
         {pg.sections.map((sec, i) => (
           <div key={i} style={{ marginBottom: 18 }}>
             <h2 style={{ fontSize: 15, margin: "0 0 8px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{sec.h}</h2>
-            {sec.p.map((t, j) => <p key={j} style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "0 0 10px" }}>{t}</p>)}
+            {(sec.blocks || []).map((b, j) => <GuideBlock key={j} b={b} casesIndex={casesIndex} openCase={openCase} vw={vw} />)}
+            {(sec.p || []).map((t, j) => <p key={j} style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "0 0 10px" }}>{t}</p>)}
             {sec.svg && GUIDE_SVGS[sec.svg] && <div style={{ margin: "4px 0 8px", background: "white", border: "1px solid #f1f5f9", borderRadius: 8, padding: "8px 4px" }}>{GUIDE_SVGS[sec.svg]}</div>}
           </div>
         ))}
@@ -2686,6 +2805,15 @@ function StaticPage({ id, openPage }) {
             : <p style={{ fontSize: 13, color: "#64748b", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "12px 14px" }}>お問い合わせフォームは現在準備中です。</p>
         )}
       </div>
+      {pg.related && pg.related.length > 0 && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+          {pg.related.map((r, i) => (
+            <button key={i} type="button" onClick={() => (r.page ? openPage(r.page) : changeTab && changeTab(r.tab))}
+              style={{ fontSize: 13, fontWeight: 700, padding: "9px 14px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white", color: "#0f172a", cursor: "pointer", fontFamily: "inherit" }}>{r.label} ▶</button>
+          ))}
+        </div>
+      )}
+      {pg.updated && <div style={{ marginTop: 10, fontSize: 11.5, color: "#94a3b8", lineHeight: 1.7 }}>内容の確認：{pg.updated.replace(/-/g, ".")}　制度の概要を一般向けにまとめたもので、個別の事件についての法律相談に代わるものではありません。</div>}
       {id.startsWith("guide-") && guides.length > 0 && (
         <div style={{ marginTop: 14, fontSize: 12.5, color: "#475569" }}>
           あわせて読む：{guides.map((g, i) => (
@@ -2795,6 +2923,9 @@ export default function App() {
     if (sitePage === "shindan") {
       title = "あなたの考えに近い裁判官は？" + SITE_SUFFIX;
       desc = "最高裁で意見が分かれた実際の事件について、あなたならどう判断するかを答えると、同じ結論だった現職の裁判官と、事件ごとの結果が分かります。";
+    } else if (sitePage === "guide") {
+      title = "基礎から知る（解説一覧）" + SITE_SUFFIX;
+      desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味など、最高裁の判例を読むときの疑問を実例つきで解説します。";
     } else if (sitePage && SITE_PAGES[sitePage]) {
       title = SITE_PAGES[sitePage].title.split(" — ")[0] + SITE_SUFFIX;
       desc = SITE_PAGES[sitePage].desc;
@@ -3629,6 +3760,7 @@ export default function App() {
                 resolveJudge={(name) => liveByName.get(normJ(name))}
                 pdfUrl={pdfUrl}
                 courtsUrl={courtsUrl}
+                openPage={openPage}
               />
             ) : !appData.loaded ? (
               <div style={{ background: "white", borderRadius: 12, padding: "40px 24px", textAlign: "center", color: "#94a3b8", fontSize: 13, border: "1px solid #e2e8f0" }}>
@@ -3715,8 +3847,11 @@ export default function App() {
         {tab === "__page" && sitePage === "shindan" && (
           <QuizPage judges={liveJudges} openCase={openCase} onJudgeId={openJudgeById} />
         )}
-        {tab === "__page" && sitePage && sitePage !== "shindan" && (
-          <StaticPage id={sitePage} openPage={openPage} />
+        {tab === "__page" && sitePage === "guide" && (
+          <GuideIndex openPage={openPage} />
+        )}
+        {tab === "__page" && sitePage && sitePage !== "shindan" && sitePage !== "guide" && (
+          <StaticPage id={sitePage} openPage={openPage} casesIndex={appData.casesIndex} openCase={openCase} changeTab={changeTab} vw={vw} />
         )}
 
         <AdSlot slot={ENV.VITE_ADSENSE_SLOT_BOTTOM || ""} />
@@ -3731,7 +3866,7 @@ export default function App() {
             <a href={CONTACT_HREF} {...(CONTACT_IS_FORM ? { target: "_blank", rel: "noopener" } : {})} style={{ color: "#0891b2", textDecoration: "none" }}>お問い合わせ・削除依頼</a>
           </p>
           <p style={{ margin: "10px 0 0", display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
-            {[["about", "このサイトについて"], ["privacy", "プライバシーポリシー"], ["contact", "お問い合わせ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-saikosai", "最高裁のしくみ"], ["guide-kobetsu-iken", "個別意見の読み方"]].map(([id, label]) => (
+            {[["about", "このサイトについて"], ["privacy", "プライバシーポリシー"], ["contact", "お問い合わせ"], ["guide", "基礎から知る（解説一覧）"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-saikosai", "最高裁のしくみ"], ["guide-kobetsu-iken", "個別意見の読み方"]].map(([id, label]) => (
               <span key={id} onClick={() => openPage(id)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage(id))} style={{ cursor: "pointer", textDecoration: "underline", textDecorationColor: "#cbd5e1" }}>{label}</span>
             ))}
           </p>
