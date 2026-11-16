@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.31";
+const APP_VERSION = "v0.1.32";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -311,7 +311,7 @@ function OpinionCard({ opinion, onClick, isSelected }) {
           );
         })()}
         <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginBottom: 6, lineHeight: 1.4 }}>
-          {opinion.caseName}
+          {opinion.caseName}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
         </div>
         <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>
           {[opinion.date, opinion.court, kindFromCaseNumber(opinion.caseNumber)].filter(Boolean).join("　")}
@@ -875,7 +875,7 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
         <span style={{
           fontSize: 13, fontWeight: 700,
           color: hover.row === judge.id ? "#0891b2" : "#0f172a",
-        }}>{judge.name}<span style={{ fontSize: 8, color: "#94a3b8", marginLeft: 4 }}>▶</span></span>
+        }}>{judge.name}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span></span>
         <span style={{ fontSize: 10, color: "#94a3b8" }}>{judge.appointed}就任</span>
       </div>
       {topics.map((t, ci) => {
@@ -1514,7 +1514,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
             onKeyDown={onOpinionClick ? keyActivate(open) : undefined}
             style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", marginBottom: 10, cursor: onOpinionClick ? "pointer" : "default" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{c.caseName}{onOpinionClick ? <span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6, verticalAlign: "middle" }}>▶</span> : ""}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{c.caseName}{onOpinionClick ? <span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span> : ""}</span>
               <span style={{ fontSize: 11, background: os.bg, color: os.text, border: `1px solid ${os.border}`, padding: "2px 8px", borderRadius: 4, whiteSpace: "nowrap", height: "fit-content" }}>{c.opinionType}</span>
             </div>
             <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 8 }}>{c.date}{c.field ? ` ・ ${c.field}` : ""}</div>
@@ -1553,7 +1553,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
                 <div key={o.id} onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
                   style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px", marginBottom: 8, cursor: "pointer" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>{c ? c.name : `判例 ${o.id}`}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>{c ? c.name : `判例 ${o.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
                     <span style={{ fontSize: 11, background: st.bg, color: st.text, border: `1px solid ${st.border}`, padding: "2px 8px", borderRadius: 4, whiteSpace: "nowrap", height: "fit-content" }}>{o.type}</span>
                   </div>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{c ? `${c.date} ・ ${c.div}${c.tags && c.tags.length ? " ・ " + c.tags[0] : ""}` : ""}</div>
@@ -1746,7 +1746,7 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
                 style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", cursor: "pointer" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginBottom: 6 }}>
                   <span style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
-                    {t.label}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
+                    {t.label}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
                   </span>
                   <span style={{ fontSize: 12, fontWeight: 700, color: "#f87171", whiteSpace: "nowrap" }}>{t.count}件</span>
                 </div>
@@ -1994,9 +1994,9 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
                   <div key={`${h.d}-${h.no}`} onClick={activate} role={h.caseId ? "button" : undefined} tabIndex={h.caseId ? 0 : undefined} onKeyDown={h.caseId ? keyActivate(activate) : undefined}
                     style={{ padding: "8px 0", cursor: h.caseId ? "pointer" : "default", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
                     <div style={{ fontSize: 11, color: "#94a3b8" }}>{Math.floor(h.d / 100) % 100}/{h.d % 100}　{h.div}{h.n > 1 ? `　同種${h.n}件` : ""}</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{h.rq || h.q || `${h.name}事件`}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{h.rq || h.q || `${h.name}事件`}{h.caseId && <span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>}</div>
                     {h.ra
-                      ? <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {h.ra}{sp ? `（${sp}）` : ""}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></div>
+                      ? <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {h.ra}{sp ? `（${sp}）` : ""}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
                       : <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{h.caseId ? "判決が掲載されました ▶" : "判決文が公開され次第、結果を載せます。"}</div>}
                   </div>
                 );
@@ -2026,7 +2026,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
                     <div style={{ fontSize: 11 }}>意見 {c.opi}件</div>
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}</div>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
                     <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>
                     <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>{c.dt}　{c.div}{more ? `　ほか同種${more}件` : ""}</div>
                   </div>
@@ -2052,7 +2052,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
                     {splitLabel(c)}
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}</div>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
                     <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>
                     <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>{c.dt}　{c.div}{more ? `　ほか同種${more}件` : ""}</div>
                   </div>
@@ -2078,7 +2078,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
                       {years}年前の{anniv.off === 0 ? "今日" : `${anniv.m}月${anniv.day}日`}
                       <span style={{ color: "#94a3b8", fontWeight: 400 }}>　{c.dt}{c.dn > 0 ? `　${splitLabel(c)}` : ""}</span>
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
                     <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>
                   </div>
                 );
@@ -2094,7 +2094,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
                 <div style={{ fontSize: 13, color: "#64748b" }}>あと</div>
                 <div style={{ fontSize: 40, fontWeight: 700, color: "#0f172a", lineHeight: 1.2 }}>{days}<span style={{ fontSize: 16, marginLeft: 4 }}>日</span></div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 8 }}>
-                  {j.name} {j.role === "長官" ? "長官" : "裁判官"}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
+                  {j.name} {j.role === "長官" ? "長官" : "裁判官"}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
                 </div>
                 <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, lineHeight: 1.6 }}>{info.retireDisp}に定年（70歳）を迎えます。後任の任命で裁判官の顔ぶれが変わります。</div>
               </div>
@@ -2168,7 +2168,7 @@ function CaseCard({ c, onClick }) {
       style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", cursor: "pointer" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>
-          {c.q || c.name || "（事件名なし）"}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span>
+          {c.q || c.name || "（事件名なし）"}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
         </span>
       </div>
       {c.q && c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginBottom: 6 }}>→ {c.a}</div>}
@@ -2745,7 +2745,7 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
           const activate = () => openCase && openCase(c.id);
           return (
             <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "9px 0", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.55 }}>{c.q || c.name}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.55 }}>{c.q || c.name}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
               {c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>}
               <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 3 }}>{c.date}　{c.div}　{c.kind}{c.outcome ? `・${c.outcome}` : ""}　{c.no}</div>
             </div>
@@ -2780,7 +2780,7 @@ function GuideIndex({ openPage }) {
               const activate = () => openPage("guide-" + g.slug);
               return (
                 <div key={g.slug} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "12px 2px", cursor: "pointer", borderTop: i ? "1px solid #f1f5f9" : "none" }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}<span style={{ fontSize: 9, color: "#94a3b8", marginLeft: 6 }}>▶</span></div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
                   <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginTop: 2 }}>{g.desc}</div>
                 </div>
               );
