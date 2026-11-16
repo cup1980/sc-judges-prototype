@@ -107,7 +107,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 
 | やりたいこと | 編集するもの | その後 |
 |---|---|---|
-| お知らせを足す | `public/news.json` の先頭に1行 | push |
+| お知らせを足す | `public/news.json` の先頭に1行。リンクを付けるときは `"links": [{"label": "読む", "href": "/guide/…"}]` を足す（トップには3件、残りは「もっと見る」） | push |
 | テーマを足す・調整する | `data/topics_keywords.json` | `build-topics` を実行 |
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |

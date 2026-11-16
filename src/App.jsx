@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.30";
+const APP_VERSION = "v0.1.31";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1816,6 +1816,7 @@ const splitLabel = (c) => {
 function HomeFeed({ openCase, judges, onJudge, openPage }) {
   const [list, setList] = useState(null);
   const [news, setNews] = useState([]);
+  const [newsShown, setNewsShown] = useState(3);
   const [hearings, setHearings] = useState([]);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
@@ -1827,7 +1828,8 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
     fetch(`${DATA_BASE}/hearings.json`).then(r => (r.ok ? r.json() : null))
       .then(d => { if (alive) setHearings(d && Array.isArray(d.items) ? d.items : []); })
       .catch(() => {});
-    // お知らせ：public/news.json を手で編集する（[{date:"YYYY-MM-DD", text:"…"}]。新しいものを上に足す）
+    // お知らせ：public/news.json を手で編集する（新しいものを上に足す）
+    // [{date:"YYYY-MM-DD", text:"…", links:[{label:"解説一覧", href:"/guide"}]}]。links は省略可、href はサイト内のパス
     fetch("/news.json").then(r => (r.ok ? r.json() : []))
       .then(d => { if (alive) setNews(Array.isArray(d) ? d.filter(n => n && n.date && n.text) : []); })
       .catch(() => {});
@@ -2130,16 +2132,28 @@ function HomeFeed({ openCase, judges, onJudge, openPage }) {
         </div>
       )}
 
-      {/* お知らせ（新しい順に3件） */}
+      {/* お知らせ（新しい順に3件。「もっと見る」で5件ずつ足す） */}
       {news.length > 0 && (
         <div style={{ ...card, padding: "14px 20px" }}>
           <div style={{ ...label, color: "#64748b", marginBottom: 6 }}>お知らせ</div>
-          {news.slice(0, 3).map((n, i) => (
+          {news.slice(0, newsShown).map((n, i) => (
             <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", fontSize: 12.5, lineHeight: 1.7, borderTop: i ? "1px solid #f1f5f9" : "none" }}>
               <span style={{ flexShrink: 0, color: "#94a3b8" }}>{String(n.date).replace(/-/g, ".")}</span>
-              <span style={{ color: "#334155" }}>{n.text}</span>
+              <span style={{ color: "#334155" }}>
+                {n.text}
+                {(n.links || []).map((l, k) => (
+                  <a key={k} href={l.href} onClick={e => { if (String(l.href).startsWith("/")) { e.preventDefault(); goPath(l.href); } }}
+                    style={{ marginLeft: 8, color: "#1d4ed8", whiteSpace: "nowrap" }}>{l.label} ▶</a>
+                ))}
+              </span>
             </div>
           ))}
+          {news.length > newsShown && (
+            <button type="button" onClick={() => setNewsShown(v => v + 5)}
+              style={{ marginTop: 8, width: "100%", fontSize: 12.5, padding: "7px 0", borderRadius: 8, border: "1px solid #e2e8f0", background: "#f8fafc", color: "#334155", cursor: "pointer", fontFamily: "inherit" }}>
+              もっと見る（残り{news.length - newsShown}件）
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -2743,6 +2757,13 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
   return null;
 }
 
+// サイト内のパス（"/guide" など）へ、ページを読み込み直さずに移動する
+function goPath(href) {
+  window.history.pushState({}, "", href);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  window.scrollTo(0, 0);
+}
+
 // 解説の一覧（/guide）
 function GuideIndex({ openPage }) {
   const groups = [];
@@ -2814,7 +2835,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
       {pg.related && pg.related.length > 0 && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
           {pg.related.map((r, i) => (
-            <button key={i} type="button" onClick={() => (r.page ? openPage(r.page) : changeTab && changeTab(r.tab))}
+            <button key={i} type="button" onClick={() => (r.href ? goPath(r.href) : r.page ? openPage(r.page) : changeTab && changeTab(r.tab))}
               style={{ fontSize: 13, fontWeight: 700, padding: "9px 14px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white", color: "#0f172a", cursor: "pointer", fontFamily: "inherit" }}>{r.label} ▶</button>
           ))}
         </div>
