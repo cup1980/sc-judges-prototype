@@ -3,15 +3,21 @@ html, body { margin: 0; padding: 0; }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 #root { width: 100%; }
 
-/* 押せる場所の共通の見た目。
+/* 押せる場所の共通の見た目（サイト全体で同じルール）。
    App.jsx は style 属性で書いているため、「cursor: pointer が付いている要素＝押せる」として一括で指定する。
-   - マウスを乗せる／タップ中：少し明るく（淡く）なる。色や枠は付けない
+   - マウスを乗せる／タップ中：中間のグレーをごく薄く重ねる。
+     白い背景は少しグレーに、濃い背景は少し明るくなる。中の文字やバッジの色は変えない。
    - キーボードで選択中だけ、位置が分かるように枠を出す */
-[style*="cursor: pointer"], a { transition: filter 0.12s ease, opacity 0.12s ease; -webkit-tap-highlight-color: transparent; }
+[style*="cursor: pointer"], a { transition: box-shadow 0.12s ease, filter 0.12s ease; -webkit-tap-highlight-color: transparent; }
+a { border-radius: 3px; }
 @media (hover: hover) {
-  [style*="cursor: pointer"]:hover, a:hover { filter: brightness(1.1); opacity: 0.8; }
+  [style*="cursor: pointer"]:hover, a:hover { box-shadow: inset 0 0 0 999px rgba(100, 116, 139, 0.1); }
 }
-[style*="cursor: pointer"]:active, a:active { filter: brightness(1.12); opacity: 0.7; }
+/* 自前の影を持つカード（注目の個別意見・裁判官カードなど）は影を上書きできないので、同じ見え方になるよう明るさで調整する */
+@media (hover: hover) {
+  [style*="cursor: pointer"][style*="box-shadow"]:hover { filter: brightness(0.955); }
+}
+[style*="cursor: pointer"]:active, a:active { box-shadow: inset 0 0 0 999px rgba(100, 116, 139, 0.16); }
 [style*="cursor: pointer"]:focus-visible, a:focus-visible { outline: 2px solid #64748b; outline-offset: 1px; }
 /* 押せる行の「▶」。マウスを乗せると少し右に動く */
 .go-mark { display: inline-block; color: #64748b; transition: transform 0.12s ease; }
