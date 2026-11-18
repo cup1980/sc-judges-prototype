@@ -275,7 +275,7 @@ URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判�
 | GitHub Secrets | `ANTHROPIC_API_KEY` | AIの呼び出し |
 | Vercel 環境変数 | `SITE_URL` | サイトマップ・静的HTMLの正規URL（未設定だと vercel.app になる） |
 | Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告 |
-| Vercel 環境変数 | `VITE_CONTACT_EMAIL`、`VITE_CONTACT_URL`、`VITE_SITE_OPERATOR`、`VITE_PRIVACY_URL`、`VITE_GTM_ID` | 問い合わせ先・運営者表示・計測 |
+| Vercel 環境変数 | `VITE_SITE_OPERATOR`、`VITE_GTM_ID` | 運営者表示・計測（問い合わせ先はGoogleフォーム固定：`CONTACT_FORM_LINK`。メールアドレスは掲載しない） |
 
 AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで変更可）
 

@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.37";
+const APP_VERSION = "v0.1.38";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -107,12 +107,9 @@ const APP_VERSION = "v0.1.37";
 const ENV = (typeof import.meta !== "undefined" && import.meta.env) ? import.meta.env : {};
 const ADS_ENABLED = String(ENV.VITE_ADS_ENABLED || "false") === "true";
 const ADSENSE_CLIENT = ENV.VITE_ADSENSE_CLIENT || ""; // 例: ca-pub-XXXXXXXXXXXXXXXX
-const CONTACT_EMAIL = ENV.VITE_CONTACT_EMAIL || "your-email@example.com"; // 問い合わせ・削除依頼先（メール）
-const CONTACT_URL = ENV.VITE_CONTACT_URL || ""; // 問い合わせフォーム（Googleフォーム等）。設定すればこちらが優先
-const CONTACT_HREF = CONTACT_URL || `mailto:${CONTACT_EMAIL}`;
-const CONTACT_IS_FORM = !!CONTACT_URL;
+// 問い合わせ・削除依頼はGoogleフォームのみで受け付ける（メールアドレスは掲載しない）
+const CONTACT_FORM_LINK = "https://forms.gle/Q1fapeYZPQG7Fu1G8";
 const SITE_OPERATOR = ENV.VITE_SITE_OPERATOR || "個人運営者"; // 運営者表示（ハンドル名でも可）
-const PRIVACY_URL = ENV.VITE_PRIVACY_URL || "/privacy.html"; // プライバシーポリシーの場所
 
 // AdSense 広告枠。ADS_ENABLED かつ client/slot が揃ったときだけ描画（揃わなければ null＝レイアウトに影響なし）
 function AdSlot({ slot, style }) {
@@ -130,27 +127,6 @@ function AdSlot({ slot, style }) {
         data-ad-slot={slot}
         data-ad-format="auto"
         data-full-width-responsive="true" />
-    </div>
-  );
-}
-
-// 「このサイトについて」モーダル（非公式・免責・出典）
-function InfoModal({ onClose }) {
-  return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: "white", borderRadius: 14, maxWidth: 520, width: "100%", maxHeight: "80vh", overflowY: "auto", padding: "22px 22px 26px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>このサイトについて</span>
-          <span onClick={onClose} role="button" tabIndex={0} onKeyDown={keyActivate(onClose)} style={{ fontSize: 20, color: "#94a3b8", cursor: "pointer", lineHeight: 1 }}>×</span>
-        </div>
-        <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.85 }}>
-          <p style={{ margin: "0 0 12px" }}><b>非公式サービスです。</b>本サイトは個人が開発・運営する非公式の情報サービスであり、裁判所・最高裁判所その他の公的機関とは一切関係ありません。</p>
-          <p style={{ margin: "0 0 12px" }}><b>免責。</b>掲載情報およびAI要約の正確性・完全性・網羅性は保証しません。本サイトは法的助言を提供するものではありません。正確な内容は必ず判決全文（出典元）をご確認ください。掲載は全判例を網羅するものではありません。</p>
-          <p style={{ margin: "0 0 12px" }}><b>出典。</b>判決等のデータは最高裁判所ウェブサイト（courts.go.jp）に基づきます。判決・決定等は著作権の対象外です（著作権法13条）。判決全文は出典元へのリンクで参照し、本サイトはこれを改変して掲載していません。AI要約は本サイトが生成した二次的な解説です。</p>
-          <p style={{ margin: "0 0 12px" }}><b>裁判官について。</b>裁判官は公人であり、その職務に関する情報を公益目的で掲載しています。</p>
-          <p style={{ margin: 0 }}><b>お問い合わせ・掲載削除のご依頼。</b><a href={CONTACT_HREF} {...(CONTACT_IS_FORM ? { target: "_blank", rel: "noopener" } : {})} style={{ color: "#0891b2" }}>{CONTACT_IS_FORM ? "お問い合わせフォーム" : CONTACT_EMAIL}</a>（私人の個人情報に関するご依頼に対応します）／ <a href={PRIVACY_URL} style={{ color: "#0891b2" }}>プライバシーポリシー</a></p>
-        </div>
-      </div>
     </div>
   );
 }
@@ -2410,9 +2386,7 @@ function buildPath(kind, arg, topic) {
 }
 
 // ========== 固定ページ（サイト情報・解説） ==========
-// 運営者表示は既存の SITE_OPERATOR（ENV.VITE_SITE_OPERATOR）を使用。CONTACT_FORM_URL にGoogleフォームの
-// 埋め込みURLを設定すると、お問い合わせページにフォームが表示される（未設定の間は案内文のみ）。
-const CONTACT_FORM_URL = ""; // 例: "https://docs.google.com/forms/d/e/xxxx/viewform?embedded=true"
+// 運営者表示は既存の SITE_OPERATOR（ENV.VITE_SITE_OPERATOR）を使用。お問い合わせページは CONTACT_FORM_LINK へのボタンを表示。
 const PRIVACY_ENACTED = "2026年7月";
 
 // 解説ページ用の図解（インラインSVG・依存なし。配色はサイトのライトテーマに固定）
@@ -2497,6 +2471,8 @@ const SITE_PAGES = {
       { h: "サイトの目的", p: ["最高裁ウォッチは、最高裁判所の裁判官と判例に関する公開情報を、市民が調べやすい形に整理して提供する非公式・独立の個人開発サービスです。裁判所・最高裁判所とは一切関係ありません。", "最高裁判所の判断は私たちの生活のルールを最終的に決めるものですが、その担い手である裁判官一人ひとりの経歴や考え方に触れられる機会は多くありません。本サイトは、国民審査などの機会に「自分で調べて判断する」ための材料を提供することを目指しています。"] },
       { h: "データの出典", p: ["裁判官の経歴・生年月日・就任日などは、裁判所ウェブサイトの裁判官紹介ページをもとにしています。判例データ（事件名・裁判年月日・判決結果・個別意見など）は、裁判所ウェブサイトの裁判例検索で公開されている判決文をもとにしています。", "判決文そのものは著作権法第13条により権利の目的とならない公文書です。本サイトに掲載する要約・解説は当サイトによる編集物であり、その正確性を保証するものではありません。"] },
       { h: "編集方針", p: ["判例の要約にはAI（大規模言語モデル）を活用し、注目判例については人手による確認・編集を加えています。要約はあくまで判決文を読むための入口であり、正確な内容は必ず判決全文（各判例ページからPDFで参照できます）でご確認ください。", "誤りを見つけた場合は、お問い合わせページからご指摘いただけると助かります。確認のうえ順次修正します。"] },
+      { h: "免責事項", p: ["掲載情報およびAI要約の正確性・完全性・網羅性は保証しません。本サイトは法的助言を提供するものではありません。掲載は全判例を網羅するものではありません。"] },
+      { h: "裁判官の情報について", p: ["裁判官は公人であり、その職務に関する情報を公益目的で掲載しています。私人の個人情報に関する掲載削除のご依頼には、お問い合わせページから対応します。"] },
       { h: "運営者", p: [`${SITE_OPERATOR}が個人で運営しています。本サイトの内容は運営者個人の編集によるものであり、特定の政党・団体・立場を支持または反対するものではありません。`] },
     ],
   },
@@ -2516,7 +2492,7 @@ const SITE_PAGES = {
     title: "お問い合わせ",
     desc: "最高裁ウォッチへのご意見・誤りのご指摘・お問い合わせはこちらから。",
     sections: [
-      { h: "お問い合わせについて", p: ["当サイトへのご意見・ご要望、掲載内容の誤りのご指摘、データの取り扱いに関するお問い合わせは、以下のフォームからお寄せください。内容を確認のうえ、必要に応じて対応いたします。", "特に「要約と判決文の内容が食い違っている」「裁判官の経歴情報が古い」といったご指摘は、サイトの品質向上に直結するため歓迎します。"] },
+      { h: "お問い合わせについて", p: ["当サイトへのご意見・ご要望、掲載内容の誤りのご指摘、掲載削除のご依頼、データの取り扱いに関するお問い合わせは、以下のフォーム（Googleフォーム）からお寄せください。内容を確認のうえ、必要に応じて対応いたします。", "特に「要約と判決文の内容が食い違っている」「裁判官の経歴情報が古い」といったご指摘は、サイトの品質向上に直結するため歓迎します。"] },
     ],
     contactForm: true,
   },
@@ -2890,9 +2866,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
           </div>
         ))}
         {pg.contactForm && (
-          CONTACT_FORM_URL
-            ? <iframe src={CONTACT_FORM_URL} title="お問い合わせフォーム" style={{ width: "100%", height: 900, border: "none" }}>読み込んでいます…</iframe>
-            : <p style={{ fontSize: 13, color: "#64748b", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "12px 14px" }}>お問い合わせフォームは現在準備中です。</p>
+          <a href={CONTACT_FORM_LINK} target="_blank" rel="noopener" style={{ display: "inline-block", background: "#0f172a", color: "white", fontSize: 14, fontWeight: 700, padding: "12px 22px", borderRadius: 8, textDecoration: "none" }}>お問い合わせフォームを開く ↗</a>
         )}
       </div>
       {pg.related && pg.related.length > 0 && (
@@ -2973,7 +2947,6 @@ export default function App() {
   // 直リンク復元用：liveデータ未到着時に判事idを保留し、到着後に解決する
   const [pendingJudgeId, setPendingJudgeId] = useState(null);
   const [pendingJudgeTopic, setPendingJudgeTopic] = useState(null);
-  const [infoOpen, setInfoOpen] = useState(false); // 「このサイトについて」モーダル
 
   // ページタイトルを決めるeffectは selectedCase 等の宣言後に移動（下部参照）
 
@@ -3981,21 +3954,24 @@ export default function App() {
           <p style={{ margin: 0, color: "#64748b" }}>本サイトは非公式の個人開発サービスで、裁判所・最高裁判所とは一切関係ありません。</p>
           <p style={{ margin: 0 }}>掲載情報・AI要約の正確性・網羅性は保証しません（法的助言ではありません）。正確な内容は判決全文をご確認ください。</p>
           <p style={{ margin: 0 }}>データ出典: 最高裁判所ウェブサイト (courts.go.jp)。判決・決定等は著作権の対象外（著作権法13条）。全文は出典元へのリンクで参照しています。</p>
-          <p style={{ margin: "8px 0 0", display: "flex", gap: 14, flexWrap: "wrap" }}>
-            <span onClick={() => setInfoOpen(true)} role="button" tabIndex={0} onKeyDown={keyActivate(() => setInfoOpen(true))} style={{ color: "#0891b2", cursor: "pointer" }}>このサイトについて</span>
-            <a href={PRIVACY_URL} style={{ color: "#0891b2", textDecoration: "none" }}>プライバシーポリシー</a>
-            <a href={CONTACT_HREF} {...(CONTACT_IS_FORM ? { target: "_blank", rel: "noopener" } : {})} style={{ color: "#0891b2", textDecoration: "none" }}>お問い合わせ・削除依頼</a>
-          </p>
-          <p style={{ margin: "10px 0 0", display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
-            {[["about", "このサイトについて"], ["privacy", "プライバシーポリシー"], ["contact", "お問い合わせ"], ["guide", "基礎から知る（解説一覧）"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-saikosai", "最高裁のしくみ"], ["guide-kobetsu-iken", "個別意見の読み方"]].map(([id, label]) => (
-              <span key={id} onClick={() => openPage(id)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage(id))} style={{ cursor: "pointer", textDecoration: "underline", textDecorationColor: "#cbd5e1" }}>{label}</span>
+          <nav aria-label="フッター" style={{ margin: "16px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px 32px" }}>
+            {[
+              ["読み物・解説", [["guide", "基礎から知る（解説一覧）"], ["guide-saibansho-5shurui", "日本の裁判所は5種類"], ["guide-saikosai", "最高裁判所のしくみ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-kobetsu-iken", "個別意見の読み方"], ["shindan", "あなたの考えに近い裁判官は？"]]],
+              ["サイト情報", [["about", "このサイトについて"], ["privacy", "プライバシーポリシー"], ["contact", "お問い合わせ・削除依頼"]]],
+            ].map(([head, links]) => (
+              <div key={head}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>{head}</div>
+                <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  {links.map(([id, label]) => (
+                    <li key={id}><a href={buildPath("page", id)} onClick={(e) => { e.preventDefault(); openPage(id); }} style={{ color: "#0891b2", textDecoration: "none", fontSize: 12 }}>{label}</a></li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </p>
+          </nav>
           <p style={{ margin: "8px 0 0" }}>※ 掲載情報は {new Date().getFullYear()}年時点のものです ・ {APP_VERSION}</p>
         </div>
       </div>
-
-      {infoOpen && <InfoModal onClose={() => setInfoOpen(false)} />}
 
       {/* 上に戻るボタン */}
       {showTop && (
