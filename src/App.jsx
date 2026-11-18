@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.38";
+const APP_VERSION = "v0.1.39";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2470,9 +2470,9 @@ const SITE_PAGES = {
     sections: [
       { h: "サイトの目的", p: ["最高裁ウォッチは、最高裁判所の裁判官と判例に関する公開情報を、市民が調べやすい形に整理して提供する非公式・独立の個人開発サービスです。裁判所・最高裁判所とは一切関係ありません。", "最高裁判所の判断は私たちの生活のルールを最終的に決めるものですが、その担い手である裁判官一人ひとりの経歴や考え方に触れられる機会は多くありません。本サイトは、国民審査などの機会に「自分で調べて判断する」ための材料を提供することを目指しています。"] },
       { h: "データの出典", p: ["裁判官の経歴・生年月日・就任日などは、裁判所ウェブサイトの裁判官紹介ページをもとにしています。判例データ（事件名・裁判年月日・判決結果・個別意見など）は、裁判所ウェブサイトの裁判例検索で公開されている判決文をもとにしています。", "判決文そのものは著作権法第13条により権利の目的とならない公文書です。本サイトに掲載する要約・解説は当サイトによる編集物であり、その正確性を保証するものではありません。"] },
-      { h: "編集方針", p: ["判例の要約にはAI（大規模言語モデル）を活用し、注目判例については人手による確認・編集を加えています。要約はあくまで判決文を読むための入口であり、正確な内容は必ず判決全文（各判例ページからPDFで参照できます）でご確認ください。", "誤りを見つけた場合は、お問い合わせページからご指摘いただけると助かります。確認のうえ順次修正します。"] },
+      { h: "編集方針", p: ["判例の要約にはAI（大規模言語モデル）を活用し、注目判例については人手による確認・編集を加えています。要約はあくまで判決文を読むための入口であり、正確な内容は必ず判決全文（各判例ページからPDFで参照できます）でご確認ください。", "誤りを見つけた場合は、[お問い合わせ](/contact)からご指摘いただけると助かります。確認のうえ順次修正します。"] },
       { h: "免責事項", p: ["掲載情報およびAI要約の正確性・完全性・網羅性は保証しません。本サイトは法的助言を提供するものではありません。掲載は全判例を網羅するものではありません。"] },
-      { h: "裁判官の情報について", p: ["裁判官は公人であり、その職務に関する情報を公益目的で掲載しています。私人の個人情報に関する掲載削除のご依頼には、お問い合わせページから対応します。"] },
+      { h: "裁判官の情報について", p: ["裁判官は公人であり、その職務に関する情報を公益目的で掲載しています。私人の個人情報に関する掲載削除のご依頼には、[お問い合わせ・削除依頼](/contact)から対応します。"] },
       { h: "運営者", p: [`${SITE_OPERATOR}が個人で運営しています。本サイトの内容は運営者個人の編集によるものであり、特定の政党・団体・立場を支持または反対するものではありません。`] },
     ],
   },
@@ -2861,7 +2861,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
           <div key={i} style={{ marginBottom: 18 }}>
             <h2 style={{ fontSize: 15, margin: "0 0 8px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{sec.h}</h2>
             {(sec.blocks || []).map((b, j) => <GuideBlock key={j} b={b} casesIndex={casesIndex} openCase={openCase} vw={vw} />)}
-            {(sec.p || []).map((t, j) => <p key={j} style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "0 0 10px" }}>{t}</p>)}
+            {(sec.p || []).map((t, j) => <p key={j} style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "0 0 10px" }}><NewsText text={t} /></p>)}
             {sec.svg && GUIDE_SVGS[sec.svg] && <div style={{ margin: "4px 0 8px", background: "white", border: "1px solid #f1f5f9", borderRadius: 8, padding: "8px 4px" }}>{GUIDE_SVGS[sec.svg]}</div>}
           </div>
         ))}
@@ -3957,13 +3957,13 @@ export default function App() {
           <nav aria-label="フッター" style={{ margin: "16px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px 32px" }}>
             {[
               ["読み物・解説", [["guide", "基礎から知る（解説一覧）"], ["guide-saibansho-5shurui", "日本の裁判所は5種類"], ["guide-saikosai", "最高裁判所のしくみ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-kobetsu-iken", "個別意見の読み方"], ["shindan", "あなたの考えに近い裁判官は？"]]],
-              ["サイト情報", [["about", "このサイトについて"], ["privacy", "プライバシーポリシー"], ["contact", "お問い合わせ・削除依頼"]]],
+              ["サイト情報", [["about", "このサイトについて"], ["privacy", "プライバシーポリシー"]]],
             ].map(([head, links]) => (
               <div key={head}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>{head}</div>
-                <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                <ul style={{ listStyle: "none", margin: 0, padding: 0, color: "#475569" }}>
                   {links.map(([id, label]) => (
-                    <li key={id}><a href={buildPath("page", id)} onClick={(e) => { e.preventDefault(); openPage(id); }} style={{ color: "#0891b2", textDecoration: "none", fontSize: 12 }}>{label}</a></li>
+                    <li key={id}><a href={buildPath("page", id)} onClick={(e) => { e.preventDefault(); openPage(id); }} style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3, fontSize: 12 }}>{label}</a></li>
                   ))}
                 </ul>
               </div>
