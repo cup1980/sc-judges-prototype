@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.40";
+const APP_VERSION = "v0.1.41";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2784,11 +2784,10 @@ const NAV_TABS = [
 // 文中リンクの色。青にせず、まわりの文字色を少し薄くした色＋下線で示す
 const LINK_COLOR = "color-mix(in srgb, currentColor 68%, transparent)";
 
-// フッターの文字サイズ。見出しより大きい文字を下にぶら下げない（見出し＝リンク ≧ 注記）
+// フッターの文字サイズ。2段階だけ使う（リンク ＞ 注記）。上の文字より大きい文字を下に置かない
 const FOOTER_TYPE = {
-  head: { fontSize: 12, fontWeight: 700, color: "#64748b", lineHeight: 1.6 }, // 列見出し
-  link: { fontSize: 12, lineHeight: 2 },                                      // リンク（見出しと同サイズ・細字）
-  note: { fontSize: 11, lineHeight: 1.9 },                                    // 免責・出典・版数
+  link: { fontSize: 12, lineHeight: 2 },   // リンク（読み物の行／サイト情報の行）
+  note: { fontSize: 11, lineHeight: 1.9 }, // 免責・出典・版数
 };
 
 // お知らせの本文。「[見出し](/guide/…)」と書いた部分をリンクにする
@@ -3959,19 +3958,16 @@ export default function App() {
 
         {/* フッター。文字サイズは FOOTER_TYPE の2段階だけを使う（見出し・リンク＞注記） */}
         <footer style={{ marginTop: 40, padding: "20px 0 16px", borderTop: "1px solid #e2e8f0", color: "#94a3b8" }}>
-          <nav aria-label="フッター" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px 32px" }}>
+          <nav aria-label="フッター" style={{ display: "flex", flexDirection: "column", gap: 8, color: "#475569" }}>
             {[
-              ["読み物・解説", [["guide", "基礎から知る（解説一覧）"], ["guide-saibansho-5shurui", "日本の裁判所は5種類"], ["guide-saikosai", "最高裁判所のしくみ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-kobetsu-iken", "個別意見の読み方"], ["shindan", "あなたの考えに近い裁判官は？"]]],
-              ["サイト情報", [["about", "このサイトについて"], ["privacy", "プライバシーポリシー"]]],
-            ].map(([head, links]) => (
-              <div key={head}>
-                <div style={{ ...FOOTER_TYPE.head, marginBottom: 6 }}>{head}</div>
-                <ul style={{ listStyle: "none", margin: 0, padding: 0, color: "#475569" }}>
-                  {links.map(([id, label]) => (
-                    <li key={id} style={FOOTER_TYPE.link}><a href={buildPath("page", id)} onClick={(e) => { e.preventDefault(); openPage(id); }} style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{label}</a></li>
-                  ))}
-                </ul>
-              </div>
+              [["guide", "基礎から知る（解説一覧）"], ["guide-saibansho-5shurui", "日本の裁判所は5種類"], ["guide-saikosai", "最高裁判所のしくみ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-kobetsu-iken", "個別意見の読み方"], ["shindan", "あなたの考えに近い裁判官は？"]],
+              [["about", "このサイトについて"], ["privacy", "プライバシーポリシー"]],
+            ].map((links, gi) => (
+              <ul key={gi} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "2px 18px" }}>
+                {links.map(([id, label]) => (
+                  <li key={id} style={FOOTER_TYPE.link}><a href={buildPath("page", id)} onClick={(e) => { e.preventDefault(); openPage(id); }} style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{label}</a></li>
+                ))}
+              </ul>
             ))}
           </nav>
           <div style={{ ...FOOTER_TYPE.note, marginTop: 20 }}>
