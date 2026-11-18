@@ -112,6 +112,25 @@
   "note": "抽選",
   "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_193.pdf",
   "firstSeen": "2026-11-12",
-  "lastSeen": "2026-11-18"
+  "lastSeen": "2026-11-19"
+ },
+ "2026-12-15|令和6(受)2433": {
+  "id": "2026-12-15|令和6(受)2433",
+  "date": "2026-12-15",
+  "time": "15:00",
+  "dateText": "令和8年12月15日 午後3時00分",
+  "caseNumberText": "令和6年(受)第2433号",
+  "caseKeys": [
+   "令和6(受)2433"
+  ],
+  "caseName": "求償金",
+  "lowerCourts": "第一審 大阪地裁堺支部 平成31年(ワ) 第356号 第二審 大阪高裁 令和5年(ネ) 第1555号",
+  "kind": "判決",
+  "division": "第三小法廷",
+  "presiding": "林道晴",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_2433.pdf",
+  "firstSeen": "2026-11-19",
+  "lastSeen": "2026-11-19"
  }
 }

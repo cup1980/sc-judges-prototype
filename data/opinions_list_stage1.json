@@ -1,5 +1,22 @@
 [
   {
+    "hanreiId": "97313",
+    "detailType": "2",
+    "caseNumber": "令和6(行ツ)193",
+    "caseName": "受刑者選挙権確認等請求事件",
+    "date": "令和8年11月18日",
+    "court": "最高裁判所",
+    "division": "大法廷",
+    "judgeKind": "判決",
+    "outcome": null,
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和5(行コ)222",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97313.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97313/detail2/index.html",
+    "needsReview": false
+  },
+  {
     "hanreiId": "97268",
     "detailType": "2",
     "caseNumber": "令和8(行ツ)36",
