@@ -3187,10 +3187,14 @@ export default function App() {
       else if (loc.kind === "opinion") { const op = NOTABLE_OPINIONS.find(o => o.id === loc.id); if (op) openOpinion(op); else { setSelectedJudge(null); setSelectedCase(null); setTab("opinions"); } }
       else if (loc.kind === "topic") {
         setSelectedJudge(null); setSelectedCase(null); setSitePage(null);
+        setPendingJudgeId(null); setPendingJudgeTopic(null);
         setActiveTopic(loc.slug); setTab("topics");
       }
       else {
+        // 戻る/進むでタブ一覧へ来たとき、前の画面の選択状態（テーマ・保留中の判事）を残さない
         setSelectedJudge(null); setSelectedCase(null); setSitePage(null);
+        setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
+        setActiveTopic(null); caseFromTopic.current = null;
         const sp = new URLSearchParams(window.location.search);
         setQuery(sp.get("q") || "");
         if (loc.tab === "opinions") {
