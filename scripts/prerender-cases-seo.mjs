@@ -81,7 +81,9 @@ const bodyInject = (rec, c, pdf, detail) => {
 
   return `
   <article>
-    <h1>${esc(rec.caseName || c.name)}</h1>
+    <h1>${esc(rec.question || rec.caseName || c.name)}</h1>
+    ${rec.question ? `<p>${esc(rec.caseName || c.name)}</p>` : ""}
+    ${rec.question && rec.answer ? `<h2>最高裁の答え</h2><p>${esc(rec.answer)}</p>` : ""}
     <p>${esc(rec.court || "")} ${esc(rec.division || "")}／${esc(rec.date || c.date || "")}／${esc(rec.caseNumber || c.no || "")}／${esc(rec.outcome || c.outcome || "")}</p>
     ${rec.summary ? `<h2>ひとことで言うと</h2><p>${esc(rec.summary)}</p>` : ""}
     ${rec.summaryEasy ? `<h2>やさしい解説</h2><p>${esc(rec.summaryEasy)}</p>` : ""}
@@ -99,7 +101,10 @@ const buildHtml = (rec, c) => {
   const url = `${SITE_URL}/case/${id}`;
   const pdf = `${meta.pdfBase}${id}.pdf`;
   const detail = `${meta.detailBase}${id}/detail2/index.html`;
-  const title = `${clip(rec.caseName || c.name)}｜判例｜${SITE_NAME}`;
+  // 問い形式タイトルがあればそれを主見出しにする（事件名は「損害賠償請求事件」等の重複が多く区別できないため）
+  const title = rec.question
+    ? `${clip(rec.question, 32)}｜${SITE_NAME}`
+    : `${clip(rec.caseName || c.name)}｜判例｜${SITE_NAME}`;
 
   // 意見の見出しがあれば説明文に織り込む。「誰がどう割れたか」は検索結果での訴求力が高い。
   // 要約をそのまま入れると110字で尽きて見出しが載らないため、見出しの分だけ先に切り詰める。
@@ -114,7 +119,8 @@ const buildHtml = (rec, c) => {
   const jsonld = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: rec.caseName || c.name,
+    headline: rec.question || rec.caseName || c.name,
+    ...(rec.question ? { alternativeHeadline: rec.caseName || c.name } : {}),
     description: desc,
     datePublished: isoFromSd(c.sd),
     url,

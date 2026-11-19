@@ -518,9 +518,9 @@ function Section({ title, color, textColor, children, highlight }) {
       padding: "14px 16px",
       border: highlight ? `1px solid ${textColor}40` : "none",
     }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: textColor, marginBottom: 8, letterSpacing: 0.5 }}>
+      <h2 style={{ fontSize: 11, fontWeight: 700, color: textColor, margin: "0 0 8px", letterSpacing: 0.5 }}>
         {title}
-      </div>
+      </h2>
       <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8 }}>{children}</div>
     </div>
   );
@@ -1390,7 +1390,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
           <div style={{ width: 56, height: 56, borderRadius: "50%", flexShrink: 0, background: `linear-gradient(135deg, ${judge.color}, #00000066)`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 22, fontWeight: 700 }}>{judge.name[0]}</div>
           <div style={{ flex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 22, fontWeight: 700, color: "#0f172a" }}>{judge.name}</span>
+              <h1 style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", margin: 0, lineHeight: 1.3 }}>{judge.name}</h1>
               {judge.court === "長官" && <span style={{ fontSize: 10, background: "#0f172a", color: "white", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>長官</span>}
               {backgrounds.filter(Boolean).map((b) => {
                 const st = BG_STYLE[b] || { bg: "#f1f5f9", text: "#475569" };
@@ -2215,15 +2215,15 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
         <button onClick={onClose} aria-label="閉じる" style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.1)", border: "none", color: "white", borderRadius: "50%", width: 32, height: 32, cursor: "pointer", fontSize: 16 }}>✕</button>
         {data?.question ? (
           <>
-            <div style={{ fontSize: 20, fontWeight: 700, color: "white", lineHeight: 1.45, marginBottom: 6, paddingRight: 36 }}>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: "white", lineHeight: 1.45, margin: "0 0 6px", paddingRight: 36 }}>
               {caseLevel === "easy" && data.questionEasy ? data.questionEasy : data.question}
-            </div>
+            </h1>
             <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 8 }}>{data.caseName}</div>
           </>
         ) : (
-          <div style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, marginBottom: 8, paddingRight: 36 }}>
+          <h1 style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, margin: "0 0 8px", paddingRight: 36 }}>
             {data?.caseName || (loading ? "読み込み中…" : "判例")}
-          </div>
+          </h1>
         )}
         {data && (
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
@@ -2901,7 +2901,8 @@ const JUDGE_COUNT = { active: 15, retired: 182 };
 const SITE_SUFFIX = "｜" + SITE_NAME;
 const HOME_TITLE = SITE_NAME + "｜最高裁判所の裁判官・判例データベース";
 const TITLE_MAX = 20; // 詳細ページの個別名（事件名・氏名）の最大文字数
-const clipTitle = (s) => { const t = String(s || "").trim(); return t.length > TITLE_MAX ? t.slice(0, TITLE_MAX) + "…" : t; };
+const QUESTION_TITLE_MAX = 32; // 問い形式タイトルをtitleに使う場合の最大文字数
+const clipTitle = (s, n = TITLE_MAX) => { const t = String(s || "").trim(); return t.length > n ? t.slice(0, n) + "…" : t; };
 // 詳細ページのタイトル組み立て： 個別名｜種別｜最高裁ウォッチ
 const detailTitle = (name, kind) => `${clipTitle(name)}｜${kind}${SITE_SUFFIX}`;
 
@@ -3008,7 +3009,9 @@ export default function App() {
       desc = clipDesc(`${selectedJudge.name}（${bg}最高裁判所裁判官）の経歴・関与した判例・個別意見のまとめ。`);
     } else if (selectedCase) {
       const d = selectedCase.data;
-      title = detailTitle((d && d.caseName) || "判例", "判例");
+      title = (d && d.question)
+        ? clipTitle(d.question, QUESTION_TITLE_MAX) + SITE_SUFFIX
+        : detailTitle((d && d.caseName) || "判例", "判例");
       desc = d
         ? clipDesc(`${d.caseName}（${d.date || ""}${d.division ? "・最高裁判所 " + d.division : ""}）の要旨・判決結果・個別意見。`)
         : "最高裁判所の判例の要旨・判決結果・個別意見。";
@@ -3442,6 +3445,20 @@ export default function App() {
     return () => { clearTimeout(t); cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); };
   }, [scrollTarget]);
 
+  // h1の割り当て：本文側に固有のh1がある画面ではヘッダーにh1を置かない
+  const ownH1 = (tab === "cases" && selectedCase) || (tab === "judges" && selectedJudge) || (tab === "opinions" && selectedOpinion)
+    || (tab === "__page" && sitePage && sitePage !== "shindan");
+  const isHomeView = tab === "home" && !sitePage && !ownH1;
+  const pageHeading = (isHomeView || ownH1) ? null : (() => {
+    if (tab === "__page" && sitePage === "shindan") return "あなたの考えに近い裁判官は？";
+    if (tab === "topics") {
+      const ct = topicsData && (topicsData.topics || []).find(t => t.slug === activeTopic);
+      return ct ? `${ct.label}の判例` : "テーマ別で読む最高裁判例";
+    }
+    return { opinions: "注目の個別意見", judges: "裁判官一覧", cases: "判例検索", matrix: "分野別マトリクス", timeline: "在任タイムライン・国民審査" }[tab] || null;
+  })();
+  const SiteTitleTag = isHomeView ? "h1" : "div";
+
   return (
     <div style={{ fontFamily: "'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', system-ui, sans-serif", background: "#f1f5f9", minHeight: "100vh" }}>
 
@@ -3452,10 +3469,11 @@ export default function App() {
       }}>
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
           <div style={{ fontSize: 10, letterSpacing: 5, color: "#7dd3fc", fontWeight: 600, textTransform: "uppercase", marginBottom: 10 }}>Supreme Court Watch</div>
-          <h1 onClick={goHome} role="link" tabIndex={0} onKeyDown={keyActivate(goHome)} style={{ fontSize: 26, fontWeight: 800, margin: "0 0 8px", lineHeight: 1.3, cursor: "pointer" }}>
-            最高裁ウォッチ<br/>
-            <span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span>
-          </h1>
+          <SiteTitleTag onClick={goHome} role="link" tabIndex={0} onKeyDown={keyActivate(goHome)} style={{ fontSize: 26, fontWeight: 800, margin: pageHeading ? 0 : "0 0 8px", lineHeight: 1.3, cursor: "pointer" }}>
+            最高裁ウォッチ
+            {!pageHeading && <><br/><span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span></>}
+          </SiteTitleTag>
+          {pageHeading && <h1 style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1", margin: "0 0 8px", lineHeight: 1.3 }}>{pageHeading}</h1>}
           <p style={{ fontSize: 12, color: "#cbd5e1", margin: "10px 0 24px", lineHeight: 1.8 }}>
             現職{judgeCount.active}名・退官{judgeCount.retired}名の裁判官と、最高裁の全判例を公開情報から整理しています
           </p>
