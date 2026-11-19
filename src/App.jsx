@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.41";
+const APP_VERSION = "v0.1.42";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -109,6 +109,8 @@ const ADS_ENABLED = String(ENV.VITE_ADS_ENABLED || "false") === "true";
 const ADSENSE_CLIENT = ENV.VITE_ADSENSE_CLIENT || ""; // 例: ca-pub-XXXXXXXXXXXXXXXX
 // 問い合わせ・削除依頼はGoogleフォームのみで受け付ける（メールアドレスは掲載しない）
 const CONTACT_FORM_LINK = "https://forms.gle/Q1fapeYZPQG7Fu1G8";
+// /contact に埋め込む用（上の短縮URLの転送先に ?embedded=true を付けたもの）
+const CONTACT_FORM_EMBED = "https://docs.google.com/forms/d/e/1FAIpQLSdGIIjYZvM9-207LKs-l_z4Kc3ebqL0TEFtDnbKjnQBca_7MQ/viewform?embedded=true";
 const SITE_OPERATOR = ENV.VITE_SITE_OPERATOR || "個人運営者"; // 運営者表示（ハンドル名でも可）
 
 // AdSense 広告枠。ADS_ENABLED かつ client/slot が揃ったときだけ描画（揃わなければ null＝レイアウトに影響なし）
@@ -2386,7 +2388,7 @@ function buildPath(kind, arg, topic) {
 }
 
 // ========== 固定ページ（サイト情報・解説） ==========
-// 運営者表示は既存の SITE_OPERATOR（ENV.VITE_SITE_OPERATOR）を使用。お問い合わせページは CONTACT_FORM_LINK へのボタンを表示。
+// 運営者表示は既存の SITE_OPERATOR（ENV.VITE_SITE_OPERATOR）を使用。お問い合わせページは CONTACT_FORM_EMBED を埋め込み表示（表示されない場合用に CONTACT_FORM_LINK も併記）。
 const PRIVACY_ENACTED = "2026年7月";
 
 // 解説ページ用の図解（インラインSVG・依存なし。配色はサイトのライトテーマに固定）
@@ -2872,7 +2874,11 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
           </div>
         ))}
         {pg.contactForm && (
-          <a href={CONTACT_FORM_LINK} target="_blank" rel="noopener" style={{ display: "inline-block", background: "#0f172a", color: "white", fontSize: 14, fontWeight: 700, padding: "12px 22px", borderRadius: 8, textDecoration: "none" }}>お問い合わせフォームを開く ↗</a>
+          <div>
+            <iframe src={CONTACT_FORM_EMBED} title="お問い合わせ・削除依頼フォーム" loading="lazy"
+              style={{ display: "block", width: "100%", height: vw < 640 ? 1250 : 1100, border: "1px solid #e2e8f0", borderRadius: 8, background: "white" }}>読み込んでいます…</iframe>
+            <p style={{ fontSize: 12, color: "#64748b", margin: "8px 0 0" }}>フォームが表示されない場合は<a href={CONTACT_FORM_LINK} target="_blank" rel="noopener" style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>こちら（Googleフォーム）</a>から送信してください。</p>
+          </div>
         )}
       </div>
       {pg.related && pg.related.length > 0 && (
