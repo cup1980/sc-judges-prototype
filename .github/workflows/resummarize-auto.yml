@@ -6,8 +6,8 @@ name: resummarize-auto
 # 対象がなくなったら、このワークフロー自身を無効化して止まる。
 # daily-update（毎日19:17 JST = 10:17 UTC）と重ならないよう、10〜11時UTCは動かない。
 on:
-  # schedule: 試運転のあとで有効化する
-  #   - cron: "7,37 0-9,12-23 * * *"
+  schedule:
+    - cron: "7,37 0-9,12-23 * * *"
   workflow_dispatch:
     inputs:
       chunk:
