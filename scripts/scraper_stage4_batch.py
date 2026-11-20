@@ -14,7 +14,7 @@ scraper_stage4_full.py と同じ scripts/ に置くこと。
 環境変数:
   MODE        : submit / collect（必須）
   TEST_LIMIT  : submitで投入する最大件数（0=未処理全部。試すときは 50 など）
-  PDF_BASE, MODEL_ACTIVE, MODEL_OTHER（scraper_stage4_full と同じ既定を継承）
+  PDF_BASE, MODEL_ACTIVE, MODEL_OTHER, MAX_TOKENS（scraper_stage4_full と同じ既定を継承）
 実行前: pip install anthropic requests pdfminer.six
 """
 import os, sys, json, io, re
@@ -25,7 +25,8 @@ from pdfminer.high_level import extract_text
 # 既存ロジックを流用（gist抽出・プロンプト・定数・保存）
 from scraper_stage4_full import (
     extract_gist, opinions_info, SYSTEM, PROMPT, TAGS,
-    PDF_BASE, MODEL_ACTIVE, MODEL_OTHER, DETAIL_JSON, OUT_JSON, save,
+    PDF_BASE, MODEL_ACTIVE, MODEL_OTHER, MAX_TOKENS, DETAIL_JSON, OUT_JSON, save,
+    response_text,
 )
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
@@ -100,7 +101,7 @@ def submit(client):
             "custom_id": f"h{hid}",
             "params": {
                 "model": model,
-                "max_tokens": 1200,
+                "max_tokens": MAX_TOKENS,
                 "system": SYSTEM,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -145,7 +146,7 @@ def collect(client):
         model = MODEL_ACTIVE if rec.get("hasActiveJudge") else MODEL_OTHER
         if entry.result.type == "succeeded":
             try:
-                text = entry.result.message.content[0].text
+                text = response_text(entry.result.message)
                 summary = parse_summary(text)
                 out = dict(rec)
                 out["aiSummary"] = summary

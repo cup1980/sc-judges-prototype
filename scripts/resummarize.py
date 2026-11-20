@@ -32,7 +32,7 @@ MODE=collect : 結果を取得し、data/opinions_summary.json の要約を置�
   MODE        preview / submit / collect（必須）
   SCOPE       weak / all（既定 weak）
   TEST_LIMIT  submitで投入する最大件数（0=全部。試すときは 20）。新しい判例から順
-  MODEL       既定 claude-sonnet-4-6
+  MODEL       空（既定）なら第4段と同じ振り分け。指定すると全件そのモデル
 実行前: pip install anthropic requests pdfminer.six
 """
 import datetime
@@ -42,14 +42,20 @@ import os
 import re
 import sys
 
-from scraper_stage4_full import PROMPT, SYSTEM, TAGS, extract_gist, opinions_info, rich_gist
+from scraper_stage4_full import (PROMPT, SYSTEM, TAGS, extract_gist, opinions_info, rich_gist,
+                                 MODEL_ACTIVE, MODEL_OTHER, MAX_TOKENS, response_text)
 
 TEXT_INDEX = "data/text_index.jsonl.gz"
 DETAIL_JSON = "data/opinions_detail.json"
 SUMMARY_JSON = "data/opinions_summary.json"
 BACKUP_JSON = "data/summary_backup.json"
 STATE_JSON = "data/resummary_batch_state.json"
-MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+# MODEL を指定すると全件そのモデル。空なら第4段と同じ振り分け（現職の裁判官が担当→Sonnet 5.5、他→Haiku 5.5）
+MODEL = os.environ.get("MODEL", "")
+
+
+def model_for(rec):
+    return MODEL or (MODEL_ACTIVE if rec.get("hasActiveJudge") else MODEL_OTHER)
 SCOPE = os.environ.get("SCOPE", "weak").lower()
 
 
@@ -142,7 +148,7 @@ def submit(client):
         return
     reqs = [{
         "custom_id": f"s{h}",
-        "params": {"model": MODEL, "max_tokens": 1200, "system": SYSTEM,
+        "params": {"model": model_for(detail.get(h) or summary[h]), "max_tokens": MAX_TOKENS, "system": SYSTEM,
                    "messages": [{"role": "user",
                                  "content": build_prompt(detail.get(h) or summary[h], texts[h][0])}]},
     } for h in ids]
@@ -186,7 +192,7 @@ def collect(client):
             err += 1
             continue
         try:
-            d = parse(entry.result.message.content[0].text)
+            d = parse(response_text(entry.result.message))
             if not (d.get("summary") or "").strip():
                 raise ValueError("summary が空")
         except Exception as e:
@@ -202,7 +208,7 @@ def collect(client):
             "dissent": d.get("dissent") or "",
             "tags": [t for t in (d.get("tags") or []) if t in TAGS][:3],
         }
-        rec["model"] = MODEL
+        rec["model"] = model_for(rec)
         rec["resummarized"] = today
         rec.pop("needsSummaryReview", None)
         rec.pop("summaryError", None)

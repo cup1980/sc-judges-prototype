@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-第4段（全件処理版）v5：判例をAI要約する。
+第4段（全件処理版）v6：判例をAI要約する。
+v6変更: モデルを Sonnet 5.5（現職の裁判官が担当）／Haiku 5.5（それ以外）に変更。
+        max_tokens 1200→4000（5.5世代は出力が長く、1200では途中で切れる）。
+        応答の text ブロックを連結して読む。文体（だ・である／です・ます）をプロンプトで指定。
 v5変更: 要約の材料を rich_gist（多数意見の冒頭＋結論部分）に変更。事案の取り違えを防ぐ。
         ※ バッチ版（scraper_stage4_batch.py）は従来の extract_gist のまま。作り直しは resummarize.py。
 v4変更: RateLimitError時に自動リトライ（最大3回、60/120/180s待機）
@@ -14,7 +17,7 @@ v4変更: RateLimitError時に自動リトライ（最大3回、60/120/180s待�
 - 分割実行: 既処理スキップ。1回 BATCH 件。50件ごとに途中保存。
 
 環境変数: ANTHROPIC_API_KEY, PDF_BASE, BATCH, SLEEP,
-          MODEL_ACTIVE(既定 claude-sonnet-4-6), MODEL_OTHER(既定 claude-haiku-4-5-20251001)
+          MODEL_ACTIVE(既定 claude-sonnet-5-5), MODEL_OTHER(既定 claude-haiku-5-5), MAX_TOKENS(既定 4000)
 実行前: pip install anthropic requests pdfminer.six
 """
 import os, sys, json, io, re, time
@@ -26,8 +29,9 @@ from pdfminer.high_level import extract_text
 PDF_BASE    = os.environ.get("PDF_BASE", "https://cup1980.xsrv.jp/pdf/")
 BATCH       = int(os.environ.get("BATCH", "500"))
 SLEEP       = float(os.environ.get("SLEEP", "0.2"))
-MODEL_ACTIVE = os.environ.get("MODEL_ACTIVE", "claude-sonnet-4-6")
-MODEL_OTHER  = os.environ.get("MODEL_OTHER",  "claude-haiku-4-5-20251001")
+MODEL_ACTIVE = os.environ.get("MODEL_ACTIVE", "claude-sonnet-5-5")
+MODEL_OTHER  = os.environ.get("MODEL_OTHER",  "claude-haiku-5-5")
+MAX_TOKENS   = int(os.environ.get("MAX_TOKENS", "4000"))
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 
 DETAIL_JSON = "data/opinions_detail.json"
@@ -58,8 +62,8 @@ PROMPT = """次の最高裁判例の要点をもとに要約してください�
 
 # 出力（このJSON形式のみ。説明やマークダウンは付けない）
 {{
-  "summary": "一般向け要約。新聞記事調で簡潔・正確に。2〜3文。何が争われ最高裁がどう判断したか。",
-  "summaryEasy": "やさしい解説。専門用語をかみくだく。事実は正確に。2〜4文。",
+  "summary": "一般向け要約。新聞記事調（だ・である調）で簡潔・正確に。2〜3文。何が争われ最高裁がどう判断したか。",
+  "summaryEasy": "やさしい解説（です・ます調）。専門用語をかみくだく。事実は正確に。2〜4文。",
   "legalPoint": "法的ポイント。争点と判断の核心を正確な用語で。1〜2文。",
   "dissent": "反対意見の簡潔な要約（誰がどういう論旨か）2〜3文。反対意見がなければ空文字。",
   "tags": ["テーマタグを次から1〜3個（該当なしは空配列）: {tags}"]
@@ -128,6 +132,11 @@ def rich_gist(text, head=2500, tail=1500):
 
 # ── API呼び出し ──────────────────────────────────────────────────────────
 
+def response_text(msg):
+    """応答の text ブロックだけを連結する（先頭が text 以外のブロックでも落ちないように）。"""
+    return "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
+
+
 def opinions_info(rec):
     ops = rec.get("individualOpinions", [])
     if not ops:
@@ -152,7 +161,7 @@ def summarize(client, model, rec, gist):
     for attempt in range(3):
         try:
             msg = client.messages.create(
-                model=model, max_tokens=1200, system=SYSTEM,
+                model=model, max_tokens=MAX_TOKENS, system=SYSTEM,
                 messages=[{"role": "user", "content": prompt}])
             break
         except RateLimitError:
@@ -163,7 +172,7 @@ def summarize(client, model, rec, gist):
     if msg is None:
         raise RuntimeError("RateLimit: 3回リトライ後も失敗")
 
-    text = msg.content[0].text.strip()
+    text = response_text(msg).strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
     if not text:
         raise ValueError("空応答（モデル名/残高/権限を確認）")
