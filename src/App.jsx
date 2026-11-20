@@ -1840,7 +1840,7 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
               {nLower > 0 && (
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#334155", cursor: "pointer" }}>
                   <input type="checkbox" checked={onlyLower} onChange={e => setOnlyLower(e.target.checked)} />
-                  下級審ありだけ（{nLower}件）
+                  下級審の判決あり（{nLower}件）
                 </label>
               )}
             </div>
@@ -3130,6 +3130,7 @@ export default function App() {
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
   const [caseOpiOnly, setCaseOpiOnly] = useState(false);
+  const [caseLowerOnly, setCaseLowerOnly] = useState(false);
   const [caseSortAsc, setCaseSortAsc] = useState(false);
   const [casePage, setCasePage] = useState(1);
   const lowerMap = useLowerCourts();
@@ -3291,6 +3292,7 @@ export default function App() {
           setCaseField(sp.get("field") || "全て");
           setCaseDiv(sp.get("div") || "全て");
           setCaseOpiOnly(sp.get("opi") === "1");
+          setCaseLowerOnly(sp.get("lower") === "1");
           setCaseSortAsc(sp.get("sort") === "asc");
         }
         setTab(loc.tab);
@@ -3337,6 +3339,7 @@ export default function App() {
       if (caseField !== "全て" && c.field !== caseField) return false;
       if (caseDiv !== "全て" && c.div !== caseDiv) return false;
       if (caseOpiOnly && !(c.opi > 0)) return false;
+      if (caseLowerOnly && !(lowerMap && lowerMap[c.id])) return false;
       if (qq) {
         const hay = `${c.name || ""} ${c.no || ""} ${c.q || ""} ${c.qe || ""}`.toLowerCase();
         if (!hay.includes(qq)) return false;
@@ -3345,8 +3348,8 @@ export default function App() {
     });
     if (caseSortAsc) arr = arr.slice().reverse(); // casesIndexは新しい順 → 逆順で古い順
     return arr;
-  }, [appData.casesIndex, query, caseField, caseDiv, caseOpiOnly, caseSortAsc]);
-  useEffect(() => { setCasePage(1); }, [query, caseField, caseDiv, caseOpiOnly, caseSortAsc, tab]);
+  }, [appData.casesIndex, query, caseField, caseDiv, caseOpiOnly, caseLowerOnly, lowerMap, caseSortAsc]);
+  useEffect(() => { setCasePage(1); }, [query, caseField, caseDiv, caseOpiOnly, caseLowerOnly, caseSortAsc, tab]);
   const caseChip = (active) => ({ padding: "6px 14px", borderRadius: 20, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: active ? "#0f172a" : "#e2e8f0", color: active ? "white" : "#64748b", fontFamily: "inherit" });
   const caseSel = { fontSize: 12, fontWeight: 600, color: "#0f172a", padding: "7px 10px", borderRadius: 8, border: "1px solid #cbd5e1", background: "white", cursor: "pointer", fontFamily: "inherit" };
 
@@ -3392,6 +3395,7 @@ export default function App() {
     if (caseField !== "全て") sp.set("field", caseField);
     if (caseDiv !== "全て") sp.set("div", caseDiv);
     if (caseOpiOnly) sp.set("opi", "1");
+    if (caseLowerOnly) sp.set("lower", "1");
     if (caseSortAsc) sp.set("sort", "asc");
     const qs = sp.toString();
     return "/cases" + (qs ? "?" + qs : "");
@@ -3403,7 +3407,7 @@ export default function App() {
     if (tab !== "judges" && tab !== "cases" && tab !== "opinions") return;
     replaceUrl(listUrl());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlReady, tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, filterType, selectedJudge, selectedCase, selectedOpinion, pendingJudgeId]);
+  }, [urlReady, tab, query, judgeStatus, sortKey, caseField, caseDiv, caseOpiOnly, caseSortAsc, filterType, selectedJudge, selectedCase, selectedOpinion, pendingJudgeId, caseLowerOnly]);
 
   const q = query.trim().toLowerCase();
   const opinionMatchesQuery = (o) => {
@@ -3996,6 +4000,9 @@ export default function App() {
                   </select>
                   <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                     <input type="checkbox" checked={caseOpiOnly} onChange={e => setCaseOpiOnly(e.target.checked)} /> 個別意見あり
+                  </label>
+                  <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                    <input type="checkbox" checked={caseLowerOnly} onChange={e => setCaseLowerOnly(e.target.checked)} /> 下級審の判決あり
                   </label>
                 </div>
 
