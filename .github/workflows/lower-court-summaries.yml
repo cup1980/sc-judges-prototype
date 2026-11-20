@@ -1,0 +1,59 @@
+name: lower-court-summaries
+
+# 判例ページの「この事件の下級審の判決」に出す要約（何を訴えたか／どう判断したか）を作る。
+# 未作成のものだけAIで1件ずつ作り、サイト用データ（app-data/lower_courts.json）に反映して公開する。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview（確認だけ・無料）/ direct（作成して公開）"
+        required: true
+        default: "preview"
+        type: choice
+        options: [preview, direct]
+      limit:
+        description: "今回作る最大件数（空なら全部）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic requests pdfminer.six
+
+      - name: Summarize lower court judgments
+        env:
+          MODE: ${{ inputs.mode }}
+          LIMIT: ${{ inputs.limit }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/lower_court_summaries.py
+
+      - name: Build site data
+        if: ${{ inputs.mode == 'direct' }}
+        run: python scripts/build_lower_courts.py
+
+      - name: Commit & push if changed
+        if: ${{ inputs.mode == 'direct' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/lower_court_summaries.json public/app-data/lower_courts.json
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+          else
+            git commit -m "chore: lower court summaries"
+            for i in $(seq 1 5); do
+              git pull --rebase origin main && git push origin main && exit 0
+              echo "retry $i/5..."; sleep 10
+            done
+            exit 1
+          fi

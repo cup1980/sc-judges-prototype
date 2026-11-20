@@ -1251,6 +1251,19 @@ const loadLowerCourts = () => {
   return lowerCourtsPromise;
 };
 const COURTS_HANREI = "https://www.courts.go.jp";
+// 一覧で「下級審あり」を出すための判定用。読み込み前は null。
+function useLowerCourts() {
+  const [map, setMap] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadLowerCourts().then(d => { if (alive) setMap(d || {}); });
+    return () => { alive = false; };
+  }, []);
+  return map;
+}
+const LowerBadge = () => (
+  <span title="地裁・高裁の判決も読めます" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0" }}>下級審あり</span>
+);
 
 function LowerCourts({ id }) {
   const [items, setItems] = useState(null);
@@ -1271,6 +1284,17 @@ function LowerCourts({ id }) {
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{it.court}　{it.date}</div>
               <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6 }}>{it.caseNumber}{it.caseName ? `　${it.caseName}` : ""}</div>
+              {it.outcome && <div style={{ display: "inline-block", marginTop: 6, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: "white", border: "1px solid #cbd5e1", color: "#334155" }}>{it.outcome}</div>}
+              {it.claim && (
+                <div style={{ marginTop: 8, fontSize: 13, color: "#334155", lineHeight: 1.75 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginRight: 6 }}>訴え</span>{it.claim}
+                </div>
+              )}
+              {it.ruling && (
+                <div style={{ marginTop: 4, fontSize: 13, color: "#334155", lineHeight: 1.75 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginRight: 6 }}>判断</span>{it.ruling}
+                </div>
+              )}
               <div style={{ display: "flex", gap: 14, marginTop: 4, fontSize: 12 }}>
                 <a href={`${COURTS_HANREI}/assets/hanrei/hanrei-pdf-${it.id}.pdf`} target="_blank" rel="noopener noreferrer" style={{ color: "#1d4ed8" }}>判決全文（PDF）</a>
                 <a href={`${COURTS_HANREI}/hanrei/${it.id}/detail${it.dt}/index.html`} target="_blank" rel="noopener noreferrer" style={{ color: "#1d4ed8" }}>裁判所サイト</a>
@@ -1279,7 +1303,7 @@ function LowerCourts({ id }) {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 6, fontSize: 11, color: "#94a3b8", lineHeight: 1.7 }}>裁判所サイトに掲載されている判決だけを表示しています。</div>
+      <div style={{ marginTop: 6, fontSize: 11, color: "#94a3b8", lineHeight: 1.7 }}>裁判所サイトに掲載されている判決だけを表示しています。{items.some(it => it.claim || it.ruling) ? "「訴え」「判断」はClaudeによる要約です。" : ""}</div>
     </div>
   );
 }
@@ -1732,6 +1756,8 @@ function OpinionList({ opinions, onOpenJudge, resolve, level }) {
 
 // テーマ別：事件名からは中身が分からない判例を、争点ごとに束ねて見せる
 function TopicsView({ data, active, setActive, onOpenCase }) {
+  const lower = useLowerCourts();
+  const [onlyLower, setOnlyLower] = useState(false);
   if (!data) {
     return <div style={{ background: "white", borderRadius: 12, padding: "40px 24px", textAlign: "center", color: "#94a3b8", fontSize: 13, border: "1px solid #e2e8f0" }}>テーマを読み込んでいます…</div>;
   }
@@ -1803,13 +1829,27 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
         </div>
       )}
 
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 10 }}>
-        このテーマの判例（新しい順）
-      </div>
-
-      <div style={{ display: "grid", gap: 10 }}>
-        {(cur.cases || []).map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} />)}
-      </div>
+      {(() => {
+        const all = cur.cases || [];
+        const nLower = lower ? all.filter(c => lower[c.id]).length : 0;
+        const shown = onlyLower && lower ? all.filter(c => lower[c.id]) : all;
+        return (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>このテーマの判例（新しい順）</div>
+              {nLower > 0 && (
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#334155", cursor: "pointer" }}>
+                  <input type="checkbox" checked={onlyLower} onChange={e => setOnlyLower(e.target.checked)} />
+                  下級審ありだけ（{nLower}件）
+                </label>
+              )}
+            </div>
+            <div style={{ display: "grid", gap: 10 }}>
+              {shown.map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} hasLower={!!(lower && lower[c.id])} />)}
+            </div>
+          </>
+        );
+      })()}
     </div>
   );
 }
@@ -2215,7 +2255,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
   );
 }
 
-function CaseCard({ c, onClick }) {
+function CaseCard({ c, onClick, hasLower }) {
   const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["棄却"];
   const activate = () => onClick(c.id);
   return (
@@ -2241,6 +2281,7 @@ function CaseCard({ c, onClick }) {
         <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon} {c.outcome || "—"}</span>
         {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#eef2ff", color: "#3730a3" }}>個別意見 {c.opi}</span>}
         {c.dis && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#fee2e2", color: "#991b1b" }}>反対意見あり</span>}
+        {hasLower && <LowerBadge />}
       </div>
     </div>
   );
@@ -3091,6 +3132,7 @@ export default function App() {
   const [caseOpiOnly, setCaseOpiOnly] = useState(false);
   const [caseSortAsc, setCaseSortAsc] = useState(false);
   const [casePage, setCasePage] = useState(1);
+  const lowerMap = useLowerCourts();
 
   useEffect(() => {
     let alive = true;
@@ -3964,7 +4006,7 @@ export default function App() {
 
                 <div style={{ display: "grid", gap: 10 }}>
                   {filteredCases.slice(0, casePage * CASE_PAGE).map(c => (
-                    <CaseCard key={c.id} c={c} onClick={openCase} />
+                    <CaseCard key={c.id} c={c} onClick={openCase} hasLower={!!(lowerMap && lowerMap[c.id])} />
                   ))}
                 </div>
                 {filteredCases.length === 0 && (
