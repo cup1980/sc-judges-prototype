@@ -1,11 +1,31 @@
 name: compare-haiku55
 
-# 既存要約と Haiku 5.5 の要約を10件並べて data/compare_haiku55.md に出力（summary.json は変更しない）
+# 既存要約と新モデルの要約を並べて data/<out_name>.md に出力（summary.json は変更しない）
 on:
   workflow_dispatch:
     inputs:
+      models:
+        description: "比較する新モデル（カンマ区切り）"
+        required: true
+        default: "claude-haiku-5-5"
+      scope:
+        description: "対象（mixed=Haiku製7件＋Sonnet製3件 / active=現職の裁判官が担当の判例）"
+        required: true
+        type: choice
+        default: "mixed"
+        options:
+          - "mixed"
+          - "active"
+      n:
+        description: "scope=active の件数"
+        required: false
+        default: "10"
+      out_name:
+        description: "出力ファイル名（data/<これ>.md）"
+        required: true
+        default: "compare_haiku55"
       hanrei_ids:
-        description: "比較する判例ID（カンマ区切り。空なら自動で10件抽出）"
+        description: "比較する判例ID（カンマ区切り。空なら自動抽出）"
         required: false
         default: ""
 
@@ -29,25 +49,29 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PDF_BASE: "https://cup1980.xsrv.jp/pdf/"
+          NEW_MODELS: ${{ inputs.models }}
+          SCOPE: ${{ inputs.scope }}
+          N: ${{ inputs.n }}
+          OUT_NAME: ${{ inputs.out_name }}
           HANREI_IDS: ${{ inputs.hanrei_ids }}
         run: python scripts/compare_haiku55.py
 
       - uses: actions/upload-artifact@v4
         with:
-          name: compare-haiku55
+          name: ${{ inputs.out_name }}
           path: |
-            data/compare_haiku55.md
-            data/compare_haiku55.json
+            data/${{ inputs.out_name }}.md
+            data/${{ inputs.out_name }}.json
 
       - name: Commit result
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/compare_haiku55.md data/compare_haiku55.json
+          git add "data/${{ inputs.out_name }}.md" "data/${{ inputs.out_name }}.json"
           if git diff --staged --quiet; then
             echo "変更なし。"
           else
-            git commit -m "chore: compare haiku 5.5 [skip ci]"
+            git commit -m "chore: compare models (${{ inputs.out_name }}) [skip ci]"
             for i in $(seq 1 5); do
               git pull --rebase origin main && git push origin main && exit 0
               echo "retry $i/5..."; sleep 10
