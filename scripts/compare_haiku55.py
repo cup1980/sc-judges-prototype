@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Haiku 5.5 比較テスト v1：既存の要約（Haiku 4.5 / Sonnet 4.6）と、
+Haiku 5.5 比較テスト v2：既存の要約（Haiku 4.5 / Sonnet 4.6）と、
 同じプロンプトで Haiku 5.5 に作らせた要約を並べて data/compare_haiku55.md に出力する。
 
 - 対象: 既定は10件（Haiku 4.5製 7件〔うち反対意見あり2件〕＋ Sonnet 4.6製 3件）を乱数固定で抽出
 - 材料: rich_gist（第4段 v5 と同じ）。プロンプト・SYSTEM も第4段と同じものを import
 - 同期API（Batchではない）。10件なら数分・数円程度
 - summary.json は一切書き換えない（比較結果のファイルを出すだけ）
+v2変更: max_tokens を 1500→4000（v1は出力が途中で切れてJSON化に失敗）。
+        stop_reason・出力文字数を記録し、失敗時は生の応答も保存
 
 環境変数:
   ANTHROPIC_API_KEY（必須）
@@ -27,6 +29,7 @@ from scraper_stage4_full import PROMPT, SYSTEM, TAGS, rich_gist, opinions_info, 
 from scraper_stage4_batch import parse_summary
 
 NEW_MODEL = os.environ.get("NEW_MODEL", "claude-haiku-5-5")
+MAX_TOK   = int(os.environ.get("MAX_TOKENS", "4000"))
 N_HAIKU   = int(os.environ.get("N_HAIKU", "7"))
 N_SONNET  = int(os.environ.get("N_SONNET", "3"))
 SEED      = int(os.environ.get("SEED", "42"))
@@ -76,7 +79,7 @@ def call(client, prompt):
     for i in range(4):
         try:
             return client.messages.create(
-                model=NEW_MODEL, max_tokens=1500, system=SYSTEM,
+                model=NEW_MODEL, max_tokens=MAX_TOK, system=SYSTEM,
                 messages=[{"role": "user", "content": prompt}])
         except (anthropic.RateLimitError, anthropic.APIStatusError) as e:
             if i == 3:
@@ -110,9 +113,12 @@ def main():
         try:
             msg = call(client, make_prompt(rec))
             text = "".join(b.text for b in msg.content if b.type == "text")
-            row["new"] = parse_summary(text)
             row["in"], row["out"] = msg.usage.input_tokens, msg.usage.output_tokens
+            row["stop"] = msg.stop_reason
             tot_in += row["in"]; tot_out += row["out"]
+            row["raw"] = text
+            row["new"] = parse_summary(text)
+            del row["raw"]
         except Exception as e:
             row["error"] = str(e)[:300]
             print(f"  ERROR {row['error']}")
@@ -128,13 +134,14 @@ def main():
         c = cost(m, tot_in, tot_out)
         L.append(f"| {m} | ${c:.4f} | ${c/2:.4f} |")
     if rows and tot_in:
-        ok = [r for r in rows if "new" in r]
-        L += ["", f"1件平均: 入力 {tot_in//max(len(ok),1):,} / 出力 {tot_out//max(len(ok),1):,} トークン"]
+        ok = [r for r in rows if "out" in r]
+        L += ["", f"成功 {sum('new' in r for r in rows)}/{len(rows)}件 / 1件平均: 入力 {tot_in//max(len(ok),1):,} / 出力 {tot_out//max(len(ok),1):,} トークン"]
     L.append("")
 
     for n, r in enumerate(rows, 1):
         L += [f"## {n}. {r['caseName'] or '（事件名なし）'}",
-              f"- hanreiId: {r['hanreiId']} / {r['date']} / 旧モデル: `{r['oldModel']}`", ""]
+              f"- hanreiId: {r['hanreiId']} / {r['date']} / 旧モデル: `{r['oldModel']}`"
+              f" / 新の出力 {r.get('out','-')}トークン（stop: {r.get('stop','-')}）", ""]
         if "error" in r:
             L += [f"**エラー**: {r['error']}", ""]; continue
         for key, label in FIELDS:
