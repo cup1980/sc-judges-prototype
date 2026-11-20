@@ -2906,7 +2906,7 @@ function PopularCases({ card, label }) {
   const list = ((data && data[span]) || []).slice(0, 5);
   if (!data || !((data.week || []).length || (data.month || []).length)) return null;
   return (
-    <div style={{ ...card, padding: "14px 20px" }}>
+    <div style={{ ...card, marginBottom: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         <div style={{ ...label, color: "#64748b" }}>よく見られている判例</div>
         <div role="group" aria-label="集計期間" style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 8, overflow: "hidden" }}>
