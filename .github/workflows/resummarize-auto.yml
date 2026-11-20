@@ -85,10 +85,13 @@ jobs:
             git add public/app-data
             if ! git diff --staged --quiet; then
               if git diff --staged --quiet -- data/opinions_summary.json; then
+                # submit だけのコミットは push しない（push のたびに Vercel がデプロイし、
+                # Hobby の 100回/日 の上限を早く使うため）。次の collect か、ループ終了時に一緒に push する。
                 git commit -q -m "chore: resummarize-auto (submit) [skip ci]"
-              else
-                git commit -q -m "chore: resummarize-auto (collect・反映)"
+                if grep -q "まだ処理中" run.log; then sleep 300; fi
+                continue
               fi
+              git commit -q -m "chore: resummarize-auto (collect・反映)"
               ok=0
               for i in $(seq 1 5); do
                 if git pull -q --rebase origin main && git push -q origin main; then ok=1; break; fi
@@ -99,6 +102,14 @@ jobs:
 
             if grep -q "まだ処理中" run.log; then sleep 300; fi
           done
+
+          # push していない submit のコミットが残っていれば push（次の実行が batch_state を引き継ぐため）
+          if [ -n "$(git log origin/main..HEAD --oneline)" ]; then
+            for i in $(seq 1 5); do
+              git pull -q --rebase origin main && git push -q origin main && break
+              echo "push retry $i/5..."; sleep 20
+            done
+          fi
 
       - name: Disable when finished
         if: ${{ steps.loop.outputs.done == 'true' }}
