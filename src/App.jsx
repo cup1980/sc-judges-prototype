@@ -1251,7 +1251,7 @@ const loadLowerCourts = () => {
   return lowerCourtsPromise;
 };
 const COURTS_HANREI = "https://www.courts.go.jp";
-// 一覧で「下級審あり」を出すための判定用。読み込み前は null。
+// 一覧で「下級審掲載」を出すための判定用。読み込み前は null。
 function useLowerCourts() {
   const [map, setMap] = useState(null);
   useEffect(() => {
@@ -1261,9 +1261,24 @@ function useLowerCourts() {
   }, []);
   return map;
 }
-const LowerBadge = () => (
-  <span title="地裁・高裁の判決も読めます" style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0" }}>下級審あり</span>
-);
+// 判例カードの右端に出す、掲載している下級審の段階（地裁・高裁）。
+// 結果や個別意見のラベルと混ざらないよう、枠なしの丸と文字で示す。塗りつぶし＝掲載あり。
+const LowerStages = ({ items }) => {
+  const has = (re) => (items || []).some(it => re.test(it.court || ""));
+  const stages = [["地裁", has(/地方裁判所|家庭裁判所|簡易裁判所/)], ["高裁", has(/高等裁判所/)]];
+  return (
+    <span title="このサイトに地裁・高裁の判決も掲載しています" style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, color: "#475569", whiteSpace: "nowrap" }}>
+      <span style={{ marginRight: 2 }}>下級審掲載</span>
+      {stages.map(([label, on], i) => (
+        <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+          {i > 0 && <span style={{ width: 10, height: 1, background: "#cbd5e1" }} />}
+          <span style={{ width: 8, height: 8, borderRadius: "50%", boxSizing: "border-box", background: on ? "#0f766e" : "transparent", border: on ? "none" : "1.5px solid #cbd5e1" }} />
+          <span style={{ color: on ? "#334155" : "#94a3b8" }}>{label}</span>
+        </span>
+      ))}
+    </span>
+  );
+};
 
 function LowerCourts({ id }) {
   const [items, setItems] = useState(null);
@@ -1840,12 +1855,12 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
               {nLower > 0 && (
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#334155", cursor: "pointer" }}>
                   <input type="checkbox" checked={onlyLower} onChange={e => setOnlyLower(e.target.checked)} />
-                  下級審の判決あり（{nLower}件）
+                  下級審掲載あり（{nLower}件）
                 </label>
               )}
             </div>
             <div style={{ display: "grid", gap: 10 }}>
-              {shown.map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} hasLower={!!(lower && lower[c.id])} />)}
+              {shown.map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} lower={lower && lower[c.id]} />)}
             </div>
           </>
         );
@@ -2255,7 +2270,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
   );
 }
 
-function CaseCard({ c, onClick, hasLower }) {
+function CaseCard({ c, onClick, lower }) {
   const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["棄却"];
   const activate = () => onClick(c.id);
   return (
@@ -2277,11 +2292,11 @@ function CaseCard({ c, onClick, hasLower }) {
       {c.gist && (
         <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.75, marginBottom: 10 }}>{c.gist}</div>
       )}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon} {c.outcome || "—"}</span>
         {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#eef2ff", color: "#3730a3" }}>個別意見 {c.opi}</span>}
         {c.dis && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#fee2e2", color: "#991b1b" }}>反対意見あり</span>}
-        {hasLower && <LowerBadge />}
+        {lower && <LowerStages items={lower} />}
       </div>
     </div>
   );
@@ -4002,7 +4017,7 @@ export default function App() {
                     <input type="checkbox" checked={caseOpiOnly} onChange={e => setCaseOpiOnly(e.target.checked)} /> 個別意見あり
                   </label>
                   <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-                    <input type="checkbox" checked={caseLowerOnly} onChange={e => setCaseLowerOnly(e.target.checked)} /> 下級審の判決あり
+                    <input type="checkbox" checked={caseLowerOnly} onChange={e => setCaseLowerOnly(e.target.checked)} /> 下級審掲載あり
                   </label>
                 </div>
 
@@ -4013,7 +4028,7 @@ export default function App() {
 
                 <div style={{ display: "grid", gap: 10 }}>
                   {filteredCases.slice(0, casePage * CASE_PAGE).map(c => (
-                    <CaseCard key={c.id} c={c} onClick={openCase} hasLower={!!(lowerMap && lowerMap[c.id])} />
+                    <CaseCard key={c.id} c={c} onClick={openCase} lower={lowerMap && lowerMap[c.id]} />
                   ))}
                 </div>
                 {filteredCases.length === 0 && (
