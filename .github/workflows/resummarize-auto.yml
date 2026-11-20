@@ -1,13 +1,14 @@
 name: resummarize-auto
 
 # 全判例の要約を、今のモデル振り分け（現職の裁判官が担当→Sonnet 5.5、他→Haiku 5.5）で作り直す。
-# 30分ごとに動き、未回収のバッチがあれば collect（取れたらサイトに反映）、なければ次の chunk 件を submit。
+# 1回の実行の中で「投入 → 5分おきに結果を確認 → 取り込み・サイト反映 → 次を投入」を最大5時間くり返し、
+# 時間が来たら自分自身を起動し直して続ける（GitHub の定期実行は数時間遅れることがあるため、それに頼らない）。
 # 要約したモデルが今の振り分けと同じ判例は対象外なので、何度動いても二重に作り直さない。
 # 対象がなくなったら、このワークフロー自身を無効化して止まる。
-# daily-update（毎日19:17 JST = 10:17 UTC）と重ならないよう、10〜11時UTCは動かない。
+# daily-update が動いている間は待つ（同じ opinions_summary.json を書き換えるため）。
 on:
   schedule:
-    - cron: "7,37 0-9,12-23 * * *"
+    - cron: "7 */6 * * *"     # 連鎖が途切れたときの保険
   workflow_dispatch:
     inputs:
       chunk:
@@ -26,7 +27,14 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      PDF_BASE: "https://cup1980.xsrv.jp/pdf/"
+      MODE: auto
+      SCOPE: model
+      TEST_LIMIT: ${{ inputs.chunk || '1000' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,57 +44,71 @@ jobs:
           python-version: "3.12"
       - run: pip install anthropic requests pdfminer.six
 
-      - name: Resummarize (auto)
-        id: run
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          PDF_BASE: "https://cup1980.xsrv.jp/pdf/"
-          MODE: auto
-          SCOPE: model
-          TEST_LIMIT: ${{ inputs.chunk || '1000' }}
-        run: |
-          python scripts/resummarize.py | tee run.log
-          if grep -q "投入対象がありません" run.log; then echo "done=true" >> "$GITHUB_OUTPUT"; fi
-
-      # 要約が置き換わったときだけサイト用データを作り直す
-      - name: Reflect to app-data
-        run: |
-          if git diff --quiet data/opinions_summary.json; then
-            echo "要約の変更なし。反映をスキップ。"
-            exit 0
-          fi
-          python scripts/build_app_data.py
-          python scripts/merge_opinion_summaries.py
-          MODE=merge python scripts/case_questions.py
-          python scripts/hearings.py publish
-
-      - name: Commit & push if changed
+      - name: Loop (submit → wait → collect → publish)
+        id: loop
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in data/opinions_summary.json data/summary_backup.json data/resummary_batch_state.json data/resummary_skip.json; do
-            [ -f "$f" ] && git add "$f"
+          REPO="${{ github.repository }}"
+          end=$((SECONDS + 5 * 3600))
+
+          wait_daily() {
+            while :; do
+              n=$(gh api "repos/$REPO/actions/workflows/daily-update.yml/runs?per_page=5" \
+                    --jq '[.workflow_runs[] | select(.status=="in_progress" or .status=="queued")] | length')
+              [ "$n" = "0" ] && return
+              echo "daily-update 実行中。5分待ちます。"; sleep 300
+            done
+          }
+
+          while [ $SECONDS -lt $end ]; do
+            wait_daily
+            git pull -q --rebase origin main
+            python scripts/resummarize.py | tee run.log
+
+            if grep -q "投入対象がありません" run.log; then
+              echo "done=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+
+            # 要約が置き換わったときだけサイト用データを作り直す
+            if ! git diff --quiet data/opinions_summary.json; then
+              python scripts/build_app_data.py
+              python scripts/merge_opinion_summaries.py
+              MODE=merge python scripts/case_questions.py
+              python scripts/hearings.py publish
+            fi
+
+            for f in data/opinions_summary.json data/summary_backup.json data/resummary_batch_state.json data/resummary_skip.json; do
+              [ -f "$f" ] && git add "$f"
+            done
+            git add public/app-data
+            if ! git diff --staged --quiet; then
+              if git diff --staged --quiet -- data/opinions_summary.json; then
+                git commit -q -m "chore: resummarize-auto (submit) [skip ci]"
+              else
+                git commit -q -m "chore: resummarize-auto (collect・反映)"
+              fi
+              ok=0
+              for i in $(seq 1 5); do
+                if git pull -q --rebase origin main && git push -q origin main; then ok=1; break; fi
+                echo "push retry $i/5..."; sleep 20
+              done
+              [ $ok = 1 ] || { echo "push に失敗。次の実行でやり直します。"; exit 1; }
+            fi
+
+            if grep -q "まだ処理中" run.log; then sleep 300; fi
           done
-          git add public/app-data
-          if git diff --staged --quiet; then
-            echo "変更なし。"
-            exit 0
-          fi
-          if git diff --staged --quiet -- data/opinions_summary.json; then
-            git commit -m "chore: resummarize-auto (submit) [skip ci]"
-          else
-            git commit -m "chore: resummarize-auto (collect・反映)"
-          fi
-          for i in $(seq 1 5); do
-            git pull --rebase origin main && git push origin main && exit 0
-            echo "retry $i/5..."; sleep 15
-          done
-          exit 1
 
       - name: Disable when finished
-        if: ${{ steps.run.outputs.done == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: ${{ steps.loop.outputs.done == 'true' }}
         run: |
           echo "全件の作り直しが完了。resummarize-auto を無効化します。"
           gh api -X PUT "repos/${{ github.repository }}/actions/workflows/resummarize-auto.yml/disable"
+
+      - name: Continue in a new run
+        if: ${{ success() && steps.loop.outputs.done != 'true' }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/resummarize-auto.yml/dispatches" \
+            -f ref=main -f "inputs[chunk]=${TEST_LIMIT}"
+          echo "続きを新しい実行で起動しました。"
