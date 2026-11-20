@@ -1,0 +1,57 @@
+name: check-lower-courts
+
+# テーマ別の判例について、下級審判決（控訴審・第一審）が裁判所サイトに
+# 収録されているかを調べる（調査用）。サイトには影響しない。
+# 結果はログと data/lower_courts_check.json で確認する。
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "先頭から何件だけ調べるか（空なら全件。試し実行用）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+
+      - name: Check lower courts
+        env:
+          LIMIT: ${{ inputs.limit }}
+          SLEEP: "1.0"
+        run: python scripts/check_lower_courts.py
+
+      - name: Upload result as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lower-courts-check
+          path: data/lower_courts_check.json
+          retention-days: 30
+
+      - name: Commit & push if changed
+        if: ${{ inputs.limit == '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/lower_courts_check.json
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+          else
+            git commit -m "chore: check lower courts [skip ci]"
+            for i in $(seq 1 5); do
+              git pull --rebase origin main && git push origin main && exit 0
+              echo "retry $i/5..."; sleep 10
+            done
+            exit 1
+          fi

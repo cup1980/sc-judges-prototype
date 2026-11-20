@@ -153,6 +153,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `patch-notext-summary.yml` | 本文が取れないPDFの要約を「抽出不可」に確定 |
 | `check-review.yml` / `check-summary.yml` | 要チェック件数・要約の状態を表示するだけ |
 | `count-topics.yml` | テーマのキーワードのヒット数を調べるだけ |
+| `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）が裁判所サイトにあるか調べるだけ |
 
 ### 3-2. スクリプト（`scripts/`）
 
@@ -173,6 +174,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合 | `app-data/cases/*.json` |
 | `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映 | `case_questions.json`、`app-data` |
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
+| `check_lower_courts.py` | — | テーマ別の判例の下級審判決の収録状況（調査用） | `lower_courts_check.json` |
 | `build_judges.py` | — | 裁判官一覧（現職の取得＋退官の引き継ぎ） | `judges.json`、`judges_archive.json` |
 | `build_app_data.py` | — | サイト用データの生成。`JUDGES_ONLY=1` で裁判官だけ | `app-data/` 一式 |
 | `daily_update.py` | — | 日次更新の補助（期間・未処理件数・PDF確認） | — |
@@ -230,6 +232,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `judges_archive.json` | 退官者の現職時代の情報（引き継ぎ用） |
 | `topics_keywords.json` / `topics_essays.json` | テーマの辞書／解説文（手で編集） |
 | `topic_hits.json` | テーマ集計の調査用結果 |
+| `lower_courts_check.json` | テーマ別の判例ごとの下級審判決（控訴審・第一審）の有無と裁判所サイトのID（調査用） |
 | `batch_state.json` / `opinion_batch_state.json` / `question_batch_state.json` | 第4・5・6段のバッチの投入状態 |
 | `review_list.csv` / `recheck_after_patch.json` / `opinion_extract_debug.json` | 要チェック一覧・やり直し対象・取りこぼしの記録 |
 
