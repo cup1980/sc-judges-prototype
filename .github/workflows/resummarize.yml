@@ -24,13 +24,14 @@ on:
           - "submit"
           - "collect"
       scope:
-        description: "weak=事案の説明が材料に入らなかった判例だけ / all=本文を保持している判例すべて"
+        description: "weak=事案の説明が材料に入らなかった判例だけ / all=本文を保持している判例すべて / model=要約モデルが今の振り分けと違う全判例（PDFも取得）"
         required: true
         type: choice
         default: "weak"
         options:
           - "weak"
           - "all"
+          - "model"
       test_limit:
         description: "preview/submitの最大件数（0=全部。試すときは20。新しい判例から順）"
         required: false
@@ -69,6 +70,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODE: ${{ inputs.mode }}
           SCOPE: ${{ inputs.scope }}
+          PDF_BASE: "https://cup1980.xsrv.jp/pdf/"
           TEST_LIMIT: ${{ inputs.test_limit }}
         run: python scripts/resummarize.py
 
@@ -86,7 +88,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in data/opinions_summary.json data/summary_backup.json data/resummary_batch_state.json; do
+          for f in data/opinions_summary.json data/summary_backup.json data/resummary_batch_state.json data/resummary_skip.json; do
             [ -f "$f" ] && git add "$f"
           done
           git add public/app-data

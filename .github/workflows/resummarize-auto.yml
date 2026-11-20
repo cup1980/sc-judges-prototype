@@ -1,0 +1,92 @@
+name: resummarize-auto
+
+# 全判例の要約を、今のモデル振り分け（現職の裁判官が担当→Sonnet 5.5、他→Haiku 5.5）で作り直す。
+# 30分ごとに動き、未回収のバッチがあれば collect（取れたらサイトに反映）、なければ次の chunk 件を submit。
+# 要約したモデルが今の振り分けと同じ判例は対象外なので、何度動いても二重に作り直さない。
+# 対象がなくなったら、このワークフロー自身を無効化して止まる。
+# daily-update（毎日19:17 JST = 10:17 UTC）と重ならないよう、10〜11時UTCは動かない。
+on:
+  # schedule: 試運転のあとで有効化する
+  #   - cron: "7,37 0-9,12-23 * * *"
+  workflow_dispatch:
+    inputs:
+      chunk:
+        description: "1回の submit の最大件数"
+        required: true
+        default: "1000"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: resummarize
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic requests pdfminer.six
+
+      - name: Resummarize (auto)
+        id: run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PDF_BASE: "https://cup1980.xsrv.jp/pdf/"
+          MODE: auto
+          SCOPE: model
+          TEST_LIMIT: ${{ inputs.chunk || '1000' }}
+        run: |
+          python scripts/resummarize.py | tee run.log
+          if grep -q "投入対象がありません" run.log; then echo "done=true" >> "$GITHUB_OUTPUT"; fi
+
+      # 要約が置き換わったときだけサイト用データを作り直す
+      - name: Reflect to app-data
+        run: |
+          if git diff --quiet data/opinions_summary.json; then
+            echo "要約の変更なし。反映をスキップ。"
+            exit 0
+          fi
+          python scripts/build_app_data.py
+          python scripts/merge_opinion_summaries.py
+          MODE=merge python scripts/case_questions.py
+          python scripts/hearings.py publish
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in data/opinions_summary.json data/summary_backup.json data/resummary_batch_state.json data/resummary_skip.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git add public/app-data
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+            exit 0
+          fi
+          if git diff --staged --quiet -- data/opinions_summary.json; then
+            git commit -m "chore: resummarize-auto (submit) [skip ci]"
+          else
+            git commit -m "chore: resummarize-auto (collect・反映)"
+          fi
+          for i in $(seq 1 5); do
+            git pull --rebase origin main && git push origin main && exit 0
+            echo "retry $i/5..."; sleep 15
+          done
+          exit 1
+
+      - name: Disable when finished
+        if: ${{ steps.run.outputs.done == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "全件の作り直しが完了。resummarize-auto を無効化します。"
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/resummarize-auto.yml/disable"
