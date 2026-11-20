@@ -1244,6 +1244,46 @@ const loadReport = () => {
   if (!reportPromise) reportPromise = fetch(`${DATA_BASE}/report.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
   return reportPromise;
 };
+// 下級審の判決（build_lower_courts.py が生成。最高裁の判例ID → 下級審判決の配列）
+let lowerCourtsPromise = null;
+const loadLowerCourts = () => {
+  if (!lowerCourtsPromise) lowerCourtsPromise = fetch(`${DATA_BASE}/lower_courts.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return lowerCourtsPromise;
+};
+const COURTS_HANREI = "https://www.courts.go.jp";
+
+function LowerCourts({ id }) {
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    setItems(null);
+    loadLowerCourts().then(d => { if (alive) setItems((d && d[id]) || null); });
+    return () => { alive = false; };
+  }, [id]);
+  if (!items || items.length === 0) return null;
+  return (
+    <div style={{ marginTop: 20 }}>
+      <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8, letterSpacing: 1 }}>この事件の下級審の判決</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {items.map((it, i) => (
+          <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "12px 14px", borderRadius: 10, border: "1px solid #e2e8f0", background: "#f8fafc" }}>
+            <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 6, background: "#0f172a", color: "white" }}>{it.role}</span>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{it.court}　{it.date}</div>
+              <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6 }}>{it.caseNumber}{it.caseName ? `　${it.caseName}` : ""}</div>
+              <div style={{ display: "flex", gap: 14, marginTop: 4, fontSize: 12 }}>
+                <a href={`${COURTS_HANREI}/assets/hanrei/hanrei-pdf-${it.id}.pdf`} target="_blank" rel="noopener noreferrer" style={{ color: "#1d4ed8" }}>判決全文（PDF）</a>
+                <a href={`${COURTS_HANREI}/hanrei/${it.id}/detail${it.dt}/index.html`} target="_blank" rel="noopener noreferrer" style={{ color: "#1d4ed8" }}>裁判所サイト</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 6, fontSize: 11, color: "#94a3b8", lineHeight: 1.7 }}>裁判所サイトに掲載されている判決だけを表示しています。</div>
+    </div>
+  );
+}
+
 const pctText = (a, b) => (b > 0 ? (a === 0 ? "0%" : `${(a / b * 100).toFixed(a / b < 0.1 ? 1 : 0)}%`) : "—");
 const ymText = (sd) => (sd ? `${Math.floor(sd / 10000)}年${Math.floor(sd / 100) % 100}月` : "");
 
@@ -2349,6 +2389,9 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 </div>
               </div>
             )}
+
+            {/* 下級審の判決 */}
+            <LowerCourts id={id} />
 
             {/* リンク */}
             <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>

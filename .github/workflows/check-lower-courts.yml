@@ -1,8 +1,8 @@
 name: check-lower-courts
 
 # テーマ別の判例について、下級審判決（控訴審・第一審）が裁判所サイトに
-# 収録されているかを調べる（調査用）。サイトには影響しない。
-# 結果はログと data/lower_courts_check.json で確認する。
+# 収録されているかを調べ、判例ページの「下級審の判決」用データを作り直す。
+# 結果はログと data/lower_courts_check.json、サイト用は public/app-data/lower_courts.json。
 on:
   workflow_dispatch:
     inputs:
@@ -31,6 +31,10 @@ jobs:
           SLEEP: "1.0"
         run: python scripts/check_lower_courts.py
 
+      - name: Build site data
+        if: ${{ inputs.limit == '' }}
+        run: python scripts/build_lower_courts.py
+
       - name: Upload result as artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -44,11 +48,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/lower_courts_check.json
+          git add data/lower_courts_check.json public/app-data/lower_courts.json
           if git diff --staged --quiet; then
             echo "変更なし。"
           else
-            git commit -m "chore: check lower courts [skip ci]"
+            git commit -m "chore: check lower courts"
             for i in $(seq 1 5); do
               git pull --rebase origin main && git push origin main && exit 0
               echo "retry $i/5..."; sleep 10
