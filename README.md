@@ -155,6 +155,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `count-topics.yml` | テーマのキーワードのヒット数を調べるだけ |
 | `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）を裁判所サイトで探し、判例ページの「下級審の判決」を更新 |
 | `lower-court-summaries.yml` | 下級審判決の要約（訴え／判断）を未作成分だけAIで作り、判例ページに反映。`preview` は確認だけ |
+| `build-ranking.yml` | 毎日 20:43（日本時間）。GA4の閲覧数から「よく見られている判例」を作る。Secrets `GA4_PROPERTY_ID`・`GA4_SA_KEY` が必要（未設定なら何もしない） |
 
 ### 3-2. スクリプト（`scripts/`）
 
@@ -177,6 +178,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
 | `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す／サイト用データ | `lower_courts_check.json`、`app-data/lower_courts.json` |
 | `lower_court_summaries.py` | — | 下級審判決の要約（何を訴えたか／どう判断したか） | `lower_court_summaries.json` |
+| `build_ranking.py` | — | よく見られている判例（GA4の閲覧数、直近7日・30日） | `app-data/ranking.json` |
 | `build_judges.py` | — | 裁判官一覧（現職の取得＋退官の引き継ぎ） | `judges.json`、`judges_archive.json` |
 | `build_app_data.py` | — | サイト用データの生成。`JUDGES_ONLY=1` で裁判官だけ | `app-data/` 一式 |
 | `daily_update.py` | — | 日次更新の補助（期間・未処理件数・PDF確認） | — |
@@ -249,6 +251,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `judge_index.json` | 裁判官ごとの個別意見の一覧 | `build_app_data.py` |
 | `topics.json` | テーマ別 | `build_topics.py` |
 | `lower_courts.json` | 判例ページの「下級審の判決」（最高裁の判例ID → 下級審判決の一覧） | `build_lower_courts.py` |
+| `ranking.json` | トップの「よく見られている判例」（直近7日・30日の上位） | `build_ranking.py` |
 | `hearings.json` | これからの判決・弁論と、出た判決の結果（同じ日・同じ事案は1件にまとめる） | `hearings.py` |
 | `meta.json` | 件数・分割数・生成日時 | `build_app_data.py` |
 | `copair.json` / `home.json` / `report.json` | 対立マトリクス／トップ用／判断の記録（ビルド時に `dist/` へ生成。リポジトリには無い） | `gen-*.mjs` |

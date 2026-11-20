@@ -1,0 +1,46 @@
+name: build-ranking
+
+# GA4 の閲覧数から「よく見られている判例」（直近7日・30日）を作り、公開する。
+# 必要な Secrets：GA4_PROPERTY_ID（数字のプロパティID）、GA4_SA_KEY（サービスアカウント鍵のJSON）。
+# 未設定のあいだは何もせず終了する。
+on:
+  schedule:
+    - cron: "43 11 * * *"   # 毎日 20:43（日本時間）。daily-update（19:17）のあと
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ranking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install google-analytics-data
+
+      - name: Build ranking
+        env:
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA4_SA_KEY: ${{ secrets.GA4_SA_KEY }}
+        run: python scripts/build_ranking.py
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f public/app-data/ranking.json ] || { echo "ランキングなし。"; exit 0; }
+          git add public/app-data/ranking.json
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+          else
+            git commit -m "chore: build ranking"
+            for i in $(seq 1 5); do
+              git pull --rebase origin main && git push origin main && exit 0
+              echo "retry $i/5..."; sleep 10
+            done
+            exit 1
+          fi

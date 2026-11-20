@@ -2249,6 +2249,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
       )}
 
       {/* お知らせ（新しい順に3件。「もっと見る」で5件ずつ足す） */}
+      <PopularCases card={card} label={label} />
       {news.length > 0 && (
         <div style={{ ...card, padding: "14px 20px" }}>
           <div style={{ ...label, color: "#64748b", marginBottom: 6 }}>お知らせ</div>
@@ -2892,6 +2893,43 @@ const FOOTER_TYPE = {
 };
 
 // お知らせの本文。「[見出し](/guide/…)」と書いた部分をリンクにする
+// よく見られている判例（build_ranking.py が GA4 の閲覧数から毎日生成）。
+// ranking.json が無い・空のあいだは何も描画しない。
+function PopularCases({ card, label }) {
+  const [data, setData] = useState(null);
+  const [span, setSpan] = useState("week");
+  useEffect(() => {
+    let alive = true;
+    fetch(`${DATA_BASE}/ranking.json`).then(r => (r.ok ? r.json() : null)).then(d => { if (alive) setData(d); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const list = ((data && data[span]) || []).slice(0, 5);
+  if (!data || !((data.week || []).length || (data.month || []).length)) return null;
+  return (
+    <div style={{ ...card, padding: "14px 20px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+        <div style={{ ...label, color: "#64748b" }}>よく見られている判例</div>
+        <div role="group" aria-label="集計期間" style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 8, overflow: "hidden" }}>
+          {[["week", "7日"], ["month", "30日"]].map(([v, t]) => (
+            <button key={v} type="button" onClick={() => setSpan(v)} aria-pressed={span === v}
+              style={{ border: "none", cursor: "pointer", padding: "3px 10px", fontSize: 11, fontWeight: 700, background: span === v ? "#0f172a" : "white", color: span === v ? "white" : "#64748b", fontFamily: "inherit" }}>{t}</button>
+          ))}
+        </div>
+      </div>
+      {list.map((r, i) => (
+        <a key={r.id} href={`/case/${r.id}`} onClick={e => { e.preventDefault(); goPath(`/case/${r.id}`); }}
+          style={{ display: "flex", gap: 12, padding: "7px 0", borderTop: i ? "1px solid #f1f5f9" : "none", textDecoration: "none", color: "#0f172a" }}>
+          <span style={{ flexShrink: 0, width: 18, fontSize: 13, fontWeight: 700, color: i < 3 ? "#0f172a" : "#94a3b8" }}>{i + 1}</span>
+          <span style={{ minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 13, fontWeight: 700, lineHeight: 1.5 }}>{r.q || r.name}</span>
+            <span style={{ display: "block", fontSize: 11, color: "#94a3b8" }}>{r.q && r.name ? `${r.name}・` : ""}{r.date}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function NewsText({ text }) {
   const parts = String(text).split(/(\[[^\]]+\]\([^)]+\))/);
   return parts.map((t, i) => {
