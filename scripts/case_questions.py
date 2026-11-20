@@ -30,7 +30,7 @@ MODE=merge   : case_questions.json を判例シャードと cases_index.json に
 環境変数:
   MODE        preview / submit / collect / direct / merge（必須）
   TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20）。新しい判例から順に投入する
-  MODEL       既定 claude-sonnet-4-6（第5段と同じ）
+  MODEL       既定 claude-sonnet-5-5（2026-11-20 変更。旧 claude-sonnet-4-6）（第5段と同じ）
   TEXT_HEAD   判決本文の冒頭を何字まで渡すか（既定 1500。0で渡さない）
   TEXT_TAIL   多数意見の結論部分（最初の個別意見の直前）を何字まで渡すか（既定 1200。0で渡さない）
   REGENERATE  1 なら生成済みも含めて全部作り直す
@@ -50,7 +50,12 @@ TEXT_INDEX = "data/text_index.jsonl.gz"
 OUT_JSON = "data/case_questions.json"
 STATE_JSON = "data/question_batch_state.json"
 
-MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
+
+
+def response_text(msg):
+    """応答の text ブロックだけを連結する（先頭が text 以外のブロックでも落ちないように）。"""
+    return "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
 TEXT_HEAD = int(os.environ.get("TEXT_HEAD", "1500"))
 TEXT_TAIL = int(os.environ.get("TEXT_TAIL", "1200"))
 MAX_OPINIONS = 6          # 1判例あたりプロンプトに載せる意見の上限
@@ -269,7 +274,7 @@ def submit(client):
         "custom_id": f"q{hid}",
         "params": {
             "model": MODEL,
-            "max_tokens": 500,
+            "max_tokens": 1500,
             "system": SYSTEM,
             "messages": [{"role": "user",
                           "content": build_prompt(targets[hid], heads.get(hid))}],
@@ -327,7 +332,7 @@ def direct(client):
     heads = load_text_parts(set(ids))
     ok = err = 0
     for hid in ids:
-        kw = dict(model=MODEL, max_tokens=500, system=SYSTEM,
+        kw = dict(model=MODEL, max_tokens=1500, system=SYSTEM,
                   messages=[{"role": "user", "content": build_prompt(targets[hid], heads.get(hid))}])
         msg = None
         for i in range(3):
@@ -347,7 +352,7 @@ def direct(client):
             err += 1
             continue
         try:
-            done[hid] = to_record(msg.content[0].text)
+            done[hid] = to_record(response_text(msg))
             ok += 1
         except Exception as e:
             done[hid] = {"error": f"parse: {str(e)[:80]}"}
@@ -373,7 +378,7 @@ def collect(client):
         hid = entry.custom_id[1:]
         if entry.result.type == "succeeded":
             try:
-                d = parse(entry.result.message.content[0].text)
+                d = parse(response_text(entry.result.message))
                 q = (d.get("question") or "").strip()
                 if not q:
                     raise ValueError("question が空")

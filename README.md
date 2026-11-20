@@ -293,7 +293,7 @@ AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで
 |---|---|
 | 第4段（現職が関与した判例） | `claude-sonnet-5-5`（2026-11-20 変更。旧 `claude-sonnet-4-6`） |
 | 第4段（それ以外） | `claude-haiku-5-5`（2026-11-20 変更。旧 `claude-haiku-4-5-20251001`） |
-| 第5段・第6段 | `claude-sonnet-4-6` |
+| 第5段・第6段・問い・国民審査（hearings） | `claude-sonnet-5-5`（2026-11-20 変更。旧 `claude-sonnet-4-6`） |
 
 ---
 

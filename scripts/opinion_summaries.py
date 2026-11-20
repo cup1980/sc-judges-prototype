@@ -32,7 +32,7 @@ MODE=direct  : 未要約の意見を、その場で1件ずつ要約して保存�
 環境変数:
   MODE        extract / submit / collect（必須）
   TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20 など）
-  MODEL       既定 claude-sonnet-4-6
+  MODEL       既定 claude-sonnet-5-5（2026-11-20 変更。旧 claude-sonnet-4-6）
   MIN_BODY    これ未満の意見は要約せず「引用のみ」と記録（既定 200字）
 実行前: pip install anthropic
 """
@@ -52,7 +52,12 @@ OUT_JSON = "data/opinion_summaries.json"
 STATE_JSON = "data/opinion_batch_state.json"
 DEBUG_JSON = "data/opinion_extract_debug.json"
 
-MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
+
+
+def response_text(msg):
+    """応答の text ブロックだけを連結する（先頭が text 以外のブロックでも落ちないように）。"""
+    return "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
 MIN_BODY = int(os.environ.get("MIN_BODY", "200"))
 MAX_BODY = 20000          # 極端に長い意見はこの文字数で切る（コスト保険）
 
@@ -366,7 +371,7 @@ def submit(client):
             "custom_id": cid,
             "params": {
                 "model": MODEL,
-                "max_tokens": 1400,
+                "max_tokens": 3000,
                 "system": SYSTEM,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -417,7 +422,7 @@ def collect(client):
         base["bodyLength"] = src["bodyLength"]
         if entry.result.type == "succeeded":
             try:
-                d = parse(entry.result.message.content[0].text)
+                d = parse(response_text(entry.result.message))
                 done[key] = dict(base,
                                  headline=(d.get("headline") or "")[:40],
                                  summary=d.get("summary") or "",
@@ -521,7 +526,7 @@ def direct(client):
             body=v["body"],
         )
         try:
-            msg = create_with_retry(client, model=MODEL, max_tokens=1400, system=SYSTEM,
+            msg = create_with_retry(client, model=MODEL, max_tokens=3000, system=SYSTEM,
                                     messages=[{"role": "user", "content": prompt}])
         except Exception as e:
             # 通信・APIの失敗は記録しない（記録すると「済」扱いになり、翌日やり直されない）
@@ -529,7 +534,7 @@ def direct(client):
             err += 1
             continue
         try:
-            d = parse(msg.content[0].text)
+            d = parse(response_text(msg))
             done[key] = dict(base,
                              headline=(d.get("headline") or "")[:40],
                              summary=d.get("summary") or "",

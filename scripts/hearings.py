@@ -23,7 +23,7 @@ hearings.py
 
 環境変数:
   DRY_RUN=1  fetch で書き込まず、読み取った行と表のHTML冒頭をログに出す（確認用）
-  MODEL      既定 claude-sonnet-4-6
+  MODEL      既定 claude-sonnet-5-5（2026-11-20 変更。旧 claude-sonnet-4-6）
   KEEP_DAYS  サイト用に残す過去の日数（既定 60）
 実行前: pip install requests beautifulsoup4（describe は pdfminer.six anthropic も）
 """
@@ -44,7 +44,12 @@ BRIEFS_JSON = "data/hearing_briefs.json"
 CASES_INDEX = "public/app-data/cases_index.json"
 OUT_JSON = "public/app-data/hearings.json"
 
-MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
+
+
+def response_text(msg):
+    """応答の text ブロックだけを連結する（先頭が text 以外のブロックでも落ちないように）。"""
+    return "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "60"))
 MAX_TEXT = 8000     # AIに渡す「事案の概要」の上限文字数
 Q_MAX, S_MAX = 45, 260
@@ -363,7 +368,7 @@ def cmd_describe():
             briefs[url] = {"error": "notext", "chars": len(text)}
             err += 1
             continue
-        kw = dict(model=MODEL, max_tokens=700, system=SYSTEM, messages=[{"role": "user", "content": PROMPT.format(
+        kw = dict(model=MODEL, max_tokens=2000, system=SYSTEM, messages=[{"role": "user", "content": PROMPT.format(
             caseName=rep.get("caseName") or "", kind=rep.get("kind") or "",
             division=rep.get("division") or "", text=text[:MAX_TEXT])}])
         msg = None
@@ -383,7 +388,7 @@ def cmd_describe():
             err += 1
             continue
         try:
-            d = parse_json(msg.content[0].text)
+            d = parse_json(response_text(msg))
             q = (d.get("question") or "").strip()
             if not q:
                 raise ValueError("question が空")
