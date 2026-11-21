@@ -12,6 +12,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { withCrumbs } from "./breadcrumb.mjs";
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -107,7 +108,8 @@ for (const j of judges) {
     careerHtml +
     `<p><a href="${esc(canonical)}">${esc(name)}の詳細（経歴・個別意見・関与判例）を見る</a></p></article>`;
 
-  writePage("judge", id, render({ title, desc, canonical, jsonld, type: "profile", bodyHtml }));
+  writePage("judge", id, render({ title, desc, canonical, type: "profile", bodyHtml,
+    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["裁判官一覧", `${SITE_URL}/judges`], [name, canonical]]) }));
   nJudge++;
 }
 
@@ -123,7 +125,8 @@ const opinions = readJSON(NOTABLE);
     `<li><a href="${SITE_URL}/opinion/${encodeURIComponent(o.id)}">${esc(o.caseName)}</a>（${o.judgeName ? `${esc(o.judgeName)}判事・` : ""}${esc(o.opinionType || "")}・${esc(o.date || "")}）</li>`).join("") + `</ul></article>`;
   const dir = path.join(DIST, "opinions"); fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), render({ title, desc, canonical, bodyHtml,
-    jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" } }));
+    jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" },
+      [[SITE_NAME, `${SITE_URL}/`], ["注目の個別意見", canonical]]) }));
 }
 let nOp = 0;
 for (const o of opinions) {
@@ -157,7 +160,8 @@ for (const o of opinions) {
     sec("この判断の意義", o.significance) +
     `<p><a href="${esc(canonical)}">この記事を${SITE_NAME}で読む</a></p></article>`;
 
-  writePage("opinion", o.id, render({ title, desc, canonical, jsonld, type: "article", bodyHtml }));
+  writePage("opinion", o.id, render({ title, desc, canonical, type: "article", bodyHtml,
+    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["注目の個別意見", `${SITE_URL}/opinions`], [o.caseName, canonical]]) }));
   nOp++;
 }
 

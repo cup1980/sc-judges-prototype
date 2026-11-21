@@ -11,6 +11,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { withCrumbs } from "./breadcrumb.mjs";
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -109,7 +110,8 @@ function writePage(segments, html) {
   const bodyHtml = `<h1>基礎から知る</h1><ul>` + guides.map(g =>
     `<li><a href="${SITE_URL}/guide/${g.slug}">${esc(g.title.split(" — ")[0])}</a> — ${esc(g.desc)}</li>`).join("") + `</ul>`;
   writePage(["guide"], render({ title, desc, canonical, bodyHtml,
-    jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" } }));
+    jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" },
+      [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", canonical]]) }));
 }
 
 for (const g of guides) {
@@ -121,6 +123,7 @@ for (const g of guides) {
     (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections;
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
     inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), publisher: { "@type": "Organization", name: SITE_NAME } };
-  writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, jsonld, type: "article", bodyHtml }));
+  writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml,
+    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", `${SITE_URL}/guide`], [g.title.split(" — ")[0], canonical]]) }));
 }
 console.log(`[prerender-guides] 解説 ${guides.length} 本と一覧を出力しました`);

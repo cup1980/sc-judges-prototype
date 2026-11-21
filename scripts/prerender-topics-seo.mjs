@@ -18,6 +18,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { withCrumbs } from "./breadcrumb.mjs";
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -111,7 +112,8 @@ const topics = data.topics || [];
     `ここでは判決本文をもとに、争点ごとに判例を束ねています。</p>` +
     `<ul>${listHtml}</ul></article>`;
 
-  writePage(["topics"], render({ title, desc, canonical, jsonld, bodyHtml }));
+  writePage(["topics"], render({ title, desc, canonical, bodyHtml,
+    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["テーマ別", canonical]]) }));
 }
 
 // ---------- 個別テーマ /topics/<slug> ----------
@@ -178,7 +180,8 @@ for (const t of topics) {
     };
   }
 
-  writePage(["topics", t.slug], render({ title, desc, canonical, jsonld, bodyHtml }));
+  writePage(["topics", t.slug], render({ title, desc, canonical, bodyHtml,
+    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["テーマ別", `${SITE_URL}/topics`], [t.label, canonical]]) }));
   n++;
 }
 

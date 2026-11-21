@@ -19,6 +19,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { withCrumbs } from "./breadcrumb.mjs";
 
 const DIST = "dist";
 const APP = join(DIST, "app-data");
@@ -141,7 +142,8 @@ const buildHtml = (rec, c) => {
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, "");                 // 既存titleを除去
   html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, "");   // 既存descriptionを除去（重複防止）
-  html = html.replace(/<\/head>/i, `  ${headInject({ title, desc, url, jsonld })}\n</head>`);
+  html = html.replace(/<\/head>/i, `  ${headInject({ title, desc, url,
+    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["判例を探す", `${SITE_URL}/cases`], [rec.question || rec.caseName || c.name, url]]) })}\n</head>`);
   html = html.replace(ROOT_RE, `$1${bodyInject(rec, c, pdf, detail)}$2`);
   return html;
 };
