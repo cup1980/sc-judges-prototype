@@ -8,7 +8,9 @@ GA4 の閲覧数から「よく見られている判例」と「よく見られ�
 
 出力: public/app-data/ranking.json
   {"generated": "2026-11-22", "days": 30,
-   "cases":  [{"id": "95904", "q": "…", "name": "…", "date": "…", "div": "…", "outcome": "…"}, …],
+   "cases":  [{"id": "95904", "q": "…", "name": "…", "date": "…", "div": "…", "outcome": "…",
+               "a": "最高裁の答え", "s": "要約の最初の1文", "dn": 反対意見の人数, "pn": 裁判体の人数}, …],
+  （a・s・dn・pn は判例レコードにあるときだけ。python build_ranking.py enrich で今のファイルに付け直せる）
    "judges": [{"id": "miura", "name": "…", "bg": "…", "role": "…", "active": true, "appointed": "…"}, …]}
   閲覧数そのものは出力しない（画面にも出さない）。並び順が順位。
 
@@ -31,6 +33,8 @@ import urllib.parse
 OUT = "public/app-data/ranking.json"
 CASES_INDEX = "public/app-data/cases_index.json"
 JUDGES = "public/app-data/judges.json"
+META = "public/app-data/meta.json"
+CASES_DIR = "public/app-data/cases"
 DAYS = 30
 TOP = int(os.environ.get("TOP") or "20")
 MIN_VIEWS = int(os.environ.get("MIN_VIEWS") or "2")
@@ -76,9 +80,51 @@ def ranked(views, index, row):
     return out
 
 
+_shards = {}
+
+
+def _case_record(cid):
+    """判例レコード（public/app-data/cases/<id % shards>.json）。無ければ空"""
+    try:
+        n = json.load(open(META, encoding="utf-8")).get("shards", 50)
+        k = int(cid) % n
+        if k not in _shards:
+            _shards[k] = json.load(open(f"{CASES_DIR}/{k}.json", encoding="utf-8"))
+        return _shards[k].get(str(cid)) or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _first_sentence(t, n=80):
+    t = re.sub(r"\s+", " ", str(t or "")).strip()
+    m = re.match(r"^(.+?。)", t)
+    t = m.group(1) if m else t
+    return t if len(t) <= n else t[: n - 1] + "…"
+
+
+def case_extra(cid):
+    """ランキングの1行に添える中身：最高裁の答え(a)・ひとこと要約(s)・反対意見の人数(dn)・裁判体の人数(pn)"""
+    rec = _case_record(cid)
+    dissenters = set()
+    for op in rec.get("individualOpinions") or []:
+        if "反対" in str(op.get("opinionType") or ""):
+            names = [j.get("name") for j in (op.get("judges") or [])] or [op.get("judge")]
+            dissenters.update(re.sub(r"\s", "", n) for n in names if n)
+    out = {}
+    if rec.get("answer"):
+        out["a"] = rec["answer"]
+    if rec.get("summary"):
+        out["s"] = _first_sentence(rec["summary"])
+    if dissenters:
+        out["dn"] = len(dissenters)
+    if isinstance(rec.get("panel"), list) and rec["panel"]:
+        out["pn"] = len(rec["panel"])
+    return out
+
+
 def case_row(cid, c):
     return {"id": cid, "q": c.get("q"), "name": c.get("name"),
-            "date": c.get("date"), "div": c.get("div"), "outcome": c.get("outcome")}
+            "date": c.get("date"), "div": c.get("div"), "outcome": c.get("outcome"), **case_extra(cid)}
 
 
 def judge_row(jid, j):
@@ -86,7 +132,21 @@ def judge_row(jid, j):
             "active": str(j.get("isActive")).lower() == "true", "appointed": j.get("appointedDisp")}
 
 
+def enrich_existing():
+    """GA4を読まずに、今の ranking.json の判例に答え・要約・割れ方を付け直す（python build_ranking.py enrich）"""
+    data = json.load(open(OUT, encoding="utf-8"))
+    for c in data.get("cases") or []:
+        for k in ("a", "s", "dn", "pn"):
+            c.pop(k, None)
+        c.update(case_extra(c["id"]))
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"判例 {len(data.get('cases') or [])}件に答え・要約・割れ方を付けました → {OUT}")
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "enrich":
+        return enrich_existing()
     prop, key = os.environ.get("GA4_PROPERTY_ID"), os.environ.get("GA4_SA_KEY")
     if not prop or not key:
         print("GA4_PROPERTY_ID / GA4_SA_KEY が未設定のため、ランキングは作りません。")

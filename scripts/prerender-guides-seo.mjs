@@ -56,6 +56,7 @@ function blockHtml(b) {
       b.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
   }
   if (b.t === "flow") return `<ol>${b.steps.map(s => `<li><strong>${esc(s.label)}　${esc(s.title)}</strong> ${esc(s.text)}</li>`).join("")}</ol>`;
+  if (b.t === "links") return `<p>${b.items.map(x => `<a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a>`).join(" ／ ")}</p>`;
   if (b.t === "cases") {
     const list = pickGuideCases(b.query, b.limit);
     if (!list.length) return "";
@@ -135,9 +136,14 @@ for (const g of guides) {
   const canonical = `${SITE_URL}/ranking`;
   const title = `よく見られている判例・裁判官｜${SITE_NAME}`;
   const desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。毎日更新しています。";
-  const bodyHtml = `<h1>よく見られている判例・裁判官</h1><p>${esc(desc)}</p>` +
-    (cases.length ? `<h2>判例</h2><ol>` + cases.map(c =>
-      `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome].filter(Boolean).map(esc).join("・")}）</li>`).join("") + `</ol>` : "") +
+  const asOf = r.generated ? `（${r.generated.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${y}年${+m}月${+d}日`)}時点）` : "";
+  const bodyHtml = `<h1>よく見られている判例・裁判官</h1><p>${esc(desc)}${esc(asOf)}</p>` +
+    (cases.length ? `<h2>判例</h2><ol>` + cases.map(c => {
+      const split = c.dn ? (c.pn > c.dn ? `${c.pn - c.dn}対${c.dn}` : `反対意見 ${c.dn}人`) : "";
+      const gist = c.a ? `最高裁の答え：${c.a}` : c.s;
+      return `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome, split].filter(Boolean).map(esc).join("・")}）` +
+        (gist ? `<br>${esc(gist)}` : "") + `</li>`;
+    }).join("") + `</ol>` : "") +
     (judges.length ? `<h2>裁判官</h2><ol>` + judges.map(j =>
       `<li><a href="${SITE_URL}/judge/${encodeURIComponent(j.id)}">${esc(j.name)}</a>（${j.bg ? esc(j.bg) + "出身・" : ""}${j.active ? "現職" : "退官"}）</li>`).join("") + `</ol>` : "") +
     `<p>順位はこのサイト内での閲覧の多さで、判例の重要度や裁判官の評価を表すものではありません。</p>`;

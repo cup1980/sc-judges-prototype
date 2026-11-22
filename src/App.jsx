@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.45";
+const APP_VERSION = "v0.1.46";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2932,6 +2932,17 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
       </div>
     );
   }
+  // 関連ページへのリンク（裁判官ページなど）。{ items: [{ label, href }] }
+  if (b.t === "links") {
+    return (
+      <div style={{ ...para, display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: 13 }}>
+        {b.items.map((x, i) => (
+          <a key={i} href={x.href} onClick={e => { if (x.href.startsWith("/")) { e.preventDefault(); goPath(x.href); } }}
+            style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{x.label}</a>
+        ))}
+      </div>
+    );
+  }
   if (b.t === "cases") {
     const list = pickGuideCases(casesIndex, b.query, b.limit);
     if (!list.length) return null;
@@ -2998,13 +3009,18 @@ function RankNo({ i }) {
   return <span style={{ flexShrink: 0, width: 22, fontSize: 13, fontWeight: 700, color: i < 3 ? "#0f172a" : "#64748b", fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>;
 }
 function CaseRankRow({ r, i, big }) {
-  const meta = [r.q && r.name, r.date, r.div, r.outcome].filter(Boolean).join("・");
+  // 割れ方（反対意見がある判決だけ）。build_ranking.py が dn・pn を付ける
+  const split = r.dn ? (r.pn > r.dn ? `${r.pn - r.dn}対${r.dn}` : `反対意見 ${r.dn}人`) : "";
+  const meta = [r.q && r.name, r.date, r.div, r.outcome, split].filter(Boolean).join("・");
+  // ランキングページでは、答え（無ければ要約の最初の1文）を1行添える
+  const gist = big && (r.a ? `最高裁の答え：${r.a}` : r.s);
   return (
     <a href={`/case/${r.id}`} onClick={e => { e.preventDefault(); goPath(`/case/${r.id}`); }}
       style={{ display: "flex", gap: 12, padding: big ? "11px 0" : "7px 0", borderTop: i ? "1px solid #e2e8f0" : "none", textDecoration: "none", color: "#0f172a" }}>
       <RankNo i={i} />
       <span style={{ minWidth: 0 }}>
         <span style={{ display: "block", fontSize: big ? 14 : 13, fontWeight: 700, lineHeight: 1.55 }}>{r.q || r.name}</span>
+        {gist && <span style={{ display: "block", fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: 3 }}>{gist}</span>}
         <span style={{ display: "block", fontSize: 11, color: "#64748b", marginTop: 2 }}>{meta}</span>
       </span>
     </a>
@@ -3322,10 +3338,12 @@ export default function App() {
     setMetaDescription(desc);
     // canonical は現オリジン＋パス（クエリ除外）。www→非wwwリダイレクト後の正規ホストに揃う
     setCanonical(window.location.origin + window.location.pathname);
-    // 個別意見なし（opi=0）の判例ページはnoindex（AdSense/検索品質対策。プリレンダー済みの価値ある判例のみ index させる）
+    // index対象でない判例ページはnoindex（AdSense/検索品質対策）。
+    // 対象はビルド時に gen-indexable.mjs が cases_index の ix に付ける（個別意見・問い・テーマ・下級審・ランキング・直近1年）。
+    // ix が無い環境（開発時）は従来どおり opi>0 で判定する。
     const thin = selectedCase && appData.casesById && appData.casesById.size > 0 && (() => {
       const m = appData.casesById.get(String(selectedCase.id));
-      return m ? !(m.opi > 0) : false;
+      return m ? !(m.ix || m.opi > 0) : false;
     })();
     setMetaRobots(thin ? "noindex,follow" : null);
   }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded, activeTopic, topicsData]);

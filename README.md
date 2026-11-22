@@ -56,6 +56,7 @@ flowchart LR
 | 8 | 問いの生成と反映（第6段） | `case_questions.py`（direct → merge） |
 | 9 | テーマ別の更新 | `count_topics.py` → `build_topics.py` |
 | 10 | 開廷期日の取り込み（新着判例の有無にかかわらず毎日）。一覧の取得 → 「事案の概要」PDFから問いと説明を生成 → 判決が出たものは結果とつなぐ | `hearings.py`（fetch → describe → publish） |
+| 10-2 | ページの更新日の台帳。中身が変わったページだけ日付を今日にする | `update_lastmod.py` |
 | 11 | コミット → Vercel が公開 | |
 
 - PDFは裁判所サイトから直接取得する（Xserver のコピーは使わない）。
@@ -88,7 +89,8 @@ flowchart LR
 |---|---|---|
 | 1 | 注目記事のリンク検証（不一致ならビルド失敗） | `check-notable-links.mjs` |
 | 2 | アプリ本体のビルド | `vite build` |
-| 3 | サイトマップ・robots.txt | `gen-sitemap.mjs` |
+| 2-2 | 検索エンジンに登録させる判例（index対象）に印を付ける。個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例のどれかに当てはまる判例。それ以外は noindex・サイトマップ対象外 | `gen-indexable.mjs` |
+| 3 | サイトマップ・robots.txt。更新日（lastmod）は `data/lastmod.json`（実際に中身が変わった日） | `gen-sitemap.mjs` |
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・割れた判決） | `gen-home.mjs` |
 | 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |

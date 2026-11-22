@@ -1,4 +1,5 @@
-// prerender-home-seo.mjs
+// prerender-home-seo.mjs (v2)
+// v2: 今日の問い・新着の割れた判決・これからの最高裁・新着の判例・ランキング上位・お知らせも静的HTMLに入れる
 // トップページ（/）に、サイトの趣旨・テーマ解説・注目の個別意見への静的リンクを
 // 初回HTMLとして埋め込む。SPAはそのままハイドレートして引き継ぐ。
 //
@@ -68,14 +69,100 @@ const notableHtml = notable.map(o =>
   `（${esc(o.judgeName)}判事・${esc(o.opinionType)}・${esc(o.date)}）` +
   `${o.aiSummary ? `<br>${esc(clip(o.aiSummary, 90))}` : ""}</li>`).join("");
 
+// ---- 毎日変わる部分（v2）----
+// 画面では JS で読み込む「今日の問い」「新着の割れた判決」「これからの最高裁」「お知らせ」なども、
+// 検索エンジンが最初に読むHTMLに入れる。毎日更新されていることと、判例ページへの入口を伝えるため。
+const APPDATA = path.join(DIST, "app-data");
+const home = readJSON(path.join(APPDATA, "home.json"), { cases: [] });
+const homeCases = home.cases || [];
+const caseIndex = readJSON(path.join(APPDATA, "cases_index.json"), []);
+const ranking = readJSON(path.join(APPDATA, "ranking.json"), {});
+const hearings = (readJSON(path.join(APPDATA, "hearings.json"), {}).items) || [];
+const news = readJSON(path.join(DIST, "news.json"), []);
+
+// App.jsx の jstToday / splitLabel と同じ計算（画面と同じ1件・同じ表記になるように）
+const jstNow = new Date(Date.now() + 9 * 3600 * 1000);
+const jstToday = jstNow.getUTCFullYear() * 10000 + (jstNow.getUTCMonth() + 1) * 100 + jstNow.getUTCDate();
+const splitLabel = (c) => {
+  if (!c.dn) return c.opi ? `個別意見 ${c.opi}件` : "";
+  if (c.pn > c.dn) return `${c.pn - c.dn}対${c.dn}`;
+  return `反対意見 ${c.dn}人`;
+};
+const caseUrl = (id) => `${SITE_URL}/case/${encodeURIComponent(id)}`;
+const sdDisp = (sd) => { const t = String(sd); return `${t.slice(0, 4)}年${+t.slice(4, 6)}月${+t.slice(6, 8)}日`; };
+const ixIds = new Set(caseIndex.filter((c) => c.ix || (c.opi || 0) > 0).map((c) => String(c.id)));
+
+const todayQ = (() => {
+  if (!homeCases.length) return null;
+  const pool = [...homeCases].sort((a, b) => Number(a.id) - Number(b.id));
+  return pool[(Math.imul(jstToday, 2654435761) >>> 0) % pool.length];
+})();
+const todayHtml = todayQ
+  ? `<h2>今日の問い</h2><p><a href="${caseUrl(todayQ.id)}">${esc(todayQ.q)}</a><br>最高裁の答え：${esc(todayQ.a)}` +
+    `（${[todayQ.t, todayQ.dt, splitLabel(todayQ)].filter(Boolean).map(esc).join("・")}）</p>`
+  : "";
+
+const splitGroups = new Map();
+for (const c of homeCases) {
+  if (!c.dn) continue;
+  const k = `${c.dt}|${c.t}`;
+  if (!splitGroups.has(k) && splitGroups.size < 5) splitGroups.set(k, c);
+}
+const splitHtml = splitGroups.size
+  ? `<h2>新着の割れた判決</h2><ul>` + [...splitGroups.values()].map((c) =>
+      `<li><a href="${caseUrl(c.id)}">${esc(c.q)}</a>（${[c.dt, c.div, splitLabel(c)].filter(Boolean).map(esc).join("・")}）` +
+      `<br>最高裁の答え：${esc(c.a)}${c.hl ? `<br>反対意見：${esc(c.hl)}` : ""}</li>`).join("") + `</ul>`
+  : "";
+
+// これからの最高裁：今日以降の期日（早い順）と、直近14日に出た判決
+const recentFrom = (() => { const d = new Date(jstNow.getTime() - 14 * 864e5); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); })();
+const upcoming = hearings.filter((h) => h.d >= jstToday).sort((a, b) => a.d - b.d).slice(0, 5);
+const decided = hearings.filter((h) => h.d < jstToday && h.d >= recentFrom && h.kind === "判決" && h.caseId).sort((a, b) => b.d - a.d).slice(0, 5);
+const hearingItem = (h, done) => {
+  const q = h.rq || h.q;
+  const label = `${sdDisp(h.d)} ${esc(h.div || "")}・${esc(h.kind || "")}：${esc(h.name || "")}事件`;
+  const qPart = q ? `<br>${done && h.caseId ? `<a href="${caseUrl(h.caseId)}">${esc(q)}</a>` : esc(q)}` : "";
+  const aPart = done && h.ra ? `<br>最高裁の答え：${esc(h.ra)}` : "";
+  return `<li>${label}${qPart}${aPart}</li>`;
+};
+const scheduleHtml = (upcoming.length || decided.length)
+  ? `<h2>これからの最高裁</h2>` +
+    (upcoming.length ? `<h3>予定されている判決・弁論</h3><ul>${upcoming.map((h) => hearingItem(h, false)).join("")}</ul>` : "") +
+    (decided.length ? `<h3>判決が出ました</h3><ul>${decided.map((h) => hearingItem(h, true)).join("")}</ul>` : "")
+  : "";
+
+// 新着の判例：index対象の判例を新しい順に10件
+const latest = caseIndex.filter((c) => ixIds.has(String(c.id)) && c.sd).sort((a, b) => b.sd - a.sd).slice(0, 10);
+const latestHtml = latest.length
+  ? `<h2>新着の判例</h2><ul>` + latest.map((c) =>
+      `<li><a href="${caseUrl(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome].filter(Boolean).map(esc).join("・")}）</li>`).join("") +
+    `</ul><p><a href="${SITE_URL}/cases">判例を探す</a></p>`
+  : "";
+
+// よく見られている判例（ランキングの上位5件）
+const rankCases = (ranking.cases || []).slice(0, 5);
+const rankHtml = rankCases.length
+  ? `<h2>よく見られている判例</h2><ol>` + rankCases.map((c) =>
+      `<li><a href="${caseUrl(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div].filter(Boolean).map(esc).join("・")}）</li>`).join("") +
+    `</ol><p><a href="${SITE_URL}/ranking">ランキングをすべて見る</a></p>`
+  : "";
+
+// お知らせ（新しい3件）。本文中の [見出し](/path) はリンクにする
+const newsText = (t) => esc(t).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, (_, label, href) => `<a href="${SITE_URL}${href}">${label}</a>`);
+const newsHtml = news.length
+  ? `<h2>お知らせ</h2><ul>` + news.slice(0, 3).map((n) => `<li>${esc(n.date)}　${newsText(n.text)}</li>`).join("") + `</ul>`
+  : "";
+
 const bodyHtml =
   `<article><h1>${esc(SITE_NAME)} — 最高裁判所の裁判官と判例を調べる</h1>` +
   `<p>最高裁ウォッチは、最高裁判所の裁判官ごとの経歴、個別意見（反対意見・補足意見・意見）、判決結果を調べられる、個人運営の非公式データベースです。` +
   `裁判所の公開情報をもとに、事件名だけでは分からない判例の中身を、一般の方にも読める形で整理しています。</p>` +
   `<p>判例は争点ごとに束ね、運営者による解説記事を付けています。個別意見には一つずつ要約を付け、専門用語を避けた「やさしい」表示にも切り替えられます。</p>` +
+  todayHtml + splitHtml + scheduleHtml + latestHtml + rankHtml +
   (topics.length ? `<h2>テーマ別に読む</h2><ul>${topicsHtml}</ul>` : "") +
   `<h2>基礎から知る</h2><ul>${guidesHtml}</ul>` +
   (notable.length ? `<h2>注目の個別意見</h2><ul>${notableHtml}</ul>` : "") +
+  newsHtml +
   `<p><a href="${SITE_URL}/about">このサイトについて</a></p></article>`;
 
 let html = fs.readFileSync(indexPath, "utf8");
@@ -110,4 +197,4 @@ if (/<div id="root">\s*<\/div>/i.test(html)) {
 }
 
 fs.writeFileSync(indexPath, html);
-console.log(`[prerender-home] トップに本文を出力しました（テーマ${topics.length} / 解説${GUIDES.length} / 注目${notable.length}）`);
+console.log(`[prerender-home] トップに本文を出力しました（テーマ${topics.length} / 解説${GUIDES.length} / 注目${notable.length} / 割れた判決${splitGroups.size} / 期日${upcoming.length + decided.length} / 新着${latest.length} / ランキング${rankCases.length} / お知らせ${Math.min(3, news.length)}）`);

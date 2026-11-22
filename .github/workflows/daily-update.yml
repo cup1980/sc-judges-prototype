@@ -184,6 +184,12 @@ jobs:
         continue-on-error: true
         run: python scripts/hearings.py publish
 
+      # サイトマップの lastmod 用。中身が変わったページだけ日付を今日にする（data/lastmod.json）
+      - name: ページの更新日の台帳
+        if: ${{ env.MODE_IN == 'run' }}
+        continue-on-error: true
+        run: python scripts/update_lastmod.py
+
       - name: 残りの未処理を表示
         if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
         run: python scripts/daily_update.py pending

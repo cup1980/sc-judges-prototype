@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // prerender-cases-seo.mjs
-// 価値ある判例（個別意見あり = cases_index の opi>0）だけを静的HTML化し dist/case/{id}/index.html を出力する。
+// index対象の判例（cases_index の ix。gen-indexable.mjs が付ける）だけを静的HTML化し dist/case/{id}/index.html を出力する。
 // 既存 prerender-seo.mjs（判事・注目記事）は変更しない “追加ステップ”。
 // build 例:
 //   "build": "vite build && node scripts/gen-sitemap.mjs && node scripts/prerender-seo.mjs && node scripts/prerender-cases-seo.mjs"
@@ -46,8 +46,13 @@ const template = readFileSync(join(DIST, "index.html"), "utf8");
 const shardCache = {};
 const loadShard = (n) => (shardCache[n] ??= JSON.parse(readFileSync(join(APP, "cases", `${n}.json`), "utf8")));
 
-// ---- 対象: 個別意見あり ----
-const targets = index.filter((c) => (parseInt(c.opi, 10) || 0) > 0);
+// 下級審（地裁・高裁）の判決要約。判例IDごとの配列
+let lower = {};
+try { lower = JSON.parse(readFileSync(join(APP, "lower_courts.json"), "utf8")); } catch { lower = {}; }
+
+// ---- 対象: index対象（gen-indexable.mjs が付ける ix）。ix が無ければ従来どおり個別意見あり ----
+const hasIx = index.some((c) => c.ix);
+const targets = index.filter((c) => hasIx ? c.ix : (parseInt(c.opi, 10) || 0) > 0);
 
 // ---- <head> 差し込み ----
 const headInject = ({ title, desc, url, jsonld }) => [
@@ -80,6 +85,11 @@ const bodyInject = (rec, c, pdf, detail) => {
 
   const panel = (rec.panel || []).map((p) => esc(p.name) + (p.presiding ? "（裁判長）" : "")).join("、");
 
+  // 下級審の判決（何が訴えられ、どう判断されたか）
+  const lowerHtml = (lower[String(c.id)] || []).map((l) =>
+    `<li>${esc(l.role || "")}：${esc(l.court || "")} ${esc(l.date || "")}${l.outcome ? `（${esc(l.outcome)}）` : ""}` +
+    `${l.claim ? `<br>訴え：${esc(l.claim)}` : ""}${l.ruling ? `<br>判断：${esc(l.ruling)}` : ""}</li>`).join("");
+
   return `
   <article>
     <h1>${esc(rec.question || rec.caseName || c.name)}</h1>
@@ -91,6 +101,7 @@ const bodyInject = (rec, c, pdf, detail) => {
     ${rec.legalPoint ? `<h2>判決のポイント</h2><p>${esc(rec.legalPoint)}</p>` : ""}
     ${(!hasSummary && rec.dissent) ? `<h2>個別意見</h2><p>${esc(rec.dissent)}</p>` : ""}
     ${opsHtml ? `<h2>個別意見（${opinions.length}件）</h2><ul>${opsHtml}</ul>` : ""}
+    ${lowerHtml ? `<h2>この事件の下級審の判決</h2><ul>${lowerHtml}</ul>` : ""}
     ${panel ? `<p>裁判体：${panel}</p>` : ""}
     <p><a href="${esc(pdf)}">判決全文（PDF）</a> ／ <a href="${esc(detail)}">裁判所の判例ページ</a></p>
     <p>要約・判決のポイントはAIによる要約・編集です。正確な内容は判決全文をご確認ください。</p>
