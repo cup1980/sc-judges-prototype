@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.44";
+const APP_VERSION = "v0.1.45";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1323,6 +1323,84 @@ function LowerCourts({ id }) {
   );
 }
 
+// X上の反応量（x_counts.py が生成。判例ID → 判決日前後の日別投稿件数）
+let xReactionPromise = null;
+const loadXReaction = () => {
+  if (!xReactionPromise) xReactionPromise = fetch(`${DATA_BASE}/x_reaction.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return xReactionPromise;
+};
+const X_BAR = "#94a3b8";      // 通常の日
+const X_BAR_HOT = "#0f172a";  // 判決当日・選択中の日
+const fmtN = (n) => n.toLocaleString("ja-JP");
+const mdText = (iso) => { const [, m, d] = iso.split("-"); return `${+m}/${+d}`; };
+const addDays = (iso, n) => { const t = new Date(`${iso}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+
+// 判例ページの「Xでの反応」。日別件数の棒グラフ（1系列）。棒に触れるとその日の件数を上の行に出す。
+function XReaction({ id }) {
+  const [x, setX] = useState(null);
+  const [sel, setSel] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    setX(null); setSel(null);
+    loadXReaction().then(d => { if (alive) setX((d && d[id]) || null); });
+    return () => { alive = false; };
+  }, [id]);
+  if (!x || !x.all || x.all.length === 0) return null;
+  const days = x.all.map((_, i) => addDays(x.from, i));
+  const di = days.indexOf(x.decided);
+  const max = Math.max(...x.all, 1);
+  const peakI = x.all.indexOf(Math.max(...x.all));
+  const dayN = di >= 0 ? x.all[di] : 0;
+  const ratio = x.beforeAvg >= 1 && dayN > 0 ? dayN / x.beforeAvg : null;
+  const after = di >= 0 ? x.all.slice(di) : x.all;
+  const afterOrig = di >= 0 ? x.orig.slice(di) : x.orig;
+  const sum = (a) => a.reduce((s, v) => s + v, 0);
+  const cur = sel ?? (di >= 0 ? di : peakI);
+  const rel = di >= 0 ? cur - di : null;
+  const relText = rel === null ? "" : rel === 0 ? "判決当日" : rel < 0 ? `判決${-rel}日前` : `判決${rel}日後`;
+  const H = 96;
+  return (
+    <div style={{ marginTop: 20 }}>
+      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8, letterSpacing: 1 }}>X（旧Twitter）での反応</div>
+      <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "#f8fafc" }}>
+        <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.7 }}>
+          判決当日の投稿は<b style={{ color: "#0f172a" }}>{fmtN(dayN)}件</b>
+          {ratio && ratio >= 2 && <>。判決前1週間の1日平均（{fmtN(Math.round(x.beforeAvg))}件）の<b style={{ color: "#0f172a" }}>約{ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}倍</b></>}
+          {peakI !== di && di >= 0 && <>。最も多かったのは{mdText(days[peakI])}（{fmtN(x.all[peakI])}件）</>}
+        </div>
+        <div style={{ fontSize: 12, color: "#475569", margin: "10px 0 6px", minHeight: 18 }} aria-live="polite">
+          {mdText(days[cur])}{relText && `（${relText}）`}　{fmtN(x.all[cur])}件<span style={{ color: "#64748b" }}>（リポストを除くと{fmtN(x.orig[cur])}件）</span>
+        </div>
+        <div role="img" aria-label={`判決日前後の日別投稿件数。判決当日${fmtN(dayN)}件`}
+          onMouseLeave={() => setSel(null)}
+          style={{ display: "flex", alignItems: "flex-end", height: H, borderBottom: "1px solid #cbd5e1" }}>
+          {x.all.map((v, i) => {
+            const h = v > 0 ? Math.max(2, Math.round(v / max * H)) : 0;
+            const hot = i === cur || i === di;
+            return (
+              <div key={i} onMouseEnter={() => setSel(i)} onClick={() => setSel(i)}
+                style={{ flex: "1 1 0", height: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "0 1px", cursor: "default" }}>
+                <div style={{ width: "100%", maxWidth: 24, height: h, borderRadius: "3px 3px 0 0", background: hot ? X_BAR_HOT : X_BAR, opacity: i === cur || sel === null ? 1 : 0.85 }} />
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ position: "relative", height: 16, fontSize: 11, color: "#64748b", marginTop: 4 }}>
+          <span style={{ position: "absolute", left: 0 }}>{mdText(days[0])}</span>
+          {di >= 0 && <span style={{ position: "absolute", left: `${(di + 0.5) / days.length * 100}%`, transform: "translateX(-50%)", color: "#334155", whiteSpace: "nowrap" }}>判決日</span>}
+          <span style={{ position: "absolute", right: 0 }}>{mdText(days[days.length - 1])}</span>
+        </div>
+        <div style={{ marginTop: 8, fontSize: 12, color: "#475569", lineHeight: 1.7 }}>
+          判決後{x.complete ? `${after.length - 1}日間` : `、${mdText(days[days.length - 1])}まで`}の合計 {fmtN(sum(after))}件（リポストを除くと{fmtN(sum(afterOrig))}件）
+        </div>
+      </div>
+      <div style={{ marginTop: 6, fontSize: 11, color: "#64748b", lineHeight: 1.7 }}>
+        X上で「{x.q}」に当てはまる投稿の件数（リポストを含む、日本時間の日別）。キーワードで数えているため、関係のない投稿も含む目安です。X APIの件数集計による（{x.fetched}時点）。
+      </div>
+    </div>
+  );
+}
+
 const pctText = (a, b) => (b > 0 ? (a === 0 ? "0%" : `${(a / b * 100).toFixed(a / b < 0.1 ? 1 : 0)}%`) : "—");
 const ymText = (sd) => (sd ? `${Math.floor(sd / 10000)}年${Math.floor(sd / 100) % 100}月` : "");
 
@@ -2446,6 +2524,9 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 </div>
               </div>
             )}
+
+            {/* Xでの反応（件数の推移） */}
+            <XReaction id={id} />
 
             {/* 下級審の判決 */}
             <LowerCourts id={id} />

@@ -1,9 +1,9 @@
 name: x-counts
 
 # X API の件数カウントで、判決日前後の「X上の反応量」を取る（試作・手動実行のみ）。
-# 対象は data/x_watch.json、結果は data/x_counts.json。投稿本文やユーザー情報は取らない。
+# 対象は data/x_watch.json、結果は data/x_counts.json、サイト用は public/app-data/x_reaction.json。投稿本文やユーザー情報は取らない。
 # 必要な Secrets：X_BEARER_TOKEN（X Developer Console で発行するベアラートークン）。
-# 未設定のあいだは何もせず終了する。費用は1リクエスト $0.01（全7件の初回で約 $0.24）。
+# 未設定のあいだは何もせず終了する。費用は1リクエスト $0.01（1件あたり約 $0.04）。
 on:
   workflow_dispatch:
     inputs:
@@ -18,7 +18,7 @@ on:
       max_requests:
         description: "リクエスト数の上限（費用の安全弁）"
         required: false
-        default: "40"
+        default: "150"
 
 permissions:
   contents: write
@@ -46,7 +46,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           [ -f data/x_counts.json ] || { echo "結果なし。"; exit 0; }
-          git add data/x_counts.json
+          git add data/x_counts.json public/app-data/x_reaction.json
           if git diff --staged --quiet; then
             echo "変更なし。"
           else

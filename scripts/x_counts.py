@@ -9,6 +9,7 @@ X上でどれだけ投稿されたか（反応量の推移）を取る。試作�
 
 入力: data/x_watch.json   （対象の判例と検索条件。手で書く）
 出力: data/x_counts.json  （日別件数など）
+      public/app-data/x_reaction.json（サイト用。判例ページの推移グラフ）
 
 数え方:
   all  = 条件に合う投稿すべて（リポストを含む）
@@ -37,6 +38,7 @@ import urllib.request
 
 WATCH = "data/x_watch.json"
 OUT = "data/x_counts.json"
+PUBLIC = "public/app-data/x_reaction.json"  # サイト用（判例ページの推移グラフ）
 API = "https://api.x.com/2/tweets/counts/all"
 JST = dt.timezone(dt.timedelta(hours=9))
 UTC = dt.timezone.utc
@@ -152,6 +154,21 @@ def summarize(case, hourly, start, end, decided):
     }
 
 
+def write_public(result):
+    """サイト用の軽いファイル。判例IDごとに日別件数の配列だけを持つ。"""
+    pub = {}
+    for cid, c in result["cases"].items():
+        pub[cid] = {
+            "q": c["query"], "decided": c["decided"], "from": c["from"],
+            "all": [x["all"] for x in c["daily"]], "orig": [x["orig"] for x in c["daily"]],
+            "beforeAvg": c["before_avg"], "complete": c["complete"],
+            "fetched": c["fetched"][:10],
+        }
+    os.makedirs(os.path.dirname(PUBLIC), exist_ok=True)
+    with open(PUBLIC, "w", encoding="utf-8") as f:
+        json.dump(pub, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def spark(vals):
     bars = "▁▂▃▄▅▆▇█"
     m = max(vals) or 1
@@ -222,6 +239,7 @@ def main(client=None):
     result["_note"] = "X API counts/all の件数のみ。all=リポスト含む、orig=リポスト除く。日付は日本時間。"
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
+    write_public(result)
     write_summary(result, client.used)
     if stopped:
         print("※ 途中で止めました。もう一度実行すると続きから取ります。")
