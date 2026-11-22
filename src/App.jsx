@@ -1351,7 +1351,8 @@ function XReaction({ id }) {
   const max = Math.max(...x.all, 1);
   const peakI = x.all.indexOf(Math.max(...x.all));
   const dayN = di >= 0 ? x.all[di] : 0;
-  const ratio = x.beforeAvg >= 1 && dayN > 0 ? dayN / x.beforeAvg : null;
+  // 判決前がほぼ0件（1日10件未満）だと倍率が極端になるため出さない
+  const ratio = x.beforeAvg >= 10 && dayN > 0 ? dayN / x.beforeAvg : null;
   const after = di >= 0 ? x.all.slice(di) : x.all;
   const afterOrig = di >= 0 ? x.orig.slice(di) : x.orig;
   const sum = (a) => a.reduce((s, v) => s + v, 0);
