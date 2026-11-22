@@ -151,4 +151,21 @@ for (const g of guides) {
     jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" },
       [[SITE_NAME, `${SITE_URL}/`], ["よく見られている判例・裁判官", canonical]]) }));
 }
+// サイト情報（/about /privacy /contact）。本文は src/site_pages.json（App と共用）
+{
+  const OPERATOR = process.env.VITE_SITE_OPERATOR || "ゆうさく";
+  const CONTACT_FORM_LINK = "https://forms.gle/Q1fapeYZPQG7Fu1G8"; // App.jsx の CONTACT_FORM_LINK と同じ
+  const info = JSON.parse(fs.readFileSync("src/site_pages.json", "utf8"));
+  const linkify = (t) => esc(t).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, (_, label, href) => `<a href="${SITE_URL}${href}">${label}</a>`);
+  for (const key of ["about", "privacy", "contact"]) {
+    const pg = JSON.parse(JSON.stringify(info[key]).split("{{OPERATOR}}").join(OPERATOR));
+    const canonical = `${SITE_URL}/${key}`;
+    const bodyHtml = `<h1>${esc(pg.title)}</h1>` +
+      pg.sections.map(sec => `<h2>${esc(sec.h)}</h2>` + (sec.p || []).map(t => `<p>${linkify(t)}</p>`).join("")).join("") +
+      (pg.contactForm ? `<p><a href="${CONTACT_FORM_LINK}">お問い合わせ・削除依頼フォームを開く</a></p>` : "");
+    writePage([key], render({ title: `${pg.title}｜${SITE_NAME}`, desc: pg.desc, canonical, bodyHtml,
+      jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "WebPage", name: pg.title, url: canonical, description: pg.desc, inLanguage: "ja" },
+        [[SITE_NAME, `${SITE_URL}/`], [pg.title, canonical]]) }));
+  }
+}
 console.log(`[prerender-guides] 解説 ${guides.length} 本と一覧、ランキングを出力しました`);

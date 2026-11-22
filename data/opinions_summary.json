@@ -15277,7 +15277,7 @@
     "field": "行政",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-36787.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/36787/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
     "individualOpinions": [
       {
@@ -15303,6 +15303,12 @@
         "opinionType": "意見",
         "bodyLength": 3057,
         "judgeId": "ret_涌井紀夫"
+      },
+      {
+        "judge": "今井功",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_今井功"
       }
     ],
     "concurrences": [],
@@ -15401,7 +15407,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "36810",
@@ -48010,14 +48017,50 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-50636.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/50636/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
+    "needsReview": false,
+    "unanimous": false,
     "individualOpinions": [
       {
         "judge": "斎藤朔郎",
         "opinionType": "補足意見",
         "bodyLength": 3610,
-        "judgeId": "ret_齋藤朔郎"
+        "judgeId": "ret_齋藤朔郎",
+        "jointWith": [
+          "横田喜三郎",
+          "入江俊郎"
+        ]
+      },
+      {
+        "judge": "横田喜三郎",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_横田喜三郎",
+        "jointWith": [
+          "斎藤朔郎",
+          "入江俊郎"
+        ]
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_入江俊郎",
+        "jointWith": [
+          "斎藤朔郎",
+          "横田喜三郎"
+        ]
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
@@ -48045,7 +48088,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "50637",
@@ -61881,9 +61925,34 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51047.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51047/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [
+      {
+        "judge": "天野武一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_天野武一"
+      },
+      {
+        "judge": "岡原昌男",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_岡原昌男"
+      },
+      {
+        "judge": "岸盛一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_岸盛一"
+      },
+      {
+        "judge": "江里口清雄",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_江里口清雄"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -61916,7 +61985,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "51048",
@@ -75762,9 +75832,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51447.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51447/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -75783,7 +75860,8 @@
       "tags": []
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "51448",
@@ -84930,9 +85008,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51731.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51731/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "山田作之助",
+        "opinionType": "意見",
+        "bodyLength": 0,
+        "judgeId": "ret_山田作之助"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -84953,7 +85038,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "51732",
@@ -85581,9 +85667,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51751.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51751/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_石坂修一"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -85604,7 +85697,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "51752",
@@ -86922,9 +87016,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51792.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51792/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [
+      {
+        "judge": "色川幸太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_色川幸太郎"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -86946,7 +87047,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "51793",
@@ -86963,12 +87065,12 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51793.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51793/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
     "individualOpinions": [
       {
         "judge": "岸盛一",
-        "opinionType": "意見",
+        "opinionType": "反対意見",
         "bodyLength": 4302,
         "judgeId": "ret_岸盛一"
       }
@@ -86993,7 +87095,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "51794",
@@ -104712,17 +104815,18 @@
     "hasActiveJudge": false,
     "pdfTextLength": 21902,
     "aiSummary": {
-      "summary": "衆議院議員の小選挙区の区割りを定めた公職選挙法の規定（本件区割規定）が憲法に違反し無効であるとして、東京都第八区の小選挙区選挙の無効が求められた。最高裁大法廷は、一人別枠方式を採用したことが選挙区間の較差の専らの原因であり、その採用には憲法上正当化できる理由も国会の裁量権行使としての合理性も認められないとして、本件区割規定は憲法に違反すると判断した。一方で、選挙を無効とすると憲法の予定しない事態が一時的にせよ生じることなどから、事情判決の法理により違法を宣言するにとどめ、選挙は無効としないとして上告を棄却した。",
-      "summaryEasy": "衆議院議員選挙では、小選挙区ごとの区割りの決め方が問題になりました。この裁判では、東京都第八区の選挙を無効にしてほしいと訴えられました。最高裁は、区割りを定めた法律の規定は憲法に違反すると判断しました。ただし、選挙を無効にすると社会に大きな混乱が生じるおそれがあるため、違法であることを判決で示すだけにとどめ、選挙そのものは無効にしませんでした。判決では、各県に最初に1議席ずつ割り当てる「一人別枠方式」が、議員の一票の価値の差を大きくした原因だとされています。",
-      "legalPoint": "国会は選挙制度の具体的仕組みを決める広い裁量を有し、違憲となるのはその定めが憲法上の制約を超えている場合に限られるとの基準を前提に、一人別枠方式を採用したことによる選挙区間の較差（二倍超の選挙区が多数生じた点）を理由に本件区割規定を違憲とした。そのうえで、選挙を無効とすることの弊害を理由に事情判決の法理を適用し、違法宣言にとどめた。",
-      "dissent": "裁判官河合伸一、遠藤光男、元原利文、梶谷玄、福田博の五名が反対意見を付している。ただし、提示された本文抜粋には反対意見の内容が含まれていないため、その論旨は要約できない。",
+      "summary": "平成8年10月施行の衆議院議員総選挙について、東京都第八区の選挙人らが、小選挙区の区割りを定めた公職選挙法の規定（本件区割規定）は憲法に違反し無効であるとして、選挙の無効を求めた。最高裁大法廷は、各都道府県にまず1議席ずつ配分する一人別枠方式を含む区割りの基準は国会の裁量の範囲内にあり、本件区割規定は憲法14条1項等に違反しないとして、上告を棄却した。5人の裁判官が、本件区割規定は違憲であるとする反対意見を述べた。",
+      "summaryEasy": "小選挙区制で初めて行われた衆議院選挙について、選挙区ごとの一票の重みの差が憲法違反だとして、東京都第八区の選挙を無効にするよう求めた裁判です。最高裁は、各都道府県にまず1議席ずつ配る「一人別枠方式」を含む区割りの決め方は国会に任された範囲内だとして、憲法違反ではないと判断し、訴えを退けました。ただし、15人のうち5人の裁判官は、一票の重みの差が2倍を超える選挙区が多く生じているとして、憲法違反だとする反対意見を書きました。",
+      "legalPoint": "選挙制度の仕組みの決定には国会の広い裁量が認められることを前提に、一人別枠方式は人口の少ない県にも配慮するための措置として国会の裁量の範囲内であり、これを含む区割基準に基づく本件区割規定は、投票価値の平等の要求に反するとはいえないとした点が核心である。",
+      "dissent": "河合伸一、遠藤光男、元原利文、梶谷玄の4裁判官の共同反対意見と、福田博裁判官の反対意見がある。いずれも、一人別枠方式によって較差が2倍を超える選挙区が多く生じており、本件区割規定は憲法に違反するとする。",
       "tags": [
         "選挙",
         "憲法・人権"
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "summaryEdited": "2026-11-23"
   },
   {
     "hanreiId": "52272",
@@ -132268,9 +132372,16 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-52922.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/52922/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -132291,7 +132402,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "52923",
@@ -134710,14 +134822,17 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-52995.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/52995/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
     "individualOpinions": [
       {
         "judge": "河村大助",
         "opinionType": "補足意見",
         "bodyLength": 4114,
-        "judgeId": "ret_河村大助"
+        "judgeId": "ret_河村大助",
+        "jointWith": [
+          "下飯坂潤夫"
+        ]
       },
       {
         "judge": "池田克",
@@ -134748,6 +134863,21 @@
         "opinionType": "反対意見",
         "bodyLength": 1526,
         "judgeId": "ret_山田作之助"
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_下飯坂潤夫",
+        "jointWith": [
+          "河村大助"
+        ]
+      },
+      {
+        "judge": "横田喜三郎",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_横田喜三郎"
       }
     ],
     "concurrences": [],
@@ -134771,7 +134901,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "52996",
@@ -136393,7 +136524,7 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-53044.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/53044/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
     "individualOpinions": [
       {
@@ -136413,6 +136544,12 @@
         "opinionType": "反対意見",
         "bodyLength": 3075,
         "judgeId": "ret_松田二郎"
+      },
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_石坂修一"
       }
     ],
     "concurrences": [],
@@ -136435,7 +136572,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "53045",
@@ -152150,8 +152288,8 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-53506.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/53506/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
+    "needsReview": false,
+    "unanimous": false,
     "individualOpinions": [
       {
         "judge": "藤田八郎",
@@ -152236,6 +152374,24 @@
         "opinionType": "反対意見",
         "bodyLength": 5902,
         "judgeId": null
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "高橋潔",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_高橋潔"
       }
     ],
     "concurrences": [
@@ -152278,7 +152434,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "53507",
@@ -171737,9 +171894,22 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-54086.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/54086/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "大隅健一郎",
+        "opinionType": "意見",
+        "bodyLength": 0,
+        "judgeId": "ret_大隅健一郎"
+      },
+      {
+        "judge": "松田二郎",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_松田二郎"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -171764,7 +171934,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "54087",
@@ -201275,7 +201446,7 @@
     "field": "行政",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-54970.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/54970/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
     "individualOpinions": [
       {
@@ -201289,6 +201460,35 @@
         "opinionType": "反対意見",
         "bodyLength": 15191,
         "judgeId": "ret_田中二郎"
+      },
+      {
+        "judge": "松田二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_松田二郎",
+        "jointWith": [
+          "岩田誠",
+          "草鹿浅之介"
+        ]
+      },
+      {
+        "judge": "岩田誠",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_岩田誠",
+        "jointWith": [
+          "松田二郎",
+          "草鹿浅之介"
+        ]
+      },
+      {
+        "judge": "草鹿浅之介",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "jointWith": [
+          "松田二郎",
+          "岩田誠"
+        ]
       }
     ],
     "concurrences": [],
@@ -201320,7 +201520,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "54971",
@@ -204116,9 +204317,16 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-55050.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/55050/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "松本正雄",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_松本正雄"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -204139,7 +204347,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "55051",
@@ -216461,9 +216670,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-55425.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/55425/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_栗山茂"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -216482,7 +216698,8 @@
       "tags": []
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "55426",
@@ -227216,8 +227433,8 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-55759.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/55759/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
+    "needsReview": false,
+    "unanimous": false,
     "individualOpinions": [
       {
         "judge": "入江俊郎",
@@ -227242,6 +227459,48 @@
         "opinionType": "補足意見",
         "bodyLength": 1260,
         "judgeId": "ret_高木常七"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "河村又介",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_河村又介"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_垂水克己",
+        "jointWith": [
+          "下飯坂潤夫"
+        ]
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_下飯坂潤夫",
+        "jointWith": [
+          "垂水克己"
+        ]
       }
     ],
     "concurrences": [
@@ -227297,7 +227556,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "55760",
@@ -242636,9 +242896,16 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-56217.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/56217/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -242659,7 +242926,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "56218",
@@ -244591,26 +244859,18 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-56273.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/56273/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
+    "needsReview": false,
+    "unanimous": true,
     "individualOpinions": [
       {
         "judge": "横田喜三郎",
         "opinionType": "補足意見",
         "bodyLength": 1392,
         "jointWith": [
-          "入江俊郎及び同奥野健一"
+          "入江俊郎",
+          "奥野健一"
         ],
         "judgeId": "ret_横田喜三郎"
-      },
-      {
-        "judge": "入江俊郎及び同奥野健一",
-        "opinionType": "補足意見",
-        "bodyLength": 1392,
-        "jointWith": [
-          "横田喜三郎"
-        ],
-        "judgeId": null
       },
       {
         "judge": "山田作之助",
@@ -244641,6 +244901,37 @@
         "opinionType": "意見",
         "bodyLength": 903,
         "judgeId": "ret_岩田誠"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_入江俊郎",
+        "jointWith": [
+          "横田喜三郎",
+          "奥野健一"
+        ]
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_奥野健一",
+        "jointWith": [
+          "横田喜三郎",
+          "入江俊郎"
+        ]
+      },
+      {
+        "judge": "草鹿浅之介",
+        "opinionType": "意見",
+        "bodyLength": 0
+      },
+      {
+        "judge": "柏原語六",
+        "opinionType": "意見",
+        "bodyLength": 0,
+        "judgeId": "ret_柏原語六"
       }
     ],
     "concurrences": [
@@ -244683,7 +244974,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "56274",
@@ -265922,9 +266214,15 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-56924.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/56924/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 0
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -265945,7 +266243,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "56925",
@@ -273969,7 +274268,7 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-57151.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/57151/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
     "individualOpinions": [
       {
@@ -274019,6 +274318,12 @@
         "opinionType": "反対意見",
         "bodyLength": 1532,
         "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_真野毅"
       }
     ],
     "concurrences": [],
@@ -274042,7 +274347,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "57152",
@@ -286350,9 +286656,16 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-57523.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/57523/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "河村大助",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_河村大助"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -286373,7 +286686,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "57524",
@@ -295093,8 +295407,8 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-57786.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/57786/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
+    "needsReview": false,
+    "unanimous": false,
     "individualOpinions": [
       {
         "judge": "田中耕太郎",
@@ -295147,7 +295461,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "57787",
@@ -300502,9 +300817,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-57907.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/57907/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "大野正男",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_大野正男"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -300525,7 +300847,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "57908",
@@ -300962,9 +301285,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-57921.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/57921/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "大野正男",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_大野正男"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -300985,7 +301315,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "57922",
@@ -304129,9 +304460,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-58019.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/58019/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "園部逸夫",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_園部逸夫"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -304153,7 +304491,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "58020",
@@ -318217,9 +318556,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-58445.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/58445/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "大野正男",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_大野正男"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -318240,7 +318586,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "58446",
@@ -324926,9 +325273,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-58646.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/58646/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "意見",
+        "bodyLength": 0,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -324947,7 +325301,8 @@
       "tags": []
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "58647",
@@ -327663,9 +328018,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-58731.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/58731/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "岩田誠",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_岩田誠"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -327686,7 +328048,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "58732",
@@ -386836,9 +387199,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-60545.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/60545/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -386859,7 +387229,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "60546",
@@ -401369,9 +401740,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-60993.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/60993/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_池田克"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -401393,7 +401771,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "60994",
@@ -406273,9 +406652,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-61146.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/61146/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -406296,7 +406682,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "61147",
@@ -411829,9 +412216,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-61318.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/61318/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [
+      {
+        "judge": "柏原語六",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_柏原語六"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -411850,7 +412244,8 @@
       "tags": []
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "61319",
@@ -448223,9 +448618,16 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-62407.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/62407/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "千種秀夫",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_千種秀夫"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -448268,7 +448670,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "62408",
@@ -452250,9 +452653,22 @@
     "field": "行政",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-62479.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/62479/detail2/index.html",
-    "needsReview": true,
-    "unanimous": true,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": false,
+    "individualOpinions": [
+      {
+        "judge": "泉徳治",
+        "opinionType": "反対意見",
+        "bodyLength": 0,
+        "judgeId": "ret_泉徳治"
+      },
+      {
+        "judge": "泉徳治",
+        "opinionType": "意見",
+        "bodyLength": 0,
+        "judgeId": "ret_泉徳治"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -452303,7 +452719,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "62480",
@@ -893147,9 +893564,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-75945.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/75945/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -893171,7 +893595,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "75946",
@@ -893317,9 +893742,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-75950.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/75950/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -893341,7 +893773,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "75951",
@@ -893552,9 +893985,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-75957.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/75957/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -893576,7 +894016,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "75958",
@@ -894015,9 +894456,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-75971.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/75971/detail2/index.html",
-    "needsReview": true,
-    "unanimous": false,
-    "individualOpinions": [],
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -894039,7 +894487,8 @@
       ]
     },
     "model": "claude-haiku-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "75972",
@@ -1013202,9 +1013651,16 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-90502.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/90502/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "戸倉三郎",
+        "opinionType": "補足意見",
+        "bodyLength": 0,
+        "judgeId": "ret_戸倉三郎"
+      }
+    ],
     "concurrences": [],
     "reviewReason": [
       {
@@ -1013249,7 +1013705,8 @@
       "tags": []
     },
     "model": "claude-sonnet-5-5",
-    "resummarized": "2026-11-20"
+    "resummarized": "2026-11-20",
+    "reviewResolved": "2026-11-23"
   },
   {
     "hanreiId": "90551",

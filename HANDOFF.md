@@ -80,3 +80,17 @@
 - `build_topics.py` を既定値で回してテーマが消えた → `MIN_CASES: "2"` を明示。
 - 判決要約が別事件の内容になっていた → 材料に事案を含める（第4段 v5、作り直し済み743件）。
 - 書き戻しが反映されていないのに完了と報告した → 2章の3を参照。
+
+## 7. 11/23 に入れたもの（v1.0.0）
+
+1. 検索エンジン向け
+   - index対象の判例はビルド時に `gen-indexable.mjs` が決める（個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例）。対象外は noindex・サイトマップ対象外。
+   - サイトマップの lastmod は `data/lastmod.json`（日次更新の `update_lastmod.py` が、中身が変わったページだけ日付を更新）。
+   - トップ・about・privacy・contact も静的HTMLを出力。
+2. 「最高裁の答え」の表記
+   - 一票の格差：違憲状態の判決は「違憲状態だが、違憲とまではいえない」、合憲は「違反しない（合憲）」にそろえた。令和8年11月11日の参院選判決（97268・97269）は違憲状態。
+   - 「憲法違反か？」に対する否定の答えは「違反しない（合憲）」にそろえた（`data/case_questions.json`）。
+3. 要約の手直し：52271（平成11年11月10日・衆院小選挙区）の要約が反対意見の立場で書かれていたため手で直した（`summaryEdited` を付けたので作り直しの対象外）。
+4. 要確認（needsReview）40件は、判決文で確認できた個別意見を補って解消（`reviewResolved`）。足した意見は本文が無いため要約なし。
+5. サイト情報（about / privacy / contact）は `src/site_pages.json`。`{{OPERATOR}}` は運営者表示（`VITE_SITE_OPERATOR`、既定「ゆうさく」）。旧 `public/privacy.html` は削除し、`/privacy` へリダイレクト（vercel.json）。
+6. ランキングの答え・要約・割れ方は `build_ranking.py` が付ける（今のファイルに付け直すときは `python scripts/build_ranking.py enrich`）。
