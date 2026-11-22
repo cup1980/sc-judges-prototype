@@ -439,7 +439,7 @@
    "complete": false,
    "before_days": 7,
    "after_days": 30,
-   "fetched": "2026-11-23 00:30"
+   "fetched": "2026-11-23 00:34"
   },
   "97268": {
    "label": "参院選の一票の格差（大法廷）",
@@ -915,7 +915,7 @@
    "complete": false,
    "before_days": 7,
    "after_days": 30,
-   "fetched": "2026-11-23 00:30"
+   "fetched": "2026-11-23 00:34"
   },
   "96677": {
    "label": "旧統一教会の解散命令",
@@ -3773,6 +3773,6 @@
    "fetched": "2026-11-23 00:30"
   }
  },
- "generated": "2026-11-23 00:30",
+ "generated": "2026-11-23 00:34",
  "_note": "X API counts/all の件数のみ。all=リポスト含む、orig=リポスト除く。日付は日本時間。"
 }
