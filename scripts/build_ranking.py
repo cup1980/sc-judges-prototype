@@ -3,18 +3,20 @@
 """
 build_ranking.py
 
-GA4 の閲覧数から「よく見られている判例」を作る。
-判例ページ（/case/<判例ID>）の表示回数を、直近7日・直近30日で集計する。
+GA4 の閲覧数から「よく見られている判例」と「よく見られている裁判官」を作る。
+直近30日の表示回数で並べる（7日では差がつかないため）。
 
 出力: public/app-data/ranking.json
-  {"generated": "2026-11-20",
-   "week":  [{"id": "95904", "views": 123, "q": "…", "name": "…", "date": "…"}, …],
-   "month": [...]}
+  {"generated": "2026-11-22", "days": 30,
+   "cases":  [{"id": "95904", "q": "…", "name": "…", "date": "…", "div": "…", "outcome": "…"}, …],
+   "judges": [{"id": "miura", "name": "…", "bg": "…", "role": "…", "active": true, "appointed": "…"}, …]}
+  閲覧数そのものは出力しない（画面にも出さない）。並び順が順位。
 
 環境変数:
   GA4_PROPERTY_ID  GA4 のプロパティID（数字だけ）
   GA4_SA_KEY       サービスアカウントの鍵（JSONの中身そのもの）
-  TOP              各期間の件数（既定 20）
+  TOP              各ランキングの最大件数（既定 20）
+  MIN_VIEWS        載せる最低閲覧数（既定 2。1回だけの閲覧は順位の意味が薄いため除く）
 どちらかが未設定なら、何もせず終了する（ワークフローは失敗にしない）。
 
 実行前: pip install google-analytics-data
@@ -24,14 +26,19 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 
 OUT = "public/app-data/ranking.json"
 CASES_INDEX = "public/app-data/cases_index.json"
+JUDGES = "public/app-data/judges.json"
+DAYS = 30
 TOP = int(os.environ.get("TOP") or "20")
+MIN_VIEWS = int(os.environ.get("MIN_VIEWS") or "2")
 CASE_PATH_RE = re.compile(r"^/case/(\d+)/?$")
+JUDGE_PATH_RE = re.compile(r"^/judge/([^/]+)/?$")
 
 
-def fetch_views(client, prop, days):
+def fetch_views(client, prop, days, prefix, path_re):
     from google.analytics.data_v1beta.types import (
         DateRange, Dimension, Filter, FilterExpression, Metric, OrderBy, RunReportRequest)
     req = RunReportRequest(
@@ -42,29 +49,41 @@ def fetch_views(client, prop, days):
         dimension_filter=FilterExpression(filter=Filter(
             field_name="pagePath",
             string_filter=Filter.StringFilter(match_type=Filter.StringFilter.MatchType.BEGINS_WITH,
-                                              value="/case/"))),
+                                              value=prefix))),
         order_bys=[OrderBy(metric=OrderBy.MetricOrderBy(metric_name="screenPageViews"), desc=True)],
         limit=500,
     )
     views = {}
     for row in client.run_report(req).rows:
-        m = CASE_PATH_RE.match(row.dimension_values[0].value.split("?")[0])
-        if m:  # 末尾スラッシュ違いなどは同じ判例として合算する
-            views[m.group(1)] = views.get(m.group(1), 0) + int(row.metric_values[0].value)
+        m = path_re.match(row.dimension_values[0].value.split("?")[0])
+        if m:  # 末尾スラッシュ違いなどは同じページとして合算する
+            key = urllib.parse.unquote(m.group(1))
+            views[key] = views.get(key, 0) + int(row.metric_values[0].value)
     return views
 
 
-def ranked(views, index):
+def ranked(views, index, row):
     out = []
-    for cid, v in sorted(views.items(), key=lambda kv: -kv[1]):
-        c = index.get(cid)
-        if not c:
-            continue  # 存在しない判例IDは除く
-        out.append({"id": cid, "views": v, "q": c.get("q"), "name": c.get("name"),
-                    "date": c.get("date"), "div": c.get("div"), "outcome": c.get("outcome")})
+    for key, v in sorted(views.items(), key=lambda kv: -kv[1]):
+        if v < MIN_VIEWS:
+            break
+        item = index.get(key)
+        if not item:
+            continue  # 存在しないIDは除く
+        out.append(row(key, item))
         if len(out) >= TOP:
             break
     return out
+
+
+def case_row(cid, c):
+    return {"id": cid, "q": c.get("q"), "name": c.get("name"),
+            "date": c.get("date"), "div": c.get("div"), "outcome": c.get("outcome")}
+
+
+def judge_row(jid, j):
+    return {"id": jid, "name": j.get("name"), "bg": j.get("background"), "role": j.get("role"),
+            "active": str(j.get("isActive")).lower() == "true", "appointed": j.get("appointedDisp")}
 
 
 def main():
@@ -78,15 +97,14 @@ def main():
         json.loads(key), scopes=["https://www.googleapis.com/auth/analytics.readonly"])
     client = BetaAnalyticsDataClient(credentials=creds)
 
-    index = {c["id"]: c for c in json.load(open(CASES_INDEX, encoding="utf-8"))}
-    week = ranked(fetch_views(client, prop, 7), index)
-    month = ranked(fetch_views(client, prop, 30), index)
-    data = {"generated": datetime.date.today().isoformat(), "week": week, "month": month}
+    case_index = {c["id"]: c for c in json.load(open(CASES_INDEX, encoding="utf-8"))}
+    judge_index = {(j.get("judgeId") or j.get("id")): j for j in json.load(open(JUDGES, encoding="utf-8"))}
+    cases = ranked(fetch_views(client, prop, DAYS, "/case/", CASE_PATH_RE), case_index, case_row)
+    judges = ranked(fetch_views(client, prop, DAYS, "/judge/", JUDGE_PATH_RE), judge_index, judge_row)
+    data = {"generated": datetime.date.today().isoformat(), "days": DAYS, "cases": cases, "judges": judges}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"直近7日 {len(week)}件 ／ 直近30日 {len(month)}件 → {OUT}")
-    for i, r in enumerate(week[:5], 1):
-        print(f"  {i}. {r['views']}回 {r['q'] or r['name']}")
+    print(f"直近{DAYS}日・{MIN_VIEWS}回以上：判例 {len(cases)}件 ／ 裁判官 {len(judges)}人 → {OUT}")
 
 
 if __name__ == "__main__":

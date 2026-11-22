@@ -50,7 +50,7 @@ for (const p of ["/", "/opinions", "/judges", "/cases", "/matrix", "/timeline", 
 }
 // 解説は src/guides.json から（記事を足せば自動で載る）
 const GUIDE_SLUGS = JSON.parse(fs.readFileSync("src/guides.json", "utf8")).map(g => g.slug);
-for (const p of ["/about", "/privacy", "/contact", "/shindan", "/guide", ...GUIDE_SLUGS.map(s => "/guide/" + s)]) {
+for (const p of ["/about", "/privacy", "/contact", "/shindan", "/ranking", "/guide", ...GUIDE_SLUGS.map(s => "/guide/" + s)]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, TODAY, "0.6"));
 }
 for (const j of judges) {

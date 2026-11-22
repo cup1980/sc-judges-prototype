@@ -126,4 +126,23 @@ for (const g of guides) {
   writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml,
     jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", `${SITE_URL}/guide`], [g.title.split(" — ")[0], canonical]]) }));
 }
-console.log(`[prerender-guides] 解説 ${guides.length} 本と一覧を出力しました`);
+// ランキング（/ranking）。build_ranking.py が作る ranking.json から
+{
+  const rp = path.join(DIST, "app-data", "ranking.json");
+  const r = fs.existsSync(rp) ? readJSON(rp) : {};
+  const cases = r.cases || r.month || [];
+  const judges = r.judges || [];
+  const canonical = `${SITE_URL}/ranking`;
+  const title = `よく見られている判例・裁判官｜${SITE_NAME}`;
+  const desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。毎日更新しています。";
+  const bodyHtml = `<h1>よく見られている判例・裁判官</h1><p>${esc(desc)}</p>` +
+    (cases.length ? `<h2>判例</h2><ol>` + cases.map(c =>
+      `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome].filter(Boolean).map(esc).join("・")}）</li>`).join("") + `</ol>` : "") +
+    (judges.length ? `<h2>裁判官</h2><ol>` + judges.map(j =>
+      `<li><a href="${SITE_URL}/judge/${encodeURIComponent(j.id)}">${esc(j.name)}</a>（${j.bg ? esc(j.bg) + "出身・" : ""}${j.active ? "現職" : "退官"}）</li>`).join("") + `</ol>` : "") +
+    `<p>順位はこのサイト内での閲覧の多さで、判例の重要度や裁判官の評価を表すものではありません。</p>`;
+  writePage(["ranking"], render({ title, desc, canonical, bodyHtml,
+    jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" },
+      [[SITE_NAME, `${SITE_URL}/`], ["よく見られている判例・裁判官", canonical]]) }));
+}
+console.log(`[prerender-guides] 解説 ${guides.length} 本と一覧、ランキングを出力しました`);

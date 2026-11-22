@@ -99,7 +99,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v0.1.43";
+const APP_VERSION = "v0.1.44";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2474,7 +2474,7 @@ function parseLoc() {
   if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "guide" && seg[1]) return { kind: "page", id: "guide-" + decodeURIComponent(seg[1]) };
   if (seg[0] === "guide") return { kind: "page", id: "guide" };
-  if (["about", "privacy", "contact", "shindan"].includes(seg[0])) return { kind: "page", id: seg[0] };
+  if (["about", "privacy", "contact", "shindan", "ranking"].includes(seg[0])) return { kind: "page", id: seg[0] };
   if (seg[0] === "topics" && seg[1]) return { kind: "topic", slug: decodeURIComponent(seg[1]) };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "home" };
 }
@@ -2893,39 +2893,103 @@ const FOOTER_TYPE = {
 };
 
 // お知らせの本文。「[見出し](/guide/…)」と書いた部分をリンクにする
-// よく見られている判例（build_ranking.py が GA4 の閲覧数から毎日生成）。
-// ranking.json が無い・空のあいだは何も描画しない。
-function PopularCases({ card, label }) {
+// よく見られている判例・裁判官（build_ranking.py が GA4 の閲覧数から毎日生成。直近30日・閲覧2回以上）。
+// 閲覧数は持たず、並び順がそのまま順位。ranking.json が無い・空のあいだは何も描画しない。
+let rankingPromise = null;
+function useRanking() {
   const [data, setData] = useState(null);
-  const [span, setSpan] = useState("week");
   useEffect(() => {
     let alive = true;
-    fetch(`${DATA_BASE}/ranking.json`).then(r => (r.ok ? r.json() : null)).then(d => { if (alive) setData(d); }).catch(() => {});
+    rankingPromise ??= fetch(`${DATA_BASE}/ranking.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    rankingPromise.then(d => {
+      if (!alive || !d) return;
+      // 旧形式（week/month）にも対応
+      setData({ ...d, cases: d.cases || d.month || d.week || [], judges: d.judges || [] });
+    });
     return () => { alive = false; };
   }, []);
-  const list = ((data && data[span]) || []).slice(0, 5);
-  if (!data || !((data.week || []).length || (data.month || []).length)) return null;
+  return data;
+}
+const fmtGenerated = (iso) => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ""; };
+
+function RankNo({ i }) {
+  return <span style={{ flexShrink: 0, width: 22, fontSize: 13, fontWeight: 700, color: i < 3 ? "#0f172a" : "#64748b", fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>;
+}
+function CaseRankRow({ r, i, big }) {
+  const meta = [r.q && r.name, r.date, r.div, r.outcome].filter(Boolean).join("・");
+  return (
+    <a href={`/case/${r.id}`} onClick={e => { e.preventDefault(); goPath(`/case/${r.id}`); }}
+      style={{ display: "flex", gap: 12, padding: big ? "11px 0" : "7px 0", borderTop: i ? "1px solid #e2e8f0" : "none", textDecoration: "none", color: "#0f172a" }}>
+      <RankNo i={i} />
+      <span style={{ minWidth: 0 }}>
+        <span style={{ display: "block", fontSize: big ? 14 : 13, fontWeight: 700, lineHeight: 1.55 }}>{r.q || r.name}</span>
+        <span style={{ display: "block", fontSize: 11, color: "#64748b", marginTop: 2 }}>{meta}</span>
+      </span>
+    </a>
+  );
+}
+function JudgeRankRow({ r, i }) {
+  const meta = [r.bg && r.bg !== "—" ? `${r.bg}出身` : "", r.active ? `現職${r.role && r.role !== "判事" ? `（${r.role}）` : ""}` : "退官", r.appointed ? `${r.appointed}就任` : ""].filter(Boolean).join("・");
+  return (
+    <a href={`/judge/${encodeURIComponent(r.id)}`} onClick={e => { e.preventDefault(); goPath(`/judge/${encodeURIComponent(r.id)}`); }}
+      style={{ display: "flex", gap: 12, padding: "11px 0", borderTop: i ? "1px solid #e2e8f0" : "none", textDecoration: "none", color: "#0f172a" }}>
+      <RankNo i={i} />
+      <span style={{ minWidth: 0 }}>
+        <span style={{ display: "block", fontSize: 14, fontWeight: 700, lineHeight: 1.55 }}>{r.name}</span>
+        <span style={{ display: "block", fontSize: 11, color: "#64748b", marginTop: 2 }}>{meta}</span>
+      </span>
+    </a>
+  );
+}
+
+// トップ用：判例の上位5件と、ランキングページへの導線
+function PopularCases({ card, label }) {
+  const data = useRanking();
+  const list = ((data && data.cases) || []).slice(0, 5);
+  if (!list.length) return null;
   return (
     <div style={{ ...card, marginBottom: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-        <div style={{ ...label, color: "#64748b" }}>よく見られている判例</div>
-        <div role="group" aria-label="集計期間" style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 6, overflow: "hidden" }}>
-          {[["week", "7日"], ["month", "30日"]].map(([v, t]) => (
-            <button key={v} type="button" onClick={() => setSpan(v)} aria-pressed={span === v}
-              style={{ border: "none", cursor: "pointer", padding: "3px 10px", fontSize: 11, fontWeight: 700, background: span === v ? "#0f172a" : "white", color: span === v ? "white" : "#64748b", fontFamily: "inherit" }}>{t}</button>
+      <div style={{ ...label, color: "#64748b", marginBottom: 6 }}>よく見られている判例</div>
+      {list.map((r, i) => <CaseRankRow key={r.id} r={r} i={i} />)}
+      <a href="/ranking" onClick={e => { e.preventDefault(); goPath("/ranking"); }}
+        style={{ display: "inline-block", marginTop: 8, fontSize: 12.5, fontWeight: 700, color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>
+        判例・裁判官のランキングをすべて見る →
+      </a>
+    </div>
+  );
+}
+
+// ランキング（/ranking）。判例・裁判官をタブで切り替える（?type=judges）
+function RankingPage() {
+  const data = useRanking();
+  const [type, setType] = useState(() => (new URLSearchParams(window.location.search).get("type") === "judges" ? "judges" : "cases"));
+  const pick = (t) => { setType(t); window.history.replaceState({}, "", t === "judges" ? "/ranking?type=judges" : "/ranking"); };
+  const list = (data && data[type]) || [];
+  return (
+    <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
+        <h1 style={{ fontSize: 20, margin: "0 0 6px", lineHeight: 1.5 }}>よく見られている判例・裁判官</h1>
+        <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#64748b", margin: "0 0 16px" }}>
+          このサイトで直近{(data && data.days) || 30}日によく読まれている判例と裁判官のページです。毎日更新しています{data && data.generated ? `（${fmtGenerated(data.generated)}時点）` : ""}。
+        </p>
+        <div role="tablist" aria-label="ランキングの種類" style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+          {[["cases", "判例"], ["judges", "裁判官"]].map(([k, t]) => (
+            <button key={k} type="button" role="tab" aria-selected={type === k} onClick={() => pick(k)}
+              style={{ padding: "6px 16px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit",
+                background: type === k ? "#0f172a" : "#e2e8f0", color: type === k ? "white" : "#475569" }}>{t}</button>
           ))}
         </div>
+        {!data ? (
+          <div style={{ padding: "24px 0", fontSize: 13, color: "#64748b" }}>読み込んでいます…</div>
+        ) : !list.length ? (
+          <div style={{ padding: "24px 0", fontSize: 13, color: "#64748b", lineHeight: 1.8 }}>まだ集計できるだけの閲覧がありません。しばらくしてからご覧ください。</div>
+        ) : (
+          <div>{list.map((r, i) => type === "judges" ? <JudgeRankRow key={r.id} r={r} i={i} /> : <CaseRankRow key={r.id} r={r} i={i} big />)}</div>
+        )}
+        <p style={{ fontSize: 11.5, lineHeight: 1.8, color: "#64748b", margin: "16px 0 0" }}>
+          ※ 順位はこのサイト内での閲覧の多さで、判例の重要度や裁判官の評価を表すものではありません。
+        </p>
       </div>
-      {list.map((r, i) => (
-        <a key={r.id} href={`/case/${r.id}`} onClick={e => { e.preventDefault(); goPath(`/case/${r.id}`); }}
-          style={{ display: "flex", gap: 12, padding: "7px 0", borderTop: i ? "1px solid #e2e8f0" : "none", textDecoration: "none", color: "#0f172a" }}>
-          <span style={{ flexShrink: 0, width: 18, fontSize: 13, fontWeight: 700, color: i < 3 ? "#0f172a" : "#64748b" }}>{i + 1}</span>
-          <span style={{ minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 13, fontWeight: 700, lineHeight: 1.5 }}>{r.q || r.name}</span>
-            <span style={{ display: "block", fontSize: 11, color: "#64748b" }}>{r.q && r.name ? `${r.name}・` : ""}{r.date}</span>
-          </span>
-        </a>
-      ))}
     </div>
   );
 }
@@ -3137,6 +3201,9 @@ export default function App() {
     if (sitePage === "shindan") {
       title = "あなたの考えに近い裁判官は？" + SITE_SUFFIX;
       desc = "最高裁で意見が分かれた実際の事件について、あなたならどう判断するかを答えると、同じ結論だった現職の裁判官と、事件ごとの結果が分かります。";
+    } else if (sitePage === "ranking") {
+      title = "よく見られている判例・裁判官" + SITE_SUFFIX;
+      desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。毎日更新しています。";
     } else if (sitePage === "guide") {
       title = "基礎から知る（解説一覧）" + SITE_SUFFIX;
       desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味など、最高裁の判例を読むときの疑問を実例つきで解説します。";
@@ -4123,7 +4190,8 @@ export default function App() {
         {tab === "__page" && sitePage === "guide" && (
           <GuideIndex openPage={openPage} />
         )}
-        {tab === "__page" && sitePage && sitePage !== "shindan" && sitePage !== "guide" && (
+        {tab === "__page" && sitePage === "ranking" && <RankingPage />}
+        {tab === "__page" && sitePage && sitePage !== "shindan" && sitePage !== "guide" && sitePage !== "ranking" && (
           <StaticPage id={sitePage} openPage={openPage} casesIndex={appData.casesIndex} openCase={openCase} changeTab={changeTab} vw={vw} />
         )}
 
@@ -4133,7 +4201,7 @@ export default function App() {
         <footer style={{ marginTop: 40, padding: "20px 0 16px", borderTop: "1px solid #e2e8f0", color: "#64748b" }}>
           <nav aria-label="フッター" style={{ display: "flex", flexDirection: "column", gap: 8, color: "#475569" }}>
             {[
-              [["guide", "基礎から知る（解説一覧）"], ["guide-saibansho-5shurui", "日本の裁判所は5種類"], ["guide-saikosai", "最高裁判所のしくみ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-kobetsu-iken", "個別意見の読み方"], ["shindan", "あなたの考えに近い裁判官は？"]],
+              [["guide", "基礎から知る（解説一覧）"], ["guide-saibansho-5shurui", "日本の裁判所は5種類"], ["guide-saikosai", "最高裁判所のしくみ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-kobetsu-iken", "個別意見の読み方"], ["shindan", "あなたの考えに近い裁判官は？"], ["ranking", "よく見られている判例・裁判官"]],
               [["about", "このサイトについて"], ["privacy", "プライバシーポリシー"]],
             ].map((links, gi) => (
               <ul key={gi} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "2px 18px" }}>
