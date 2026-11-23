@@ -5242,10 +5242,11 @@
  "54189": {
   "question": "市が神式地鎮祭を主催し公金を支出したことは憲法違反か？",
   "questionEasy": "市が神式の地鎮祭を開いて税金を使ったことは憲法違反？",
-  "answer": "違反する",
-  "answerEasy": "憲法違反である",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 手修正（裁判要旨と照合）"
  },
  "85494": {
   "question": "2014年衆院選の小選挙区の区割りは憲法違反か？",

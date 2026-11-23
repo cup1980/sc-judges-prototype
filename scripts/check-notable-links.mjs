@@ -67,6 +67,26 @@ for (const o of notable) {
     );
     continue;
   }
+  // 日付・法廷もリンク先の判例とそろっているか（2026-11-23 追加。
+  // uga-osaki が事件番号・URLとも別の決定を指し、照合をすり抜けていたため）
+  const sd = String(target.sd || "");
+  const iso = sd.length === 8 ? `${sd.slice(0, 4)}-${sd.slice(4, 6)}-${sd.slice(6, 8)}` : "";
+  const di = String(o.dateISO || "");
+  if (iso && di && di !== iso) {
+    // 日が不明な記事は 1日で代用しているので、年月が合っていれば警告だけにする
+    if (di.endsWith("-01") && di.slice(0, 7) === iso.slice(0, 7)) {
+      console.warn(`  △ ${o.id}: 日付が月までしか一致しません（記事 ${di} ／ 判例 ${iso}）`);
+    } else {
+      ng++;
+      console.error(`  ✘ ${o.id}: 日付が一致しません（記事 ${di} ／ 判例 ${target.date || iso}）id=${m[1]}`);
+      continue;
+    }
+  }
+  if (target.div && o.court && !normNo(o.court).includes(normNo(target.div))) {
+    ng++;
+    console.error(`  ✘ ${o.id}: 法廷が一致しません（記事 ${o.court} ／ 判例 ${target.div}）id=${m[1]}`);
+    continue;
+  }
   ok++;
 }
 
