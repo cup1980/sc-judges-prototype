@@ -1,4 +1,5 @@
-// prerender-lists-seo.mjs (v1)
+// prerender-lists-seo.mjs (v2)
+// v2: 検索対象外の判例（静的HTMLの無い /case/<id>）用の殻 dist/case-noindex.html を出力。vercel.json の rewrite で返す。
 // 一覧系のタブ（/judges /cases /matrix /timeline /shindan）を静的HTMLとして出力する。
 //
 // なぜ必要か（AdSense「有用性の低いコンテンツ」対策）:
@@ -193,6 +194,20 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
     `</ol><p>※ 診断は判断の傾向を比べる読み物です。裁判官の評価や、国民審査での投票をすすめるものではありません。</p></article>`;
   writeList("shindan", { title: "あなたの考えに近い裁判官は？" + SUFFIX, desc, label: "あなたの考えに近い裁判官は？", bodyHtml: h });
   out.push("shindan");
+}
+
+// ---------- 検索対象外の判例用の殻（/case/<id> で静的HTMLが無いもの）----------
+// 従来はトップの index.html（canonical がトップ・本文もトップ）が返り、JavaScript を動かさないクローラには
+// トップの重複が約2.8万件あるように見えていた。noindex 付き・canonical なしの殻を返す。
+{
+  let html = template;
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>判例${esc(SUFFIX)}</title>`);
+  html = html.replace(/\s*<meta name="description"[^>]*>/i, "");
+  html = html.replace(/<\/head>/i, `    <meta name="robots" content="noindex,follow">\n    <meta name="description" content="最高裁判所の判例の詳細ページです。">\n  </head>`);
+  const body = `<article><h1>最高裁判所の判例</h1><p>判例の詳細を読み込んでいます。表示されない場合は<a href="${SITE_URL}/cases">判例を探す</a>から検索してください。</p></article>`;
+  html = html.replace(/<div id="root">\s*<\/div>/i, `<div id="root"><div data-seo-prerender>${body}</div></div>`);
+  fs.writeFileSync(path.join(DIST, "case-noindex.html"), html);
+  out.push("case-noindex.html");
 }
 
 console.log(`[prerender-lists] ${out.map((s) => "/" + s).join(" ")} を出力しました（国民審査の総選挙 ${elections.length}回分を App.jsx から読込）`);

@@ -1,5 +1,6 @@
-// prerender-seo.mjs (v2)
+// prerender-seo.mjs (v3)
 // v2: 判事ページの本文を拡充（判断の記録・個別意見の見出し一覧・同席の多い裁判官・定年予定日）。
+// v3: judges.json の noindex（gen-thin-judges.mjs）が付いた裁判官ページに robots noindex を出力。
 // B: 重要ページ（判事ページ・注目の個別意見）を、初回HTMLに
 //    固有の title / description / canonical / OGP / JSON-LD / 本文テキスト
 //    を埋め込んだ静的HTMLとして出力する。SPAはそのままハイドレートして引き継ぐ。
@@ -51,8 +52,9 @@ function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
 }
 
 // 雛形に title / head / #root本文 を流し込む
-function render({ title, desc, canonical, jsonld, type, bodyHtml }) {
+function render({ title, desc, canonical, jsonld, type, bodyHtml, robots }) {
   let html = template;
+  if (robots) html = html.replace(/<\/head>/i, `    <meta name="robots" content="${robots}">\n  </head>`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
   // 雛形（index.html）の description は消す（ページ固有のものと二重になるため）
   html = html.replace(/\s*<meta name="description"[^>]*>/i, "");
@@ -197,7 +199,7 @@ for (const j of judges) {
     "url": canonical,
   };
 
-  writePage("judge", id, render({ title, desc, canonical, type: "profile", bodyHtml: h,
+  writePage("judge", id, render({ title, desc, canonical, type: "profile", bodyHtml: h, robots: j.noindex ? "noindex,follow" : null,
     jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["裁判官一覧", `${SITE_URL}/judges`], [name, canonical]]) }));
   nJudge++;
 }

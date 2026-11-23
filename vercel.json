@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/case/:id",
+      "destination": "/case-noindex.html"
+    },
+    {
       "source": "/((?!.*\\.).*)",
       "destination": "/index.html"
     }

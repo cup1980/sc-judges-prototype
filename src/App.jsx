@@ -79,6 +79,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //                       テーマ選択でURLが変わるようにし、直リンクとブラウザバックが効くようにした。
 //   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
 //                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
+//   v0.1.22 (file v87): [SEO] データの乏しい退任裁判官ページ（judges.json の noindex＝gen-thin-judges.mjs）にnoindexを付与。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
 //   v0.1.14 (file v78): [機能] 分野マトリクスタブに「⚖️ 対立関係」モード追加＝現職15名の対立/同調ペア・マトリクス。
@@ -3326,7 +3327,7 @@ export default function App() {
 
   // ページタイトル・description・canonical を現在の状態から一元的に決める
   useEffect(() => {
-    let title, desc;
+    let title, desc, judgeNoindex = false;
     if (sitePage === "shindan") {
       title = "あなたの考えに近い裁判官は？" + SITE_SUFFIX;
       desc = "最高裁で意見が分かれた実際の事件について、あなたならどう判断するかを答えると、同じ結論だった現職の裁判官と、事件ごとの結果が分かります。";
@@ -3343,6 +3344,9 @@ export default function App() {
       title = detailTitle(selectedOpinion.caseName || "注目の個別意見", "注目の個別意見");
       desc = clipDesc(selectedOpinion.aiSummary || selectedOpinion.significance || selectedOpinion.caseName);
     } else if (selectedJudge) {
+      // データの乏しい退任裁判官（ビルド時に judges.json へ noindex を付与）は検索対象外
+      const jj = appData.judges.find((x) => x.judgeId === (selectedJudge.judgeId || selectedJudge.id));
+      judgeNoindex = !!((jj && jj.noindex) || selectedJudge.noindex);
       title = detailTitle(selectedJudge.name || "裁判官", "裁判官");
       const bg = selectedJudge.background && selectedJudge.background !== "—" ? `${selectedJudge.background}出身の` : "";
       desc = clipDesc(`${selectedJudge.name}（${bg}最高裁判所裁判官）の経歴・関与した判例・個別意見のまとめ。`);
@@ -3376,7 +3380,7 @@ export default function App() {
       const m = appData.casesById.get(String(selectedCase.id));
       return m ? !(m.ix || m.opi > 0) : false;
     })();
-    setMetaRobots(thin ? "noindex,follow" : null);
+    setMetaRobots(thin || judgeNoindex ? "noindex,follow" : null);
   }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded, activeTopic, topicsData]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");

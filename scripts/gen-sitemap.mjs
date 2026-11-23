@@ -1,4 +1,5 @@
-// gen-sitemap.mjs (v4)
+// gen-sitemap.mjs (v5)
+// v5 変更点: judges.json の noindex（データの乏しい退任裁判官）は載せない
 // v4 変更点: lastmod を実際に変わった日にした（data/lastmod.json）。index対象の判例は cases_index の ix で判定
 // A-1: robots.txt と sitemap（index + main + cases-pri + cases）を dist/ に生成する。
 // Vercelのビルド（vite build の後）で実行する想定。Node 18+。
@@ -69,7 +70,7 @@ for (const p of ["/about", "/privacy", "/contact", "/shindan"]) {
 }
 for (const j of judges) {
   const id = j.judgeId || j.id;
-  if (!id) continue;
+  if (!id || j.noindex) continue; // データの乏しい退任裁判官は載せない（gen-thin-judges.mjs）
   mainUrls.push(urlTag(`${SITE_URL}/judge/${enc(id)}`, lm(`judge/${id}`), "0.7"));
 }
 // ---- テーマ別（/topics/<slug>）----
