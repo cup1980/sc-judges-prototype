@@ -1,4 +1,5 @@
-// prerender-seo.mjs
+// prerender-seo.mjs (v2)
+// v2: 判事ページの本文を拡充（判断の記録・個別意見の見出し一覧・同席の多い裁判官・定年予定日）。
 // B: 重要ページ（判事ページ・注目の個別意見）を、初回HTMLに
 //    固有の title / description / canonical / OGP / JSON-LD / 本文テキスト
 //    を埋め込んだ静的HTMLとして出力する。SPAはそのままハイドレートして引き継ぐ。
@@ -13,6 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
+import { loadFacts, normJ, warekiOf } from "./judge-facts.mjs";
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -52,6 +54,8 @@ function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
 function render({ title, desc, canonical, jsonld, type, bodyHtml }) {
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
+  // 雛形（index.html）の description は消す（ページ固有のものと二重になるため）
+  html = html.replace(/\s*<meta name="description"[^>]*>/i, "");
   const meta = headMeta({ title, desc, canonical, jsonld, type });
   html = html.replace(/<\/head>/i, `    ${meta}\n  </head>`);
   // 初回表示用の本文を #root に入れる（マウント時にReactが置き換える＝クローラは本文を取得できる）
@@ -71,24 +75,115 @@ function writePage(routeDir, id, html) {
 }
 
 // ---------- 判事ページ ----------
-const judges = readJSON(path.join(APPDATA, "judges.json"));
+// v2: 経歴だけだった本文に、判断の記録・個別意見の一覧（見出しつき）・同席の多い裁判官・定年予定日を追加。
+//     集計は scripts/judge-facts.mjs（一覧系ページと共有）。
+const F = loadFacts();
+const judges = F.judges;
+const caseTitle = (c) => (c && (c.q || c.name)) || "";
+const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
+const nameLink = (j, label) => j ? `<a href="${SITE_URL}/judge/${encodeURIComponent(j.judgeId)}">${esc(label || j.name)}</a>` : esc(label);
+const OPS_MAX = 30; // 本文に載せる個別意見の上限（新しい順）
+const NOTABLE_ALL = readJSON(NOTABLE);
 let nJudge = 0;
 for (const j of judges) {
   const id = j.judgeId || j.id;
   if (!id) continue;
   const name = j.name || "";
   const bg = j.background || (j.backgrounds && j.backgrounds[0]) || "";
+  const bgs = (Array.isArray(j.backgrounds) && j.backgrounds.length ? j.backgrounds : [bg]).filter(Boolean);
   const appointed = j.appointedDisp || "";
   const active = j.isActive ? "現職" : "退任";
   const role = j.role || "判事";
   const canonical = `${SITE_URL}/judge/${encodeURIComponent(id)}`;
+  const fx = F.judgeFacts(j);
+  const opTotal = fx.ops.length;
   const title = `${clip(name, 20)}｜裁判官｜${SITE_NAME}`;
-  const desc = clip(`${name}は${bg ? bg + "出身の" : ""}最高裁判所${role}（${active}）。${appointed ? appointed + "就任。" : ""}経歴・関与した判例・個別意見をまとめた${SITE_NAME}の裁判官ページ。`, 118);
+  const desc = clip(`${name}は${bg ? bg + "出身の" : ""}最高裁判所${role}（${active}）。${appointed ? appointed + "就任。" : ""}` +
+    (opTotal ? `個別意見${opTotal}件（${["反対意見", "補足意見", "意見"].filter((t) => fx.typeCount[t]).map((t) => `${t}${fx.typeCount[t]}件`).join("・")}）の要点と、` : "") +
+    `経歴・関与した判例をまとめています。`, 118);
+
+  // 概要（データから組み立てる文章）
+  const lead = [];
+  lead.push(`${name}${j.reading ? `（${j.reading}）` : ""}は、${appointed ? `${appointed}に` : ""}最高裁判所${role}に就任した${bgs.length ? bgs.join("・") + "出身の" : ""}裁判官です。`);
+  if (j.isActive) {
+    if (j.division && j.division !== "None") lead.push(`現在は${j.division}に所属しています。`);
+    if (fx.retirement) lead.push(`最高裁の裁判官は70歳で定年となるため、${fx.retirement.disp}に退官する予定です。`);
+  } else if (j.retired) {
+    lead.push(`${warekiOf(j.retired)}に退官しました。`);
+  }
+  if (fx.panelN) lead.push(`当サイトで裁判体（その判決に加わった裁判官）を確認できた判例のうち、${fx.panelN}件に関与しています。`);
+  if (opTotal) {
+    const parts = ["反対意見", "補足意見", "意見"].filter((t) => fx.typeCount[t]).map((t) => `${t}${fx.typeCount[t]}件`);
+    lead.push(`判決に自分の考えを書き添えた個別意見は${opTotal}件で、内訳は${parts.join("・")}です。`);
+  } else {
+    lead.push(`当サイトに掲載している判例の中には、この裁判官の個別意見は見つかっていません。`);
+  }
+  let h = `<article><h1>${esc(name)}</h1>` +
+    `<p>最高裁判所${esc(role)}（${esc(active)}）${bgs.length ? `・${esc(bgs.join("・"))}出身` : ""}${appointed ? `・${esc(appointed)}就任` : ""}</p>` +
+    `<h2>概要</h2><p>${esc(lead.join(""))}</p>`;
+
+  // 判断の記録（現職：report.json）
+  const r = fx.report;
+  if (r && r.n) {
+    const avg = F.report.avg;
+    h += `<h2>判断の記録</h2><p>裁判所のサイトに掲載された判例のうち、この裁判官が関与したもの（${esc(warekiOf(r.from))}〜${esc(warekiOf(r.to))}）の集計です。</p>` +
+      `<table><thead><tr><th>項目</th><th>件数</th><th>割合</th></tr></thead><tbody>` +
+      `<tr><td>関与した判例</td><td>${r.n}件</td><td>—</td></tr>` +
+      `<tr><td>個別意見を書いた判例</td><td>${r.op}件</td><td>${pct(r.op, r.n)}${avg ? `（現職の平均 ${pct(avg.op, avg.n)}）` : ""}</td></tr>` +
+      `<tr><td>反対意見が付いた判例</td><td>${r.split}件</td><td>多数側 ${r.split - r.splitDis}件・反対側 ${r.splitDis}件${r.lone ? `（うち1人だけの反対 ${r.lone}件）` : ""}</td></tr>` +
+      `</tbody></table>`;
+    const fields = ["民事", "刑事", "行政"].filter((f) => r.fields && r.fields[f] && r.fields[f].n);
+    if (fields.length) {
+      h += `<h3>分野ごとの内訳</h3><table><thead><tr><th>分野</th><th>関与</th><th>反対意見</th><th>意見</th><th>補足意見</th></tr></thead><tbody>` +
+        fields.map((f) => { const x = r.fields[f]; return `<tr><td>${f}</td><td>${x.n}</td><td>${x.dis}</td><td>${x.iken}</td><td>${x.hosoku}</td></tr>`; }).join("") +
+        `</tbody></table>`;
+    }
+    const rivals = (r.rivals || []).filter((x) => x.o >= 2);
+    if (rivals.length) {
+      h += `<h3>判断が分かれた相手</h3><p>どちらか一方だけが反対意見を書いた判例の件数です。</p><ul>` +
+        rivals.map((x) => { const o = F.byId.get(x.id); return `<li>${nameLink(o, o ? o.name : x.id)}：${x.o}件（同席${x.n}件）</li>`; }).join("") + `</ul>`;
+    }
+    if ((r.allies || []).length) {
+      h += `<h3>一緒に反対意見を書いた相手</h3><ul>` +
+        r.allies.map((x) => { const o = F.byId.get(x.id); return `<li>${nameLink(o, o ? o.name : x.id)}：${x.d}件</li>`; }).join("") + `</ul>`;
+    }
+    h += `<p>※ 最高裁の事件の大半は裁判所のサイトに掲載されないため、ここにあるのは一部です。件数は判断の記録であり、裁判官の評価ではありません。</p>`;
+  } else if (Object.keys(fx.fieldCount).length) {
+    h += `<h2>個別意見の分野</h2><ul>` +
+      Object.entries(fx.fieldCount).sort((a, b) => b[1] - a[1]).map(([f, n]) => `<li>${esc(f)}：${n}件</li>`).join("") + `</ul>`;
+  }
+
+  // 個別意見の一覧（見出しつき・新しい順）
+  if (opTotal) {
+    h += `<h2>個別意見（${opTotal}件）</h2>` +
+      (opTotal > OPS_MAX ? `<p>新しい順に${OPS_MAX}件を載せています。</p>` : "") + `<ul>` +
+      fx.ops.slice(0, OPS_MAX).map((o) => {
+        const hd = F.opinionHeadline(o.id, fx.nn);
+        const c = o.c;
+        return `<li><a href="${SITE_URL}/case/${encodeURIComponent(o.id)}">${esc(caseTitle(c) || `判例 ${o.id}`)}</a>` +
+          `（${esc(o.type || "")}${c && c.date ? `・${esc(c.date)}` : ""}${c && c.div ? `・${esc(c.div)}` : ""}）` +
+          (hd && hd.headline ? `：${esc(hd.headline)}` : "") + `</li>`;
+      }).join("") + `</ul>`;
+  }
+
+  // 同じ裁判体に入ることが多かった裁判官
+  if (fx.coSit.length) {
+    h += `<h2>同じ裁判体に入ることが多かった裁判官</h2><ul>` +
+      fx.coSit.map((x) => `<li>${nameLink(x.judge, x.judge ? x.judge.name : x.name)}：${x.n}件</li>`).join("") + `</ul>`;
+  }
+
+  // 解説記事（注目の個別意見）
+  const notable = NOTABLE_ALL.filter((o) => o.id && normJ(o.judgeName) === fx.nn);
+  if (notable.length) {
+    h += `<h2>解説記事</h2><ul>` + notable.map((o) =>
+      `<li><a href="${SITE_URL}/opinion/${encodeURIComponent(o.id)}">${esc(o.caseName)}</a>（${esc(o.opinionType || "")}・${esc(o.date || "")}）</li>`).join("") + `</ul>`;
+  }
 
   const career = Array.isArray(j.career) ? j.career : [];
-  const careerHtml = career.length
+  h += career.length
     ? `<h2>経歴</h2><ul>${career.map(c => `<li>${esc(c.date || "")} ${esc(c.event || "")}</li>`).join("")}</ul>`
-    : (j.previousPost ? `<p>前職：${esc(j.previousPost)}</p>` : "");
+    : (j.previousPost ? `<h2>経歴</h2><p>前職：${esc(j.previousPost)}</p>` : "");
+  h += `<p>出典：裁判所ウェブサイト（裁判官の経歴・判例）。集計・見出しは${SITE_NAME}による。</p></article>`;
 
   const jsonld = {
     "@context": "https://schema.org",
@@ -102,13 +197,7 @@ for (const j of judges) {
     "url": canonical,
   };
 
-  const bodyHtml =
-    `<article><h1>${esc(name)}</h1>` +
-    `<p>最高裁判所${esc(role)}（${esc(active)}）${bg ? `・${esc(bg)}出身` : ""}${appointed ? `・${esc(appointed)}就任` : ""}</p>` +
-    careerHtml +
-    `<p><a href="${esc(canonical)}">${esc(name)}の詳細（経歴・個別意見・関与判例）を見る</a></p></article>`;
-
-  writePage("judge", id, render({ title, desc, canonical, type: "profile", bodyHtml,
+  writePage("judge", id, render({ title, desc, canonical, type: "profile", bodyHtml: h,
     jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["裁判官一覧", `${SITE_URL}/judges`], [name, canonical]]) }));
   nJudge++;
 }

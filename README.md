@@ -94,7 +94,7 @@ flowchart LR
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・割れた判決） | `gen-home.mjs` |
 | 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |
-| 6 | 静的HTML化（裁判官・注目記事／判例／テーマ／トップ） | `prerender-*.mjs` |
+| 6 | 静的HTML化（裁判官・注目記事／一覧系タブ／判例／テーマ／トップ） | `prerender-*.mjs` |
 
 ### 2-4. 手元での作業
 
@@ -211,7 +211,9 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `gen-home.mjs` | トップ用データ | `app-data/home.json` |
 | `gen-report.mjs` | 現職裁判官の判断の記録（裁判官ページと在任・国民審査タブで使う） | `app-data/report.json` |
 | `gen-quiz.mjs` | 「あなたの考えに近い裁判官は？」（`/shindan`）の設問に、各裁判官の立場を付ける。設問の条件を満たさないとビルドを止める | `app-data/quiz.json` |
-| `prerender-seo.mjs` | 裁判官・注目記事の静的HTML | `judge/`、`opinion/` |
+| `prerender-seo.mjs` | 裁判官（判断の記録・個別意見の見出し・同席の多い裁判官・定年予定日）・注目記事の静的HTML | `judge/`、`opinion/` |
+| `prerender-lists-seo.mjs` | 一覧系タブの静的HTML（トップの重複を防ぐ）。`prerender-home-seo.mjs` より前に実行 | `judges/`、`cases/`、`matrix/`、`timeline/`、`shindan/` |
+| `judge-facts.mjs` | 上の2つが共有する裁判官の集計（和暦・定年日・個別意見・同席） | — |
 | `prerender-cases-seo.mjs` | 個別意見のある判例の静的HTML | `case/` |
 | `prerender-topics-seo.mjs` | テーマ別の静的HTML | `topics/` |
 | `prerender-guides-seo.mjs` | 解説（`/guide`、`/guide/<名前>`）の静的HTML | `guide/` |

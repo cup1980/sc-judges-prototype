@@ -60,6 +60,7 @@ function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
 function render({ title, desc, canonical, jsonld, type, bodyHtml }) {
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
+  html = html.replace(/\s*<meta name="description"[^>]*>/i, ""); // 雛形の description と二重にしない
   const meta = headMeta({ title, desc, canonical, jsonld, type });
   html = html.replace(/<\/head>/i, `    ${meta}\n  </head>`);
   const seo = `<div data-seo-prerender>${bodyHtml}</div>`;
