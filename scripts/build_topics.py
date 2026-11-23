@@ -110,6 +110,12 @@ def main():
     reader = ShardReader(SHARD_DIR, shards)
 
     topics, skipped, missing, no_gist = [], [], 0, 0
+    # 検索の案内に使う別名は辞書の主要語（topic_hits.json には入っていない）
+    try:
+        aliases = {x["slug"]: x.get("primary", [])
+                   for x in json.load(open("data/topics_keywords.json", encoding="utf-8"))["topics"]}
+    except Exception:
+        aliases = {}
 
     for slug, t in hits.items():
         cases = []
@@ -142,7 +148,7 @@ def main():
             "label": t["label"],
             "lead": t.get("lead", ""),
             # 判例検索でこの語が入力されたらテーマへ案内する（App.jsx の topicHits）
-            "aliases": t.get("primary", []),
+            "aliases": aliases.get(slug, []),
             "count": len(cases),
             "span": f"{cases[-1]['date']}〜{cases[0]['date']}" if cases else "",
             "cases": cases,

@@ -65,7 +65,7 @@
   "aum": {
     "label": "オウム真理教",
     "lead": "地下鉄サリン事件を起こした教団の解散命令と、関連する刑事事件。",
-    "count": 14,
+    "count": 11,
     "inName": 0,
     "hits": [
       {
@@ -243,58 +243,13 @@
         "count": 3,
         "inName": false,
         "score": 6
-      },
-      {
-        "hanreiId": "81892",
-        "date": "平成24年1月16日",
-        "sd": 20120116,
-        "caseNumber": "平成23(行ツ)242等",
-        "caseName": "停職処分取消等請求事件",
-        "division": "第一小法廷",
-        "matched": [
-          "オウム真理教"
-        ],
-        "support": [],
-        "count": 1,
-        "inName": false,
-        "score": 2
-      },
-      {
-        "hanreiId": "80149",
-        "date": "平成22年4月27日",
-        "sd": 20100427,
-        "caseNumber": "平成19(あ)80",
-        "caseName": "殺人,現住建造物等放火被告事件",
-        "division": "第三小法廷",
-        "matched": [
-          "オウム真理教"
-        ],
-        "support": [],
-        "count": 1,
-        "inName": false,
-        "score": 2
-      },
-      {
-        "hanreiId": "52366",
-        "date": "平成15年10月16日",
-        "sd": 20031016,
-        "caseNumber": "平成14(受)846",
-        "caseName": "謝罪広告等請求事件",
-        "division": "第一小法廷",
-        "matched": [
-          "サリン"
-        ],
-        "support": [],
-        "count": 1,
-        "inName": false,
-        "score": 2
       }
     ]
   },
   "nhk-jushinryo": {
     "label": "NHK受信料",
     "lead": "テレビを設置した人に受信料の支払義務があるかが争われた事件。",
-    "count": 7,
+    "count": 3,
     "inName": 2,
     "hits": [
       {
@@ -338,77 +293,17 @@
         "caseName": "受信契約締結承諾等請求事件",
         "division": "大法廷",
         "matched": [
-          "日本放送協会",
           "放送受信契約",
           "受信料"
         ],
         "support": [
           "放送法",
-          "受信設備"
-        ],
-        "count": 108,
-        "inName": false,
-        "score": 66
-      },
-      {
-        "hanreiId": "34801",
-        "date": "平成19年6月13日",
-        "sd": 20070613,
-        "caseNumber": "平成18(行ツ)176",
-        "caseName": "選挙無効請求事件",
-        "division": "大法廷",
-        "matched": [
+          "受信設備",
           "日本放送協会"
         ],
-        "support": [],
-        "count": 2,
+        "count": 99,
         "inName": false,
-        "score": 4
-      },
-      {
-        "hanreiId": "52269",
-        "date": "平成11年11月10日",
-        "sd": 19991110,
-        "caseNumber": "平成11(行ツ)35",
-        "caseName": "選挙無効請求事件",
-        "division": "大法廷",
-        "matched": [
-          "日本放送協会"
-        ],
-        "support": [],
-        "count": 2,
-        "inName": false,
-        "score": 4
-      },
-      {
-        "hanreiId": "62951",
-        "date": "平成2年4月20日",
-        "sd": 19900420,
-        "caseNumber": "昭和60(オ)10",
-        "caseName": "損害賠償",
-        "division": "第二小法廷",
-        "matched": [
-          "日本放送協会"
-        ],
-        "support": [],
-        "count": 2,
-        "inName": false,
-        "score": 4
-      },
-      {
-        "hanreiId": "51466",
-        "date": "昭和32年12月28日",
-        "sd": 19571228,
-        "caseNumber": "昭和30(れ)3",
-        "caseName": "昭和二三年政令第二○一号違反教唆",
-        "division": "大法廷",
-        "matched": [
-          "日本放送協会"
-        ],
-        "support": [],
-        "count": 2,
-        "inName": false,
-        "score": 4
+        "score": 69
       }
     ]
   },
@@ -517,7 +412,7 @@
   "yusei-hogo": {
     "label": "旧優生保護法",
     "lead": "障害を理由とする強制不妊手術の違憲性と、国の賠償責任。",
-    "count": 6,
+    "count": 5,
     "inName": 0,
     "hits": [
       {
@@ -619,23 +514,6 @@
         "count": 41,
         "inName": false,
         "score": 69
-      },
-      {
-        "hanreiId": "95548",
-        "date": "令和8年2月18日",
-        "sd": 20260218,
-        "caseNumber": "令和5(オ)360",
-        "caseName": "地位確認等請求事件",
-        "division": "大法廷",
-        "matched": [
-          "優生保護法"
-        ],
-        "support": [
-          "国家賠償"
-        ],
-        "count": 2,
-        "inName": false,
-        "score": 7
       }
     ]
   },
