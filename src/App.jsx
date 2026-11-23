@@ -1767,6 +1767,40 @@ const mapJudge = (j) => ({
   color: bgColorOf(j.background),
 });
 
+// 事件番号の表記ゆれをそろえる。裁判所の正式表記「令和2年（ク）第102号」も、
+// サイトの表記「令和2(ク)102」も同じキーにする。事件番号の形でなければ null。
+const KANJI_DIGIT = { "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+const KANJI_UNIT = { "十": 10, "百": 100, "千": 1000 };
+const kanjiNum = (s) => {
+  if (s === "元") return 1;
+  if (/^[0-9]+$/.test(s)) return parseInt(s, 10);
+  if (![...s].some(ch => ch in KANJI_UNIT)) return parseInt([...s].map(ch => KANJI_DIGIT[ch] ?? "").join(""), 10);
+  let total = 0, cur = 0;
+  for (const ch of s) {
+    if (ch in KANJI_DIGIT) cur = KANJI_DIGIT[ch];
+    else if (ch in KANJI_UNIT) { total += (cur || 1) * KANJI_UNIT[ch]; cur = 0; }
+  }
+  return total + cur;
+};
+const NUM = "[0-9〇一二三四五六七八九十百千]+";
+const CASE_NO_RE = new RegExp(`^(明治|大正|昭和|平成|令和)(元|${NUM})年?\\(([^()]+)\\)(?:第?(${NUM})号?)?$`);
+const caseNoKey = (s) => {
+  const t = String(s || "").normalize("NFKC").replace(/\s+/g, "");
+  const m = t.match(CASE_NO_RE);
+  if (!m) return null;
+  return { head: `${m[1]}${kanjiNum(m[2])}(${m[3]})`, num: m[4] ? kanjiNum(m[4]) : null };
+};
+// 判例の事件番号（「令和6(行ツ)193、令和6(行ヒ)230」のように複数あることもある）が検索キーに当たるか
+const caseNoMatches = (no, key) => String(no || "").normalize("NFKC").replace(/\s+/g, "").split(/[、,，]/)
+  .some(part => key.num == null ? part.startsWith(key.head) : part === `${key.head}${key.num}`);
+
+// 個別意見の数の表示。連名や追加意見があると「本数」と「人数」がずれるので両方出す
+//（opn/opp は build_app_data.py が付ける。無い古いデータは opi のまま）
+const opiLabel = (c) => {
+  if (!c.opn) return `個別意見 ${c.opi}`;
+  return c.opp && c.opp !== c.opn ? `個別意見 ${c.opn}本・${c.opp}人` : `個別意見 ${c.opn}本`;
+};
+
 // 判例検索の結果カード（cases_index の軽い項目だけで描画）
 // 個別意見の一覧。要約があれば開いて読めるようにする。
 // 同じ「補足意見」でも多数意見を強く批判するものと過去意見の引用だけのものがあり、
@@ -1779,7 +1813,11 @@ const STANCE_STYLE = {
   "過去意見の引用のみ":         { bg: "#f1f5f9", text: "#64748b", border: "#cbd5e1" },
 };
 
-function OpinionList({ opinions, onOpenJudge, resolve, level }) {
+// 同調（「裁判官Aは、裁判官Bの追加意見に同調する」）がどの意見カードに属するか
+const concurOf = (o, concurrences) => (concurrences || []).filter(c =>
+  normJ(c.withJudge) === normJ(o.judge) && c.opinionType === o.opinionType);
+
+function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level }) {
   const [open, setOpen] = useState(() => new Set());
   const toggle = (i) => setOpen(prev => {
     const n = new Set(prev);
@@ -1803,9 +1841,12 @@ function OpinionList({ opinions, onOpenJudge, resolve, level }) {
         const has = !!(summary || headline);
         const isOpen = open.has(i);
         const only = members.length === 1 ? resolve(members[0].name) : null;
+        const joined = concurOf(o, concurrences);
+        // 追加意見は、直前の共同意見などに付け足したものなので一段下げて見せる
+        const isAdd = String(o.opinionType || "").startsWith("追加");
         const act = () => { if (has) toggle(i); else if (only && onOpenJudge) onOpenJudge(only); };
         return (
-          <div key={i} style={{ background: "white", border: `1px solid ${st.border}`, borderRadius: 10, overflow: "hidden" }}>
+          <div key={i} style={{ background: "white", border: `1px solid ${st.border}`, borderRadius: 10, overflow: "hidden", marginLeft: isAdd ? 18 : 0 }}>
             <div onClick={act} role="button" tabIndex={0} onKeyDown={keyActivate(act)}
               style={{ padding: "10px 12px", cursor: "pointer", background: st.bg }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -1813,14 +1854,20 @@ function OpinionList({ opinions, onOpenJudge, resolve, level }) {
                   {members.map(m => m.name).join("・")}
                 </span>
                 {members.length > 1 && (
-                  <span style={{ fontSize: 10, fontWeight: 700, color: st.text, opacity: 0.75 }}>連名</span>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: st.text, opacity: 0.75 }}>{members.length}名の連名</span>
                 )}
+                {isAdd && <span style={{ fontSize: 10, color: st.text, opacity: 0.75 }}>↳</span>}
                 <span style={{ fontSize: 10, fontWeight: 700, color: st.text, padding: "1px 7px", borderRadius: 10, background: "rgba(255,255,255,0.6)" }}>{o.opinionType}</span>
                 {ss && <span style={{ fontSize: 10, fontWeight: 700, color: ss.text, padding: "1px 7px", borderRadius: 10, background: "white", border: `1px solid ${ss.border}` }}>{o.stance}</span>}
                 <span style={{ marginLeft: "auto", fontSize: 10, color: st.text, opacity: 0.7 }}>{has ? (isOpen ? "▲" : "▼") : (only && onOpenJudge ? "▶" : "")}</span>
               </div>
               {headline && (
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 6, lineHeight: 1.5 }}>{headline}</div>
+              )}
+              {joined.length > 0 && (
+                <div style={{ fontSize: 11.5, color: "#475569", marginTop: 4 }}>
+                  {joined.map(c => c.judge).join("・")}判事が同調
+                </div>
               )}
             </div>
             {isOpen && has && (
@@ -2106,6 +2153,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
               <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
                 <div style={{ ...label, color: "#94a3b8", marginBottom: 4 }}>最高裁の答え{todaySplit ? `（${todaySplit}）` : ""}</div>
                 <div style={{ fontSize: 17, fontWeight: 700, color: "white", lineHeight: 1.5 }}>{today.a}</div>
+                {today.al && <div style={{ fontSize: 12.5, color: "#cbd5e1", marginTop: 4, lineHeight: 1.6 }}>あわせて：{today.al}</div>}
                 {today.hl && today.dn > 0 && (
                   <div style={{ fontSize: 12.5, color: "#fca5a5", marginTop: 8, lineHeight: 1.6 }}>反対意見：「{today.hl}」</div>
                 )}
@@ -2224,6 +2272,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{c.q}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
                     <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>
+                    {c.al && <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6 }}>あわせて：{c.al}</div>}
                     <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>{c.dt}　{c.div}{more ? `　ほか同種${more}件` : ""}</div>
                   </div>
                 </div>
@@ -2375,7 +2424,7 @@ function CaseCard({ c, onClick, lower }) {
       )}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon} {c.outcome || "—"}</span>
-        {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#eef2ff", color: "#3730a3" }}>個別意見 {c.opi}</span>}
+        {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#eef2ff", color: "#3730a3" }}>{opiLabel(c)}</span>}
         {c.dis && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#fee2e2", color: "#991b1b" }}>反対意見あり</span>}
         {lower && <LowerStages items={lower} />}
       </div>
@@ -2439,6 +2488,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 <div style={{ fontSize: 16, fontWeight: 700, color: "white", lineHeight: 1.5 }}>
                   {caseLevel === "easy" && data.answerEasy ? data.answerEasy : data.answer}
                 </div>
+                {data.also && <div style={{ fontSize: 13, color: "#cbd5e1", marginTop: 6, lineHeight: 1.6 }}>あわせて：{data.also}</div>}
               </div>
             )}
 
@@ -2490,6 +2540,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 </div>
                 <OpinionList
                   opinions={data.individualOpinions}
+                  concurrences={data.concurrences}
                   onOpenJudge={onOpenJudge}
                   resolve={resolve}
                   level={caseLevel}
@@ -2498,13 +2549,18 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             )}
 
             {/* 同調 */}
-            {(data.concurrences || []).length > 0 && (
-              <div style={{ marginBottom: 8, fontSize: 12, color: "#475569", lineHeight: 1.9 }}>
-                {data.concurrences.map((c, i) => (
-                  <div key={i}>↳ {c.judge}判事は {c.withJudge}判事の{c.opinionType}に同調</div>
-                ))}
-              </div>
-            )}
+            {/* カードに載せられなかった同調だけをここに出す */}
+            {(() => {
+              const ops = data.individualOpinions || [];
+              const rest = (data.concurrences || []).filter(c => !ops.some(o => concurOf(o, [c]).length));
+              return rest.length > 0 && (
+                <div style={{ marginBottom: 8, fontSize: 12, color: "#475569", lineHeight: 1.9 }}>
+                  {rest.map((c, i) => (
+                    <div key={i}>↳ {c.judge}判事は {c.withJudge}判事の{c.opinionType}に同調</div>
+                  ))}
+                </div>
+              );
+            })()}
 
             {/* 法廷構成 */}
             {(data.panel || []).length > 0 && (
@@ -2985,9 +3041,10 @@ function RankNo({ i }) {
 function CaseRankRow({ r, i, big }) {
   // 割れ方（反対意見がある判決だけ）。build_ranking.py が dn・pn を付ける
   const split = r.dn ? (r.pn > r.dn ? `${r.pn - r.dn}対${r.dn}` : `反対意見 ${r.dn}人`) : "";
-  const meta = [r.q && r.name, r.date, r.div, r.outcome, split].filter(Boolean).join("・");
+  // 票数は「答え」に対するものなので、結果（破棄自判など）の横ではなく答えの横に置く
+  const meta = [r.q && r.name, r.date, r.div, r.outcome, !(big && r.a) && split].filter(Boolean).join("・");
   // ランキングページでは、答え（無ければ要約の最初の1文）を1行添える
-  const gist = big && (r.a ? `最高裁の答え：${r.a}` : r.s);
+  const gist = big && (r.a ? `最高裁の答え：${r.a}${split ? `（${split}）` : ""}${r.al ? `　あわせて：${r.al}` : ""}` : r.s);
   return (
     <a href={`/case/${r.id}`} onClick={e => { e.preventDefault(); goPath(`/case/${r.id}`); }}
       style={{ display: "flex", gap: 12, padding: big ? "11px 0" : "7px 0", borderTop: i ? "1px solid #e2e8f0" : "none", textDecoration: "none", color: "#0f172a" }}>
@@ -3529,6 +3586,7 @@ export default function App() {
   const CASE_PAGE = 30;
   const filteredCases = useMemo(() => {
     const qq = query.trim().toLowerCase();
+    const cnKey = caseNoKey(query);
     let arr = appData.casesIndex.filter(c => {
       if (caseField !== "全て" && c.field !== caseField) return false;
       if (caseDiv !== "全て" && c.div !== caseDiv) return false;
@@ -3536,7 +3594,7 @@ export default function App() {
       if (caseLowerOnly && !(lowerMap && lowerMap[c.id])) return false;
       if (qq) {
         const hay = `${c.name || ""} ${c.no || ""} ${c.q || ""} ${c.qe || ""}`.toLowerCase();
-        if (!hay.includes(qq)) return false;
+        if (!hay.includes(qq) && !(cnKey && caseNoMatches(c.no, cnKey))) return false;
       }
       return true;
     });
@@ -3544,6 +3602,25 @@ export default function App() {
     return arr;
   }, [appData.casesIndex, query, caseField, caseDiv, caseOpiOnly, caseLowerOnly, lowerMap, caseSortAsc]);
   useEffect(() => { setCasePage(1); }, [query, caseField, caseDiv, caseOpiOnly, caseLowerOnly, caseSortAsc, tab]);
+  // 検索語がテーマ名やその別名（topics.json の aliases）に当たるとき、テーマへ案内する。
+  // 「夫婦別姓」は事件名にも問いにも出てこないため、判例検索だけでは0件になっていた。
+  const topicHits = useMemo(() => {
+    const t = query.trim().normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+    if (t.length < 2 || !topicsData) return [];
+    return (topicsData.topics || []).filter(tp => {
+      const words = [tp.label, ...String(tp.label || "").split("・"), ...(tp.aliases || [])];
+      return words.some(w => {
+        const n = String(w || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+        return n.length >= 2 && (n.includes(t) || t.includes(n));
+      });
+    });
+  }, [query, topicsData]);
+  const goTopic = (slug) => {
+    setActiveTopic(slug);
+    setTab("topics");
+    pushUrl(buildPath("topic", slug));
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  };
   const caseChip = (active) => ({ padding: "6px 14px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: active ? "#0f172a" : "#e2e8f0", color: active ? "white" : "#475569", fontFamily: "inherit" });
   const caseSel = { fontSize: 12, fontWeight: 600, color: "#0f172a", padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", background: "white", cursor: "pointer", fontFamily: "inherit" };
 
@@ -4200,6 +4277,20 @@ export default function App() {
                   </label>
                 </div>
 
+                {topicHits.length > 0 && (
+                  <div style={{ display: "grid", gap: 8, marginBottom: 12 }}>
+                    {topicHits.map(tp => (
+                      <button key={tp.slug} type="button" onClick={() => goTopic(tp.slug)}
+                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, textAlign: "left", padding: "12px 16px", borderRadius: 10, border: "1px solid #c7d2fe", background: "#eef2ff", color: "#3730a3", cursor: "pointer", fontFamily: "inherit" }}>
+                        <span>
+                          <span style={{ display: "block", fontSize: 14, fontWeight: 700 }}>🏷 {tp.label}の判例を読む（{tp.count}件）</span>
+                          {tp.lead && <span style={{ display: "block", fontSize: 12, color: "#4338ca", marginTop: 2, lineHeight: 1.6 }}>{tp.lead}</span>}
+                        </span>
+                        <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 700 }}>テーマ別へ ▶</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div style={{ fontSize: 12, color: "#64748b", marginBottom: 12 }}>
                   {filteredCases.length.toLocaleString()} 件{query ? `（「${query}」で絞り込み）` : ""} ／ 全{(appData.meta?.cases || 0).toLocaleString()}件から検索
                   <span style={{ marginLeft: 8, color: "#64748b" }}>上部の検索窓に事件名・事件番号を入力できます</span>

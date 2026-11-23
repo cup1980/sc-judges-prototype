@@ -117,6 +117,8 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | 診断の設問を足す・直す | `src/quiz.json`（反対意見が付いた判例のIDを使う。`majority` は最高裁の結論が `yes` と `no` のどちらか） | push |
 | 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
 | 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |
+| 答えとは別の重要な判断を添える | `data/case_questions.json` の該当判例に `"also": "…"`（例：95548「警備員の欠格規定そのものは違憲と判断」）。答えの下に「あわせて：…」と出て、票数が答えに対するものだと分かる | `MODE=merge python scripts/case_questions.py` → push |
+| AIの答えを手で直す | `data/case_questions.json` の `answer` / `answerEasy` を直し、`"fixed"` に日付と理由 | 同上。ランキングは `python scripts/build_ranking.py enrich` |
 
 ---
 
@@ -232,7 +234,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `opinions_summary.json` | 判決の要約（第4段） |
 | `text_index.jsonl.gz` | 判決本文（2000年以降・大法廷・個別意見ありが対象） |
 | `opinion_bodies.json` | 個別意見ごとの本文（第5段） |
-| `opinion_summaries.json` | 個別意見ごとの要約（第5段） |
+| `opinion_summaries.json` | 個別意見ごとの要約（第5段）。キーは「判例ID:氏名」、追加意見は「判例ID:氏名:追加」 |
 | `case_questions.json` | 問いと最高裁の答え（第6段） |
 | `hearings.json` | 開廷期日の行（裁判所の表の1行＝1件。過ぎた期日も蓄積） |
 | `hearing_briefs.json` | 開廷期日の問いと説明（「事案の概要」PDFごと。AI） |
@@ -249,7 +251,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 
 | ファイル | 中身 | 作るもの |
 |---|---|---|
-| `cases_index.json` | 判例一覧（検索・一覧用。問い `q` / 答え `a` を含む） | `build_app_data.py`、`case_questions.py` |
+| `cases_index.json` | 判例一覧（検索・一覧用。問い `q` / 答え `a` / 別の判断 `al`、個別意見の本数 `opn`・人数 `opp` を含む） | `build_app_data.py`、`case_questions.py` |
 | `cases/0〜49.json` | 判例の本文データ（要約・個別意見・問い）。判例IDを50で割った余りで分割 | 同上＋`merge_opinion_summaries.py` |
 | `judges.json` | 裁判官一覧 | `build_app_data.py` |
 | `judge_index.json` | 裁判官ごとの個別意見の一覧 | `build_app_data.py` |

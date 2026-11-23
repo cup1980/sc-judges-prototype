@@ -113,6 +113,8 @@ def case_extra(cid):
     out = {}
     if rec.get("answer"):
         out["a"] = rec["answer"]
+    if rec.get("also"):
+        out["al"] = rec["also"]
     if rec.get("summary"):
         out["s"] = _first_sentence(rec["summary"])
     if dissenters:
@@ -136,7 +138,7 @@ def enrich_existing():
     """GA4を読まずに、今の ranking.json の判例に答え・要約・割れ方を付け直す（python build_ranking.py enrich）"""
     data = json.load(open(OUT, encoding="utf-8"))
     for c in data.get("cases") or []:
-        for k in ("a", "s", "dn", "pn"):
+        for k in ("a", "al", "s", "dn", "pn"):
             c.pop(k, None)
         c.update(case_extra(c["id"]))
     with open(OUT, "w", encoding="utf-8") as f:

@@ -69,14 +69,19 @@ MAX_BODY = 20000          # 極端に長い意見はこの文字数で切る（�
 # 連名は第3段側も「○○及び同××」の形で1レコードにまとめているため、
 # 本文側では各氏名に展開して両方から引けるようにする。
 # 「各」は7名連名などの見出しに付く（「…同天野武一の各補足意見」）
-NAME = r"[^、。，．\s]{2,8}"
+# 氏名の途中にページ番号（「- 24 -」）が挟まることがある（例: 97313「同阿多博 - 24 - 文の共同意見」）。
+# 1か所までは氏名の一部として許し、split_names で取り除く。
+PAGE = r"\s*-\s*\d+\s*-\s*"
+NAME = r"(?:[^、。，．\s]{2,8}|[^、。，．\s-]{1,7}" + PAGE + r"[^、。，．\s-]{1,7})"
 # 連名の最後は「及び同」でつながることがある（「A、同B及び同Cの共同意見」）
 NAMES = NAME + r"(?:\s*(?:[，、]|及び)\s*同\s*" + NAME + r")*"
 # 「共同意見」「共同補足意見」「共同反対意見」も見出しとして拾う（種別は第3段の値を使う）
 OTYPE = r"(?:共同)?(?:追加)?(?:反対|補足|少数)?意見"
+# 「…の反対意見（裁判官Aについては、後記のような追加反対意見がある。）は、次のとおり」の
+# ように、種別と「は」の間に括弧書きが入ることがある。
 HEAD_RE = re.compile(
     r"裁判官\s*(" + NAMES + r")\s*の\s*各?\s*(" + OTYPE + r")"
-    r"\s*は[，、]?\s*(?:次|つぎ)のとおりで"
+    r"\s*(?:[（(][^）)]{0,120}[）)])?\s*は[，、]?\s*(?:次|つぎ)のとおりで"
 )
 # 判決末尾の予告文。「なお、裁判官○○の補足意見がある。」等。
 # 本文見出しではないため、ここを拾うと本物の見出しを取り逃がす。
@@ -143,8 +148,9 @@ def load_text_index():
 
 def split_names(s):
     """「入江俊郎，同奥野健一」「入江俊郎及び同奥野健一」→ ['入江俊郎','奥野健一']"""
-    parts = [p.strip() for p in NAME_SPLIT_RE.split(s or "") if p.strip()]
-    return parts or [(s or "").strip()]
+    s = re.sub(PAGE, "", s or "")
+    parts = [p.strip() for p in NAME_SPLIT_RE.split(s) if p.strip()]
+    return parts or [s.strip()]
 
 
 def split_opinions(text):
@@ -190,6 +196,18 @@ def norm(s):
     """空白除去＋異体字の正規化。氏名の突き合わせは必ずこれを通す。"""
     s = re.sub(r"\s+", "", s or "")
     return ITAIJI_RE.sub(lambda m: ITAIJI[m.group(0)], s)
+
+
+def is_additional(otype):
+    """「追加意見」「追加反対意見」「追加補足意見」か。"""
+    return "追加" in (otype or "")
+
+
+def body_key(hid, name_key, otype):
+    """意見のキー。通常は「判例ID:氏名」。追加意見は同じ裁判官の本来の意見と
+    衝突しないよう「判例ID:氏名:追加」にする（以前は上書きされて片方が消えていた）。"""
+    k = f"{hid}:{name_key}"
+    return k + ":追加" if is_additional(otype) else k
 
 
 def context_of(text, judge, width=70):
@@ -255,8 +273,19 @@ def extract():
                                   "judge": op.get("judge"), "reason": "氏名不一致",
                                   "context": context_of(text, op.get("judge"))})
                 continue
-            otype, body = cand.pop(0) if len(cand) == 1 else cand.pop(0)
-            bodies[f"{hid}:{key}"] = {
+            # 同じ裁判官が「共同意見」と「追加意見」のように2本書いていることがある。
+            # 種別（追加か否か）が合う本文を優先して取る（97313 で取り違えていた）。
+            add = is_additional(op.get("opinionType"))
+            # 合うものが無ければ取らない（追加意見の本文を本来の意見の要約に使わない）。
+            i = next((k for k, (ot, _) in enumerate(cand) if is_additional(ot) == add), None)
+            if i is None:
+                stats["unmatched"] += 1
+                unmatched.append({"hanreiId": hid, "date": rec.get("date"),
+                                  "judge": op.get("judge"), "reason": "種別不一致",
+                                  "context": context_of(text, op.get("judge"))})
+                continue
+            otype, body = cand.pop(i)
+            bodies[body_key(hid, key, op.get("opinionType"))] = {
                 "hanreiId": hid,
                 "judge": op.get("judge"),
                 "judgeId": op.get("judgeId"),

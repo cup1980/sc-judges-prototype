@@ -409,9 +409,11 @@ def collect(client):
 
 # ── merge ────────────────────────────────────────────────────────────
 
-SHARD_FIELDS = ("question", "questionEasy", "answer", "answerEasy")
+# also … 答えとは別に示された重要な判断（任意・手で入れる）。例：95548「欠格規定そのものは違憲」。
+#   票数（10対5など）が「答え」に対するものだと分かるよう、答えの横に添えて出す。
+SHARD_FIELDS = ("question", "questionEasy", "answer", "answerEasy", "also")
 INDEX_FIELDS = (("q", "question"), ("qe", "questionEasy"),
-                ("a", "answer"), ("ae", "answerEasy"))
+                ("a", "answer"), ("ae", "answerEasy"), ("al", "also"))
 
 
 def publishable(done):
@@ -431,6 +433,8 @@ def publishable(done):
         qe, ae = v.get("questionEasy") or "", v.get("answerEasy") or ""
         if qe and ae and len(qe) <= Q_MAX and len(ae) <= A_MAX:
             rec["questionEasy"], rec["answerEasy"] = qe, ae
+        if v.get("also"):
+            rec["also"] = v["also"]
         out[hid] = rec
     return out
 

@@ -94,7 +94,7 @@ const bodyInject = (rec, c, pdf, detail) => {
   <article>
     <h1>${esc(rec.question || rec.caseName || c.name)}</h1>
     ${rec.question ? `<p>${esc(rec.caseName || c.name)}</p>` : ""}
-    ${rec.question && rec.answer ? `<h2>最高裁の答え</h2><p>${esc(rec.answer)}</p>` : ""}
+    ${rec.question && rec.answer ? `<h2>最高裁の答え</h2><p>${esc(rec.answer)}${rec.also ? `<br>あわせて：${esc(rec.also)}` : ""}</p>` : ""}
     <p>${esc(rec.court || "")} ${esc(rec.division || "")}／${esc(rec.date || c.date || "")}／${esc(rec.caseNumber || c.no || "")}／${esc(rec.outcome || c.outcome || "")}</p>
     ${rec.summary ? `<h2>ひとことで言うと</h2><p>${esc(rec.summary)}</p>` : ""}
     ${rec.summaryEasy ? `<h2>やさしい解説</h2><p>${esc(rec.summaryEasy)}</p>` : ""}

@@ -141,6 +141,8 @@ def main():
             "slug": slug,
             "label": t["label"],
             "lead": t.get("lead", ""),
+            # 判例検索でこの語が入力されたらテーマへ案内する（App.jsx の topicHits）
+            "aliases": t.get("primary", []),
             "count": len(cases),
             "span": f"{cases[-1]['date']}〜{cases[0]['date']}" if cases else "",
             "cases": cases,

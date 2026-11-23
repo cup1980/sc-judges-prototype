@@ -14,7 +14,7 @@
 //     q/a=問いと最高裁の答え（やさしい版はトップで使わないので載せない）, t=事件名, dt=日付, sd=並べ替え用yyyymmdd,
 //     div=法廷, f=分野, o=結果, opi=個別意見の数,
 //     dn=反対意見を書いた裁判官の人数, pn=裁判体の人数（不明は0）,
-//     hl=反対意見（無ければ最初の個別意見）の見出し
+//     hl=反対意見（無ければ最初の個別意見）の見出し, al=答えとは別の重要な判断（任意）
 // ※ 問いが1件も無い場合も空の一覧を出力する（表示側はその場合ブロックを出さない）。
 
 import fs from "node:fs";
@@ -56,6 +56,7 @@ for (const f of shardFiles) {
       opi: ops.length, dn: dissenters.size, pn: Array.isArray(c.panel) ? c.panel.length : 0,
     };
     if (lead) rec.hl = lead.headline;
+    if (c.also) rec.al = c.also;
     out.push(rec);
   }
 }

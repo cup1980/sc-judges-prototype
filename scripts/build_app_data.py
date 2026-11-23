@@ -37,6 +37,22 @@ SHARDS = int(os.environ.get("SHARDS", "50"))
 ERA = {"令和": 2018, "平成": 1988, "昭和": 1925, "大正": 1911, "明治": 1867}
 _DATE_RE = re.compile(r"(令和|平成|昭和|大正|明治)\s*(元|\d+)年\s*(\d+)月\s*(\d+)日")
 
+
+def opinion_counts(ops):
+    """個別意見の「本数」と「書いた人数」。opi は裁判官ごとの件数で、連名や追加意見があると
+    本数とも人数とも合わない（夫婦別姓2021: 4本・7人なのに opi=7）。
+    opn … 本数（連名は1本、追加意見は別の1本）, opp … 書いた裁判官の人数（重複なし）
+    """
+    groups, people = set(), set()
+    for o in ops:
+        nm = re.sub(r"\s", "", o.get("judge") or "")
+        if not nm:
+            continue
+        people.add(nm)
+        names = frozenset([nm] + [re.sub(r"\s", "", x) for x in (o.get("jointWith") or [])])
+        groups.add((o.get("opinionType"), names))
+    return {"opn": len(groups), "opp": len(people)} if groups else {}
+
 def parse_date(s):
     """和暦 '平成18年3月3日' -> (yyyymmdd:int, year:int)。不明は(0,0)。"""
     if not s:
@@ -185,13 +201,14 @@ def main():
             "div": r.get("division"),
             "kind": r.get("judgeKind"),
             "opi": len(ops),
+            **opinion_counts(ops),
             "dis": any(o.get("opinionType") in ("反対意見", "追加反対意見") for o in ops),
             "tags": s.get("tags") or [],
         })
         q = questions.get(hid)
         if q:
             for short, f in (("q", "question"), ("qe", "questionEasy"),
-                             ("a", "answer"), ("ae", "answerEasy")):
+                             ("a", "answer"), ("ae", "answerEasy"), ("al", "also")):
                 if q.get(f):
                     cases_index[-1][short] = q[f]
 
@@ -226,7 +243,7 @@ def main():
             "noText": bool(s.get("noText")),
         }
         if q:
-            for f in ("question", "questionEasy", "answer", "answerEasy"):
+            for f in ("question", "questionEasy", "answer", "answerEasy", "also"):
                 if q.get(f):
                     shard_data[shard][hid][f] = q[f]
 

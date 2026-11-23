@@ -58,6 +58,25 @@ FIELDS = ("headline", "summary", "headlineEasy", "summaryEasy",
           "stance", "substantive", "bodyLength")
 
 
+TEXT_FIELDS = ("headline", "summary", "headlineEasy", "summaryEasy",
+               "stance", "substantive")
+
+
+def is_additional(otype):
+    """「追加意見」「追加反対意見」「追加補足意見」か。"""
+    return "追加" in (otype or "")
+
+
+def group_key(op):
+    """1枚のカードにまとめる単位。連名なら顔ぶれと種別、そうでなければ本文の長さと種別。"""
+    joint = op.get("jointWith")
+    if joint:
+        names = frozenset(norm(n) for n in [op.get("judge")] + list(joint))
+        return ("joint", op.get("opinionType"), names)
+    bl = op.get("bodyLength")
+    return (bl, op.get("opinionType")) if bl else None
+
+
 def norm(s):
     return re.sub(r"\s+", "", s or "").translate(ITAIJI)
 
@@ -73,7 +92,9 @@ def main():
         if v.get("error"):
             continue
         hid = v.get("hanreiId") or key.split(":")[0]
-        by_case.setdefault(hid, {})[norm(v.get("judge"))] = v
+        # 同じ裁判官が本来の意見と「追加意見」を両方書くことがあるため、追加か否かも鍵に含める
+        add = key.endswith(":追加") or is_additional(v.get("opinionType"))
+        by_case.setdefault(hid, {})[(norm(v.get("judge")), add)] = v
     print(f"要約: {len(src)}件 / 判例 {len(by_case)}件")
 
     shards = sorted(glob.glob(os.path.join(SHARD_DIR, "*.json")))
@@ -96,8 +117,13 @@ def main():
                 missing += len(ops)
                 continue
             for op in ops:
-                s = pool.get(norm(op.get("judge")))
+                s = pool.get((norm(op.get("judge")), is_additional(op.get("opinionType"))))
                 if not s:
+                    # 以前の実行で別の意見の要約が付いていたら外す（取り違えの残骸を残さない）
+                    for f in TEXT_FIELDS:
+                        if f in op:
+                            del op[f]
+                            changed = True
                     missing += 1
                     no_match.append((hid, op.get("judge")))
                     continue
@@ -111,16 +137,26 @@ def main():
             # 共同意見は判決文に1つしか本文が無いため、参加judge全員に同じ本文が
             # 割り当てられ、同じ内容の要約が人数分並んでしまう。
             # bodyLength と種別が一致するものを1件に畳み、judges[] に連名を持たせる。
+            # 第3段が連名（jointWith）を記録している意見は、その顔ぶれでまとめる
+            # （要約の有無や本文の長さに左右されない。97313 の6名共同意見が3名と別カードに割れていた）。
             newops, groups = [], {}
             for op in ops:
-                bl = op.get("bodyLength")
-                gk = (bl, op.get("opinionType")) if bl else None
+                gk = group_key(op)
                 if gk and gk in groups:
                     g = groups[gk]
                     g.setdefault("judges", [{"name": g.get("judge"),
                                              "judgeId": g.get("judgeId")}])
-                    g["judges"].append({"name": op.get("judge"),
-                                        "judgeId": op.get("judgeId")})
+                    have = {norm(m.get("name")) for m in g["judges"]}
+                    for m in (op.get("judges") or [{"name": op.get("judge"),
+                                                     "judgeId": op.get("judgeId")}]):
+                        if norm(m.get("name")) not in have:
+                            g["judges"].append({"name": m.get("name"), "judgeId": m.get("judgeId")})
+                            have.add(norm(m.get("name")))
+                    # 先頭の人に要約が無く、後の人にあればそれを使う
+                    if not g.get("summary") and op.get("summary"):
+                        for f in FIELDS:
+                            if op.get(f) is not None:
+                                g[f] = op[f]
                     grouped_hits[0] += 1
                     changed = True
                     continue

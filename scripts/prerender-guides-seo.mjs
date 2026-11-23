@@ -140,8 +140,9 @@ for (const g of guides) {
   const bodyHtml = `<h1>よく見られている判例・裁判官</h1><p>${esc(desc)}${esc(asOf)}</p>` +
     (cases.length ? `<h2>判例</h2><ol>` + cases.map(c => {
       const split = c.dn ? (c.pn > c.dn ? `${c.pn - c.dn}対${c.dn}` : `反対意見 ${c.dn}人`) : "";
-      const gist = c.a ? `最高裁の答え：${c.a}` : c.s;
-      return `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome, split].filter(Boolean).map(esc).join("・")}）` +
+      // 票数は「答え」に対するものなので答えの横に置く
+      const gist = c.a ? `最高裁の答え：${c.a}${split ? `（${split}）` : ""}${c.al ? `　あわせて：${c.al}` : ""}` : c.s;
+      return `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome, !c.a && split].filter(Boolean).map(esc).join("・")}）` +
         (gist ? `<br>${esc(gist)}` : "") + `</li>`;
     }).join("") + `</ol>` : "") +
     (judges.length ? `<h2>裁判官</h2><ol>` + judges.map(j =>

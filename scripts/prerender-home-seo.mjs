@@ -99,7 +99,8 @@ const todayQ = (() => {
 })();
 const todayHtml = todayQ
   ? `<h2>今日の問い</h2><p><a href="${caseUrl(todayQ.id)}">${esc(todayQ.q)}</a><br>最高裁の答え：${esc(todayQ.a)}` +
-    `（${[todayQ.t, todayQ.dt, splitLabel(todayQ)].filter(Boolean).map(esc).join("・")}）</p>`
+    (todayQ.dn ? `（${esc(splitLabel(todayQ))}）` : "") + (todayQ.al ? `<br>あわせて：${esc(todayQ.al)}` : "") +
+    `（${[todayQ.t, todayQ.dt].filter(Boolean).map(esc).join("・")}）</p>`
   : "";
 
 const splitGroups = new Map();
@@ -110,8 +111,8 @@ for (const c of homeCases) {
 }
 const splitHtml = splitGroups.size
   ? `<h2>新着の割れた判決</h2><ul>` + [...splitGroups.values()].map((c) =>
-      `<li><a href="${caseUrl(c.id)}">${esc(c.q)}</a>（${[c.dt, c.div, splitLabel(c)].filter(Boolean).map(esc).join("・")}）` +
-      `<br>最高裁の答え：${esc(c.a)}${c.hl ? `<br>反対意見：${esc(c.hl)}` : ""}</li>`).join("") + `</ul>`
+      `<li><a href="${caseUrl(c.id)}">${esc(c.q)}</a>（${[c.dt, c.div].filter(Boolean).map(esc).join("・")}）` +
+      `<br>最高裁の答え：${esc(c.a)}（${esc(splitLabel(c))}）${c.al ? `<br>あわせて：${esc(c.al)}` : ""}${c.hl ? `<br>反対意見：${esc(c.hl)}` : ""}</li>`).join("") + `</ul>`
   : "";
 
 // これからの最高裁：今日以降の期日（早い順）と、直近14日に出た判決

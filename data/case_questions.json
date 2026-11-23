@@ -21,7 +21,9 @@
   "answer": "違法にあたらない",
   "answerEasy": "違法ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "also": "警備員の欠格規定そのものは違憲と判断",
+  "fixed": "2026-11-23 also を手で追加（票数が国家賠償の部分に対するものと分かるように）"
  },
  "95340": {
   "question": "県は国に代わって避難者に仮設住宅の明渡しを求められるか？",
