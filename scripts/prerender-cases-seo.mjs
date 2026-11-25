@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// prerender-cases-seo.mjs (v2)
+// prerender-cases-seo.mjs (v3)
+// v3: 「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）も出力。
 // v2: 運営者の「ここがポイント」と読み物への導線（src/editorial.json）を出力。
 // index対象の判例（cases_index の ix。gen-indexable.mjs が付ける）だけを静的HTML化し dist/case/{id}/index.html を出力する。
 // 既存 prerender-seo.mjs（判事・注目記事）は変更しない “追加ステップ”。
@@ -34,6 +35,18 @@ function editorialHtml(id) {
   if (ed.points && ed.points.length) {
     h += `<h2>ここがポイント</h2>` + ed.points.map((t) => `<p>${e(t)}</p>`).join("") +
       ((ed.sources || []).length ? `<p>出典：${ed.sources.map((x) => `<a href="${e(x.href)}">${e(x.label)}</a>`).join("／")}</p>` : "");
+  }
+  const r = ed.reading;
+  if (r) {
+    h += `<h2>${e(r.title || "争点の条文と裁判官の読み分け")}</h2>` +
+      `<p>争点の条文：${e(r.articleLabel)}${(r.articles || []).length ? `（${r.articles.map((a) => `<a href="${siteUrl}/guide/${a.slug}">${e(a.label)}の解説</a>`).join("・")}）` : ""}</p>` +
+      (r.sameAs ? `<p>同じ日に出た判決（<a href="${siteUrl}/case/${r.sameAs}">${r.sameAs}</a>）と同じ内容です。</p>` : "") +
+      (r.paras || []).map((t) => `<p>${e(t)}</p>`).join("") +
+      (r.table ? `<table><thead><tr>${r.table.head.map((x) => `<th>${e(x)}</th>`).join("")}</tr></thead><tbody>${r.table.rows.map((row) => `<tr>${row.map((c) => `<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "") +
+      (r.after || []).map((t) => `<p>${e(t)}</p>`).join("") +
+      (r.point ? `<p>読みどころ：${e(r.point)}</p>` : "") +
+      ((r.related || []).length ? `<p>あわせて読む：${r.related.map((id) => `<a href="${siteUrl}/case/${id}">判例 ${id}</a>`).join("／")}</p>` : "") +
+      ((r.sources || []).length ? `<p>出典：${r.sources.map((x) => `<a href="${e(x.href)}">${e(x.label)}</a>`).join("／")}</p>` : "");
   }
   const art = ed.article && GUIDES_ALL.find((g) => g.slug === ed.article);
   if (art) h += `<p>読み物：<a href="${siteUrl}/guide/${art.slug}">${e(art.title)}</a></p>`;

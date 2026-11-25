@@ -81,6 +81,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
 //                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
 //   v1.0.1: 下記 v0.1.22〜v0.1.25 をまとめてリリース（フッター表示 APP_VERSION）。
+//   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
+//   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
 //   v0.1.24 (file v89): [UI] 読み物の署名を外し「公開日（更新日）」の表示に変更。
 //   v0.1.23 (file v88): [コンテンツ] 読み物「判例を読む」（guides.json の kind:"article"）に対応。ブロック law（条文）・timeline・refs（出典）・note の見出しを追加。
@@ -106,7 +108,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.1";
+const APP_VERSION = "v1.0.2";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2524,6 +2526,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                       <EditorialSources sources={ed.sources} />
                     </div>
                   )}
+                  {ed.reading && <CaseReading r={ed.reading} />}
                   {art && (
                     <a href={`/guide/${art.slug}`} onClick={e => { e.preventDefault(); openPage && openPage("guide-" + art.slug); }}
                       style={{ display: "block", marginBottom: 14, padding: "12px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "#f8fafc", textDecoration: "none", color: "#0f172a" }}>
@@ -2991,6 +2994,52 @@ function EditorialSources({ sources, openCase }) {
           </span>
         );
       })}
+    </div>
+  );
+}
+
+// 判例ページの「争点の条文と裁判官の読み分け」（運営者の原稿。src/editorial.json の cases[id].reading）
+function CaseReading({ r }) {
+  const lk = { color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 };
+  const go = (href) => (e) => { e.preventDefault(); goPath(href); };
+  const p = { fontSize: 14, lineHeight: 1.95, color: "#334155", margin: "0 0 8px" };
+  const narrow = typeof window !== "undefined" && window.innerWidth < 640;
+  return (
+    <div style={{ marginBottom: 14, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>{r.title || "争点の条文と裁判官の読み分け"}</div>
+      <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8, marginBottom: 8 }}>
+        争点の条文：{r.articleLabel}
+        {r.articles && r.articles.length > 0 && <>（{r.articles.map((a, i) => <span key={a.slug}>{i > 0 && "・"}<a href={`/guide/${a.slug}`} onClick={go(`/guide/${a.slug}`)} style={lk}>{a.label}の解説</a></span>)}）</>}
+      </div>
+      {r.sameAs && <p style={{ ...p, fontSize: 12.5, color: "#64748b" }}>同じ日に出た判決（<a href={`/case/${r.sameAs}`} onClick={go(`/case/${r.sameAs}`)} style={lk}>{r.sameAs}</a>）と同じ内容です。</p>}
+      {(r.paras || []).map((t, i) => <p key={i} style={p}>{t}</p>)}
+      {/* 狭い画面では表をやめ、行ごとのカードにする（3列だと裁判官名が細切れになるため） */}
+      {r.table && narrow && (
+        <div style={{ margin: "4px 0 10px" }}>
+          {r.table.rows.map((row, i) => (
+            <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 12px", marginBottom: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>{row[0]}</div>
+              {row.slice(1).map((c, j) => (
+                <div key={j} style={{ fontSize: 13, lineHeight: 1.8, color: "#334155", marginTop: 2 }}><span style={{ fontSize: 11.5, fontWeight: 700, color: "#64748b", marginRight: 6 }}>{r.table.head[j + 1]}</span>{c}</div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      {r.table && !narrow && (
+        <div style={{ overflowX: "auto", margin: "4px 0 10px" }}>
+          <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 13, lineHeight: 1.75 }}>
+            <thead><tr>{r.table.head.map((h, i) => <th key={i} style={{ textAlign: "left", padding: "7px 10px", background: "#f1f5f9", color: "#0f172a", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" }}>{h}</th>)}</tr></thead>
+            <tbody>{r.table.rows.map((row, i) => <tr key={i}>{row.map((c, j) => <td key={j} style={{ padding: "7px 10px", borderBottom: "1px solid #e2e8f0", verticalAlign: "top", color: "#334155", fontWeight: j === 0 ? 700 : 400, minWidth: j === 0 ? 120 : undefined }}>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      )}
+      {(r.after || []).map((t, i) => <p key={i} style={p}>{t}</p>)}
+      {r.point && <p style={{ ...p, background: "#f8fafc", borderLeft: "3px solid #94a3b8", borderRadius: "0 6px 6px 0", padding: "8px 12px" }}><b style={{ color: "#0f172a" }}>読みどころ</b>：{r.point}</p>}
+      {r.related && r.related.length > 0 && (
+        <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8 }}>あわせて読む：{r.related.map((id, i) => <span key={id}>{i > 0 && "／"}<a href={`/case/${id}`} onClick={go(`/case/${id}`)} style={lk}>判例 {id}</a></span>)}</div>
+      )}
+      <EditorialSources sources={r.sources} />
     </div>
   );
 }
