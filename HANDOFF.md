@@ -95,7 +95,7 @@
 5. サイト情報（about / privacy / contact）は `src/site_pages.json`。`{{OPERATOR}}` は運営者表示（`VITE_SITE_OPERATOR`、既定「ゆうさく」）。旧 `public/privacy.html` は削除し、`/privacy` へリダイレクト（vercel.json）。
 6. ランキングの答え・要約・割れ方は `build_ranking.py` が付ける（今のファイルに付け直すときは `python scripts/build_ranking.py enrich`）。
 
-## 8. 11/23〜11/25 に入れたもの（v1.1.0）
+## 8. 11/23〜11/25 に入れたもの（v1.0.1）
 
 AdSense「有用性の低いコンテンツ」への対策が中心。
 
