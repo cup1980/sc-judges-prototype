@@ -65,7 +65,7 @@ function blockHtml(b) {
   if (b.t === "note") return (b.title ? `<h3>${esc(b.title)}</h3>` : "") + `<p>${esc(b.text)}</p>`;
   if (b.t === "law") return `<blockquote><p>${b.label ? esc(b.label) + "：" : ""}${esc(b.title)}</p>` +
     b.items.map(x => `<p>${x.no ? esc(x.no) + "　" : ""}${esc(x.text)}</p>`).join("") +
-    (/憲法/.test(b.title || "") ? `<p>※ 条文は公布時（昭和21年）の原文どおりの表記です。誤字ではありません。</p>` : "") + `</blockquote>` + (b.note ? `<p>${esc(b.note)}</p>` : "");
+    (/憲法/.test(b.title || "") ? `<p>※ 条文は公布時（昭和21年）の原文どおりの表記です。</p>` : "") + `</blockquote>` + (b.note ? `<p>${esc(b.note)}</p>` : "");
   if (b.t === "timeline") return `<ol>${b.items.map(x => `<li><strong>${esc(x.date)}　${esc(x.title)}</strong> ${esc(x.text)}</li>`).join("")}</ol>`;
   if (b.t === "refs") return (b.title ? `<p>${esc(b.title)}</p>` : "") +
     `<ul>${b.items.map(x => `<li><a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a></li>`).join("")}</ul>`;

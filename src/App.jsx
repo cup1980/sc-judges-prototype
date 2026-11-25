@@ -3062,7 +3062,7 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
         <p key={i} style={{ fontSize: 14, lineHeight: 1.95, color: "#0f172a", margin: "0 0 6px" }}>{x.no && <span style={{ fontWeight: 700, marginRight: 8 }}>{x.no}</span>}{x.text}</p>
       ))}
       {/* 旧仮名や「すべて国民は」が誤字と受け取られないように（憲法の条文のとき） */}
-      {/憲法/.test(b.title || "") && <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.7, marginTop: 4 }}>※ 条文は公布時（昭和21年）の原文どおりの表記です。誤字ではありません。</div>}
+      {/憲法/.test(b.title || "") && <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.7, marginTop: 4 }}>※ 条文は公布時（昭和21年）の原文どおりの表記です。</div>}
       {b.note && <div style={{ fontSize: 13, lineHeight: 1.85, color: "#334155", marginTop: 8, paddingTop: 8, borderTop: "1px solid #e2e8f0" }}>{b.note}</div>}
     </div>
   );
