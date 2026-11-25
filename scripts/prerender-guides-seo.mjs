@@ -1,4 +1,5 @@
-// prerender-guides-seo.mjs (v2)
+// prerender-guides-seo.mjs (v3)
+// v3: 読み物の署名をやめ「公開日（更新日）」表示に。JSON-LD の author も外した。
 // v2: 読み物（kind:"article"）の署名・リード・ブロック law / timeline / refs / note見出しに対応。
 // 解説ページ（/guide, /guide/<slug>）を、初回HTMLに固有の title / description / canonical /
 // OGP / JSON-LD / 本文テキストを埋め込んだ静的HTMLとして出力する。
@@ -49,7 +50,14 @@ function pickGuideCases(query, limit) {
   return out;
 }
 
-const OPERATOR_NAME = process.env.VITE_SITE_OPERATOR || "ゆうさく"; // 読み物の署名（App.jsx の SITE_OPERATOR と同じ）
+// 読み物の日付表示（App.jsx の articleDates と同じ）。更新していれば更新日も添える
+const jpDate = (iso) => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ""; };
+function articleDates(g) {
+  const pub = jpDate(g.published || g.updated);
+  if (!pub) return "";
+  const upd = g.updated && g.published && g.updated > g.published ? jpDate(g.updated) : "";
+  return `${pub} 公開${upd ? `（${upd} 更新）` : ""}`;
+}
 
 function blockHtml(b) {
   if (b.t === "p") return `<p>${esc(b.text)}</p>`;
@@ -131,12 +139,11 @@ for (const g of guides) {
     `<h2>${esc(sec.h)}</h2>` + (sec.blocks || []).map(blockHtml).join("") + (sec.p || []).map(t => `<p>${esc(t)}</p>`).join("")).join("");
   const isArticle = g.kind === "article";
   const bodyHtml = `<p><a href="${SITE_URL}/guide">基礎から知る</a>${g.group ? ` / ${esc(g.group)}` : ""}${g.series ? `（${esc(g.series)}）` : ""}</p><h1>${esc(g.title)}</h1>` +
-    (isArticle ? `<p>${g.meta ? esc(g.meta) + "　" : ""}文・確認：${esc(OPERATOR_NAME)}${g.updated ? `（${esc(g.updated)}）` : ""}</p>` : "") +
+    (isArticle ? `<p>${esc([g.meta, articleDates(g)].filter(Boolean).join("　"))}</p>` : "") +
     (g.lead ? `<p>${esc(g.lead)}</p>` : "") +
     (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections;
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
     inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), ...(g.published ? { datePublished: g.published } : {}),
-    ...(isArticle ? { author: { "@type": "Person", name: OPERATOR_NAME } } : {}),
     publisher: { "@type": "Organization", name: SITE_NAME } };
   writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml,
     jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", `${SITE_URL}/guide`], [g.title.split(" — ")[0], canonical]]) }));

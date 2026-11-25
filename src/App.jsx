@@ -79,6 +79,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //                       テーマ選択でURLが変わるようにし、直リンクとブラウザバックが効くようにした。
 //   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
 //                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
+//   v0.1.24 (file v89): [UI] 読み物の署名を外し「公開日（更新日）」の表示に変更。
 //   v0.1.23 (file v88): [コンテンツ] 読み物「判例を読む」（guides.json の kind:"article"）に対応。ブロック law（条文）・timeline・refs（出典）・note の見出しを追加。
 //   v0.1.22 (file v87): [SEO] データの乏しい退任裁判官ページ（judges.json の noindex＝gen-thin-judges.mjs）にnoindexを付与。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
@@ -2926,6 +2927,16 @@ function pickGuideCases(casesIndex, query, limit) {
   return out;
 }
 
+// 読み物の日付表示。「2026年11月25日 公開」、更新していれば「（2026年12月1日 更新）」を添える。
+// guides.json の published（公開日）と updated（最終更新日）から。scripts/prerender-guides-seo.mjs にも同じ処理がある。
+const jpDate = (iso) => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ""; };
+function articleDates(pg) {
+  const pub = jpDate(pg.published || pg.updated);
+  if (!pub) return "";
+  const upd = pg.updated && pg.published && pg.updated > pg.published ? jpDate(pg.updated) : "";
+  return `${pub} 公開${upd ? `（${upd} 更新）` : ""}`;
+}
+
 function GuideBlock({ b, casesIndex, openCase, vw }) {
   const para = { fontSize: 14.5, lineHeight: 2, color: "#334155", margin: "0 0 12px" };
   if (b.t === "p") return <p style={para}>{b.text}</p>;
@@ -3233,7 +3244,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
         <h1 style={{ fontSize: 20, margin: pg.kind === "article" ? "0 0 6px" : "0 0 16px", lineHeight: 1.5 }}>{pg.title}</h1>
         {pg.kind === "article" && (
           <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7, marginBottom: 16 }}>
-            {pg.meta}{pg.meta ? "　" : ""}文・確認：{SITE_OPERATOR}{pg.updated ? `（${pg.updated.replace(/-/g, ".")}）` : ""}
+            {[pg.meta, articleDates(pg)].filter(Boolean).join("　")}
           </div>
         )}
         {pg.lead && <p style={{ fontSize: 15, lineHeight: 2, color: "#0f172a", margin: "0 0 18px" }}>{pg.lead}</p>}
