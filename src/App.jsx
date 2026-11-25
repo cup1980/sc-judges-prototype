@@ -3115,7 +3115,10 @@ const NAV_TABS = [
   { key: "matrix",   icon: "📊", label: "分野マトリクス" },
   { key: "timeline", icon: "📅", label: "在任・国民審査" },
   { key: "topics",   icon: "🏷", label: "テーマ別" },
+  // page を持つ項目はタブではなく独立ページ（/ranking）へ移動する
+  { key: "ranking",  icon: "📈", label: "ランキング", page: "ranking" },
 ];
+const navActive = (t, tab, sitePage) => (t.page ? sitePage === t.page : !sitePage && tab === t.key);
 
 // 文中リンクの色。青にせず、まわりの文字色を少し薄くした色＋下線で示す
 const LINK_COLOR = "color-mix(in srgb, currentColor 68%, transparent)";
@@ -3753,7 +3756,9 @@ export default function App() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  const compactTabs = vw < 720; // これより狭い画面ではタブをメニューボタンにまとめる
+  // これより狭い画面ではタブをメニューボタンにまとめる。
+  // 8項目（ランキング追加後）が横1列に収まるのは幅およそ840px以上（2026-11-25 計測）
+  const compactTabs = vw < 860;
   const [menuOpen, setMenuOpen] = useState(false);
   // ホームで検索語を入れたら「判例を探す」で結果を出す（ホーム自体には検索結果の一覧がないため）
   useEffect(() => {
@@ -3984,15 +3989,15 @@ export default function App() {
             <button type="button" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen} aria-label="メニュー"
               style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 4px", border: "none", background: "transparent", color: "#fff", cursor: "pointer", fontSize: 14, fontWeight: 700, fontFamily: "inherit", textAlign: "left" }}>
               <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>{menuOpen ? "✕" : "☰"}</span>
-              <span style={{ flex: 1 }}>{(() => { const cur = !sitePage && NAV_TABS.find(t => t.key === tab); return cur ? `${cur.icon} ${cur.label}` : "メニュー"; })()}</span>
+              <span style={{ flex: 1 }}>{(() => { const cur = NAV_TABS.find(t => navActive(t, tab, sitePage)); return cur ? `${cur.icon} ${cur.label}` : "メニュー"; })()}</span>
               <span style={{ fontSize: 11, fontWeight: 400, color: "#94a3b8" }}>{menuOpen ? "閉じる" : "メニュー"}</span>
             </button>
             {menuOpen && (
               <div style={{ position: "absolute", left: 0, right: 0, top: "100%", background: "#1e293b", borderTop: "1px solid #334155", boxShadow: "0 12px 24px rgba(0,0,0,0.3)", padding: "4px 12px 10px", zIndex: 60 }}>
                 {NAV_TABS.map(t => {
-                  const on = !sitePage && tab === t.key;
+                  const on = navActive(t, tab, sitePage);
                   return (
-                    <button key={t.key} type="button" onClick={() => { setMenuOpen(false); changeTab(t.key); }}
+                    <button key={t.key} type="button" onClick={() => { setMenuOpen(false); t.page ? goPath(`/${t.page}`) : changeTab(t.key); }}
                       style={{ display: "block", width: "100%", textAlign: "left", padding: "13px 8px", border: "none", borderBottom: "1px solid #334155", background: "transparent", cursor: "pointer", fontSize: 15, fontWeight: 700, fontFamily: "inherit", color: on ? "#fff" : "#cbd5e1", borderLeft: on ? "3px solid #f87171" : "3px solid transparent" }}>
                       <span style={{ marginRight: 10 }}>{t.icon}</span>{t.label}
                     </button>
@@ -4004,20 +4009,20 @@ export default function App() {
         ) : (
           <div style={{
             maxWidth: 860, margin: "0 auto", padding: "0 12px",
-            display: "flex", gap: 2,
+            display: "flex", gap: 0,
             flexWrap: "nowrap", overflowX: "auto",
             WebkitOverflowScrolling: "touch", scrollbarWidth: "none",
           }}>
             {NAV_TABS.map(t => (
-              <button key={t.key} onClick={() => changeTab(t.key)} style={{
+              <button key={t.key} onClick={() => (t.page ? goPath(`/${t.page}`) : changeTab(t.key))} style={{
                 flex: "0 0 auto",
                 whiteSpace: "nowrap",
-                padding: "12px 13px",
+                padding: "12px 8px",
                 border: "none", cursor: "pointer",
-                fontSize: 13, fontWeight: 700,
+                fontSize: 12.5, fontWeight: 700,
                 background: "transparent",
-                color: tab === t.key ? "#fff" : "#94a3b8",
-                borderBottom: tab === t.key ? "3px solid #f87171" : "3px solid transparent",
+                color: navActive(t, tab, sitePage) ? "#fff" : "#94a3b8",
+                borderBottom: navActive(t, tab, sitePage) ? "3px solid #f87171" : "3px solid transparent",
                 transition: "color 0.2s",
               }}>{t.icon} {t.label}</button>
             ))}
