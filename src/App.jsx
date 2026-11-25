@@ -79,6 +79,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //                       テーマ選択でURLが変わるようにし、直リンクとブラウザバックが効くようにした。
 //   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
 //                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
+//   v0.1.23 (file v88): [コンテンツ] 読み物「判例を読む」（guides.json の kind:"article"）に対応。ブロック law（条文）・timeline・refs（出典）・note の見出しを追加。
 //   v0.1.22 (file v87): [SEO] データの乏しい退任裁判官ページ（judges.json の noindex＝gen-thin-judges.mjs）にnoindexを付与。
 //   v0.1.15 (file v80): [機能] AdSense対策＝固定ページ新設（/about・/privacy・/contact・/guide/*解説3本、フッターにリンク）＋
 //                       opi=0の判例ページにnoindex付与。解説3本に図解SVG（投票用紙・15人構成・意見3類型）を追加(v80)。お問い合わせフォームは CONTACT_FORM_URL 定数に埋め込みURLを設定すること。
@@ -2928,7 +2929,47 @@ function pickGuideCases(casesIndex, query, limit) {
 function GuideBlock({ b, casesIndex, openCase, vw }) {
   const para = { fontSize: 14.5, lineHeight: 2, color: "#334155", margin: "0 0 12px" };
   if (b.t === "p") return <p style={para}>{b.text}</p>;
-  if (b.t === "note") return <div style={{ ...para, background: "#f8fafc", borderLeft: "3px solid #94a3b8", borderRadius: "0 6px 6px 0", padding: "10px 14px", fontSize: 13.5 }}>{b.text}</div>;
+  if (b.t === "note") return (
+    <div style={{ ...para, background: "#f8fafc", borderLeft: "3px solid #94a3b8", borderRadius: "0 6px 6px 0", padding: "10px 14px", fontSize: 13.5 }}>
+      {b.title && <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.6, marginBottom: 4 }}>{b.title}</div>}
+      {b.text}
+    </div>
+  );
+  // 条文の抜粋。{ title: "日本国憲法 第24条", items: [{ no: "1項", text }], note }。条文は出典どおりに写す（旧仮名もそのまま）
+  if (b.t === "law") return (
+    <div style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 16px", margin: "6px 0 14px" }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 6 }}>{b.label ? `${b.label}：` : ""}{b.title}</div>
+      {b.items.map((x, i) => (
+        <p key={i} style={{ fontSize: 14, lineHeight: 1.95, color: "#0f172a", margin: "0 0 6px" }}>{x.no && <span style={{ fontWeight: 700, marginRight: 8 }}>{x.no}</span>}{x.text}</p>
+      ))}
+      {b.note && <div style={{ fontSize: 13, lineHeight: 1.85, color: "#334155", marginTop: 8, paddingTop: 8, borderTop: "1px solid #e2e8f0" }}>{b.note}</div>}
+    </div>
+  );
+  // 時系列。{ items: [{ date, title, text }] }
+  if (b.t === "timeline") return (
+    <ol style={{ listStyle: "none", margin: "6px 0 16px", padding: 0 }}>
+      {b.items.map((x, i) => (
+        <li key={i} style={{ position: "relative", padding: "0 0 16px 20px", borderLeft: "1px solid #cbd5e1", marginLeft: 5 }}>
+          <span aria-hidden="true" style={{ position: "absolute", left: -5, top: 6, width: 9, height: 9, borderRadius: "50%", background: "#0f172a" }} />
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b" }}>{x.date}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{x.title}</div>
+          <div style={{ fontSize: 13.5, lineHeight: 1.9, color: "#334155", marginTop: 2 }}>{x.text}</div>
+        </li>
+      ))}
+    </ol>
+  );
+  // 出典・原文へのリンク（縦に並べる）。{ title, items: [{ label, href }] }
+  if (b.t === "refs") return (
+    <div style={{ ...para, fontSize: 13 }}>
+      {b.title && <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 2 }}>{b.title}</div>}
+      <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
+        {b.items.map((x, i) => (
+          <li key={i}><a href={x.href} {...(x.href.startsWith("/") ? { onClick: e => { e.preventDefault(); goPath(x.href); } } : { target: "_blank", rel: "noopener" })}
+            style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{x.label}</a></li>
+        ))}
+      </ul>
+    </div>
+  );
   if (b.t === "list") return <ul style={{ ...para, paddingLeft: 22 }}>{b.items.map((x, i) => <li key={i} style={{ marginBottom: 4 }}>{x}</li>)}</ul>;
   if (b.t === "table") {
     return (
@@ -3186,10 +3227,16 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
         {id.startsWith("guide-") && (
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
             <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>基礎から知る</span>
-            {pg.group ? `　/　${pg.group}` : ""}
+            {pg.group ? `　/　${pg.group}` : ""}{pg.series ? `（${pg.series}）` : ""}
           </div>
         )}
-        <h1 style={{ fontSize: 20, margin: "0 0 16px", lineHeight: 1.5 }}>{pg.title}</h1>
+        <h1 style={{ fontSize: 20, margin: pg.kind === "article" ? "0 0 6px" : "0 0 16px", lineHeight: 1.5 }}>{pg.title}</h1>
+        {pg.kind === "article" && (
+          <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7, marginBottom: 16 }}>
+            {pg.meta}{pg.meta ? "　" : ""}文・確認：{SITE_OPERATOR}{pg.updated ? `（${pg.updated.replace(/-/g, ".")}）` : ""}
+          </div>
+        )}
+        {pg.lead && <p style={{ fontSize: 15, lineHeight: 2, color: "#0f172a", margin: "0 0 18px" }}>{pg.lead}</p>}
         {pg.points && pg.points.length > 0 && (
           <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 16px", marginBottom: 20 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>このページの要点</div>
@@ -3220,7 +3267,9 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
           ))}
         </div>
       )}
-      {pg.updated && <div style={{ marginTop: 10, fontSize: 11.5, color: "#64748b", lineHeight: 1.7 }}>内容の確認：{pg.updated.replace(/-/g, ".")}　制度の概要を一般向けにまとめたもので、個別の事件についての法律相談に代わるものではありません。</div>}
+      {pg.updated && <div style={{ marginTop: 10, fontSize: 11.5, color: "#64748b", lineHeight: 1.7 }}>{pg.kind === "article"
+        ? "判決文などをもとに運営者がまとめた読み物です。正確な内容は判決の原文で確認してください。個別の事件についての法律相談に代わるものではありません。"
+        : `内容の確認：${pg.updated.replace(/-/g, ".")}　制度の概要を一般向けにまとめたもので、個別の事件についての法律相談に代わるものではありません。`}</div>}
       {id.startsWith("guide-") && guides.length > 0 && (
         <div style={{ marginTop: 14, fontSize: 12.5, color: "#475569" }}>
           あわせて読む：{guides.map((g, i) => (

@@ -1,4 +1,5 @@
-// prerender-guides-seo.mjs
+// prerender-guides-seo.mjs (v2)
+// v2: 読み物（kind:"article"）の署名・リード・ブロック law / timeline / refs / note見出しに対応。
 // 解説ページ（/guide, /guide/<slug>）を、初回HTMLに固有の title / description / canonical /
 // OGP / JSON-LD / 本文テキストを埋め込んだ静的HTMLとして出力する。
 // SPAはそのまま起動して、この本文を置き換える（prerender-topics-seo.mjs と同じ方式）。
@@ -48,8 +49,16 @@ function pickGuideCases(query, limit) {
   return out;
 }
 
+const OPERATOR_NAME = process.env.VITE_SITE_OPERATOR || "ゆうさく"; // 読み物の署名（App.jsx の SITE_OPERATOR と同じ）
+
 function blockHtml(b) {
-  if (b.t === "p" || b.t === "note") return `<p>${esc(b.text)}</p>`;
+  if (b.t === "p") return `<p>${esc(b.text)}</p>`;
+  if (b.t === "note") return (b.title ? `<h3>${esc(b.title)}</h3>` : "") + `<p>${esc(b.text)}</p>`;
+  if (b.t === "law") return `<blockquote><p>${b.label ? esc(b.label) + "：" : ""}${esc(b.title)}</p>` +
+    b.items.map(x => `<p>${x.no ? esc(x.no) + "　" : ""}${esc(x.text)}</p>`).join("") + `</blockquote>` + (b.note ? `<p>${esc(b.note)}</p>` : "");
+  if (b.t === "timeline") return `<ol>${b.items.map(x => `<li><strong>${esc(x.date)}　${esc(x.title)}</strong> ${esc(x.text)}</li>`).join("")}</ol>`;
+  if (b.t === "refs") return (b.title ? `<p>${esc(b.title)}</p>` : "") +
+    `<ul>${b.items.map(x => `<li><a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
   if (b.t === "list") return `<ul>${b.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
   if (b.t === "table") {
     return `<table><thead><tr>${b.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
@@ -120,10 +129,15 @@ for (const g of guides) {
   const title = `${g.title}｜${SITE_NAME}`;
   const sections = g.sections.map(sec =>
     `<h2>${esc(sec.h)}</h2>` + (sec.blocks || []).map(blockHtml).join("") + (sec.p || []).map(t => `<p>${esc(t)}</p>`).join("")).join("");
-  const bodyHtml = `<p><a href="${SITE_URL}/guide">基礎から知る</a></p><h1>${esc(g.title)}</h1>` +
+  const isArticle = g.kind === "article";
+  const bodyHtml = `<p><a href="${SITE_URL}/guide">基礎から知る</a>${g.group ? ` / ${esc(g.group)}` : ""}${g.series ? `（${esc(g.series)}）` : ""}</p><h1>${esc(g.title)}</h1>` +
+    (isArticle ? `<p>${g.meta ? esc(g.meta) + "　" : ""}文・確認：${esc(OPERATOR_NAME)}${g.updated ? `（${esc(g.updated)}）` : ""}</p>` : "") +
+    (g.lead ? `<p>${esc(g.lead)}</p>` : "") +
     (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections;
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
-    inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), publisher: { "@type": "Organization", name: SITE_NAME } };
+    inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), ...(g.published ? { datePublished: g.published } : {}),
+    ...(isArticle ? { author: { "@type": "Person", name: OPERATOR_NAME } } : {}),
+    publisher: { "@type": "Organization", name: SITE_NAME } };
   writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml,
     jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", `${SITE_URL}/guide`], [g.title.split(" — ")[0], canonical]]) }));
 }
