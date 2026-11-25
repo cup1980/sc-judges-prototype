@@ -1,0 +1,45 @@
+name: indexnow
+
+# 更新したページを IndexNow で Bing などに知らせる（Google は非対応）。
+#   - 日次更新（daily-update）が終わったあと
+#   - main に push されたあと（手作業の更新。Actions からの push ではこちらは動かない）
+#   - 手動実行（all=true で全URL。初回や大きな更新のあと）
+# 公開中のサイトマップを読むので、Vercel のデプロイを待ってから送る。
+# 送信対象は lastmod が昨日以降（日本時間）のURLだけ。
+
+on:
+  workflow_run:
+    workflows: ["daily-update"]
+    types: [completed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "true=サイトマップの全URLを送る"
+        default: "false"
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Vercel のデプロイを待つ
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        run: sleep 120
+      - name: IndexNow に送信
+        run: |
+          if [ "${{ github.event.inputs.all }}" = "true" ]; then
+            node scripts/indexnow.mjs --all
+          else
+            node scripts/indexnow.mjs
+          fi

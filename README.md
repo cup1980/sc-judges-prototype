@@ -96,6 +96,8 @@ flowchart LR
 | 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |
 | 6 | 静的HTML化（裁判官・注目記事／一覧系タブ／判例／テーマ／トップ） | `prerender-*.mjs` |
 
+デプロイ後、ワークフロー `indexnow` が更新したページを Bing などに通知する（`scripts/indexnow.mjs`。Google は IndexNow 非対応のためサイトマップのみ）。
+
 ### 2-4. 手元での作業
 
 ```bash
@@ -132,6 +134,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 |---|---|---|---|
 | `daily-update.yml` | 毎日19:17／手動 | 新着判例の取り込み（2-1） | する |
 | `build-judges.yml` | 毎月2日／手動 | 裁判官の更新（2-2） | する |
+| `indexnow.yml` | daily-update 成功後／main へ push 後／手動 | 更新したページ（lastmod が昨日以降）を IndexNow で Bing などに通知。手動で all=true にすると全URL。鍵は `public/<鍵>.txt` | しない |
 | `build-topics.yml` | 手動 | テーマ別の集計と公開 | する |
 
 **まとめて処理するとき（バッチ・全件）**
