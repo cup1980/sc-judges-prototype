@@ -81,6 +81,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
 //                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
 //   v1.0.1: 下記 v0.1.22〜v0.1.25 をまとめてリリース（フッター表示 APP_VERSION）。
+//   v1.0.3: 憲法の条文の枠に「原文どおりの表記」の注記を追加。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
@@ -108,7 +109,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.2";
+const APP_VERSION = "v1.0.3";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3060,6 +3061,8 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
       {b.items.map((x, i) => (
         <p key={i} style={{ fontSize: 14, lineHeight: 1.95, color: "#0f172a", margin: "0 0 6px" }}>{x.no && <span style={{ fontWeight: 700, marginRight: 8 }}>{x.no}</span>}{x.text}</p>
       ))}
+      {/* 旧仮名や「すべて国民は」が誤字と受け取られないように（憲法の条文のとき） */}
+      {/憲法/.test(b.title || "") && <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.7, marginTop: 4 }}>※ 条文は公布時（昭和21年）の原文どおりの表記です。誤字ではありません。</div>}
       {b.note && <div style={{ fontSize: 13, lineHeight: 1.85, color: "#334155", marginTop: 8, paddingTop: 8, borderTop: "1px solid #e2e8f0" }}>{b.note}</div>}
     </div>
   );

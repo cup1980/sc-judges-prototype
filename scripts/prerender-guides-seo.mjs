@@ -1,4 +1,5 @@
-// prerender-guides-seo.mjs (v3)
+// prerender-guides-seo.mjs (v4)
+// v4: 憲法の条文の枠に「原文どおりの表記」の注記。
 // v3: 読み物の署名をやめ「公開日（更新日）」表示に。JSON-LD の author も外した。
 // v2: 読み物（kind:"article"）の署名・リード・ブロック law / timeline / refs / note見出しに対応。
 // 解説ページ（/guide, /guide/<slug>）を、初回HTMLに固有の title / description / canonical /
@@ -63,7 +64,8 @@ function blockHtml(b) {
   if (b.t === "p") return `<p>${esc(b.text)}</p>`;
   if (b.t === "note") return (b.title ? `<h3>${esc(b.title)}</h3>` : "") + `<p>${esc(b.text)}</p>`;
   if (b.t === "law") return `<blockquote><p>${b.label ? esc(b.label) + "：" : ""}${esc(b.title)}</p>` +
-    b.items.map(x => `<p>${x.no ? esc(x.no) + "　" : ""}${esc(x.text)}</p>`).join("") + `</blockquote>` + (b.note ? `<p>${esc(b.note)}</p>` : "");
+    b.items.map(x => `<p>${x.no ? esc(x.no) + "　" : ""}${esc(x.text)}</p>`).join("") +
+    (/憲法/.test(b.title || "") ? `<p>※ 条文は公布時（昭和21年）の原文どおりの表記です。誤字ではありません。</p>` : "") + `</blockquote>` + (b.note ? `<p>${esc(b.note)}</p>` : "");
   if (b.t === "timeline") return `<ol>${b.items.map(x => `<li><strong>${esc(x.date)}　${esc(x.title)}</strong> ${esc(x.text)}</li>`).join("")}</ol>`;
   if (b.t === "refs") return (b.title ? `<p>${esc(b.title)}</p>` : "") +
     `<ul>${b.items.map(x => `<li><a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
