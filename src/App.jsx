@@ -1,5 +1,6 @@
 import NOTABLE_OPINIONS from "./notable_opinions.json";
 import GUIDES from "./guides.json";
+import EDITORIAL from "./editorial.json"; // 運営者が書いた裁判官の紹介文・判例の「ここがポイント」
 import SITE_INFO from "./site_pages.json";
 import { useState, useRef, useEffect, useMemo } from "react";
 
@@ -79,6 +80,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //                       テーマ選択でURLが変わるようにし、直リンクとブラウザバックが効くようにした。
 //   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
 //                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
+//   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
 //   v0.1.24 (file v89): [UI] 読み物の署名を外し「公開日（更新日）」の表示に変更。
 //   v0.1.23 (file v88): [コンテンツ] 読み物「判例を読む」（guides.json の kind:"article"）に対応。ブロック law（条文）・timeline・refs（出典）・note の見出しを追加。
 //   v0.1.22 (file v87): [SEO] データの乏しい退任裁判官ページ（judges.json の noindex＝gen-thin-judges.mjs）にnoindexを付与。
@@ -1570,6 +1572,18 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
         </div>
       </div>
 
+      {(() => {
+        const ed = EDITORIAL.judges && EDITORIAL.judges[judge.judgeId || judge.id];
+        if (!ed) return null;
+        return (
+          <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>紹介</div>
+            <p style={{ fontSize: 14, lineHeight: 1.95, color: "#334155", margin: 0 }}>{ed.text.join("")}</p>
+            <EditorialSources sources={ed.sources} openCase={openCase} />
+          </div>
+        );
+      })()}
+
       <TenureMiniBar judge={judge} />
 
       <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
@@ -2495,6 +2509,31 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
               </div>
             )}
 
+            {/* 運営者による「ここがポイント」と読み物への導線（src/editorial.json） */}
+            {(() => {
+              const ed = EDITORIAL.cases && EDITORIAL.cases[String(id)];
+              if (!ed) return null;
+              const art = ed.article && GUIDES.find(g => g.slug === ed.article);
+              return (
+                <>
+                  {ed.points && ed.points.length > 0 && (
+                    <div style={{ marginBottom: 14, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>ここがポイント</div>
+                      {ed.points.map((t, i) => <p key={i} style={{ fontSize: 14, lineHeight: 1.95, color: "#334155", margin: "0 0 6px" }}>{t}</p>)}
+                      <EditorialSources sources={ed.sources} />
+                    </div>
+                  )}
+                  {art && (
+                    <a href={`/guide/${art.slug}`} onClick={e => { e.preventDefault(); openPage && openPage("guide-" + art.slug); }}
+                      style={{ display: "block", marginBottom: 14, padding: "12px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "#f8fafc", textDecoration: "none", color: "#0f172a" }}>
+                      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#64748b" }}>読み物{art.series ? `（${art.series}）` : ""}</span>
+                      <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, lineHeight: 1.6 }}>{art.title}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+                    </a>
+                  )}
+                </>
+              );
+            })()}
+
             {data.noText ? (
               <div style={{ padding: "16px 18px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0", color: "#64748b", fontSize: 13, lineHeight: 1.8 }}>
                 この判例は原文PDFが画像のみで本文テキストを抽出できないため、自動要約はありません。原文PDFをご参照ください。
@@ -2935,6 +2974,24 @@ function articleDates(pg) {
   if (!pub) return "";
   const upd = pg.updated && pg.published && pg.updated > pg.published ? jpDate(pg.updated) : "";
   return `${pub} 公開${upd ? `（${upd} 更新）` : ""}`;
+}
+
+// 運営者の原稿の出典リンク。判決PDF（hanrei-pdf-<id>）なら当サイトの判例ページへのリンクも添える
+function EditorialSources({ sources, openCase }) {
+  if (!sources || !sources.length) return null;
+  return (
+    <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.9, marginTop: 8 }}>
+      出典：{sources.map((x, i) => {
+        const m = x.href.match(/hanrei-pdf-(\d+)\.pdf/);
+        return (
+          <span key={i}>{i > 0 && "／"}
+            <a href={x.href} target="_blank" rel="noopener" style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{x.label}</a>
+            {m && openCase && <>（<a href={`/case/${m[1]}`} onClick={e => { e.preventDefault(); openCase(m[1]); }} style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>判例ページ</a>）</>}
+          </span>
+        );
+      })}
+    </div>
+  );
 }
 
 function GuideBlock({ b, casesIndex, openCase, vw }) {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// prerender-cases-seo.mjs
+// prerender-cases-seo.mjs (v2)
+// v2: 運営者の「ここがポイント」と読み物への導線（src/editorial.json）を出力。
 // index対象の判例（cases_index の ix。gen-indexable.mjs が付ける）だけを静的HTML化し dist/case/{id}/index.html を出力する。
 // 既存 prerender-seo.mjs（判事・注目記事）は変更しない “追加ステップ”。
 // build 例:
@@ -20,6 +21,24 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
+
+// 運営者の原稿（src/editorial.json）：判例冒頭の「ここがポイント」と読み物への導線。App.jsx と同じ内容を出す
+const EDITORIAL = (() => { try { return JSON.parse(readFileSync("src/editorial.json", "utf8")); } catch { return {}; } })();
+const GUIDES_ALL = (() => { try { return JSON.parse(readFileSync("src/guides.json", "utf8")); } catch { return []; } })();
+function editorialHtml(id) {
+  const ed = (EDITORIAL.cases || {})[String(id)];
+  if (!ed) return "";
+  const siteUrl = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
+  const e = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  let h = "";
+  if (ed.points && ed.points.length) {
+    h += `<h2>ここがポイント</h2>` + ed.points.map((t) => `<p>${e(t)}</p>`).join("") +
+      ((ed.sources || []).length ? `<p>出典：${ed.sources.map((x) => `<a href="${e(x.href)}">${e(x.label)}</a>`).join("／")}</p>` : "");
+  }
+  const art = ed.article && GUIDES_ALL.find((g) => g.slug === ed.article);
+  if (art) h += `<p>読み物：<a href="${siteUrl}/guide/${art.slug}">${e(art.title)}</a></p>`;
+  return h;
+}
 
 const DIST = "dist";
 const APP = join(DIST, "app-data");
@@ -95,6 +114,7 @@ const bodyInject = (rec, c, pdf, detail) => {
     <h1>${esc(rec.question || rec.caseName || c.name)}</h1>
     ${rec.question ? `<p>${esc(rec.caseName || c.name)}</p>` : ""}
     ${rec.question && rec.answer ? `<h2>最高裁の答え</h2><p>${esc(rec.answer)}${rec.also ? `<br>あわせて：${esc(rec.also)}` : ""}</p>` : ""}
+    ${editorialHtml(c.id)}
     <p>${esc(rec.court || "")} ${esc(rec.division || "")}／${esc(rec.date || c.date || "")}／${esc(rec.caseNumber || c.no || "")}／${esc(rec.outcome || c.outcome || "")}</p>
     ${rec.summary ? `<h2>ひとことで言うと</h2><p>${esc(rec.summary)}</p>` : ""}
     ${rec.summaryEasy ? `<h2>やさしい解説</h2><p>${esc(rec.summaryEasy)}</p>` : ""}

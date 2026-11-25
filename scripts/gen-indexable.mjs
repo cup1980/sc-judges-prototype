@@ -1,4 +1,5 @@
-// gen-indexable.mjs (v1)
+// gen-indexable.mjs (v2)
+// v2: 運営者の原稿（src/editorial.json）で扱う判例・出典の判決も index 対象に（理由は guide として数える）。
 // 検索エンジンに登録させる判例（index対象）を決め、dist/app-data/cases_index.json の各行に ix:1 を付ける。
 // vite build の直後（gen-sitemap より前）に実行する。Node 18+。
 //
@@ -42,6 +43,12 @@ for (const g of readJSON("src/guides.json", [])) {
   for (const sec of (g.sections || [])) for (const b of (sec.blocks || [])) {
     if (b.t === "cases" && b.query && Array.isArray(b.query.ids)) for (const id of b.query.ids) guideIds.add(String(id));
   }
+}
+// 運営者の原稿（src/editorial.json）で扱う判例と、出典に挙げた判決PDF（hanrei-pdf-<id>）の判例も対象にする
+{
+  const ed = readJSON("src/editorial.json", {});
+  for (const id of Object.keys(ed.cases || {})) guideIds.add(String(id));
+  for (const m of JSON.stringify(ed).matchAll(/hanrei-pdf-(\d+)\.pdf/g)) guideIds.add(m[1]);
 }
 const rankIds = new Set(((readJSON(path.join(APPDATA, "ranking.json"), {}).cases) || []).map((c) => String(c.id)));
 

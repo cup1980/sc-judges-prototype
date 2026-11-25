@@ -1,5 +1,6 @@
-// prerender-seo.mjs (v3)
+// prerender-seo.mjs (v4)
 // v2: 判事ページの本文を拡充（判断の記録・個別意見の見出し一覧・同席の多い裁判官・定年予定日）。
+// v4: 運営者の紹介文（src/editorial.json）を「紹介」として出力。
 // v3: judges.json の noindex（gen-thin-judges.mjs）が付いた裁判官ページに robots noindex を出力。
 // B: 重要ページ（判事ページ・注目の個別意見）を、初回HTMLに
 //    固有の title / description / canonical / OGP / JSON-LD / 本文テキスト
@@ -86,6 +87,7 @@ const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 const nameLink = (j, label) => j ? `<a href="${SITE_URL}/judge/${encodeURIComponent(j.judgeId)}">${esc(label || j.name)}</a>` : esc(label);
 const OPS_MAX = 30; // 本文に載せる個別意見の上限（新しい順）
 const NOTABLE_ALL = readJSON(NOTABLE);
+const EDITORIAL = (() => { try { return JSON.parse(fs.readFileSync("src/editorial.json", "utf8")); } catch { return {}; } })(); // 運営者の紹介文
 let nJudge = 0;
 for (const j of judges) {
   const id = j.judgeId || j.id;
@@ -122,6 +124,16 @@ for (const j of judges) {
   }
   let h = `<article><h1>${esc(name)}</h1>` +
     `<p>最高裁判所${esc(role)}（${esc(active)}）${bgs.length ? `・${esc(bgs.join("・"))}出身` : ""}${appointed ? `・${esc(appointed)}就任` : ""}</p>` +
+    (() => {
+      // 運営者が書いた紹介文（src/editorial.json）
+      const ed = (EDITORIAL.judges || {})[id];
+      if (!ed) return "";
+      return `<h2>紹介</h2><p>${esc(ed.text.join(""))}</p>` +
+        ((ed.sources || []).length ? `<p>出典：${ed.sources.map((x) => {
+          const m = x.href.match(/hanrei-pdf-(\d+)\.pdf/);
+          return `<a href="${esc(x.href)}">${esc(x.label)}</a>` + (m ? `（<a href="${SITE_URL}/case/${m[1]}">判例ページ</a>）` : "");
+        }).join("／")}</p>` : "");
+    })() +
     `<h2>概要</h2><p>${esc(lead.join(""))}</p>`;
 
   // 判断の記録（現職：report.json）
