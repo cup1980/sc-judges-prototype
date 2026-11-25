@@ -94,3 +94,19 @@
 4. 要確認（needsReview）40件は、判決文で確認できた個別意見を補って解消（`reviewResolved`）。足した意見は本文が無いため要約なし。
 5. サイト情報（about / privacy / contact）は `src/site_pages.json`。`{{OPERATOR}}` は運営者表示（`VITE_SITE_OPERATOR`、既定「ゆうさく」）。旧 `public/privacy.html` は削除し、`/privacy` へリダイレクト（vercel.json）。
 6. ランキングの答え・要約・割れ方は `build_ranking.py` が付ける（今のファイルに付け直すときは `python scripts/build_ranking.py enrich`）。
+
+## 8. 11/23〜11/25 に入れたもの（v1.1.0）
+
+AdSense「有用性の低いコンテンツ」への対策が中心。
+
+1. 静的HTMLの拡充
+   - 裁判官ページ：判断の記録・個別意見の見出し一覧・同席の多い裁判官・定年予定日（`prerender-seo.mjs`、集計は `judge-facts.mjs`）。
+   - 一覧系タブ（/judges /cases /matrix /timeline /shindan）を静的HTML化（`prerender-lists-seo.mjs`）。以前はトップと同じ本文・canonical だった。
+2. noindex
+   - データの乏しい退任裁判官18名（`gen-thin-judges.mjs`。dist の judges.json に noindex を付け、サイトマップ・静的HTML・App で使う）。
+   - 検索対象外の判例URLは、トップではなく noindex の殻 `case-noindex.html` を返す（vercel.json の rewrite）。
+3. 読み物「判例を読む」（`src/guides.json` の `kind: "article"`）：夫婦別姓2021・逮捕歴の削除・在外国民審査・警備員の欠格条項の4本。日付は `published`（公開日）と `updated`（更新日。公開日より後なら「更新」を表示）。ブロックに law（条文）・timeline・refs（出典）を追加。
+4. 運営者の原稿 `src/editorial.json`：現職裁判官の紹介文（judges）と、判例冒頭の「ここがポイント」・読み物への導線（cases）。原稿で扱う判例と出典の判決は index 対象になる（`gen-indexable.mjs`）。
+5. about に「このサイトを作った理由」「更新について」を追加。
+
+未対応：判例データ側と名簿で裁判官名の字体が違うと別人扱いになる（金谷利廣/金谷利広、渡辺惠理子/渡邉惠理子、沖野眞已の「真/眞」など）。現職の件数も少なく出ている。

@@ -80,6 +80,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //                       テーマ選択でURLが変わるようにし、直リンクとブラウザバックが効くようにした。
 //   v0.1.21 (file v86): [コンテンツ] テーマ別に運営者による解説記事を追加（全11本・約6,400字）。
 //                       判例の羅列ではなく編集記事として読ませる。静的HTMLにも本文を出力。
+//   v1.1.0: 下記 v0.1.22〜v0.1.25 をまとめてリリース（フッター表示 APP_VERSION）。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
 //   v0.1.24 (file v89): [UI] 読み物の署名を外し「公開日（更新日）」の表示に変更。
 //   v0.1.23 (file v88): [コンテンツ] 読み物「判例を読む」（guides.json の kind:"article"）に対応。ブロック law（条文）・timeline・refs（出典）・note の見出しを追加。
@@ -105,7 +106,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.0";
+const APP_VERSION = "v1.1.0";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
