@@ -80,6 +80,8 @@ function writePage(routeDir, id, html) {
 // ---------- 判事ページ ----------
 // v2: 経歴だけだった本文に、判断の記録・個別意見の一覧（見出しつき）・同席の多い裁判官・定年予定日を追加。
 //     集計は scripts/judge-facts.mjs（一覧系ページと共有）。
+const POS_LABEL = { m: "多数意見", h: "補足意見", i: "意見", d: "反対意見" };
+const voteText = (v) => (v && v[1] > 0 ? `${v[0]}対${v[1]}` : "全員一致");
 const F = loadFacts();
 const judges = F.judges;
 const caseTitle = (c) => (c && (c.q || c.name)) || "";
@@ -165,6 +167,19 @@ for (const j of judges) {
   } else if (Object.keys(fx.fieldCount).length) {
     h += `<h2>個別意見の分野</h2><ul>` +
       Object.entries(fx.fieldCount).sort((a, b) => b[1] - a[1]).map(([f, n]) => `<li>${esc(f)}：${n}件</li>`).join("") + `</ul>`;
+  }
+
+  // 判断が分かれた判例での立場（現職：judge_cases.json）。画面の「関与した判例」の要点
+  {
+    const jcs = Object.entries((F.judgeCases && F.judgeCases.cases) || {})
+      .filter(([, c]) => c.p && c.p[j.judgeId] && c.v[1] > 0)
+      .map(([id, c]) => ({ id, pos: c.p[j.judgeId], v: c.v, meta: F.caseById.get(id) }))
+      .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
+    if (jcs.length) {
+      h += `<h2>判断が分かれた判例での立場</h2><p>反対意見が付いた判例${jcs.length}件で、この裁判官がどちらの側に立ったかの一覧です（新しい順）。</p><ul>` +
+        jcs.map((x) => `<li>${x.meta ? `${esc(x.meta.date)}・` : ""}<a href="${SITE_URL}/case/${encodeURIComponent(x.id)}">${esc(x.meta ? (x.meta.q || x.meta.name) : x.id)}</a>（${voteText(x.v)}）：${POS_LABEL[x.pos]}</li>`).join("") +
+        `</ul>`;
+    }
   }
 
   // 個別意見の一覧（見出しつき・新しい順）

@@ -83,6 +83,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.1: 下記 v0.1.22〜v0.1.25 をまとめてリリース（フッター表示 APP_VERSION）。
 //   v1.0.3: 憲法の条文の枠に「原文どおりの表記」の注記を追加。
 //   v1.0.4: IndexNow（更新ページを Bing などに通知）を追加。
+//   v1.0.5: 図解を追加＝判例ページ「裁判官の判断」（1人1マスの多数・反対）、裁判官ページ「関与した判例」（立場の内訳・絞り込み）、在任・国民審査タブ「判断の早見表」（割れた判例×現職）。データは scripts/gen-judge-cases.mjs → app-data/judge_cases.json。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
@@ -110,7 +111,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.4";
+const APP_VERSION = "v1.0.5";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -965,7 +966,7 @@ const remainDispOf = (info, now) => {
   return "";
 };
 
-function TenureTimeline({ judges, onJudge }) {
+function TenureTimeline({ judges, onJudge, appData, openCase }) {
   const [hover, setHover] = useState(null);
   const now = new Date();
   const nowT = dateT(now);
@@ -1040,6 +1041,8 @@ function TenureTimeline({ judges, onJudge }) {
       </div>
 
       <ReviewCompare rows={rows} onJudge={onJudge} />
+
+      <ReviewGrid rows={rows} appData={appData} openCase={openCase} onJudge={onJudge} />
 
       {/* 凡例 */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 10, fontSize: 11, color: "#475569" }}>
@@ -1255,6 +1258,290 @@ const loadReport = () => {
   if (!reportPromise) reportPromise = fetch(`${DATA_BASE}/report.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
   return reportPromise;
 };
+// =====================
+// 裁判官ごとの立場（判例ページの図・裁判官ページの関与判例・判断の早見表）
+// 立場の記号は scripts/gen-judge-cases.mjs と同じ。h（補足意見）と i（意見）は多数側として数える。
+// =====================
+const POS_STYLE = {
+  m: { label: "多数意見", short: "多", bg: "#f1f5f9", text: "#334155", border: "#cbd5e1", bar: "#64748b" },
+  h: { label: "補足意見", short: "補", bg: "#dbeafe", text: "#1e40af", border: "#93c5fd", bar: "#64748b" },
+  i: { label: "意見", short: "意", bg: "#fef3c7", text: "#92400e", border: "#fcd34d", bar: "#64748b" },
+  d: { label: "反対意見", short: "反", bg: "#fee2e2", text: "#991b1b", border: "#fca5a5", bar: "#dc2626" },
+};
+const POS_RANK = { m: 0, h: 1, i: 2, d: 3 };
+const posOfType = (t) => { t = String(t || ""); return t.includes("反対") ? "d" : t.includes("補足") ? "h" : "i"; };
+// 判例データ（シャードの1件）から、裁判体の各裁判官の立場を出す。裁判体の読み取りが無い判例は空配列
+function casePositions(data) {
+  if (!data || !(data.panel || []).length) return [];
+  const list = data.panel.map(p => ({ name: p.name, judgeId: p.judgeId, presiding: !!p.presiding, pos: "m" }));
+  const find = (name, judgeId) => list.find(e => (judgeId && e.judgeId === judgeId) || normJ(e.name) === normJ(name));
+  const put = (name, judgeId, k) => {
+    let e = find(name, judgeId);
+    if (!e) { e = { name, judgeId, presiding: false, pos: "m" }; list.push(e); } // 裁判体の読み取り漏れ
+    if (POS_RANK[k] > POS_RANK[e.pos]) e.pos = k;
+  };
+  for (const op of data.individualOpinions || []) {
+    const authors = (op.judges && op.judges.length) ? op.judges : [{ name: op.judge, judgeId: op.judgeId }];
+    for (const a of authors) put(a.name, a.judgeId, posOfType(op.opinionType));
+  }
+  for (const c of data.concurrences || []) put(c.judge, null, posOfType(c.opinionType));
+  return list;
+}
+let judgeCasesPromise = null;
+const loadJudgeCases = () => {
+  if (!judgeCasesPromise) judgeCasesPromise = fetch(`${DATA_BASE}/judge_cases.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return judgeCasesPromise;
+};
+function useJudgeCases() {
+  const [d, setD] = useState(null);
+  useEffect(() => { let alive = true; loadJudgeCases().then(x => { if (alive) setD(x); }); return () => { alive = false; }; }, []);
+  return d;
+}
+const voteText = (v) => (v && v[1] > 0 ? `${v[0]}対${v[1]}` : "全員一致");
+
+// 判例ページ：裁判官の判断（多数意見と反対意見の人数を1人1マスで見せる）
+function VoteBreakdown({ data, resolve, onOpenJudge }) {
+  const list = casePositions(data);
+  if (!list.length) return null;
+  const maj = list.filter(e => e.pos !== "d");
+  const dis = list.filter(e => e.pos === "d");
+  const hasSub = maj.some(e => e.pos !== "m");
+  const chip = (e, i) => {
+    const jd = resolve(e.name);
+    const go = () => { if (jd && onOpenJudge) onOpenJudge(jd); };
+    const st = POS_STYLE[e.pos];
+    const can = !!(jd && onOpenJudge);
+    return (
+      <span key={i} onClick={can ? go : undefined} role={can ? "button" : undefined} tabIndex={can ? 0 : undefined} onKeyDown={can ? keyActivate(go) : undefined}
+        style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, padding: "4px 10px", borderRadius: 999, background: "white", border: "1px solid #e2e8f0", color: "#0f172a", cursor: can ? "pointer" : "default" }}>
+        {e.name}{e.presiding ? <span style={{ fontSize: 10.5, color: "#64748b" }}>裁判長</span> : null}
+        {e.pos !== "m" && e.pos !== "d" && <span style={{ fontSize: 10.5, fontWeight: 700, padding: "0 6px", borderRadius: 999, background: st.bg, color: st.text }}>{st.label}</span>}
+        {can && <span className="go-mark" style={{ fontSize: 9 }}>▶</span>}
+      </span>
+    );
+  };
+  const group = (label, items, color) => items.length > 0 && (
+    <div style={{ marginTop: 10 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color, marginBottom: 6 }}>{label}（{items.length}人）</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{items.map(chip)}</div>
+    </div>
+  );
+  return (
+    <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+        <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>裁判官の判断</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: dis.length ? "#991b1b" : "#334155" }}>
+          {dis.length ? `${maj.length}対${dis.length}で判断が分かれた` : `${list.length}人全員が同じ結論`}
+        </span>
+      </div>
+      <div style={{ display: "flex", gap: 3 }} aria-hidden="true">
+        {[...maj, ...dis].map((e, i) => (
+          <div key={i} title={`${e.name}：${POS_STYLE[e.pos].label}`} style={{ flex: 1, height: 14, borderRadius: 3, background: POS_STYLE[e.pos].bar }} />
+        ))}
+      </div>
+      {group(dis.length ? "多数意見" : "裁判体", maj, "#334155")}
+      {group("反対意見", dis, "#991b1b")}
+      {hasSub && (
+        <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
+          補足意見は多数意見に加わったうえで考えを付け足したもの、意見は結論は同じで理由が異なるものです。どちらも多数意見の側に数えています。
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 裁判官ページ：関与した判例の一覧（立場つき・絞り込み）。現職のみ（judge_cases.json）
+function JudgeCaseList({ judge, appData, openCase }) {
+  const jc = useJudgeCases();
+  const [filter, setFilter] = useState("all");
+  const [limit, setLimit] = useState(20);
+  const byId = (appData && appData.casesById) || new Map();
+  const items = useMemo(() => {
+    if (!jc || !jc.cases) return [];
+    return Object.entries(jc.cases)
+      .filter(([, c]) => c.p && c.p[judge.id])
+      .map(([id, c]) => ({ id, pos: c.p[judge.id], v: c.v, meta: byId.get(id) }))
+      .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
+  }, [jc, judge.id, byId]);
+  if (!items.length) return null;
+  const count = { m: 0, h: 0, i: 0, d: 0 };
+  items.forEach(x => { count[x.pos]++; });
+  const FILTERS = [
+    ["all", "すべて", () => true],
+    ["split", "判断が分かれた", x => x.v[1] > 0],
+    ["d", "反対意見を書いた", x => x.pos === "d"],
+    ["op", "個別意見を書いた", x => x.pos !== "m"],
+  ];
+  const fn = (FILTERS.find(f => f[0] === filter) || FILTERS[0])[2];
+  const shown = items.filter(fn);
+  const chipBase = { fontSize: 12, padding: "5px 11px", borderRadius: 999, border: "1px solid #e2e8f0", background: "white", color: "#475569", cursor: "pointer", fontFamily: "inherit" };
+  return (
+    <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>関与した判例（{items.length}件）</div>
+      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 12 }}>裁判所サイトに掲載された判例のうち、この裁判官が裁判体に入っていたものです（新しい順）。</div>
+
+      {/* 立場の内訳（100%の横棒） */}
+      <div style={{ display: "flex", height: 14, borderRadius: 4, overflow: "hidden", background: "#f1f5f9" }} aria-hidden="true">
+        {["m", "h", "i", "d"].filter(k => count[k] > 0).map(k => (
+          <div key={k} style={{ width: `${count[k] / items.length * 100}%`, background: k === "m" ? "#94a3b8" : k === "d" ? "#dc2626" : POS_STYLE[k].border }} />
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, color: "#475569", margin: "6px 0 12px" }}>
+        {["m", "h", "i", "d"].map(k => (
+          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 2, display: "inline-block", background: k === "m" ? "#94a3b8" : k === "d" ? "#dc2626" : POS_STYLE[k].border }} />
+            {k === "m" ? "多数意見のみ" : POS_STYLE[k].label} {count[k]}件
+          </span>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+        {FILTERS.map(([k, label, f]) => {
+          const n = items.filter(f).length;
+          if (k !== "all" && !n) return null;
+          const on = filter === k;
+          return (
+            <button key={k} type="button" onClick={() => { setFilter(k); setLimit(20); }} aria-pressed={on}
+              style={{ ...chipBase, ...(on ? { background: "#0f172a", color: "white", border: "1px solid #0f172a", fontWeight: 700 } : {}) }}>
+              {label} {n}
+            </button>
+          );
+        })}
+      </div>
+
+      {shown.slice(0, limit).map(x => {
+        const c = x.meta;
+        const st = POS_STYLE[x.pos];
+        const open = () => openCase && openCase(x.id);
+        return (
+          <div key={x.id} onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
+            style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderTop: "1px solid #f1f5f9", cursor: "pointer" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 11.5, color: "#64748b", marginBottom: 2 }}>
+                {c ? `${c.date}・${c.div}` : ""}{x.v[1] > 0 ? `・${voteText(x.v)}` : ""}
+              </div>
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>
+                {c ? (c.q || c.name) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
+              </div>
+            </div>
+            <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: st.bg, color: st.text, border: `1px solid ${st.border}`, whiteSpace: "nowrap" }}>{st.label}</span>
+          </div>
+        );
+      })}
+      {shown.length > limit && (
+        <button type="button" onClick={() => setLimit(l => l + 30)} style={{ ...chipBase, display: "block", width: "100%", marginTop: 8, fontWeight: 700 }}>
+          もっと見る（残り{shown.length - limit}件）
+        </button>
+      )}
+      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
+        ※ 最高裁の事件の大半は掲載されないため、ここにあるのは一部です。立場は判決文の個別意見の記載から機械的に判定しています。
+      </div>
+    </div>
+  );
+}
+
+// 在任・国民審査タブ：判断の早見表（意見が割れた判例 × 現職裁判官）
+function ReviewGrid({ rows, appData, openCase, onJudge }) {
+  const jc = useJudgeCases();
+  const [mode, setMode] = useState("all"); // all | active（現職が反対） | big（大法廷）
+  const byId = (appData && appData.casesById) || new Map();
+  const all = useMemo(() => {
+    if (!jc || !jc.cases) return [];
+    return Object.entries(jc.cases)
+      .filter(([, c]) => c.v && c.v[1] > 0)
+      .map(([id, c]) => ({ id, ...c, meta: byId.get(id) }))
+      .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
+  }, [jc, byId]);
+  if (!all.length || !rows || !rows.length) return null;
+  const MODES = [
+    ["all", "すべて", () => true],
+    ["active", "現職が反対", x => Object.values(x.p).includes("d")],
+    ["big", "大法廷", x => x.meta && x.meta.div === "大法廷"],
+  ];
+  const list = all.filter((MODES.find(m => m[0] === mode) || MODES[0])[2]);
+  const surname = (n) => String(n || "").split(/[\s　]/)[0];
+  const CELL = 30, LABEL_W = 150;
+  const stick = { position: "sticky", left: 0, zIndex: 1, background: "white" };
+  const disCount = (jid) => list.filter(x => x.p[jid] === "d").length;
+  const inCount = (jid) => list.filter(x => x.p[jid]).length;
+  const chipBase = { fontSize: 12, padding: "5px 11px", borderRadius: 999, border: "1px solid #e2e8f0", background: "white", color: "#475569", cursor: "pointer", fontFamily: "inherit" };
+  return (
+    <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 20 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>判断の早見表</div>
+      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10, lineHeight: 1.7 }}>
+        反対意見が付いた（判断が分かれた）判例で、現職の裁判官がどちらの側に立ったかの一覧です。空欄は、その判例の裁判体に入っていなかったことを示します。🗳️ は次の国民審査を受ける裁判官。
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+        {MODES.map(([v, label, f]) => (
+          <button key={v} type="button" onClick={() => setMode(v)} aria-pressed={mode === v}
+            style={{ ...chipBase, ...(mode === v ? { background: "#0f172a", color: "white", border: "1px solid #0f172a", fontWeight: 700 } : {}) }}>{label} {all.filter(f).length}</button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 11.5, color: "#475569", marginBottom: 10 }}>
+        {["m", "h", "i", "d"].map(k => (
+          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 18, height: 18, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, background: POS_STYLE[k].bg, color: POS_STYLE[k].text, border: `1px solid ${POS_STYLE[k].border}` }}>{POS_STYLE[k].short}</span>
+            {POS_STYLE[k].label}
+          </span>
+        ))}
+      </div>
+      <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+        <table style={{ borderCollapse: "separate", borderSpacing: 0, minWidth: LABEL_W + rows.length * CELL }}>
+          <thead>
+            <tr>
+              <th style={{ ...stick, width: LABEL_W, minWidth: LABEL_W, textAlign: "left", fontSize: 11, color: "#64748b", fontWeight: 600, verticalAlign: "bottom", padding: "0 8px 6px 0", borderBottom: "1px solid #e2e8f0" }}>判例（新しい順）</th>
+              {rows.map(j => (
+                <th key={j.id} onClick={() => onJudge && onJudge(j)} title={j.name}
+                  style={{ width: CELL, minWidth: CELL, padding: "0 0 6px", verticalAlign: "bottom", cursor: onJudge ? "pointer" : "default", borderBottom: "1px solid #e2e8f0" }}>
+                  {!j.reviewed && <div style={{ fontSize: 10, lineHeight: 1, marginBottom: 2 }}>🗳️</div>}
+                  <div style={{ writingMode: "vertical-rl", fontSize: 12, fontWeight: 700, color: "#0f172a", margin: "0 auto", letterSpacing: 1 }}>{surname(j.name)}</div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list.map(x => {
+              const c = x.meta;
+              const open = () => openCase && openCase(x.id);
+              return (
+                <tr key={x.id}>
+                  <td onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
+                    style={{ ...stick, width: LABEL_W, minWidth: LABEL_W, maxWidth: LABEL_W, padding: "6px 8px 6px 0", borderBottom: "1px solid #f1f5f9", cursor: "pointer", verticalAlign: "middle" }}>
+                    <div style={{ fontSize: 10.5, color: "#64748b" }}>{c ? `${c.date}・${c.div}` : ""}・{voteText(x.v)}</div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{c ? (c.q || c.name) : `判例 ${x.id}`}</div>
+                  </td>
+                  {rows.map(j => {
+                    const k = x.p[j.id];
+                    const st = k ? POS_STYLE[k] : null;
+                    return (
+                      <td key={j.id} title={k ? `${j.name}：${st.label}` : `${j.name}：裁判体に入っていない`} style={{ padding: 2, borderBottom: "1px solid #f1f5f9", textAlign: "center" }}>
+                        {st ? (
+                          <span style={{ width: CELL - 4, height: CELL - 4, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, background: st.bg, color: st.text, border: `1px solid ${st.border}`, boxSizing: "border-box" }}>{st.short}</span>
+                        ) : <span style={{ color: "#cbd5e1", fontSize: 11 }}>・</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+            <tr>
+              <td style={{ ...stick, fontSize: 11.5, fontWeight: 700, color: "#475569", padding: "8px 8px 0 0" }}>反対意見 ／ 関与</td>
+              {rows.map(j => (
+                <td key={j.id} style={{ textAlign: "center", fontSize: 11, color: "#475569", padding: "8px 0 0", lineHeight: 1.3, fontVariantNumeric: "tabular-nums" }}>
+                  <b style={{ color: disCount(j.id) ? "#991b1b" : "#64748b" }}>{disCount(j.id)}</b><br />{inCount(j.id)}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
+        ※ 裁判所サイトに掲載された判例のみです。立場は判決文の個別意見の記載から機械的に判定しています。どちらの側に立ったかは判断の記録であり、裁判官の評価や国民審査での投票をすすめるものではありません。
+      </div>
+    </div>
+  );
+}
+
 // 下級審の判決（build_lower_courts.py が生成。最高裁の判例ID → 下級審判決の配列）
 let lowerCourtsPromise = null;
 const loadLowerCourts = () => {
@@ -1614,6 +1901,8 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
       )}
 
       <JudgeReport judge={judge} judges={appData && appData.judges} onJudgeId={onJudgeId} />
+
+      <JudgeCaseList judge={judge} appData={appData} openCase={openCase} />
 
       {Object.keys(fieldTally).length > 0 && (
         <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16 }}>
@@ -2514,6 +2803,9 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
               </div>
             )}
 
+            {/* 裁判官の判断（多数意見・反対意見の人数を図で） */}
+            <VoteBreakdown data={data} resolve={resolve} onOpenJudge={onOpenJudge} />
+
             {/* 運営者による「ここがポイント」と読み物への導線（src/editorial.json） */}
             {(() => {
               const ed = EDITORIAL.cases && EDITORIAL.cases[String(id)];
@@ -2609,27 +2901,6 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 </div>
               );
             })()}
-
-            {/* 法廷構成 */}
-            {(data.panel || []).length > 0 && (
-              <div style={{ marginTop: 12, marginBottom: 8 }}>
-                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8, letterSpacing: 1 }}>裁判体</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {data.panel.map((p, i) => {
-                    const jd = resolve(p.name);
-                    const go = () => { if (jd && onOpenJudge) onOpenJudge(jd); };
-                    return (
-                      <span key={i} onClick={go}
-                        role={jd && onOpenJudge ? "button" : undefined} tabIndex={jd && onOpenJudge ? 0 : undefined}
-                        onKeyDown={jd && onOpenJudge ? keyActivate(go) : undefined}
-                        style={{ fontSize: 12, padding: "4px 9px", borderRadius: 6, background: "#f1f5f9", color: "#475569", cursor: jd && onOpenJudge ? "pointer" : "default" }}>
-                        {p.name}{p.presiding ? "（裁判長）" : ""}{jd && onOpenJudge ? " ▶" : ""}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
             {/* Xでの反応（件数の推移） */}
             <XReaction id={id} />
@@ -4525,7 +4796,7 @@ export default function App() {
 
         {/* 在任タイムライン・国民審査タブ */}
         {tab === "timeline" && (
-          <TenureTimeline judges={liveJudges} onJudge={openJudge} />
+          <TenureTimeline judges={liveJudges} onJudge={openJudge} appData={appData} openCase={openCase} />
         )}
 
         {/* 固定ページ（サイト情報・解説） */}

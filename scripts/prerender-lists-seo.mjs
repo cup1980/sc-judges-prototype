@@ -178,6 +178,19 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
     `<h2>国民審査</h2><p>最高裁判所の裁判官は、任命後はじめて行われる衆議院議員総選挙のときに国民審査を受けます（その後は10年を経過するごとの総選挙で再審査）。` +
     (pending.length ? `次の総選挙で審査を受ける裁判官は${pending.length}名（${pending.map((r) => esc(r.j.name)).join("、")}）です。` : "現職の裁判官は全員が審査を受けています。") +
     `総選挙の期日は未定です。</p>` +
+    (() => {
+      // 判断の早見表（judge_cases.json）：反対意見が付いた判例 × 現職
+      const cols = (rows.slice().sort((a, b) => String(a.j.appointedSort).localeCompare(String(b.j.appointedSort)))).map((r) => r.j);
+      const sp = Object.entries((F.judgeCases && F.judgeCases.cases) || {}).filter(([, c]) => c.v && c.v[1] > 0)
+        .map(([id, c]) => ({ id, ...c, meta: F.caseById.get(id) }))
+        .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
+      if (!sp.length) return "";
+      const SHORT = { m: "多数", h: "補足", i: "意見", d: "反対" };
+      return `<h2>判断の早見表</h2><p>反対意見が付いた（判断が分かれた）判例${sp.length}件で、現職の裁判官がどちらの側に立ったかの一覧です。「多数」は多数意見、「補足」は補足意見、「意見」は結論は同じで理由が異なる意見、「反対」は反対意見。空欄は裁判体に入っていなかったことを示します。</p>` +
+        `<table><thead><tr><th>判例</th><th>割れ方</th>${cols.map((j) => `<th>${esc(String(j.name).split(/[\s\u3000]/)[0])}</th>`).join("")}</tr></thead><tbody>` +
+        sp.map((x) => `<tr><td>${x.meta ? `${esc(x.meta.date)}・${caseLink(x.meta)}` : esc(x.id)}</td><td>${x.v[0]}対${x.v[1]}</td>${cols.map((j) => `<td>${x.p[j.judgeId] ? SHORT[x.p[j.judgeId]] : ""}</td>`).join("")}</tr>`).join("") +
+        `</tbody></table><p>※ 裁判所のサイトに掲載された判例のみです。判断の記録であり、裁判官の評価や国民審査での投票をすすめるものではありません。</p>`;
+    })() +
     `<p>国民審査のしくみは<a href="${SITE_URL}/guide/kokumin-shinsa">国民審査とは</a>で解説しています。</p></article>`;
   writeList("timeline", { title: "在任タイムライン・国民審査" + SUFFIX, desc, label: "在任タイムライン・国民審査", bodyHtml: h });
   out.push("timeline");

@@ -5,6 +5,7 @@
 //   - 和暦の日付、定年（満70歳＝70歳の誕生日の前日に退官）の予定日
 //   - 裁判官ごと: 個別意見（judge_index）、分野の内訳、裁判体（panel）で同席が多い裁判官、
 //     現職の「判断の記録」（report.json）
+//     現職の関与判例と立場（judge_cases.json）
 //
 // 定年日の計算は、三浦守判事（昭和31年10月23日生・2026/10/22退官）の実データと一致することを確認済み。
 
@@ -48,6 +49,7 @@ export function loadFacts() {
   const report = readJSON(path.join(APPDATA, "report.json"), { judges: {}, avg: null });
   const copair = readJSON(path.join(APPDATA, "copair.json"), { judges: [], pairs: {} });
   const quiz = readJSON(path.join(APPDATA, "quiz.json"), { items: [] });
+  const judgeCases = readJSON(path.join(APPDATA, "judge_cases.json"), { judges: [], cases: {} });
   const casesIndex = readJSON(path.join(APPDATA, "cases_index.json"), []);
   const meta = readJSON(path.join(APPDATA, "meta.json"), {});
   const SHARDS = meta.shards || 50;
@@ -126,5 +128,5 @@ export function loadFacts() {
     return null;
   }
 
-  return { judges, judgeIndex, report, copair, quiz, casesIndex, caseById, byNorm, byId, judgeFacts, opinionHeadline, detailOf };
+  return { judges, judgeIndex, report, copair, quiz, judgeCases, casesIndex, caseById, byNorm, byId, judgeFacts, opinionHeadline, detailOf };
 }

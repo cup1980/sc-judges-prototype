@@ -94,6 +94,7 @@ flowchart LR
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・割れた判決） | `gen-home.mjs` |
 | 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |
+| 5-3 | 現職裁判官の関与判例と立場 `judge_cases.json`（判例ページの図・裁判官ページの関与判例・判断の早見表） | `gen-judge-cases.mjs` |
 | 6 | 静的HTML化（裁判官・注目記事／一覧系タブ／判例／テーマ／トップ） | `prerender-*.mjs` |
 
 デプロイ後、ワークフロー `indexnow` が更新したページを Bing などに通知する（`scripts/indexnow.mjs`。Google は IndexNow 非対応のためサイトマップのみ）。
