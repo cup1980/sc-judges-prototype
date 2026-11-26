@@ -84,6 +84,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.3: 憲法の条文の枠に「原文どおりの表記」の注記を追加。
 //   v1.0.4: IndexNow（更新ページを Bing などに通知）を追加。
 //   v1.0.5: 図解を追加＝判例ページ「裁判官の判断」（1人1マスの多数・反対）、裁判官ページ「関与した判例」（立場の内訳・絞り込み）、在任・国民審査タブ「判断の早見表」（割れた判例×現職）。データは scripts/gen-judge-cases.mjs → app-data/judge_cases.json。
+//   v1.0.6: 判断の早見表を見直し＝多数側は灰色の丸・反対は赤の「反対」の2種類に、名前を横書き、初期表示を「現職が反対した判例」に。表の縦スクロールバーを解消。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
@@ -111,7 +112,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.5";
+const APP_VERSION = "v1.0.6";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1443,7 +1444,7 @@ function JudgeCaseList({ judge, appData, openCase }) {
 // 在任・国民審査タブ：判断の早見表（意見が割れた判例 × 現職裁判官）
 function ReviewGrid({ rows, appData, openCase, onJudge }) {
   const jc = useJudgeCases();
-  const [mode, setMode] = useState("all"); // all | active（現職が反対） | big（大法廷）
+  const [mode, setMode] = useState("active"); // active（現職が反対） | all | big（大法廷）
   const byId = (appData && appData.casesById) || new Map();
   const all = useMemo(() => {
     if (!jc || !jc.cases) return [];
@@ -1454,47 +1455,50 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
   }, [jc, byId]);
   if (!all.length || !rows || !rows.length) return null;
   const MODES = [
-    ["all", "すべて", () => true],
-    ["active", "現職が反対", x => Object.values(x.p).includes("d")],
+    ["active", "現職が反対した判例", x => Object.values(x.p).includes("d")],
+    ["all", "判断が分かれた判例すべて", () => true],
     ["big", "大法廷", x => x.meta && x.meta.div === "大法廷"],
   ];
   const list = all.filter((MODES.find(m => m[0] === mode) || MODES[0])[2]);
   const surname = (n) => String(n || "").split(/[\s　]/)[0];
-  const CELL = 30, LABEL_W = 150;
+  const CELL = 36;
+  const LABEL_W = "clamp(140px, 22vw, 230px)";
   const stick = { position: "sticky", left: 0, zIndex: 1, background: "white" };
   const disCount = (jid) => list.filter(x => x.p[jid] === "d").length;
   const inCount = (jid) => list.filter(x => x.p[jid]).length;
   const chipBase = { fontSize: 12, padding: "5px 11px", borderRadius: 999, border: "1px solid #e2e8f0", background: "white", color: "#475569", cursor: "pointer", fontFamily: "inherit" };
+  // 多数側は控えめな灰色の丸、反対は赤い「反対」。補足意見・意見は多数側に含める（マウスを載せると詳細）
+  const Mark = ({ k }) => k === "d"
+    ? <span style={{ display: "inline-block", fontSize: 11, fontWeight: 700, color: "white", background: "#dc2626", borderRadius: 4, padding: "2px 4px", lineHeight: 1.4, whiteSpace: "nowrap" }}>反対</span>
+    : <span style={{ display: "inline-block", width: 12, height: 12, borderRadius: 999, background: "#94a3b8", verticalAlign: "middle" }} />;
   return (
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 20 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>判断の早見表</div>
-      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10, lineHeight: 1.7 }}>
-        反対意見が付いた（判断が分かれた）判例で、現職の裁判官がどちらの側に立ったかの一覧です。空欄は、その判例の裁判体に入っていなかったことを示します。🗳️ は次の国民審査を受ける裁判官。
+      <div style={{ fontSize: 12.5, color: "#475569", marginBottom: 12, lineHeight: 1.7 }}>
+        判断が分かれた判例で、現職の裁判官が多数意見と反対意見のどちらに立ったかを並べています。
       </div>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
         {MODES.map(([v, label, f]) => (
           <button key={v} type="button" onClick={() => setMode(v)} aria-pressed={mode === v}
             style={{ ...chipBase, ...(mode === v ? { background: "#0f172a", color: "white", border: "1px solid #0f172a", fontWeight: 700 } : {}) }}>{label} {all.filter(f).length}</button>
         ))}
       </div>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 11.5, color: "#475569", marginBottom: 10 }}>
-        {["m", "h", "i", "d"].map(k => (
-          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 18, height: 18, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, background: POS_STYLE[k].bg, color: POS_STYLE[k].text, border: `1px solid ${POS_STYLE[k].border}` }}>{POS_STYLE[k].short}</span>
-            {POS_STYLE[k].label}
-          </span>
-        ))}
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", fontSize: 12, color: "#475569", marginBottom: 12 }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Mark k="m" />多数意見の側</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Mark k="d" />反対意見</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ color: "#cbd5e1" }}>－</span>その判例に加わっていない</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 10, fontWeight: 700, color: "#92400e", background: "#fef3c7", borderRadius: 4, padding: "1px 5px" }}>審査</span>次の国民審査の対象</span>
       </div>
-      <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-        <table style={{ borderCollapse: "separate", borderSpacing: 0, minWidth: LABEL_W + rows.length * CELL }}>
+      <div style={{ overflowX: "auto", overflowY: "hidden", WebkitOverflowScrolling: "touch" }}>
+        <table style={{ borderCollapse: "separate", borderSpacing: 0, width: "100%" }}>
           <thead>
             <tr>
-              <th style={{ ...stick, width: LABEL_W, minWidth: LABEL_W, textAlign: "left", fontSize: 11, color: "#64748b", fontWeight: 600, verticalAlign: "bottom", padding: "0 8px 6px 0", borderBottom: "1px solid #e2e8f0" }}>判例（新しい順）</th>
+              <th style={{ ...stick, width: LABEL_W, minWidth: LABEL_W, textAlign: "left", fontSize: 11.5, color: "#64748b", fontWeight: 600, verticalAlign: "bottom", padding: "0 10px 8px 0", borderBottom: "1px solid #e2e8f0" }}>判例（新しい順）</th>
               {rows.map(j => (
-                <th key={j.id} onClick={() => onJudge && onJudge(j)} title={j.name}
-                  style={{ width: CELL, minWidth: CELL, padding: "0 0 6px", verticalAlign: "bottom", cursor: onJudge ? "pointer" : "default", borderBottom: "1px solid #e2e8f0" }}>
-                  {!j.reviewed && <div style={{ fontSize: 10, lineHeight: 1, marginBottom: 2 }}>🗳️</div>}
-                  <div style={{ writingMode: "vertical-rl", fontSize: 12, fontWeight: 700, color: "#0f172a", margin: "0 auto", letterSpacing: 1 }}>{surname(j.name)}</div>
+                <th key={j.id} onClick={() => onJudge && onJudge(j)} title={`${j.name}（押すと裁判官ページへ）`}
+                  style={{ minWidth: CELL, padding: "0 2px 8px", verticalAlign: "bottom", cursor: onJudge ? "pointer" : "default", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" }}>
+                  {!j.reviewed && <div style={{ fontSize: 9.5, fontWeight: 700, color: "#92400e", background: "#fef3c7", borderRadius: 4, padding: "1px 4px", margin: "0 auto 3px", width: "fit-content" }}>審査</div>}
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a" }}>{surname(j.name)}</div>
                 </th>
               ))}
             </tr>
@@ -1506,18 +1510,20 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
               return (
                 <tr key={x.id}>
                   <td onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
-                    style={{ ...stick, width: LABEL_W, minWidth: LABEL_W, maxWidth: LABEL_W, padding: "6px 8px 6px 0", borderBottom: "1px solid #f1f5f9", cursor: "pointer", verticalAlign: "middle" }}>
-                    <div style={{ fontSize: 10.5, color: "#64748b" }}>{c ? `${c.date}・${c.div}` : ""}・{voteText(x.v)}</div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{c ? (c.q || c.name) : `判例 ${x.id}`}</div>
+                    style={{ ...stick, width: LABEL_W, minWidth: LABEL_W, maxWidth: LABEL_W, padding: "10px 10px 10px 0", borderBottom: "1px solid #f1f5f9", cursor: "pointer", verticalAlign: "middle" }}>
+                    <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>
+                      {c ? c.date : ""}<span style={{ marginLeft: 6, fontWeight: 700, color: "#991b1b" }}>{voteText(x.v)}</span>
+                    </div>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>
+                      {c ? (c.q || c.name) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span>
+                    </div>
                   </td>
                   {rows.map(j => {
                     const k = x.p[j.id];
-                    const st = k ? POS_STYLE[k] : null;
                     return (
-                      <td key={j.id} title={k ? `${j.name}：${st.label}` : `${j.name}：裁判体に入っていない`} style={{ padding: 2, borderBottom: "1px solid #f1f5f9", textAlign: "center" }}>
-                        {st ? (
-                          <span style={{ width: CELL - 4, height: CELL - 4, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, background: st.bg, color: st.text, border: `1px solid ${st.border}`, boxSizing: "border-box" }}>{st.short}</span>
-                        ) : <span style={{ color: "#cbd5e1", fontSize: 11 }}>・</span>}
+                      <td key={j.id} title={k ? `${j.name}：${POS_STYLE[k].label}` : `${j.name}：この判例に加わっていない`}
+                        style={{ padding: "4px 2px", borderBottom: "1px solid #f1f5f9", textAlign: "center", verticalAlign: "middle", background: k === "d" ? "#fef2f2" : undefined }}>
+                        {k ? <Mark k={k} /> : <span style={{ color: "#e2e8f0", fontSize: 12 }}>－</span>}
                       </td>
                     );
                   })}
@@ -1525,18 +1531,18 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
               );
             })}
             <tr>
-              <td style={{ ...stick, fontSize: 11.5, fontWeight: 700, color: "#475569", padding: "8px 8px 0 0" }}>反対意見 ／ 関与</td>
+              <td style={{ ...stick, fontSize: 11.5, fontWeight: 700, color: "#475569", padding: "10px 10px 0 0", lineHeight: 1.5 }}>反対した数<br /><span style={{ fontWeight: 400, color: "#64748b" }}>（加わった数）</span></td>
               {rows.map(j => (
-                <td key={j.id} style={{ textAlign: "center", fontSize: 11, color: "#475569", padding: "8px 0 0", lineHeight: 1.3, fontVariantNumeric: "tabular-nums" }}>
-                  <b style={{ color: disCount(j.id) ? "#991b1b" : "#64748b" }}>{disCount(j.id)}</b><br />{inCount(j.id)}
+                <td key={j.id} style={{ textAlign: "center", fontSize: 12, color: "#475569", padding: "10px 0 0", lineHeight: 1.5, fontVariantNumeric: "tabular-nums", verticalAlign: "top" }}>
+                  <b style={{ color: disCount(j.id) ? "#991b1b" : "#94a3b8" }}>{disCount(j.id)}</b><br /><span style={{ color: "#64748b" }}>({inCount(j.id)})</span>
                 </td>
               ))}
             </tr>
           </tbody>
         </table>
       </div>
-      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
-        ※ 裁判所サイトに掲載された判例のみです。立場は判決文の個別意見の記載から機械的に判定しています。どちらの側に立ったかは判断の記録であり、裁判官の評価や国民審査での投票をすすめるものではありません。
+      <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.7, marginTop: 12 }}>
+        ※ 補足意見・意見（結論は同じで理由が異なる）は多数意見の側に含めています。名前を押すと裁判官ページ、判例名を押すと判例ページへ移ります。裁判所サイトに掲載された判例のみで、立場は判決文の記載から機械的に判定しています。判断の記録であり、裁判官の評価や国民審査での投票をすすめるものではありません。
       </div>
     </div>
   );
