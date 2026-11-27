@@ -86,6 +86,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.5: 図解を追加＝判例ページ「裁判官の判断」（1人1マスの多数・反対）、裁判官ページ「関与した判例」（立場の内訳・絞り込み）、在任・国民審査タブ「判断の早見表」（割れた判例×現職）。データは scripts/gen-judge-cases.mjs → app-data/judge_cases.json。
 //   v1.0.6: 判断の早見表を見直し＝多数側は灰色の丸・反対は赤の「反対」の2種類に、名前を横書き、初期表示を「現職が反対した判例」に。表の縦スクロールバーを解消。
 //   v1.0.7: 判断の早見表を4種類の記号（多・補・意・反）に戻し、初期表示を「すべて」に。裁判官名の見出し行を上部に固定、マウスが載った行・列を薄く強調。
+//   v1.0.8: 判例ページの「Xでの反応」に、Xの検索結果へのリンク（期間全体・選んだ日）を追加。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
@@ -113,7 +114,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.7";
+const APP_VERSION = "v1.0.8";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1666,6 +1667,13 @@ const fmtN = (n) => n.toLocaleString("ja-JP");
 const mdText = (iso) => { const [, m, d] = iso.split("-"); return `${+m}/${+d}`; };
 const addDays = (iso, n) => { const t = new Date(`${iso}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 
+// Xの検索結果へのリンク。グラフと同じキーワード・同じ日本時間の区切りで開く
+// （since/until は終わりの日を含まないので翌日0時を渡す）。live=true なら「最新」順。
+const xSearchUrl = (q, from, toExcl, live) =>
+  "https://x.com/search?q=" + encodeURIComponent(`${q} since:${from}_00:00:00_JST until:${toExcl}_00:00:00_JST`) +
+  "&src=typed_query" + (live ? "&f=live" : "");
+const X_LINK = { color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 2 };
+
 // 判例ページの「Xでの反応」。日別件数の棒グラフ（1系列）。棒に触れるとその日の件数を上の行に出す。
 function XReaction({ id }) {
   const [x, setX] = useState(null);
@@ -1702,6 +1710,7 @@ function XReaction({ id }) {
         </div>
         <div style={{ fontSize: 12, color: "#475569", margin: "10px 0 6px", minHeight: 18 }} aria-live="polite">
           {mdText(days[cur])}{relText && `（${relText}）`}　{fmtN(x.all[cur])}件<span style={{ color: "#64748b" }}>（リポストを除くと{fmtN(x.orig[cur])}件）</span>
+          {x.all[cur] > 0 && <>　<a href={xSearchUrl(x.q, days[cur], addDays(days[cur], 1), true)} target="_blank" rel="noopener noreferrer nofollow" style={X_LINK}>この日の投稿を見る ↗</a></>}
         </div>
         <div role="img" aria-label={`判決日前後の日別投稿件数。判決当日${fmtN(dayN)}件`}
           onMouseLeave={() => setSel(null)}
@@ -1725,9 +1734,14 @@ function XReaction({ id }) {
         <div style={{ marginTop: 8, fontSize: 12, color: "#475569", lineHeight: 1.7 }}>
           判決後{x.complete ? `${after.length - 1}日間` : `、${mdText(days[days.length - 1])}まで`}の合計 {fmtN(sum(after))}件（リポストを除くと{fmtN(sum(afterOrig))}件）
         </div>
+        <div style={{ marginTop: 6, fontSize: 12.5 }}>
+          <a href={xSearchUrl(x.q, days[0], addDays(days[days.length - 1], 1), false)} target="_blank" rel="noopener noreferrer nofollow" style={X_LINK}>
+            Xでこの期間の投稿を見る ↗
+          </a>
+        </div>
       </div>
       <div style={{ marginTop: 6, fontSize: 11, color: "#64748b", lineHeight: 1.7 }}>
-        X上で「{x.q}」に当てはまる投稿の件数（リポストを含む、日本時間の日別）。キーワードで数えているため、関係のない投稿も含む目安です。X APIの件数集計による（{x.fetched}時点）。
+        X上で「{x.q}」に当てはまる投稿の件数（リポストを含む、日本時間の日別）。キーワードで数えているため、関係のない投稿も含む目安です。X APIの件数集計による（{x.fetched}時点）。リンク先はXの検索結果で、表示にはXへのログインが必要な場合があります。削除された投稿は出ないため、件数と一致しないことがあります。
       </div>
     </div>
   );
