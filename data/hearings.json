@@ -131,6 +131,25 @@
   "note": "先着順",
   "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_2433.pdf",
   "firstSeen": "2026-11-19",
-  "lastSeen": "2026-11-27"
+  "lastSeen": "2026-11-28"
+ },
+ "2026-12-18|令和7(受)351": {
+  "id": "2026-12-18|令和7(受)351",
+  "date": "2026-12-18",
+  "time": "15:00",
+  "dateText": "令和8年12月18日 午後3時00分",
+  "caseNumberText": "令和7年(受)第351号",
+  "caseKeys": [
+   "令和7(受)351"
+  ],
+  "caseName": "損害賠償",
+  "lowerCourts": "第一審 さいたま地裁 令和3年(ワ) 第2292号 第二審 東京高裁 令和6年(ネ) 第2955号",
+  "kind": "判決",
+  "division": "第三小法廷",
+  "presiding": "平木正洋",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_07_351.pdf",
+  "firstSeen": "2026-11-28",
+  "lastSeen": "2026-11-28"
  }
 }

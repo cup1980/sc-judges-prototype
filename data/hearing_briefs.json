@@ -18,6 +18,15 @@
   "model": "claude-sonnet-4-6",
   "chars": 739
  },
+ "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_07_351.pdf": {
+  "question": "過失割合などの減額後に障害年金を差し引くべきか？",
+  "questionEasy": "過失などで減額した後に、障害年金を引くべきか？",
+  "summary": "自動車事故の被害者が、加害車両の運転者と保有者に損害賠償を求めた事件です。過失割合は被害者5%、加害者側95%で、既往症による減額割合は20%です。被害者は後遺障害を負い、障害基礎年金などを受けました。不服申立ての対象となった判決は、減額の前に後遺障害逸失利益等から年金を差し引きました。最高裁では、減額の後に差し引くべきかが争われます。",
+  "lower": "減額前に年金を差し引いた",
+  "confident": true,
+  "model": "claude-sonnet-5-5",
+  "chars": 498
+ },
  "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_62.pdf": {
   "error": "gone: HTTP 404"
  }
