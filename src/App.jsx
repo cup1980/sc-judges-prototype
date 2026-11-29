@@ -88,6 +88,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.7: 判断の早見表を4種類の記号（多・補・意・反）に戻し、初期表示を「すべて」に。裁判官名の見出し行を上部に固定、マウスが載った行・列を薄く強調。
 //   v1.0.8: 判例ページの「Xでの反応」に、Xの検索結果へのリンク（期間全体・選んだ日）を追加。
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
+//   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
@@ -115,7 +116,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.9";
+const APP_VERSION = "v1.0.10";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3414,6 +3415,19 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
   );
   if (b.t === "list") return <ul style={{ ...para, paddingLeft: 22 }}>{b.items.map((x, i) => <li key={i} style={{ marginBottom: 4 }}>{x}</li>)}</ul>;
   if (b.t === "table") {
+    // cards: true の表は、スマホ幅では1行を1枚のカードにする（列の多い表・長文のセル向け）
+    if (b.cards && vw < 620) return (
+      <div style={{ margin: "4px 0 14px" }}>
+        {b.rows.map((r, i) => (
+          <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 12px", marginBottom: 8 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{r[0]}</div>
+            {r.slice(1).map((c, j) => (
+              <div key={j} style={{ fontSize: 13.5, lineHeight: 1.8, color: "#334155", marginTop: 2 }}><span style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginRight: 6 }}>{b.head[j + 1]}</span>{c}</div>
+            ))}
+          </div>
+        ))}
+      </div>
+    );
     return (
       <div style={{ overflowX: "auto", margin: "4px 0 14px" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", }}>
