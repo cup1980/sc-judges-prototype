@@ -90,6 +90,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.12: 解説・読み物のページに、章へ移動できる目次を追加（広い画面は左に固定し、今いる章を強調。スマホは本文の上に一覧）。章が3つ以上のページだけ。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
@@ -117,7 +118,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.11";
+const APP_VERSION = "v1.0.12";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3725,8 +3726,69 @@ function GuideIndex({ openPage }) {
   );
 }
 
+// 解説・読み物の目次。広い画面では本文の左に固定し、スクロール位置に合わせて今いる章を強調する。
+// 章（sections）が3つ以上の /guide/<slug> だけに出す。章の要素には id="sec-<番号>" を付ける。
+const GUIDE_TOC_MIN = 3;
+const GUIDE_TOC_SIDE_VW = 820; // これ以上の幅で左に固定する
+// 上部に固定したメニュー（data-sticky-bar）の高さ＋余白。検索欄の有無や画面幅で変わるので実測する
+const stickyOffset = () => { const el = document.querySelector("[data-sticky-bar]"); return Math.round((el ? el.getBoundingClientRect().height : 0) + 16); };
+function useActiveSection(count, key) {
+  const [active, setActive] = useState(0);
+  const [offset, setOffset] = useState(80);
+  useEffect(() => {
+    if (!count) return;
+    const update = () => {
+      const off = stickyOffset();
+      setOffset(off);
+      const line = Math.max(off + 40, window.innerHeight * 0.3);
+      let cur = 0;
+      for (let i = 0; i < count; i++) {
+        const el = document.getElementById("sec-" + i);
+        if (el && el.getBoundingClientRect().top <= line) cur = i;
+      }
+      setActive(cur);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, [count, key]);
+  return [active, offset];
+}
+function GuideToc({ sections, active, side, offset = 80 }) {
+  const jump = i => e => {
+    e.preventDefault();
+    const el = document.getElementById("sec-" + i);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyOffset(), behavior: "smooth" });
+  };
+  const items = sections.map((sec, i) => {
+    const on = side && i === active;
+    return (
+      <li key={i} style={{ borderBottom: side ? "1px solid #e2e8f0" : "none" }}>
+        <a href={"#sec-" + i} onClick={jump(i)} aria-current={on ? "location" : undefined}
+          style={{ display: "block", padding: side ? "8px 8px 8px 10px" : "5px 0", fontSize: 13, lineHeight: 1.6, textDecoration: "none",
+            color: on ? "#0f172a" : "#475569", fontWeight: on ? 700 : 400, background: on ? "#f1f5f9" : "transparent",
+            borderLeft: side ? `3px solid ${on ? "#0f172a" : "transparent"}` : "none" }}>{sec.h}</a>
+      </li>
+    );
+  });
+  if (side) return (
+    <nav aria-label="目次" style={{ position: "sticky", top: offset, maxHeight: `calc(100vh - ${offset + 16}px)`, overflowY: "auto" }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", padding: "0 0 6px 2px" }}>目次</div>
+      <ol style={{ listStyle: "none", margin: 0, padding: 0, borderTop: "1px solid #e2e8f0" }}>{items}</ol>
+    </nav>
+  );
+  return (
+    <nav aria-label="目次" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 16px", marginBottom: 20 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 2 }}>目次</div>
+      <ol style={{ margin: 0, paddingLeft: 20, color: "#64748b", fontSize: 13 }}>{items}</ol>
+    </nav>
+  );
+}
 function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
   const pg = SITE_PAGES[id];
+  const hasToc = !!(pg && id.startsWith("guide-") && pg.sections && pg.sections.length >= GUIDE_TOC_MIN);
+  const [activeSec, tocOffset] = useActiveSection(hasToc ? pg.sections.length : 0, id);
   // 存在しないページ（古いリンクや入力ミス）でも白紙にしない
   if (!pg) return (
     <div style={{ maxWidth: 720, margin: "0 auto", background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px", fontSize: 14, lineHeight: 1.9, color: "#334155" }}>
@@ -3735,8 +3797,11 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
     </div>
   );
   const guides = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
+  const tocSide = hasToc && vw >= GUIDE_TOC_SIDE_VW;
   return (
-    <div style={{ maxWidth: 720, margin: "0 auto" }}>
+    <div style={tocSide ? { display: "grid", gridTemplateColumns: "180px minmax(0, 1fr)", gap: 24, alignItems: "start" } : { maxWidth: 720, margin: "0 auto" }}>
+      {tocSide && <GuideToc sections={pg.sections} active={activeSec} offset={tocOffset} side />}
+      <div style={{ minWidth: 0 }}>
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
         {id.startsWith("guide-") && (
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
@@ -3757,8 +3822,9 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
             <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 1.9, color: "#0f172a" }}>{pg.points.map((x, i) => <li key={i}>{x}</li>)}</ul>
           </div>
         )}
+        {hasToc && !tocSide && <GuideToc sections={pg.sections} />}
         {pg.sections.map((sec, i) => (
-          <div key={i} style={{ marginBottom: 18 }}>
+          <div key={i} id={hasToc ? "sec-" + i : undefined} style={{ marginBottom: 18, scrollMarginTop: tocOffset }}>
             <h2 style={{ fontSize: 15, margin: "0 0 8px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{sec.h}</h2>
             {(sec.blocks || []).map((b, j) => <GuideBlock key={j} b={b} casesIndex={casesIndex} openCase={openCase} vw={vw} />)}
             {(sec.p || []).map((t, j) => <p key={j} style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "0 0 10px" }}><NewsText text={t} /></p>)}
@@ -3791,6 +3857,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
