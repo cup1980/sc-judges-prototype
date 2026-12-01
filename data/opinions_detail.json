@@ -682548,12 +682548,32 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/83520/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "金築誠志",
+        "opinionType": "補足意見",
+        "bodyLength": 2385,
+        "judgeId": "ret_金築誠志"
+      },
+      {
+        "judge": "千葉勝美",
+        "opinionType": "補足意見",
+        "bodyLength": 1385,
+        "judgeId": "ret_千葉勝美"
+      },
+      {
+        "judge": "岡部喜代子",
+        "opinionType": "補足意見",
+        "bodyLength": 2066,
+        "judgeId": "ret_岡部喜代子"
+      }
+    ],
+    "concurrences": [],
     "panel": [
       {
         "name": "竹崎博允",
         "presiding": true,
-        "judgeId": null
+        "judgeId": "ret_竹﨑博允"
       },
       {
         "name": "櫻井龍子",

@@ -6017,5 +6017,13 @@
   "answerEasy": "すぐに憲法違反とはいえない",
   "confident": true,
   "model": "claude-sonnet-4-6"
+ },
+ "83520": {
+  "question": "嫡出でない子の相続分を嫡出子の半分とする規定は憲法違反か？",
+  "questionEasy": "婚外子の相続分が夫婦の子の半分なのは憲法違反？",
+  "answer": "違反する（違憲・無効）",
+  "answerEasy": "憲法違反である",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
