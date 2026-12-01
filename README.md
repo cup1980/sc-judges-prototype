@@ -276,7 +276,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `public/news.json` | トップの「お知らせ」（手で編集） |
 | `public/privacy.html` | プライバシーポリシー |
 | `src/notable_opinions.json` | 注目の個別意見（編集記事） |
-| `src/guides.json` | 解説の本文（手で編集）。本文は `blocks`（`p` 文章／`table` 表／`flow` 流れ図／`list` 箇条書き／`note` 補足／`cases` 実例の判例）で書く。`cases` は判例ID（`ids`）か条件（`sym` 事件番号の符号・`div` 法廷・`outcome` 結果）で指定し、条件の場合は新しい判例に自動で入れ替わる |
+| `src/guides.json` | 解説の本文（手で編集）。本文は `blocks`（`p` 文章／`table` 表／`flow` 流れ図／`list` 箇条書き／`note` 補足／`cases` 実例の判例／`timeline` 時系列（`href` で判例ページへリンク）／`branch` 小法廷→大法廷の分かれ道の図／`numbers` 大きな数字／`details` 開閉できる補足／`refs` 出典）で書く。`cases` は判例ID（`ids`）か条件（`sym` 事件番号の符号・`div` 法廷・`outcome` 結果）で指定し、条件の場合は新しい判例に自動で入れ替わる |
 | `src/quiz.json` | 診断（`/shindan`）の設問。背景・問い・選択肢・最高裁の結論がどちらか（手で編集） |
 
 ### 3-4. 画面（`src/`）

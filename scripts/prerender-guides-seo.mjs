@@ -66,7 +66,11 @@ function blockHtml(b) {
   if (b.t === "law") return `<blockquote><p>${b.label ? esc(b.label) + "：" : ""}${esc(b.title)}</p>` +
     b.items.map(x => `<p>${x.no ? esc(x.no) + "　" : ""}${esc(x.text)}</p>`).join("") +
     (/憲法/.test(b.title || "") ? `<p>※ 条文は公布時（昭和21年）の原文どおりの表記です。</p>` : "") + `</blockquote>` + (b.note ? `<p>${esc(b.note)}</p>` : "");
-  if (b.t === "timeline") return `<ol>${b.items.map(x => `<li><strong>${esc(x.date)}　${esc(x.title)}</strong> ${esc(x.text)}</li>`).join("")}</ol>`;
+  if (b.t === "timeline") return `<ol>${b.items.map(x => `<li><strong>${esc(x.date)}　${esc(x.title)}</strong> ${esc(x.text)}` +
+    (x.href ? ` <a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.linkLabel || "判例ページを見る")}</a>` : "") + `</li>`).join("")}</ol>`;
+  if (b.t === "branch") return `<p>${esc(b.start)}（${b.panels.map(esc).join("・")}）</p><ul>${b.routes.map(r => `<li><strong>${esc(r.title)}</strong> ${esc(r.text)}</li>`).join("")}</ul>`;
+  if (b.t === "numbers") return `<ul>${b.items.map(x => `<li><strong>${esc(x.n)}${esc(x.unit)}</strong> ${esc(x.label)}</li>`).join("")}</ul>`;
+  if (b.t === "details") return `<h3>${esc(b.summary)}</h3><p>${esc(b.text)}</p>`;
   if (b.t === "refs") return (b.title ? `<p>${esc(b.title)}</p>` : "") +
     `<ul>${b.items.map(x => `<li><a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
   if (b.t === "list") return `<ul>${b.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;

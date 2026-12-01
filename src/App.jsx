@@ -89,6 +89,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.8: 判例ページの「Xでの反応」に、Xの検索結果へのリンク（期間全体・選んだ日）を追加。
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
+//   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
 //   v0.1.25 (file v90): [コンテンツ] 運営者の原稿（src/editorial.json）を表示＝現職裁判官の紹介文、判例冒頭の「ここがポイント」と読み物への導線。
@@ -116,7 +117,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.10";
+const APP_VERSION = "v1.0.11";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3388,7 +3389,7 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
       {b.note && <div style={{ fontSize: 13, lineHeight: 1.85, color: "#334155", marginTop: 8, paddingTop: 8, borderTop: "1px solid #e2e8f0" }}>{b.note}</div>}
     </div>
   );
-  // 時系列。{ items: [{ date, title, text }] }
+  // 時系列。{ items: [{ date, title, text, href?, linkLabel? }] }。href があれば判例ページなどへのリンクを添える
   if (b.t === "timeline") return (
     <ol style={{ listStyle: "none", margin: "6px 0 16px", padding: 0 }}>
       {b.items.map((x, i) => (
@@ -3397,9 +3398,63 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
           <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b" }}>{x.date}</div>
           <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{x.title}</div>
           <div style={{ fontSize: 13.5, lineHeight: 1.9, color: "#334155", marginTop: 2 }}>{x.text}</div>
+          {x.href && <a href={x.href} onClick={e => { e.preventDefault(); goPath(x.href); }} style={{ display: "inline-block", marginTop: 4, fontSize: 13, color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{x.linkLabel || "判例ページを見る"}</a>}
         </li>
       ))}
     </ol>
+  );
+  // 小法廷→大法廷の分かれ道の図。{ start, panels: ["第一小法廷", …], per: 5, routes: [{ title, text, strong? }] }
+  if (b.t === "branch") {
+    const narrow = vw < 620;
+    const line = "1px solid #94a3b8";
+    return (
+      <figure style={{ margin: "6px 0 16px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: narrow ? "12px 10px" : "18px 20px" }}>
+        <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 6, padding: "10px 8px", maxWidth: 540, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{b.start}</div>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${b.panels.length}, minmax(0, 1fr))`, gap: narrow ? 5 : 10, marginTop: 10 }}>
+            {b.panels.map((name, i) => (
+              <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: 6, textAlign: "center", padding: "8px 2px", fontSize: narrow ? 12.5 : 13.5, fontWeight: 700, color: "#0f172a" }}>
+                {name}
+                <div role="img" aria-label={`裁判官${b.per || 5}人`} style={{ display: "flex", justifyContent: "center", gap: 3, marginTop: 5 }}>
+                  {Array.from({ length: b.per || 5 }, (_, k) => <span key={k} aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "#64748b" }} />)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* 分岐線：中央から下へ1本、左右の箱の中央へ枝分かれ */}
+        <div aria-hidden="true" style={{ position: "relative", height: 30 }}>
+          <div style={{ position: "absolute", left: "50%", top: 0, height: 14, borderLeft: line }} />
+          <div style={{ position: "absolute", left: "25%", right: "25%", top: 14, height: 16, borderTop: line, borderLeft: line, borderRight: line }} />
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: narrow ? 10 : 16 }}>
+          {b.routes.map((r, i) => (
+            <div key={i} style={{ background: r.strong ? "#0f172a" : "white", color: r.strong ? "white" : "#0f172a", border: "1px solid " + (r.strong ? "#0f172a" : "#e2e8f0"), borderRadius: 6, padding: narrow ? "10px" : "12px 14px" }}>
+              <div style={{ fontSize: narrow ? 14.5 : 16, fontWeight: 700, lineHeight: 1.5 }}>{r.title}</div>
+              <div style={{ fontSize: 13, lineHeight: 1.75, marginTop: 4, opacity: r.strong ? 0.9 : 1, color: r.strong ? "white" : "#334155" }}>{r.text}</div>
+            </div>
+          ))}
+        </div>
+      </figure>
+    );
+  }
+  // 大きな数字を横に並べる。{ items: [{ n: "15", unit: "人", label }] }
+  if (b.t === "numbers") return (
+    <div style={{ display: "grid", gridTemplateColumns: `repeat(${b.items.length}, minmax(0, 1fr))`, margin: "6px 0 14px", borderTop: "1px solid #e2e8f0", borderBottom: "1px solid #e2e8f0" }}>
+      {b.items.map((x, i) => (
+        <div key={i} style={{ padding: vw < 620 ? "10px 8px" : "12px 14px", borderLeft: i ? "1px solid #e2e8f0" : "none" }}>
+          <div style={{ fontSize: vw < 620 ? 28 : 34, fontWeight: 700, lineHeight: 1.25, color: "#0f172a" }}>{x.n}<span style={{ fontSize: 14, marginLeft: 1 }}>{x.unit}</span></div>
+          <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.6, color: "#334155", marginTop: 2 }}>{x.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+  // 開閉できる補足。{ summary, text }
+  if (b.t === "details") return (
+    <details style={{ margin: "0 0 12px", borderTop: "1px solid #e2e8f0", borderBottom: "1px solid #e2e8f0", padding: "8px 0" }}>
+      <summary style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", cursor: "pointer" }}>{b.summary}</summary>
+      <p style={{ fontSize: 13.5, lineHeight: 1.95, color: "#334155", margin: "6px 0 0" }}>{b.text}</p>
+    </details>
   );
   // 出典・原文へのリンク（縦に並べる）。{ title, items: [{ label, href }] }
   if (b.t === "refs") return (
