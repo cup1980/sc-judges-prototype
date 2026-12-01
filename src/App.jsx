@@ -90,6 +90,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.13: 解説・読み物の表で、長い列は折り返す（横スクロールを解消）。1列目の「見出し：中身」を2行に分ける。ページ末の「あわせて読む」を、同じグループの最大6本のリンク一覧に整理。
 //   v1.0.12: 解説・読み物のページに、章へ移動できる目次を追加（広い画面は左に固定し、今いる章を強調。スマホは本文の上に一覧）。章が3つ以上のページだけ。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
 //   v0.1.26 (file v91): [コンテンツ] 憲法の条文ページ（guides.json の group「憲法の条文を読む」）と、判例ページの「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）を表示。
@@ -118,7 +119,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.12";
+const APP_VERSION = "v1.0.13";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3476,7 +3477,7 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
       <div style={{ margin: "4px 0 14px" }}>
         {b.rows.map((r, i) => (
           <div key={i} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 12px", marginBottom: 8 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{r[0]}</div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{typeof r[0] === "string" && r[0].indexOf("：") > 0 ? <>{r[0].slice(0, r[0].indexOf("："))}<span style={{ display: "block", fontWeight: 400, fontSize: 12.5, color: "#475569" }}>{r[0].slice(r[0].indexOf("：") + 1)}</span></> : r[0]}</div>
             {r.slice(1).map((c, j) => (
               <div key={j} style={{ fontSize: 13.5, lineHeight: 1.8, color: "#334155", marginTop: 2 }}><span style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginRight: 6 }}>{b.head[j + 1]}</span>{c}</div>
             ))}
@@ -3484,12 +3485,20 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
         ))}
       </div>
     );
+    // 折り返さないのは、中身が短い列（12字以下）だけ。長い列まで折り返さないと、表が本文の幅からはみ出して横スクロールになる
+    const shortCol = b.head.map((h, j) => Math.max(String(h).length, ...b.rows.map(r => String(r[j] ?? "").length)) <= 12);
+    // 1列目の「見出し：中身」は、見出しを太字、中身を次の行に分けて書く（例「補足意見を付けた3人：林道晴・…」）
+    const firstCell = c => {
+      const k = typeof c === "string" ? c.indexOf("：") : -1;
+      if (k < 1) return c;
+      return <><span style={{ display: "block" }}>{c.slice(0, k)}</span><span style={{ display: "block", fontWeight: 400, fontSize: 12.5, color: "#475569", marginTop: 2 }}>{c.slice(k + 1)}</span></>;
+    };
     return (
       <div style={{ overflowX: "auto", margin: "4px 0 14px" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", }}>
-          <thead><tr>{b.head.map((h, i) => <th key={i} style={{ fontSize: 12, color: "#64748b", fontWeight: 600, textAlign: "left", padding: "7px 10px", borderBottom: "1px solid #cbd5e1", whiteSpace: b.head.length <= 3 ? "nowrap" : "normal" }}>{h}</th>)}</tr></thead>
+          <thead><tr>{b.head.map((h, i) => <th key={i} style={{ fontSize: 12, color: "#64748b", fontWeight: 600, textAlign: "left", padding: "7px 10px", borderBottom: "1px solid #cbd5e1", whiteSpace: shortCol[i] ? "nowrap" : "normal" }}>{h}</th>)}</tr></thead>
           <tbody>{b.rows.map((r, i) => (
-            <tr key={i}>{r.map((c, j) => <td key={j} style={{ fontSize: 13.5, lineHeight: 1.75, color: "#0f172a", padding: "9px 10px", borderBottom: "1px solid #e2e8f0", verticalAlign: "top", fontWeight: j === 0 ? 700 : 400, whiteSpace: j === 0 && b.head.length <= 3 ? "nowrap" : "normal" }}>{c}</td>)}</tr>
+            <tr key={i}>{r.map((c, j) => <td key={j} style={{ fontSize: 13.5, lineHeight: 1.75, color: "#0f172a", padding: "9px 10px", borderBottom: "1px solid #e2e8f0", verticalAlign: "top", fontWeight: j === 0 ? 700 : 400, whiteSpace: shortCol[j] ? "nowrap" : "normal", minWidth: shortCol[j] ? undefined : "7em" }}>{j === 0 ? firstCell(c) : c}</td>)}</tr>
           ))}</tbody>
         </table>
       </div>
@@ -3796,7 +3805,16 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
       <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline", marginLeft: 6 }}>解説の一覧を見る</span>
     </div>
   );
-  const guides = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
+  // あわせて読む：同じグループ（同じシリーズを先に）から最大6本。足りなければ他のグループで4本まで埋める
+  const guides = (() => {
+    if (!pg || !id.startsWith("guide-")) return [];
+    const all = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
+    const same = all.filter(k => SITE_PAGES[k].group && SITE_PAGES[k].group === pg.group);
+    same.sort((a, b2) => (SITE_PAGES[b2].series === pg.series) - (SITE_PAGES[a].series === pg.series));
+    const pick = same.slice(0, 6);
+    for (const k of all) { if (pick.length >= 4) break; if (!pick.includes(k)) pick.push(k); }
+    return pick;
+  })();
   const tocSide = hasToc && vw >= GUIDE_TOC_SIDE_VW;
   return (
     <div style={tocSide ? { display: "grid", gridTemplateColumns: "180px minmax(0, 1fr)", gap: 24, alignItems: "start" } : { maxWidth: 720, margin: "0 auto" }}>
@@ -3850,12 +3868,25 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
       {pg.updated && <div style={{ marginTop: 10, fontSize: 11.5, color: "#64748b", lineHeight: 1.7 }}>{pg.kind === "article"
         ? "判決文などをもとに運営者がまとめた読み物です。正確な内容は判決の原文で確認してください。個別の事件についての法律相談に代わるものではありません。"
         : `内容の確認：${pg.updated.replace(/-/g, ".")}　制度の概要を一般向けにまとめたもので、個別の事件についての法律相談に代わるものではありません。`}</div>}
-      {id.startsWith("guide-") && guides.length > 0 && (
-        <div style={{ marginTop: 14, fontSize: 12.5, color: "#475569" }}>
-          あわせて読む：{guides.map((g, i) => (
-            <span key={g}>{i > 0 && "／"}<span onClick={() => openPage(g)} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage(g))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>{SITE_PAGES[g].title.split(" — ")[0]}</span></span>
-          ))}
-        </div>
+      {guides.length > 0 && (
+        <nav aria-label="あわせて読む" style={{ marginTop: 22 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>あわせて読む</div>
+          <div style={{ display: "grid", gridTemplateColumns: vw < 620 ? "1fr" : "1fr 1fr", columnGap: 16, borderTop: "1px solid #e2e8f0" }}>
+            {guides.map(g => (
+              <a key={g} href={`/guide/${g.slice(6)}`} onClick={e => { e.preventDefault(); openPage(g); }}
+                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 4px", borderBottom: "1px solid #e2e8f0", textDecoration: "none", color: "#0f172a", cursor: "pointer" }}>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  {SITE_PAGES[g].group && <span style={{ display: "block", fontSize: 11.5, color: "#64748b", lineHeight: 1.5 }}>{SITE_PAGES[g].group}</span>}
+                  <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, lineHeight: 1.6 }}>{SITE_PAGES[g].title.split(" — ")[0]}</span>
+                </span>
+                <span className="go-mark" aria-hidden="true">▶</span>
+              </a>
+            ))}
+          </div>
+          <div style={{ marginTop: 10, fontSize: 13 }}>
+            <a href="/guide" onClick={e => { e.preventDefault(); openPage("guide"); }} style={{ color: LINK_COLOR, textDecoration: "underline", cursor: "pointer" }}>解説・読み物をすべて見る</a>
+          </div>
+        </nav>
       )}
       </div>
     </div>
