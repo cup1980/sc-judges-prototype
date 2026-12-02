@@ -175,6 +175,9 @@ def main():
     from case_questions import publishable
     questions = publishable(load("case_questions.json") or {})
 
+    # 結果が空の判例は、主文から補った結果を使う（fill_outcome.py の出力。2026-12-02〜）
+    fills = load("outcome_fill.json") or {}
+
     os.makedirs(os.path.join(OUT, "cases"), exist_ok=True)
 
     cases_index = []
@@ -186,6 +189,8 @@ def main():
         hid = str(r.get("hanreiId"))
         ops = r.get("individualOpinions") or []
         s = smap.get(hid, {})
+        fill = fills.get(hid) if not r.get("outcome") else None
+        outcome = r.get("outcome") or (fill or {}).get("outcome")
         sd, yr = parse_date(r.get("date"))
         sd_of[hid] = sd
 
@@ -197,7 +202,7 @@ def main():
             "sd": sd,
             "y": yr,
             "field": r.get("field"),
-            "outcome": r.get("outcome"),
+            "outcome": outcome,
             "div": r.get("division"),
             "kind": r.get("judgeKind"),
             "opi": len(ops),
@@ -224,7 +229,7 @@ def main():
             "date": r.get("date"),
             "court": r.get("court"),
             "division": r.get("division"),
-            "outcome": r.get("outcome"),
+            "outcome": outcome,
             "field": r.get("field"),
             "judgeKind": r.get("judgeKind"),
             "genshinCourt": r.get("genshinCourt"),
@@ -242,6 +247,8 @@ def main():
             "summaryTags": s.get("tags") or [],
             "noText": bool(s.get("noText")),
         }
+        if fill and fill.get("shubun"):
+            shard_data[shard][hid]["shubun"] = fill["shubun"]   # 主文の各項（判例ページの冒頭に出す）
         if q:
             for f in ("question", "questionEasy", "answer", "answerEasy", "also"):
                 if q.get(f):

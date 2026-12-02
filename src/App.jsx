@@ -121,7 +121,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.16";
+const APP_VERSION = "v1.0.17";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -191,6 +191,7 @@ const OUTCOME_STYLE = {
   "棄却": { bg: "#f8fafc", text: "#64748b", border: "#e2e8f0", icon: "✕", label: "請求退け" },
   "認容": { bg: "#f8fafc", text: "#475569", border: "#cbd5e1", icon: "✓", label: "請求認容" },
   "破棄": { bg: "#f8fafc", text: "#475569", border: "#cbd5e1", icon: "↺", label: "原判決破棄" },
+  "その他": { bg: "#f8fafc", text: "#475569", border: "#cbd5e1", icon: "", label: "主文" },
 };
 const getOutcomeStyle = (k) => OUTCOME_STYLE[k] || OUTCOME_STYLE["棄却"];
 
@@ -2112,12 +2113,14 @@ const pipeOpStyle = (t) => {
   return TYPE_COLOR.opi;
 };
 // 結果文字列 → OUTCOME_STYLE のキー
+// 結果が空のときは null（「× —」のように棄却の見た目で出さない。2026-12-02 外部レビュー）
 const outcomeKindOf = (o) => {
-  if (!o) return "棄却";
+  if (!o) return null;
   if (o.includes("違憲")) return "違憲";
-  if (o.includes("破棄")) return "破棄";
+  if (o.includes("破棄") || o.includes("変更") || o.includes("取消")) return "破棄";
   if (o.includes("認容")) return "認容";
-  return "棄却"; // 棄却・却下など
+  if (o.includes("棄却") || o.includes("却下")) return "棄却";
+  return "その他"; // 懲戒・手続終了・免訴など
 };
 const judgeBySlug = (id) => JUDGES.find((j) => j.id === id);
 
@@ -2842,7 +2845,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
 }
 
 function CaseCard({ c, onClick, lower }) {
-  const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["棄却"];
+  const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["その他"];
   const activate = () => onClick(c.id);
   return (
     <div onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
@@ -2864,7 +2867,7 @@ function CaseCard({ c, onClick, lower }) {
         <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.75, marginBottom: 10 }}>{c.gist}</div>
       )}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon ? os.icon + " " : ""}{c.outcome || "—"}</span>
+        {c.outcome && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon ? os.icon + " " : ""}{c.outcome}</span>}
         {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: TAG_GRAY.bg, color: TAG_GRAY.text }}>{opiLabel(c)}</span>}
         {c.dis && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: TYPE_COLOR.dis.bg, color: TYPE_COLOR.dis.text }}>反対意見あり</span>}
         {lower && <LowerStages items={lower} />}
@@ -2929,16 +2932,25 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
           (() => {
             const sideBlocks = (
               <>
-            {/* 結果バナー */}
-            {data.outcome && (() => {
-              const os = OUTCOME_STYLE[outcomeKindOf(data.outcome)] || OUTCOME_STYLE["棄却"];
+            {/* 結果バナー。複数の請求で結論が違う判例（一部破棄など）は主文の各項も出す */}
+            {(data.outcome || (data.shubun && data.shubun.length > 0)) && (() => {
+              const os = OUTCOME_STYLE[outcomeKindOf(data.outcome)] || OUTCOME_STYLE["その他"];
+              const lines = data.shubun || [];
               return (
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, padding: "16px 18px", borderRadius: 10, background: os.bg, border: `1.5px solid ${os.border}` }}>
-                  {os.icon && <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "white", fontSize: 20, color: os.text }}>{os.icon}</div>}
-                  <div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 1, marginBottom: 2, opacity: 0.8 }}>判決の結果 ・ {os.label}{openPage && <span onClick={() => openPage("guide-kekka-no-kotoba")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-kekka-no-kotoba"))} style={{ marginLeft: 8, letterSpacing: 0, fontWeight: 400, cursor: "pointer", textDecoration: "underline" }}>この言葉の意味</span>}</div>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: os.text }}>{data.outcome}</div>
+                <div style={{ marginBottom: 20, padding: "16px 18px", borderRadius: 10, background: os.bg, border: `1.5px solid ${os.border}` }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    {os.icon && <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "white", fontSize: 20, color: os.text }}>{os.icon}</div>}
+                    <div>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 1, marginBottom: 2, opacity: 0.8 }}>判決の結果{os.label && data.outcome && !data.outcome.startsWith("一部") ? ` ・ ${os.label}` : ""}{openPage && <span onClick={() => openPage("guide-kekka-no-kotoba")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-kekka-no-kotoba"))} style={{ marginLeft: 8, letterSpacing: 0, fontWeight: 400, cursor: "pointer", textDecoration: "underline" }}>この言葉の意味</span>}</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: os.text }}>{data.outcome || "主文のとおり"}</div>
+                    </div>
                   </div>
+                  {lines.length > 0 && (
+                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>主文（訴訟費用の部分を除く）</div>
+                      {lines.map((l, i) => <div key={i} style={{ fontSize: 13, color: "#334155", lineHeight: 1.75, marginTop: i ? 4 : 0 }}>{l}</div>)}
+                    </div>
+                  )}
                 </div>
               );
             })()}
@@ -3361,7 +3373,11 @@ function QuizPage({ judges, openCase, onJudgeId }) {
               <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{it.q}</div>
               <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8, marginTop: 6 }}>
                 最高裁の結論：<b>{it[it.majority]}</b>（{split}）<br />
-                反対意見：{it.disNames.join("、")}（{it[it.majority === "yes" ? "no" : "yes"]}）<br />
+                {it.minorityLabel
+                  ? <>{it.minorityLabel}：{it.disNames.join("、")}<br /></>
+                  : <>反対意見：{it.disNames.join("、")}（{it[it.majority === "yes" ? "no" : "yes"]}）<br /></>}
+                {it.also && <>あわせて：{it.also}<br /></>}
+                {it.note && <span style={{ color: "#64748b", fontSize: 12.5 }}>{it.note}<br /></span>}
                 あなたの答え：{a === "yes" || a === "no" ? <><b>{it[a]}</b>　<span style={{ color: "#64748b" }}>{same ? "最高裁と同じ" : "反対意見と同じ"}</span></> : <span style={{ color: "#64748b" }}>とばしました</span>}
               </div>
               <button type="button" style={{ ...linkBtn, fontSize: 12.5, marginTop: 6 }} onClick={() => openCase(it.id)}>判決と個別意見を読む ▶</button>
@@ -3374,7 +3390,7 @@ function QuizPage({ judges, openCase, onJudgeId }) {
         <button type="button" style={{ ...btn, background: "#0f172a", color: "white" }} onClick={restart}>もう一度やってみる</button>
       </div>
       <div style={{ ...note, padding: "0 4px" }}>
-        ※ 「反対意見」の欄は、反対意見の結論を選択肢の言葉で要約したもので、理由は裁判官ごとに異なります。結論が同じで理由が違う「意見」や補足意見を書いた裁判官は、最高裁の結論と同じ側として数えています。設問は{n}問だけで、裁判官の考え方の全体を表すものではありません。
+        ※ 「反対意見」の欄は、反対意見の結論を選択肢の言葉で要約したもので、理由は裁判官ごとに異なります。結論が同じで理由が違う「意見」や補足意見を書いた裁判官は、最高裁の結論と同じ側として数えています。ただし、問いへの答えが結論と分かれる設問（夫婦の名字・一票の格差）は、問いへの答えで数えています。設問は{n}問だけで、裁判官の考え方の全体を表すものではありません。
       </div>
     </div>
   );
@@ -4779,7 +4795,7 @@ export default function App() {
           <div style={{ maxWidth: PAGE_W, margin: "0 auto", padding: "0 16px" }}>
             <h1 style={{ fontSize: compactTabs ? 15 : 17, fontWeight: 700, margin: 0, lineHeight: 1.5 }}>最高裁判所の裁判官・判例データベース</h1>
             <p style={{ fontSize: 12.5, color: "#cbd5e1", margin: "4px 0 0", lineHeight: 1.7 }}>
-              現職{judgeCount.active}名・退官{judgeCount.retired}名の裁判官と、最高裁の全判例を公開情報から整理しています
+              裁判所が公開している最高裁判例{appData.meta?.cases ? ` ${appData.meta.cases.toLocaleString()}件` : ""}と、現職{judgeCount.active}名・退官{judgeCount.retired}名の裁判官を収録しています（<a href="/about" onClick={(e) => { e.preventDefault(); openPage("about"); }} style={{ color: "#cbd5e1", textDecoration: "underline", textUnderlineOffset: 2 }}>収録の範囲</a>）
             </p>
           </div>
         </div>
@@ -4878,7 +4894,7 @@ export default function App() {
                   background: "#f8fafc", border: "1px solid #e2e8f0",
                   fontSize: 12, color: "#475569", lineHeight: 1.7,
                 }}>
-                  ここは背景や意義の解説をつけた「注目の個別意見」です（編集記事）。最高裁の全判例と全裁判官の個別意見は「判例を探す」「裁判官一覧」から確認できます。
+                  ここは背景や意義の解説をつけた「注目の個別意見」です（編集記事）。このサイトに収録しているすべての判例と個別意見は「判例を探す」「裁判官一覧」から確認できます。
                 </div>
               </>
             )}
