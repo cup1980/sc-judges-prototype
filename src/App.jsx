@@ -121,7 +121,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.15";
+const APP_VERSION = "v1.0.16";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -163,51 +163,65 @@ function AdSlot({ slot, style }) {
 // dateISO … ソート用ISO日付（日が不明な場合は1日で代用）
 // 注目の個別意見データは notable_opinions.json に外出し（SEOプリレンダーと共有）
 
+// ===== 色のルール（v1.0.16〜）=====
+// 色は「意見の種類」（多数・補足・意見・反対）だけに使い、全ページで同じ4色にする。
+// 出身分野・テーマ・件数・割れ方・見出しラベルはグレー、ボタンと選択中の表示は紺（INK）。
+const TYPE_COLOR = {
+  maj: { bg: "#f1f5f9", text: "#475569", border: "#cbd5e1", bar: "#94a3b8" }, // 多数意見
+  con: { bg: "#e8f0fa", text: "#1f4f8a", border: "#b9cde8", bar: "#5b84bf" }, // 補足意見
+  opi: { bg: "#fbf0d9", text: "#865400", border: "#e8cf98", bar: "#d6a646" }, // 意見
+  dis: { bg: "#fbe9e6", text: "#a1342a", border: "#eec0b9", bar: "#c4554a" }, // 反対意見
+};
+const TAG_GRAY = { bg: "#f1f5f9", text: "#475569", border: "#e2e8f0" }; // 色を付けないタグ
+const INK = "#0f172a";          // ボタン・選択中
+const LABEL_COLOR = "#475569";  // 区画の見出しラベル（ホームの「新着の判決」など）
+
 const OPINION_TYPE_STYLE = {
-  "反対意見":       { bg: "#fee2e2", text: "#991b1b", border: "#fca5a5" },
-  "意見":           { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" },
-  "意見（違憲寄り）": { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" },
-  "補足意見":       { bg: "#dbeafe", text: "#1e40af", border: "#93c5fd" },
-  "多数意見（全員一致）": { bg: "#d1fae5", text: "#065f46", border: "#6ee7b7" },
+  "反対意見":       TYPE_COLOR.dis,
+  "意見":           TYPE_COLOR.opi,
+  "意見（違憲寄り）": TYPE_COLOR.opi,
+  "補足意見":       TYPE_COLOR.con,
+  "多数意見（全員一致）": TYPE_COLOR.maj,
 };
 
-// 訴訟結果のスタイル（ぱっと見で結論が分かるように）
+// 訴訟結果のスタイル。色は付けず、違憲判断だけ枠と文字を濃くする
 const OUTCOME_STYLE = {
-  "違憲": { bg: "#fef2f2", text: "#b91c1c", border: "#fca5a5", icon: "⚠️", label: "違憲判断" },
-  "合憲": { bg: "#f1f5f9", text: "#475569", border: "#cbd5e1", icon: "⚖️", label: "合憲判断" },
+  "違憲": { bg: "#f1f5f9", text: "#0f172a", border: "#64748b", icon: "", label: "違憲判断" },
+  "合憲": { bg: "#f8fafc", text: "#475569", border: "#cbd5e1", icon: "", label: "合憲判断" },
   "棄却": { bg: "#f8fafc", text: "#64748b", border: "#e2e8f0", icon: "✕", label: "請求退け" },
-  "認容": { bg: "#f0fdf4", text: "#15803d", border: "#86efac", icon: "✓", label: "請求認容" },
-  "破棄": { bg: "#fffbeb", text: "#b45309", border: "#fcd34d", icon: "↺", label: "原判決破棄" },
+  "認容": { bg: "#f8fafc", text: "#475569", border: "#cbd5e1", icon: "✓", label: "請求認容" },
+  "破棄": { bg: "#f8fafc", text: "#475569", border: "#cbd5e1", icon: "↺", label: "原判決破棄" },
 };
 const getOutcomeStyle = (k) => OUTCOME_STYLE[k] || OUTCOME_STYLE["棄却"];
 
 const JUDGES = [
-  { id: "miura",    name: "三浦 守",    background: "検察官", court: "—",          appointed: "2018年2月",  color: "#166534", status: "retired", termEnd: "2026年10月", endReason: "定年退官", birthYear: null, education: [], career: [] },
-  { id: "hayashi",  name: "林 道晴",    background: "裁判官", court: "第三小法廷", appointed: "2020年9月",  color: "#1e3a8a", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "okamura",  name: "岡村 和美",  background: "行政官", court: "第二小法廷", appointed: "2021年2月",  color: "#7f1d1d", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "yasunami", name: "安浪 亮介",  background: "裁判官", court: "第一小法廷", appointed: "2022年2月",  color: "#1e3a8a", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "watanabe", name: "渡邉 惠理子",background: "弁護士", court: "第三小法廷", appointed: "2022年2月",  color: "#4c1d95", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "sakai",    name: "堺 徹",      background: "検察官", court: "第一小法廷", appointed: "2022年9月",  color: "#166534", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "ojima",    name: "尾島 明",    background: "裁判官", court: "第二小法廷", appointed: "2023年1月",  color: "#1e3a8a", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "miyagawa", name: "宮川 美津子",background: "弁護士", court: "第一小法廷", appointed: "2023年2月",  color: "#4c1d95", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "ishikane", name: "石兼 公博",  background: "行政官", court: "第三小法廷", appointed: "2023年9月",  color: "#7f1d1d", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "hiraki",   name: "平木 正洋",  background: "裁判官", court: "第三小法廷", appointed: "2024年2月",  color: "#1e3a8a", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "nakamura", name: "中村 愼",    background: "弁護士", court: "第一小法廷", appointed: "2024年2月",  color: "#4c1d95", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "takasu",   name: "高須 順一",  background: "弁護士", court: "第二小法廷", appointed: "2025年3月",  color: "#4c1d95", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "okino",    name: "沖野 眞已",  background: "学者",   court: "第三小法廷", appointed: "2025年7月",  color: "#78350f", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
-  { id: "ata",      name: "阿多 博文",  background: "弁護士", court: "第一小法廷", appointed: "令和8年2月2日", appointedSort: 20260202, color: "#5b21b6", status: "active", termEnd: null, endReason: null, birthYear: 1960, education: [], career: [] },
-  { id: "imasaki",  name: "今崎 幸彦",  background: "裁判官", court: "長官",       appointed: "2024年8月",  color: "#0c1a2e", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "miura",    name: "三浦 守",    background: "検察官", court: "—",          appointed: "2018年2月",  color: "#475569", status: "retired", termEnd: "2026年10月", endReason: "定年退官", birthYear: null, education: [], career: [] },
+  { id: "hayashi",  name: "林 道晴",    background: "裁判官", court: "第三小法廷", appointed: "2020年9月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "okamura",  name: "岡村 和美",  background: "行政官", court: "第二小法廷", appointed: "2021年2月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "yasunami", name: "安浪 亮介",  background: "裁判官", court: "第一小法廷", appointed: "2022年2月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "watanabe", name: "渡邉 惠理子",background: "弁護士", court: "第三小法廷", appointed: "2022年2月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "sakai",    name: "堺 徹",      background: "検察官", court: "第一小法廷", appointed: "2022年9月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "ojima",    name: "尾島 明",    background: "裁判官", court: "第二小法廷", appointed: "2023年1月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "miyagawa", name: "宮川 美津子",background: "弁護士", court: "第一小法廷", appointed: "2023年2月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "ishikane", name: "石兼 公博",  background: "行政官", court: "第三小法廷", appointed: "2023年9月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "hiraki",   name: "平木 正洋",  background: "裁判官", court: "第三小法廷", appointed: "2024年2月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "nakamura", name: "中村 愼",    background: "弁護士", court: "第一小法廷", appointed: "2024年2月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "takasu",   name: "高須 順一",  background: "弁護士", court: "第二小法廷", appointed: "2025年3月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "okino",    name: "沖野 眞已",  background: "学者",   court: "第三小法廷", appointed: "2025年7月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
+  { id: "ata",      name: "阿多 博文",  background: "弁護士", court: "第一小法廷", appointed: "令和8年2月2日", appointedSort: 20260202, color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: 1960, education: [], career: [] },
+  { id: "imasaki",  name: "今崎 幸彦",  background: "裁判官", court: "長官",       appointed: "2024年8月",  color: "#475569", status: "active", termEnd: null, endReason: null, birthYear: null, education: [], career: [] },
   // 退任者（記録として保持。動作確認用サンプル）
-  { id: "miyazaki", name: "宮崎 裕子",  background: "弁護士", court: "—",          appointed: "2018年1月",  color: "#4c1d95", status: "retired", termEnd: "2022年6月", endReason: "定年退官", birthYear: null, education: [], career: [] },
-  { id: "uga",      name: "宇賀 克也",  background: "学者",   court: "—",          appointed: "2019年3月",  color: "#78350f", status: "retired", termEnd: "2024年3月", endReason: "定年退官", birthYear: null, education: [], career: [] },
+  { id: "miyazaki", name: "宮崎 裕子",  background: "弁護士", court: "—",          appointed: "2018年1月",  color: "#475569", status: "retired", termEnd: "2022年6月", endReason: "定年退官", birthYear: null, education: [], career: [] },
+  { id: "uga",      name: "宇賀 克也",  background: "学者",   court: "—",          appointed: "2019年3月",  color: "#475569", status: "retired", termEnd: "2024年3月", endReason: "定年退官", birthYear: null, education: [], career: [] },
 ];
 
+// 出身分野のタグ。色分けはしない（色は意見の種類だけに使う）
 const BG_STYLE = {
-  裁判官: { bg: "#eff6ff", text: "#1d4ed8", dot: "#3b82f6" },
-  弁護士: { bg: "#f5f3ff", text: "#6d28d9", dot: "#7c3aed" },
-  検察官: { bg: "#f0fdf4", text: "#15803d", dot: "#16a34a" },
-  行政官: { bg: "#fef2f2", text: "#b91c1c", dot: "#dc2626" },
-  学者:   { bg: "#fffbeb", text: "#b45309", dot: "#d97706" },
+  裁判官: { ...TAG_GRAY, dot: "#64748b" },
+  弁護士: { ...TAG_GRAY, dot: "#64748b" },
+  検察官: { ...TAG_GRAY, dot: "#64748b" },
+  行政官: { ...TAG_GRAY, dot: "#64748b" },
+  学者:   { ...TAG_GRAY, dot: "#64748b" },
 };
 
 // マトリクスの分野列（key=集計キー / short=見出し）
@@ -227,6 +241,20 @@ const isIndividualOpinion = (o) => o.opinionType !== "多数意見（全員一�
 const individualOpinionsOf = (judgeId) =>
   NOTABLE_OPINIONS.filter((o) => o.judgeId === judgeId && isIndividualOpinion(o));
 
+// 画面幅が px 以上か（段組の切り替え用）
+function useMinWidth(px) {
+  const q = `(min-width: ${px}px)`;
+  const [ok, setOk] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setOk(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, [q]);
+  return ok;
+}
+
 // キーボード操作対応：EnterまたはSpaceでクリック相当を発火
 const keyActivate = (fn) => (e) => {
   if (e.key === "Enter" || e.key === " ") {
@@ -235,14 +263,14 @@ const keyActivate = (fn) => (e) => {
   }
 };
 
-// マトリクスのセル濃淡（赤＝反対。件数が増えるほど濃く）
+// マトリクスのセル濃淡（件数が増えるほど濃い紺。赤は「危険」に見えるので使わない）
 function matrixCellStyle(v) {
   if (v === 0) return { bg: "#fafafa", color: "#cbd5e1" };
-  if (v === 1) return { bg: "#fee2e2", color: "#991b1b" };
-  if (v === 2) return { bg: "#fca5a5", color: "#7f1d1d" };
-  if (v === 3) return { bg: "#f87171", color: "#ffffff" };
-  if (v === 4) return { bg: "#ef4444", color: "#ffffff" };
-  return { bg: "#dc2626", color: "#ffffff" };
+  if (v === 1) return { bg: "#e6ecf5", color: "#1e293b" };
+  if (v === 2) return { bg: "#c9d5e8", color: "#1e293b" };
+  if (v === 3) return { bg: "#8da3c6", color: "#ffffff" };
+  if (v === 4) return { bg: "#4f6ca0", color: "#ffffff" };
+  return { bg: "#1f3a68", color: "#ffffff" };
 }
 
 // =====================
@@ -278,12 +306,7 @@ function OpinionCard({ opinion, onClick, isSelected }) {
         overflow: "hidden",
       }}
     >
-      {/* 左アクセントライン */}
-      <div style={{
-        position: "absolute", left: 0, top: 0, bottom: 0, width: 4,
-        background: opinion.topicColor,
-      }} />
-      <div style={{ paddingLeft: 8 }}>
+      <div>
         {/* ヘッダー */}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
           <span style={{
@@ -292,7 +315,7 @@ function OpinionCard({ opinion, onClick, isSelected }) {
           }}>{opinion.opinionType}</span>
           <span style={{
             fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 999,
-            background: `${opinion.topicColor}15`, color: opinion.topicColor,
+            background: TAG_GRAY.bg, color: TAG_GRAY.text,
           }}>{opinion.topic}</span>
         </div>
         {/* 訴訟結果 */}
@@ -304,7 +327,7 @@ function OpinionCard({ opinion, onClick, isSelected }) {
               padding: "8px 12px", borderRadius: 6,
               background: os.bg, border: `1px solid ${os.border}`,
             }}>
-              <span style={{ fontSize: 13 }}>{os.icon}</span>
+              {os.icon && <span style={{ fontSize: 13, color: os.text }}>{os.icon}</span>}
               <span style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 0.5 }}>結果</span>
               <span style={{ fontSize: 12, fontWeight: 700, color: os.text }}>{opinion.outcome}</span>
             </div>
@@ -332,7 +355,7 @@ function OpinionCard({ opinion, onClick, isSelected }) {
             <>
               <div style={{
                 width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
-                background: `linear-gradient(135deg, ${JUDGES.find(j=>j.id===opinion.judgeId)?.color || "#475569"}, #00000066)`,
+                background: "#475569",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 color: "white", fontSize: 11, fontWeight: 700,
               }}>{opinion.judgeName[0]}</div>
@@ -346,8 +369,8 @@ function OpinionCard({ opinion, onClick, isSelected }) {
           ) : (
             <span style={{
               fontSize: 11, padding: "2px 10px", borderRadius: 10, fontWeight: 700,
-              background: "#d1fae5", color: "#065f46",
-            }}>⚖️ 裁判官全員一致</span>
+              background: TAG_GRAY.bg, color: TAG_GRAY.text,
+            }}>裁判官全員一致</span>
           )}
         </div>
       </div>
@@ -379,13 +402,12 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
   return (
     <article style={{ background: "#f8fafc", borderRadius: 10, padding: "18px 22px 22px", color: "#0f172a" }}>
       {/* 戻る */}
-      <button onClick={onClose} type="button" style={{ border: "none", background: "transparent", color: "#64748b", fontSize: 13, fontWeight: 600, cursor: "pointer", padding: 0, marginBottom: 12 }}>← 一覧へ戻る</button>
 
       {/* タグ */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 10 }}>
         {showField && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, background: "#f1f5f9", color: "#475569" }}>{opinion.field}</span>}
-        {opinion.topic && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, background: `${opinion.topicColor}1a`, color: opinion.topicColor }}>{opinion.topic}</span>}
-        {opinion.opinionType && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 6, background: ts.bg, color: ts.text }}>{opinion.opinionType}</span>}
+        {opinion.topic && <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, background: TAG_GRAY.bg, color: TAG_GRAY.text }}>{opinion.topic}</span>}
+        {opinion.opinionType && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 6, background: ts.bg, color: ts.text, border: `1px solid ${ts.border}` }}>{opinion.opinionType}</span>}
       </div>
 
       {/* タイトル */}
@@ -397,7 +419,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
         {opinion.court && <span>{opinion.court}</span>}
         {kindFromCaseNumber(opinion.caseNumber) && <span>{kindFromCaseNumber(opinion.caseNumber)}</span>}
         {opinion.caseNumber && <span>事件番号: {opinion.caseNumber}</span>}
-        {opinion.outcome && <span style={{ padding: "2px 10px", borderRadius: 6, background: os.bg, border: `1px solid ${os.border}`, color: os.text, fontWeight: 700 }}>{os.icon} {opinion.outcome}</span>}
+        {opinion.outcome && <span style={{ padding: "2px 10px", borderRadius: 6, background: os.bg, border: `1px solid ${os.border}`, color: os.text, fontWeight: 700 }}>{os.icon ? os.icon + " " : ""}{opinion.outcome}</span>}
       </div>
 
       {/* 一般向け／やさしい トグル（読み物の上に配置。他の判例ページと統一） */}
@@ -421,9 +443,9 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
           {instances.map((ins, i) => {
             const last = i === instances.length - 1;
             return (
-              <div key={i} style={{ background: last ? "#eef4fb" : "white", border: last ? "2px solid #93c5fd" : "1px solid #e2e8f0", borderRadius: 10, padding: 11 }}>
-                <p style={{ fontSize: 11, color: last ? "#1d4ed8" : "#64748b", margin: "0 0 3px" }}>{ins.court}</p>
-                <p style={{ fontSize: 13, fontWeight: 700, color: last ? "#1d4ed8" : "#334155", margin: 0 }}>{ins.result}</p>
+              <div key={i} style={{ background: last ? "#f1f5f9" : "white", border: last ? "2px solid #0f172a" : "1px solid #e2e8f0", borderRadius: 10, padding: 11 }}>
+                <p style={{ fontSize: 11, color: last ? "#334155" : "#64748b", margin: "0 0 3px" }}>{ins.court}</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: last ? "#0f172a" : "#334155", margin: 0 }}>{ins.result}</p>
               </div>
             );
           })}
@@ -433,7 +455,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {/* 判決のポイント（legalPoint があるときだけ。争点と判断の核心） */}
       {opinion.legalPoint && (
         <section style={{ marginBottom: 20 }}>
-          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>📌 判決のポイント</p>
+          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>判決のポイント</p>
           <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{pick(opinion.legalPoint, opinion.legalPointEasy)}</p>
         </section>
       )}
@@ -441,7 +463,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {/* 事件の背景（常時） */}
       {opinion.background && (
         <section style={{ marginBottom: 20 }}>
-          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>📖 事件の背景</p>
+          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>事件の背景</p>
           <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{pick(opinion.background, opinion.backgroundEasy)}</p>
         </section>
       )}
@@ -449,7 +471,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {/* 多数意見と個別意見（常時） */}
       {(opinion.majority || opinion.dissent || unanimous || (opinions && opinions.length)) && (
         <section style={{ marginBottom: 20 }}>
-          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 10px" }}>🗣️ 多数意見と個別意見</p>
+          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 10px" }}>多数意見と個別意見</p>
           {opinion.majority && (
             <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", marginBottom: 10 }}>
               <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 4px" }}>多数意見</p>
@@ -465,41 +487,41 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
                 const jl = resolveJudgeByName(op.judge);
                 const go = () => { if (jl && onJudgeClick) onJudgeClick(jl); };
                 return (
-                  <div key={i} style={{ background: st.bg, borderRadius: 10, padding: "10px 14px" }}>
+                  <div key={i} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 14px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: "white", color: st.text }}>{op.type}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: st.bg, color: st.text, border: `1px solid ${st.border}` }}>{op.type}</span>
                       {op.judge && (
                         <span onClick={go} role={jl && onJudgeClick ? "button" : undefined} tabIndex={jl && onJudgeClick ? 0 : undefined} onKeyDown={jl && onJudgeClick ? keyActivate(go) : undefined}
-                          style={{ fontSize: 13, fontWeight: 700, color: st.text, cursor: jl && onJudgeClick ? "pointer" : "default" }}>
+                          style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", cursor: jl && onJudgeClick ? "pointer" : "default" }}>
                           {op.judge}{op.background ? `（${op.background}）` : ""}{jl && onJudgeClick ? <span style={{ fontSize: 9, marginLeft: 4 }}>▶</span> : ""}
                         </span>
                       )}
-                      {op.gist && <span style={{ fontSize: 13, color: st.text }}>― {op.gist}</span>}
+                      {op.gist && <span style={{ fontSize: 13, color: "#334155" }}>― {op.gist}</span>}
                     </div>
                   </div>
                 );
               })}
             </div>
           ) : unanimous ? (
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 6, background: "#ecfdf5", border: "1px solid #6ee7b7", color: "#065f46", fontSize: 13 }}>⚖️ 全員一致 ― 個別意見なし</div>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 14px", borderRadius: 6, background: TAG_GRAY.bg, border: `1px solid ${TAG_GRAY.border}`, color: TAG_GRAY.text, fontSize: 13 }}>全員一致 ― 個別意見なし</div>
           ) : opinion.dissent ? (
-            <div style={{ background: ts.bg, borderRadius: 10, padding: "12px 16px" }}>
+            <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 16px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: "white", color: ts.text }}>{opinion.opinionType}</span>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: ts.bg, color: ts.text, border: `1px solid ${ts.border}` }}>{opinion.opinionType}</span>
                 {opinion.judgeName && (
                   <span onClick={goJudge} role={judgeLink && onJudgeClick ? "button" : undefined} tabIndex={judgeLink && onJudgeClick ? 0 : undefined} onKeyDown={judgeLink && onJudgeClick ? keyActivate(goJudge) : undefined}
-                    style={{ fontSize: 13, fontWeight: 700, color: ts.text, cursor: judgeLink && onJudgeClick ? "pointer" : "default" }}>
+                    style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", cursor: judgeLink && onJudgeClick ? "pointer" : "default" }}>
                     {opinion.judgeName}{opinion.judgeBackground ? `（${opinion.judgeBackground}）` : ""}{judgeLink && onJudgeClick ? <span style={{ fontSize: 9, marginLeft: 4 }}>▶</span> : ""}
                   </span>
                 )}
               </div>
-              <p style={{ fontSize: 14, color: ts.text, lineHeight: 1.8, margin: 0 }}>{pick(opinion.dissent, opinion.dissentEasy)}</p>
+              <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.8, margin: 0 }}>{pick(opinion.dissent, opinion.dissentEasy)}</p>
             </div>
           ) : null}
 
           {/* 引用（実抜粋のみ） */}
           {opinion.quote && (
-            <blockquote style={{ margin: "12px 0 0", padding: "10px 16px", borderLeft: `4px solid ${opinion.topicColor}`, color: "#334155", fontSize: 13, lineHeight: 1.8 }}>
+            <blockquote style={{ margin: "12px 0 0", padding: "10px 16px", borderLeft: "4px solid #cbd5e1", color: "#334155", fontSize: 13, lineHeight: 1.8 }}>
               <span style={{ display: "block", fontSize: 11, color: "#64748b", marginBottom: 4 }}>判決文より抜粋</span>
               <span style={{ fontStyle: "italic" }}>「{opinion.quote}」</span>
             </blockquote>
@@ -510,7 +532,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {/* 意義（常時） */}
       {opinion.significance && (
         <section style={{ marginBottom: 22 }}>
-          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>🙋 この判決の意義</p>
+          <p style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>この判決の意義</p>
           <p style={{ fontSize: 14, color: "#334155", lineHeight: 1.85, margin: 0 }}>{pick(opinion.significance, opinion.significanceEasy)}</p>
         </section>
       )}
@@ -518,11 +540,11 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
       {/* 一次情報（常時） */}
       {opinion.hanreiUrl ? (
         <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px" }}>
-          <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 8px" }}>🔗 一次情報</p>
-          <a href={opinion.hanreiUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#0e7490", textDecoration: "none", fontSize: 14, fontWeight: 600 }}>📄 最高裁判所 判例全文を読む →</a>
+          <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 8px" }}>一次情報</p>
+          <a href={opinion.hanreiUrl} target="_blank" rel="noopener noreferrer" style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 2, fontSize: 14, fontWeight: 600 }}>最高裁判所 判例全文を読む →</a>
         </div>
       ) : (
-        <div style={{ background: "#f1f5f9", borderRadius: 10, padding: "14px 16px", color: "#64748b", fontSize: 13, fontWeight: 600 }}>📄 判例ページへのリンクは準備中です</div>
+        <div style={{ background: "#f1f5f9", borderRadius: 10, padding: "14px 16px", color: "#64748b", fontSize: 13, fontWeight: 600 }}>判例ページへのリンクは準備中です</div>
       )}
 
       {/* 注記 */}
@@ -599,10 +621,10 @@ function PairMatrix({ judges, onJudge, openCase }) {
   const RATE_CAP = Math.max(0.05, ...Object.values(data.pairs).filter(p => p.n >= MIN_N && p.o > 0).map(p => p.o / p.n));
   const cellBg = (p) => {
     if (!p.n || p.n < MIN_N) return "#f1f5f9";
-    if (!p.o) return "#eff6ff";
+    if (!p.o) return "#f8fafc";
     const t = Math.min(1, (p.o / p.n) / RATE_CAP);
     const mix = (x, y) => Math.round(x + (y - x) * t);
-    return `rgb(${mix(254, 215)}, ${mix(242, 40)}, ${mix(242, 40)})`;
+    return `rgb(${mix(230, 31)}, ${mix(236, 58)}, ${mix(245, 104)})`;
   };
 
   // TOPカード（率ベース・同席8件以上のみ）
@@ -621,31 +643,31 @@ function PairMatrix({ judges, onJudge, openCase }) {
   return (
     <div>
       <p style={{ margin: "0 0 10px", fontSize: 12, color: "#64748b", lineHeight: 1.8 }}>
-        現職15名が同じ合議体に入った事件のうち、<b style={{ color: "#b91c1c" }}>片方だけが反対意見</b>を書いた割合（＝結論が割れた率）を赤の濃さで表示します。数字は対立回数、「·」＝同席はあるが対立なし、「–」＝同席{MIN_N}件未満でデータ不足。<b>セルをクリックすると割れた判例の一覧</b>が下に出ます。
+        現職15名が同じ合議体に入った事件のうち、<b style={{ color: "#0f172a" }}>片方だけが反対意見</b>を書いた割合（＝結論が割れた率）を紺の濃さで表示します。数字は対立回数、「·」＝同席はあるが対立なし、「–」＝同席{MIN_N}件未満でデータ不足。<b>セルをクリックすると割れた判例の一覧</b>が下に出ます。
       </p>
 
       {(topOppose.length > 0 || topAlign.length > 0) && (
         <div style={{ display: "flex", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
           {topOppose.length > 0 && (
-            <div style={{ flex: 1, minWidth: 240, background: "white", border: "1px solid #fecaca", borderRadius: 10, padding: "10px 14px" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#b91c1c", marginBottom: 6 }}>🔥 よく対立するペア（同席8件以上）</div>
+            <div style={{ flex: 1, minWidth: 240, background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 14px" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: LABEL_COLOR, marginBottom: 6 }}>よく対立するペア（同席8件以上）</div>
               {topOppose.map((p, i) => {
                 const [a, b] = p.k.split("|").map(judgeOf);
                 if (!a || !b) return null;
                 return <div key={p.k} onClick={() => pickPair(p.k)} role="button" tabIndex={0} onKeyDown={keyActivate(() => pickPair(p.k))} style={{ fontSize: 12, padding: "2px 0", cursor: "pointer" }}>
-                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#b91c1c", fontWeight: 700 }}>{p.rate < 0.1 ? (p.rate * 100).toFixed(1) : Math.round(p.rate * 100)}%</span> <span style={{ color: "#64748b" }}>({p.o}/{p.n}件)</span>
+                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#0f172a", fontWeight: 700 }}>{p.rate < 0.1 ? (p.rate * 100).toFixed(1) : Math.round(p.rate * 100)}%</span> <span style={{ color: "#64748b" }}>({p.o}/{p.n}件)</span>
                 </div>;
               })}
             </div>
           )}
           {topAlign.length > 0 && (
-            <div style={{ flex: 1, minWidth: 240, background: "white", border: "1px solid #bfdbfe", borderRadius: 10, padding: "10px 14px" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#1d4ed8", marginBottom: 6 }}>🤝 連れ立って反対するペア（共同反対）</div>
+            <div style={{ flex: 1, minWidth: 240, background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 14px" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: LABEL_COLOR, marginBottom: 6 }}>連れ立って反対するペア（共同反対）</div>
               {topAlign.map((p, i) => {
                 const [a, b] = p.k.split("|").map(judgeOf);
                 if (!a || !b) return null;
                 return <div key={p.k} onClick={() => pickPair(p.k)} role="button" tabIndex={0} onKeyDown={keyActivate(() => pickPair(p.k))} style={{ fontSize: 12, padding: "2px 0", cursor: "pointer" }}>
-                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#1d4ed8", fontWeight: 700 }}>{p.d}回</span> <span style={{ color: "#64748b" }}>(同席{p.n}件)</span>
+                  {i + 1}. {surname(a.name)} × {surname(b.name)} <span style={{ color: "#0f172a", fontWeight: 700 }}>{p.d}回</span> <span style={{ color: "#64748b" }}>(同席{p.n}件)</span>
                 </div>;
               })}
             </div>
@@ -678,7 +700,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
                       onMouseEnter={() => setHover(k)} onMouseLeave={() => setHover(null)}
                       onClick={() => pickPair(k)}
                       title={short ? `同席${p.n}件（データ不足）` : `${surname(r.name)}×${surname(c.name)}: 同席${p.n} 対立${p.o} 共同反対${p.d}`}
-                      style={{ width: CELL, height: CELL, background: cellBg(p), border: isSel ? "2px solid #0f172a" : isH ? "2px solid #64748b" : "1px solid #f8fafc", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: short ? "#cbd5e1" : p.o ? "#7f1d1d" : "#93c5fd", cursor: "pointer" }}>
+                      style={{ width: CELL, height: CELL, background: cellBg(p), border: isSel ? "2px solid #0f172a" : isH ? "2px solid #64748b" : "1px solid #f8fafc", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: short ? "#cbd5e1" : p.o ? ((p.o / p.n) / RATE_CAP > 0.55 ? "#ffffff" : "#1e293b") : "#94a3b8", cursor: "pointer" }}>
                       {short ? "–" : (p.o || "·")}
                     </div>
                   );
@@ -707,7 +729,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
             <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>このペアで結論が割れた事件はありません。</p>
           ) : (
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#b91c1c", marginBottom: 4 }}>結論が割れた判例（クリックで判例詳細へ）</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: LABEL_COLOR, marginBottom: 4 }}>結論が割れた判例（クリックで判例詳細へ）</div>
               {sel.s.map(([cid, dj], i) => {
                 const cm = cmeta[cid] || {};
                 const dJudge = judgeOf(dj);
@@ -718,7 +740,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
                     </span>
                     <span style={{ color: "#64748b" }}>　{cm.dt || ""}{cm.no ? `・${cm.no}` : ""}</span><br />
                     <span onClick={() => dJudge && onJudge && onJudge(dJudge)} role="button" tabIndex={0} onKeyDown={keyActivate(() => dJudge && onJudge && onJudge(dJudge))}
-                      style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", borderRadius: 999, padding: "1px 8px", fontSize: 11, cursor: dJudge ? "pointer" : "default" }}>
+                      style={{ background: TYPE_COLOR.dis.bg, border: `1px solid ${TYPE_COLOR.dis.border}`, color: TYPE_COLOR.dis.text, borderRadius: 999, padding: "1px 8px", fontSize: 11, cursor: dJudge ? "pointer" : "default" }}>
                       反対意見: {dJudge ? dJudge.name : dj}
                     </span>
                   </div>
@@ -772,7 +794,7 @@ function DissentMatrix({ onJudge, appData, judges }) {
         marginBottom: 18, display: "flex", gap: 12, alignItems: "flex-start",
         border: "1px solid #e2e8f0",
       }}>
-        <span style={{ fontSize: 20 }}>📊</span>
+        
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>分野マトリクスとは？</div>
           <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7 }}>
@@ -840,7 +862,7 @@ function DissentMatrix({ onJudge, appData, judges }) {
       {/* 凡例 */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: 11, color: "#475569" }}>
         <span>少</span>
-        {["#fee2e2", "#fca5a5", "#f87171", "#ef4444", "#dc2626"].map((c) => (
+        {["#e6ecf5", "#c9d5e8", "#8da3c6", "#4f6ca0", "#1f3a68"].map((c) => (
           <span key={c} style={{ width: 18, height: 12, background: c, borderRadius: 6 }} />
         ))}
         <span>多</span>
@@ -848,10 +870,10 @@ function DissentMatrix({ onJudge, appData, judges }) {
 
       <div style={{
         marginTop: 14, padding: "12px 16px", borderRadius: 10,
-        background: "#fffbeb", border: "1px solid #fcd34d",
-        fontSize: 11, color: "#92400e", lineHeight: 1.7,
+        background: "#f8fafc", border: "1px solid #e2e8f0",
+        fontSize: 11, color: "#475569", lineHeight: 1.7,
       }}>
-        ⚠️ 空欄はそのトピックで個別意見がないことを示し、賛成を意味しません。トピックはAI要約の分類（12種）で、未分類は刑事・その他に振り分けています。1件の判例は主たるトピック1つに集計。現職裁判官の全個別意見（全判決データ）から集計しています。
+        空欄はそのトピックで個別意見がないことを示し、賛成を意味しません。トピックはAI要約の分類（12種）で、未分類は刑事・その他に振り分けています。1件の判例は主たるトピック1つに集計。現職裁判官の全個別意見（全判決データ）から集計しています。
       </div>
     </div>
   );
@@ -874,7 +896,7 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
       >
         <span style={{
           fontSize: 13, fontWeight: 700,
-          color: hover.row === judge.id ? "#0e7490" : "#0f172a",
+          color: hover.row === judge.id ? "#475569" : "#0f172a",
         }}>{judge.name}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span></span>
         <span style={{ fontSize: 10, color: "#64748b" }}>{judge.appointed}就任</span>
       </div>
@@ -896,7 +918,7 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
               display: "flex", alignItems: "center", justifyContent: "center",
               height: 34, borderRadius: 6, fontSize: 13,
               background: s.bg, color: s.color,
-              outline: isActive ? "2px solid #0e7490" : "none",
+              outline: isActive ? "2px solid #0f172a" : "none",
               outlineOffset: -2,
               cursor: v > 0 ? "pointer" : "default",
             }}
@@ -932,7 +954,7 @@ const GENERAL_ELECTIONS = [
   { election: "2024-10-27", announce: "2024-10-15" },
   { election: "2026-02-08", announce: "2026-01-27" },
 ];
-const REVIEW_ACCENT = { main: "#c2410c", bg: "#fff7ed", border: "#fdba74" }; // 審査待ち（橙）
+const REVIEW_ACCENT = { main: "#334155", bg: "#f1f5f9", border: "#94a3b8" }; // 審査待ち（色は付けず濃いグレー）
 const localDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }; // "YYYY-MM-DD"をローカル日付で解釈（UTCずれ防止）
 // 任命日の解釈：appointedSort（数値キー）を第一に、表示文字列を最後の手段に。日精度のDateを返す。
 const apptDateOf = (j) => {
@@ -1036,7 +1058,7 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
       <div style={{ background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 10, padding: "14px 16px", marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: REVIEW_ACCENT.main }}>
-            🗳️ 次の衆議院総選挙で国民審査を受ける裁判官：{pending.length}名
+            次の衆議院総選挙で国民審査を受ける裁判官：{pending.length}名
           </span>
           {pending.map((j) => (
             <span key={j.id} onClick={() => onJudge && onJudge(j)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudge && onJudge(j))}
@@ -1045,7 +1067,7 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
             </span>
           ))}
         </div>
-        <p style={{ margin: "8px 0 0", fontSize: 11, color: "#9a6a3f", lineHeight: 1.7 }}>
+        <p style={{ margin: "8px 0 0", fontSize: 11, color: "#475569", lineHeight: 1.7 }}>
           最高裁判所の裁判官は、任命後はじめて行われる衆議院議員総選挙のときに国民審査を受けます（その後は10年を経過するごとの総選挙で再審査）。総選挙の期日は未定です。
         </p>
       </div>
@@ -1056,11 +1078,12 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
 
       {/* 凡例 */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 10, fontSize: 11, color: "#475569" }}>
-        {Object.entries(BG_STYLE).map(([k, v]) => (
-          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 10, height: 10, borderRadius: 6, background: v.dot, display: "inline-block" }} />{k}
-          </span>
-        ))}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+          <span style={{ width: 18, height: 8, borderRadius: 999, background: "#64748b", display: "inline-block" }} />在任済み
+        </span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+          <span style={{ width: 18, height: 8, borderRadius: 999, background: "#64748b", opacity: 0.25, display: "inline-block" }} />定年までの残り
+        </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
           <span style={{ width: 10, height: 10, borderRadius: 999, border: `2px solid ${REVIEW_ACCENT.main}`, display: "inline-block", boxSizing: "border-box" }} />審査待ち
         </span>
@@ -1085,7 +1108,7 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
             ))}
             {pastElections.map((e) => (
               <div key={e.election} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(e.t)}%`, width: 1, borderLeft: `1px dashed ${REVIEW_ACCENT.border}` }}>
-                <span style={{ position: "absolute", bottom: -14, left: 0, transform: "translateX(-50%)", fontSize: 9, color: REVIEW_ACCENT.main, whiteSpace: "nowrap" }}>🗳️{e.y}</span>
+                <span style={{ position: "absolute", bottom: -14, left: 0, transform: "translateX(-50%)", fontSize: 9, color: REVIEW_ACCENT.main, whiteSpace: "nowrap" }}>審査 {e.y}</span>
               </div>
             ))}
             <div style={{ position: "absolute", top: -18, bottom: 0, left: `${pct(nowT)}%`, width: 2, background: "#334155", zIndex: 5 }}>
@@ -1129,7 +1152,7 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
                       background: "#0f172a", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 6, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
                       <b>{j.name}</b>（{j.background}出身{j.court && j.court !== "—" ? `・${j.court}` : ""}）<br />
                       任命 {j.appointed}／定年 {j.retireT ? `${j.retireDisp}（${j.remainDisp}）` : "—"}
-                      {!j.reviewed && <span style={{ color: "#fdba74" }}>　🗳️審査待ち</span>}
+                      {!j.reviewed && <span style={{ color: "#cbd5e1" }}>　審査待ち</span>}
                     </div>
                   )}
                 </div>
@@ -1163,7 +1186,7 @@ function ReviewCompare({ rows, onJudge }) {
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 20 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>現職裁判官の判断の記録</div>
       <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10, lineHeight: 1.7 }}>
-        裁判所サイトに掲載された判例のうち、各裁判官が関与したものの件数です。🗳️ は次の国民審査を受ける裁判官。名前を押すと詳しい記録を見られます。
+        裁判所サイトに掲載された判例のうち、各裁判官が関与したものの件数です。「審査」の印は次の国民審査を受ける裁判官。名前を押すと詳しい記録を見られます。
       </div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
@@ -1180,7 +1203,7 @@ function ReviewCompare({ rows, onJudge }) {
               return (
                 <tr key={j.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ cursor: onJudge ? "pointer" : "default" }}>
                   <td style={{ ...td, textAlign: "left" }}>
-                    {!j.reviewed && <span title="次の国民審査を受ける" style={{ marginRight: 4 }}>🗳️</span>}
+                    {!j.reviewed && <span title="次の国民審査を受ける" style={{ marginRight: 6, fontSize: 10, fontWeight: 700, color: REVIEW_ACCENT.main, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 4, padding: "0 4px", verticalAlign: 1 }}>審査</span>}
                     <span style={{ fontWeight: 700 }}>{j.name}</span>
                     <span style={{ fontSize: 11, color: "#64748b", marginLeft: 6 }}>{j.background}</span>
                   </td>
@@ -1228,9 +1251,9 @@ function TenureMiniBar({ judge }) {
   return (
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>📅 在任期間</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>在任期間</span>
         {!reviewed && (
-          <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, color: REVIEW_ACCENT.main }}>🗳️ 次の総選挙で国民審査</span>
+          <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, color: REVIEW_ACCENT.main }}>次の総選挙で国民審査</span>
         )}
       </div>
       <div style={{ position: "relative", height: 42 }}>
@@ -1273,10 +1296,10 @@ const loadReport = () => {
 // 立場の記号は scripts/gen-judge-cases.mjs と同じ。h（補足意見）と i（意見）は多数側として数える。
 // =====================
 const POS_STYLE = {
-  m: { label: "多数意見", short: "多", bg: "#f1f5f9", text: "#334155", border: "#cbd5e1", bar: "#64748b" },
-  h: { label: "補足意見", short: "補", bg: "#dbeafe", text: "#1e40af", border: "#93c5fd", bar: "#64748b" },
-  i: { label: "意見", short: "意", bg: "#fef3c7", text: "#92400e", border: "#fcd34d", bar: "#64748b" },
-  d: { label: "反対意見", short: "反", bg: "#fee2e2", text: "#991b1b", border: "#fca5a5", bar: "#dc2626" },
+  m: { label: "多数意見", short: "多", ...TYPE_COLOR.maj },
+  h: { label: "補足意見", short: "補", ...TYPE_COLOR.con },
+  i: { label: "意見", short: "意", ...TYPE_COLOR.opi },
+  d: { label: "反対意見", short: "反", ...TYPE_COLOR.dis },
 };
 const POS_RANK = { m: 0, h: 1, i: 2, d: 3 };
 const posOfType = (t) => { t = String(t || ""); return t.includes("反対") ? "d" : t.includes("補足") ? "h" : "i"; };
@@ -1340,17 +1363,27 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
     <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>裁判官の判断</span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: dis.length ? "#991b1b" : "#334155" }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: dis.length ? TYPE_COLOR.dis.text : "#334155" }}>
           {dis.length ? `${maj.length}対${dis.length}で判断が分かれた` : `${list.length}人全員が同じ結論`}
         </span>
       </div>
+      {/* 1人1マス。意見の種類ごとに並べ替えて色分けする（色は全ページ共通の4色） */}
       <div style={{ display: "flex", gap: 3 }} aria-hidden="true">
-        {[...maj, ...dis].map((e, i) => (
+        {[...maj].sort((a, b) => POS_RANK[a.pos] - POS_RANK[b.pos]).concat(dis).map((e, i) => (
           <div key={i} title={`${e.name}：${POS_STYLE[e.pos].label}`} style={{ flex: 1, height: 14, borderRadius: 3, background: POS_STYLE[e.pos].bar }} />
         ))}
       </div>
+      {list.some(e => e.pos !== "m") && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 12px", fontSize: 11.5, color: "#475569", marginTop: 6 }}>
+          {["m", "h", "i", "d"].filter(k => list.some(e => e.pos === k)).map(k => (
+            <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: POS_STYLE[k].bar }} />{k === "m" ? "多数意見のみ" : POS_STYLE[k].label}
+            </span>
+          ))}
+        </div>
+      )}
       {group(dis.length ? "多数意見" : "裁判体", maj, "#334155")}
-      {group("反対意見", dis, "#991b1b")}
+      {group("反対意見", dis, TYPE_COLOR.dis.text)}
       {hasSub && (
         <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
           補足意見は多数意見に加わったうえで考えを付け足したもの、意見は結論は同じで理由が異なるものです。どちらも多数意見の側に数えています。
@@ -1393,13 +1426,13 @@ function JudgeCaseList({ judge, appData, openCase }) {
       {/* 立場の内訳（100%の横棒） */}
       <div style={{ display: "flex", height: 14, borderRadius: 4, overflow: "hidden", background: "#f1f5f9" }} aria-hidden="true">
         {["m", "h", "i", "d"].filter(k => count[k] > 0).map(k => (
-          <div key={k} style={{ width: `${count[k] / items.length * 100}%`, background: k === "m" ? "#94a3b8" : k === "d" ? "#dc2626" : POS_STYLE[k].border }} />
+          <div key={k} style={{ width: `${count[k] / items.length * 100}%`, background: POS_STYLE[k].bar }} />
         ))}
       </div>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, color: "#475569", margin: "6px 0 12px" }}>
         {["m", "h", "i", "d"].map(k => (
           <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 10, height: 10, borderRadius: 2, display: "inline-block", background: k === "m" ? "#94a3b8" : k === "d" ? "#dc2626" : POS_STYLE[k].border }} />
+            <span style={{ width: 10, height: 10, borderRadius: 2, display: "inline-block", background: POS_STYLE[k].bar }} />
             {k === "m" ? "多数意見のみ" : POS_STYLE[k].label} {count[k]}件
           </span>
         ))}
@@ -1521,7 +1554,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
           <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>{box(k)}{POS_STYLE[k].label}</span>
         ))}
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ color: "#cbd5e1" }}>・</span>加わっていない</span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ fontSize: 10, fontWeight: 700, color: "#92400e", background: "#fef3c7", borderRadius: 4, padding: "1px 5px" }}>審査</span>次の国民審査の対象</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ fontSize: 10, fontWeight: 700, color: REVIEW_ACCENT.main, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 4, padding: "0 5px" }}>審査</span>次の国民審査の対象</span>
       </div>
       <div ref={wrapRef} onMouseLeave={canHover ? () => setHover(null) : undefined}
         style={fits ? { overflow: "visible" } : { overflow: "auto", maxHeight: "75vh", WebkitOverflowScrolling: "touch" }}>
@@ -1532,7 +1565,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
               {rows.map(j => (
                 <th key={j.id} onClick={() => onJudge && onJudge(j)} onMouseEnter={enter(null, j.id)} title={`${j.name}（押すと裁判官ページへ）`}
                   style={{ ...thBase, background: bgOf(null, j.id), minWidth: CELL, padding: "6px 2px 8px", verticalAlign: "bottom", cursor: onJudge ? "pointer" : "default", whiteSpace: "nowrap" }}>
-                  {!j.reviewed && <div style={{ fontSize: 9.5, fontWeight: 700, color: "#92400e", background: "#fef3c7", borderRadius: 4, padding: "1px 4px", margin: "0 auto 3px", width: "fit-content" }}>審査</div>}
+                  {!j.reviewed && <div style={{ fontSize: 9.5, fontWeight: 700, color: REVIEW_ACCENT.main, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 4, padding: "0 4px", margin: "0 auto 3px", width: "fit-content" }}>審査</div>}
                   <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a" }}>{surname(j.name)}</div>
                 </th>
               ))}
@@ -1547,7 +1580,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
                   <td onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)} onMouseEnter={enter(x.id, null)}
                     style={{ position: "sticky", left: 0, zIndex: 1, background: bgOf(x.id, null), width: LABEL_W, minWidth: LABEL_W, maxWidth: LABEL_W, padding: "8px 10px 8px 0", borderBottom: "1px solid #f1f5f9", cursor: "pointer", verticalAlign: "middle" }}>
                     <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>
-                      {c ? c.date : ""}<span style={{ marginLeft: 6, fontWeight: 700, color: "#991b1b" }}>{voteText(x.v)}</span>
+                      {c ? c.date : ""}<span style={{ marginLeft: 6, fontWeight: 700, color: "#334155" }}>{voteText(x.v)}</span>
                     </div>
                     <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>
                       {c ? (c.q || c.name) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span>
@@ -1569,7 +1602,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
               <td style={{ position: "sticky", left: 0, zIndex: 1, background: "white", fontSize: 11.5, fontWeight: 700, color: "#475569", padding: "10px 10px 0 0", lineHeight: 1.5 }}>反対した数<br /><span style={{ fontWeight: 400, color: "#64748b" }}>（加わった数）</span></td>
               {rows.map(j => (
                 <td key={j.id} onMouseEnter={enter(null, j.id)} style={{ textAlign: "center", fontSize: 12, color: "#475569", padding: "10px 0 0", lineHeight: 1.5, fontVariantNumeric: "tabular-nums", verticalAlign: "top", background: bgOf(null, j.id) }}>
-                  <b style={{ color: disCount(j.id) ? "#991b1b" : "#94a3b8" }}>{disCount(j.id)}</b><br /><span style={{ color: "#64748b" }}>({inCount(j.id)})</span>
+                  <b style={{ color: disCount(j.id) ? TYPE_COLOR.dis.text : "#94a3b8" }}>{disCount(j.id)}</b><br /><span style={{ color: "#64748b" }}>({inCount(j.id)})</span>
                 </td>
               ))}
             </tr>
@@ -1611,7 +1644,7 @@ const LowerStages = ({ items }) => {
       {stages.map(([label, on], i) => (
         <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           {i > 0 && <span style={{ width: 10, height: 1, background: "#cbd5e1" }} />}
-          <span style={{ width: 8, height: 8, borderRadius: "50%", boxSizing: "border-box", background: on ? "#0f766e" : "transparent", border: on ? "none" : "1.5px solid #cbd5e1" }} />
+          <span style={{ width: 8, height: 8, borderRadius: "50%", boxSizing: "border-box", background: on ? "#334155" : "transparent", border: on ? "none" : "1.5px solid #cbd5e1" }} />
           <span style={{ color: on ? "#334155" : "#64748b" }}>{label}</span>
         </span>
       ))}
@@ -1650,8 +1683,8 @@ function LowerCourts({ id }) {
                 </div>
               )}
               <div style={{ display: "flex", gap: 14, marginTop: 4, fontSize: 12 }}>
-                <a href={`${COURTS_HANREI}/assets/hanrei/hanrei-pdf-${it.id}.pdf`} target="_blank" rel="noopener noreferrer" style={{ color: "#1d4ed8" }}>判決全文（PDF）</a>
-                <a href={`${COURTS_HANREI}/hanrei/${it.id}/detail${it.dt}/index.html`} target="_blank" rel="noopener noreferrer" style={{ color: "#1d4ed8" }}>裁判所サイト</a>
+                <a href={`${COURTS_HANREI}/assets/hanrei/hanrei-pdf-${it.id}.pdf`} target="_blank" rel="noopener noreferrer" style={{ color: LINK_COLOR }}>判決全文（PDF）</a>
+                <a href={`${COURTS_HANREI}/hanrei/${it.id}/detail${it.dt}/index.html`} target="_blank" rel="noopener noreferrer" style={{ color: LINK_COLOR }}>裁判所サイト</a>
               </div>
             </div>
           </div>
@@ -1892,15 +1925,11 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
   const cases = showOnlyOpinions ? myOpinions.filter(isIndividualOpinion) : myOpinions;
 
   return (
-    <div style={{ maxWidth: 760, margin: "0 auto" }}>
-      <button onClick={onBack} style={{ background: "none", border: "none", color: "#475569", fontSize: 13, cursor: "pointer", padding: "8px 0", marginBottom: 8, fontFamily: "inherit" }}>
-        ← 裁判官一覧へ戻る
-      </button>
+    <div>
 
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "20px 22px", marginBottom: 16, position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, background: judge.color }} />
         <div style={{ display: "flex", alignItems: "center", gap: 16, paddingLeft: 8 }}>
-          <div style={{ width: 56, height: 56, borderRadius: "50%", flexShrink: 0, background: `linear-gradient(135deg, ${judge.color}, #00000066)`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 22, fontWeight: 700 }}>{judge.name[0]}</div>
+          <div style={{ width: 56, height: 56, borderRadius: "50%", flexShrink: 0, background: "#475569", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 22, fontWeight: 700 }}>{judge.name[0]}</div>
           <div style={{ flex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <h1 style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", margin: 0, lineHeight: 1.3 }}>{judge.name}</h1>
@@ -1940,11 +1969,11 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
         </div>
         <div style={{ flex: 1, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px" }}>
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>反対意見</div>
-          <div style={{ fontSize: 24, fontWeight: 700, color: "#991b1b" }}>{dissentCount}</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: TYPE_COLOR.dis.text }}>{dissentCount}</div>
         </div>
         <div style={{ flex: 1, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px" }}>
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>補足意見</div>
-          <div style={{ fontSize: 24, fontWeight: 700, color: "#1e40af" }}>{supplementCount}</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: TYPE_COLOR.con.text }}>{supplementCount}</div>
         </div>
       </div>
 
@@ -1966,7 +1995,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
             <div key={k} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 7 }}>
               <span style={{ fontSize: 13, color: "#475569", width: 84, flexShrink: 0 }}>{k}</span>
               <div style={{ flex: 1, background: "#f1f5f9", borderRadius: 6, height: 18 }}>
-                <div style={{ width: `${Math.round(v / maxField * 100)}%`, height: "100%", background: "#1e3a8a", borderRadius: 6 }} />
+                <div style={{ width: `${Math.round(v / maxField * 100)}%`, height: "100%", background: "#4f6ca0", borderRadius: 6 }} />
               </div>
               <span style={{ fontSize: 12, color: "#64748b", width: 28, textAlign: "right" }}>{v}</span>
             </div>
@@ -1991,7 +2020,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
             </div>
           )}
           {hasCareer && judge.career.length > 4 && (
-            <button onClick={() => setCareerOpen(o => !o)} style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: "#0e7490", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
+            <button onClick={() => setCareerOpen(o => !o)} style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: "#0f172a", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}>
               {careerOpen ? "経歴を閉じる ▲" : `経歴をすべて表示（全${judge.career.length}件）▼`}
             </button>
           )}
@@ -2033,7 +2062,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
           <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>個別意見（全判決データ）</div>
           {topicFilter && (
             <span onClick={onClearTopic} role="button" tabIndex={0} onKeyDown={keyActivate(onClearTopic)}
-              style={{ fontSize: 11, fontWeight: 700, color: "#1e40af", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 999, padding: "3px 10px", cursor: "pointer" }}>
+              style={{ fontSize: 11, fontWeight: 700, color: "#0f172a", background: TAG_GRAY.bg, border: "1px solid #cbd5e1", borderRadius: 999, padding: "3px 10px", cursor: "pointer" }}>
               絞り込み: {topicFilter} ✕
             </span>
           )}
@@ -2078,9 +2107,9 @@ const DATA_BASE = "/app-data";
 
 // パイプラインの個別意見種別（反対意見/補足意見/意見/追加…）の色
 const pipeOpStyle = (t) => {
-  if (t && t.includes("反対")) return { bg: "#fee2e2", text: "#991b1b", border: "#fca5a5" };
-  if (t && t.includes("補足")) return { bg: "#dbeafe", text: "#1e40af", border: "#93c5fd" };
-  return { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" };
+  if (t && t.includes("反対")) return TYPE_COLOR.dis;
+  if (t && t.includes("補足")) return TYPE_COLOR.con;
+  return TYPE_COLOR.opi;
 };
 // 結果文字列 → OUTCOME_STYLE のキー
 const outcomeKindOf = (o) => {
@@ -2100,8 +2129,8 @@ const APP_JUDGE_BY_NAME = new Map(JUDGES.map((j) => [normJ(j.name), j]));
 const resolveAppJudge = (name) => APP_JUDGE_BY_NAME.get(normJ(name));
 
 // 出身（枠）→ アバター色
-const BG_COLOR = { 裁判官: "#1e3a8a", 弁護士: "#4c1d95", 検察官: "#166534", 行政官: "#7f1d1d", 学者: "#78350f" };
-const bgColorOf = (b) => BG_COLOR[b] || "#334155";
+const BG_COLOR = {}; // 出身分野による色分けはやめた（v1.0.16）。頭文字アイコンはすべて同じグレー
+const bgColorOf = (b) => BG_COLOR[b] || "#475569";
 // 退官者日付 "1950/03/03" → "1950年3月"
 const fmtSlashDate = (s) => {
   if (!s) return null;
@@ -2171,12 +2200,13 @@ const opiLabel = (c) => {
 // 個別意見の一覧。要約があれば開いて読めるようにする。
 // 同じ「補足意見」でも多数意見を強く批判するものと過去意見の引用だけのものがあり、
 // 種別バッジだけでは中身が伝わらないため、立場（stance）と要約を出す。
+// 立場は種別バッジの補足なので色は付けない（色は意見の種類だけ）
 const STANCE_STYLE = {
-  "結論に反対":               { bg: "#fee2e2", text: "#991b1b", border: "#fca5a5" },
-  "結論は同じだが理由が異なる": { bg: "#fef3c7", text: "#92400e", border: "#fcd34d" },
-  "多数意見を補強":            { bg: "#dbeafe", text: "#1e40af", border: "#93c5fd" },
-  "運用や立法への注文":         { bg: "#ede9fe", text: "#5b21b6", border: "#c4b5fd" },
-  "過去意見の引用のみ":         { bg: "#f1f5f9", text: "#64748b", border: "#cbd5e1" },
+  "結論に反対":               TAG_GRAY,
+  "結論は同じだが理由が異なる": TAG_GRAY,
+  "多数意見を補強":            TAG_GRAY,
+  "運用や立法への注文":         TAG_GRAY,
+  "過去意見の引用のみ":         TAG_GRAY,
 };
 
 // 同調（「裁判官Aは、裁判官Bの追加意見に同調する」）がどの意見カードに属するか
@@ -2212,20 +2242,20 @@ function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level }) {
         const isAdd = String(o.opinionType || "").startsWith("追加");
         const act = () => { if (has) toggle(i); else if (only && onOpenJudge) onOpenJudge(only); };
         return (
-          <div key={i} style={{ background: "white", border: `1px solid ${st.border}`, borderRadius: 10, overflow: "hidden", marginLeft: isAdd ? 18 : 0 }}>
+          <div key={i} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden", marginLeft: isAdd ? 18 : 0 }}>
             <div onClick={act} role="button" tabIndex={0} onKeyDown={keyActivate(act)}
-              style={{ padding: "10px 12px", cursor: "pointer", background: st.bg }}>
+              style={{ padding: "10px 12px", cursor: "pointer", background: "white" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: st.text }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
                   {members.map(m => m.name).join("・")}
                 </span>
                 {members.length > 1 && (
-                  <span style={{ fontSize: 10, fontWeight: 700, color: st.text, opacity: 0.75 }}>{members.length}名の連名</span>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b" }}>{members.length}名の連名</span>
                 )}
-                {isAdd && <span style={{ fontSize: 10, color: st.text, opacity: 0.75 }}>↳</span>}
-                <span style={{ fontSize: 10, fontWeight: 700, color: st.text, padding: "1px 7px", borderRadius: 10, background: "rgba(255,255,255,0.6)" }}>{o.opinionType}</span>
+                {isAdd && <span style={{ fontSize: 10, color: "#64748b" }}>↳</span>}
+                <span style={{ fontSize: 10, fontWeight: 700, color: st.text, padding: "1px 7px", borderRadius: 10, background: st.bg, border: `1px solid ${st.border}` }}>{o.opinionType}</span>
                 {ss && <span style={{ fontSize: 10, fontWeight: 700, color: ss.text, padding: "1px 7px", borderRadius: 10, background: "white", border: `1px solid ${ss.border}` }}>{o.stance}</span>}
-                <span style={{ marginLeft: "auto", fontSize: 10, color: st.text, opacity: 0.7 }}>{has ? (isOpen ? "▲" : "▼") : (only && onOpenJudge ? "▶" : "")}</span>
+                <span style={{ marginLeft: "auto", fontSize: 10, color: "#64748b" }}>{has ? (isOpen ? "▲" : "▼") : (only && onOpenJudge ? "▶" : "")}</span>
               </div>
               {headline && (
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 6, lineHeight: 1.5 }}>{headline}</div>
@@ -2237,7 +2267,7 @@ function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level }) {
               )}
             </div>
             {isOpen && has && (
-              <div style={{ padding: "12px 14px", borderTop: `1px solid ${st.border}` }}>
+              <div style={{ padding: "12px 14px", borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
                 {summary && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.85 }}>{summary}</div>}
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
                   {o.bodyLength > 0 && <span style={{ fontSize: 11, color: "#64748b" }}>意見の全文 約{o.bodyLength.toLocaleString()}字</span>}
@@ -2247,7 +2277,7 @@ function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level }) {
                     const go = (e) => { e.stopPropagation(); onOpenJudge(jd); };
                     return (
                       <span key={k} onClick={go} role="button" tabIndex={0} onKeyDown={keyActivate(go)}
-                        style={{ fontSize: 11, fontWeight: 700, color: "#1d4ed8", cursor: "pointer" }}>
+                        style={{ fontSize: 11, fontWeight: 700, color: "#334155", cursor: "pointer" }}>
                         {m.name}判事のページへ ▶
                       </span>
                     );
@@ -2264,6 +2294,7 @@ function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level }) {
 
 // テーマ別：事件名からは中身が分からない判例を、争点ごとに束ねて見せる
 function TopicsView({ data, active, setActive, onOpenCase }) {
+  const wide = useMinWidth(900);
   const lower = useLowerCourts();
   const [onlyLower, setOnlyLower] = useState(false);
   if (!data) {
@@ -2280,7 +2311,7 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
     return (
       <div>
         <div style={{ background: "white", borderRadius: 10, padding: "14px 18px", marginBottom: 18, display: "flex", gap: 12, alignItems: "flex-start", border: "1px solid #e2e8f0" }}>
-          <span style={{ fontSize: 20 }}>🏷</span>
+          
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>テーマ別とは？</div>
             <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7 }}>
@@ -2290,7 +2321,7 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
           </div>
         </div>
 
-        <div style={{ display: "grid", gap: 10 }}>
+        <div style={{ display: "grid", gap: 10, gridTemplateColumns: wide ? "repeat(2, minmax(0, 1fr))" : "1fr" }}>
           {topics.map(t => {
             const open = () => setActive(t.slug);
             return (
@@ -2300,7 +2331,7 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
                   <span style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
                     {t.label}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
                   </span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#dc2626", whiteSpace: "nowrap" }}>{t.count}件</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#64748b", whiteSpace: "nowrap" }}>{t.count}件</span>
                 </div>
                 {t.lead && <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.6, marginBottom: 6 }}>{t.lead}</div>}
                 {t.span && <div style={{ fontSize: 11, color: "#64748b" }}>{t.span}</div>}
@@ -2312,15 +2343,11 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
     );
   }
 
-  const back = () => setActive(null);
   return (
     <div>
-      <button onClick={back} style={{ background: "none", border: "none", color: "#475569", fontSize: 13, cursor: "pointer", padding: "8px 0", marginBottom: 8, fontFamily: "inherit" }}>
-        ← テーマ一覧へ戻る
-      </button>
 
       <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", borderRadius: 10, padding: "20px 22px", marginBottom: 14 }}>
-        <div style={{ fontSize: 19, fontWeight: 700, color: "white", marginBottom: 8 }}>{cur.label}</div>
+        <h1 style={{ fontSize: 19, fontWeight: 700, color: "white", margin: "0 0 8px" }}>{cur.label}の判例</h1>
         {cur.lead && <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.7, marginBottom: 8 }}>{cur.lead}</div>}
         <div style={{ fontSize: 12, color: "#94a3b8" }}>{cur.count}件{cur.span ? ` ・ ${cur.span}` : ""}</div>
       </div>
@@ -2386,6 +2413,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
   const [hearings, setHearings] = useState([]);
   const [revealed, setRevealed] = useState(false);
   const [ready, setReady] = useState(false);
+  const wide = useMinWidth(900); // 広い画面は2段組（右列は短い区画）
   useEffect(() => {
     let alive = true;
     // 3つのデータをまとめて待ってから一度に表示する（枠が1つずつ遅れて出て、画面がずれるのを防ぐ）。
@@ -2506,12 +2534,12 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
   const label = { fontSize: 11, fontWeight: 700, letterSpacing: 1 };
   const card = { background: "white", borderRadius: 10, border: "1px solid #e2e8f0", padding: "18px 20px" };
   const todaySplit = today ? splitLabel(today) : "";
-  return (
-    <div style={{ marginBottom: 28 }}>
+  const todayEl = (
+    <>
       {/* 今日の問い */}
       {today && (
         <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", borderRadius: 10, padding: "22px 24px", marginBottom: 14 }}>
-          <div style={{ ...label, color: "#f87171", marginBottom: 10 }}>今日の問い</div>
+          <div style={{ ...label, color: "#94a3b8", marginBottom: 10 }}>今日の問い</div>
           <div style={{ fontSize: 21, fontWeight: 700, color: "white", lineHeight: 1.5, marginBottom: 6 }}>{today.q}</div>
           <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 16 }}>{today.dt}　{today.div}{today.f ? `　${today.f}` : ""}</div>
           {revealed ? (
@@ -2521,7 +2549,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
                 <div style={{ fontSize: 17, fontWeight: 700, color: "white", lineHeight: 1.5 }}>{today.a}</div>
                 {today.al && <div style={{ fontSize: 12.5, color: "#cbd5e1", marginTop: 4, lineHeight: 1.6 }}>あわせて：{today.al}</div>}
                 {today.hl && today.dn > 0 && (
-                  <div style={{ fontSize: 12.5, color: "#fca5a5", marginTop: 8, lineHeight: 1.6 }}>反対意見：「{today.hl}」</div>
+                  <div style={{ fontSize: 12.5, color: "#cbd5e1", marginTop: 8, lineHeight: 1.6 }}>反対意見：「{today.hl}」</div>
                 )}
               </div>
               <button type="button" onClick={() => openCase(today.id)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "white", color: "#0f172a", fontFamily: "inherit" }}>
@@ -2529,17 +2557,20 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
               </button>
             </div>
           ) : (
-            <button type="button" onClick={() => setRevealed(true)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "#dc2626", color: "white", fontFamily: "inherit" }}>
+            <button type="button" onClick={() => setRevealed(true)} style={{ border: "none", cursor: "pointer", borderRadius: 10, padding: "10px 18px", fontSize: 13, fontWeight: 700, background: "white", color: INK, fontFamily: "inherit" }}>
               最高裁の答えを見る
             </button>
           )}
         </div>
       )}
-
+    </>
+  );
+  const hearingsEl = (
+    <>
       {/* これからの最高裁（開廷期日） */}
       {(schedule.upcoming.length > 0 || schedule.decided.length > 0) && (
         <div style={{ ...card, marginBottom: 14 }}>
-          <div style={{ ...label, color: "#6d28d9", marginBottom: 4 }}>これからの最高裁</div>
+          <div style={{ ...label, color: LABEL_COLOR, marginBottom: 4 }}>これからの最高裁</div>
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>最高裁が公表している判決・弁論の予定です。判決が出たら、結果をここに載せます。</div>
           {schedule.upcoming.map((h, i) => {
             const wd = "日月火水木金土"[new Date(Date.UTC(Math.floor(h.d / 10000), Math.floor(h.d / 100) % 100 - 1, h.d % 100)).getUTCDay()];
@@ -2547,13 +2578,13 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
             const ben = h.kind === "弁論";
             return (
               <div key={`${h.d}-${h.no}`} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
-                <div style={{ flexShrink: 0, width: 64, textAlign: "center", padding: "6px 4px", borderRadius: 10, background: isToday ? "#6d28d9" : "#ede9fe", color: isToday ? "white" : "#5b21b6", lineHeight: 1.3 }}>
+                <div style={{ flexShrink: 0, width: 64, textAlign: "center", padding: "6px 4px", borderRadius: 10, background: isToday ? INK : "#f1f5f9", color: isToday ? "white" : "#334155", lineHeight: 1.3 }}>
                   <div style={{ fontSize: 16, fontWeight: 700 }}>{Math.floor(h.d / 100) % 100}/{h.d % 100}</div>
                   <div style={{ fontSize: 10.5, fontWeight: 700 }}>{isToday ? "本日" : `（${wd}）`}{h.t ? ` ${h.t}` : ""}</div>
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 4 }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: "1px 8px", borderRadius: 6, background: ben ? "#dbeafe" : "#fee2e2", color: ben ? "#1e40af" : "#991b1b" }}>{h.kind}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, padding: "1px 8px", borderRadius: 6, background: TAG_GRAY.bg, color: "#334155", border: `1px solid ${TAG_GRAY.border}` }}>{h.kind}</span>
                     {h.div && <span style={{ fontSize: 11, fontWeight: 700, padding: "1px 8px", borderRadius: 6, background: h.div === "大法廷" ? "#0f172a" : "#f1f5f9", color: h.div === "大法廷" ? "white" : "#475569" }}>{h.div}</span>}
                     {h.n > 1 && <span style={{ fontSize: 11, padding: "1px 8px", borderRadius: 6, background: "#f1f5f9", color: "#475569" }}>同種{h.n}件</span>}
                   </div>
@@ -2561,7 +2592,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
                   {h.sum && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: 4 }}>{h.sum}</div>}
                   <div style={{ fontSize: 11, color: "#64748b", marginTop: 4, lineHeight: 1.7 }}>
                     {h.q ? `${h.name}　` : ""}{h.no}{h.presiding ? `　裁判長：${h.presiding}` : ""}{h.note ? `　傍聴：${h.note}` : ""}
-                    {h.gaiyo && <>　<a href={h.gaiyo} target="_blank" rel="noopener noreferrer" style={{ color: "#6d28d9" }}>事案の概要（裁判所PDF）</a></>}
+                    {h.gaiyo && <>　<a href={h.gaiyo} target="_blank" rel="noopener noreferrer" style={{ color: LINK_COLOR }}>事案の概要（裁判所PDF）</a></>}
                   </div>
                 </div>
               </div>
@@ -2592,11 +2623,14 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
           </div>
         </div>
       )}
-
+    </>
+  );
+  const freshEl = (
+    <>
       {/* 新着の個別意見つき判決 */}
       {fresh.length > 0 && (
         <div style={{ ...card, marginBottom: 14 }}>
-          <div style={{ ...label, color: "#1d4ed8", marginBottom: 4 }}>新着の判決</div>
+          <div style={{ ...label, color: LABEL_COLOR, marginBottom: 4 }}>新着の判決</div>
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>結論は一致したものの、裁判官が補足意見や意見を付けた最近の判決です。</div>
           <div>
             {fresh.map(({ c, more }, i) => {
@@ -2605,7 +2639,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
               return (
                 <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
                   style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", cursor: "pointer", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
-                  <div style={{ flexShrink: 0, width: 64, textAlign: "center", padding: "6px 4px", borderRadius: 10, background: grand ? "#0f172a" : "#dbeafe", color: grand ? "white" : "#1e40af", fontWeight: 700, lineHeight: 1.3 }}>
+                  <div style={{ flexShrink: 0, width: 64, textAlign: "center", padding: "6px 4px", borderRadius: 10, background: grand ? INK : "#f1f5f9", color: grand ? "white" : "#334155", fontWeight: 700, lineHeight: 1.3 }}>
                     {grand && <div style={{ fontSize: 11 }}>大法廷</div>}
                     <div style={{ fontSize: 11 }}>意見 {c.opi}件</div>
                   </div>
@@ -2620,11 +2654,14 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
           </div>
         </div>
       )}
-
+    </>
+  );
+  const splitEl = (
+    <>
       {/* 新着の割れた判決 */}
       {split.length > 0 && (
         <div style={{ ...card, marginBottom: 14 }}>
-          <div style={{ ...label, color: "#b91c1c", marginBottom: 4 }}>新着の割れた判決</div>
+          <div style={{ ...label, color: LABEL_COLOR, marginBottom: 4 }}>新着の割れた判決</div>
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>裁判官の意見が分かれ、反対意見が付いた最近の判決です。</div>
           <div>
             {split.map(({ c, more }, i) => {
@@ -2632,7 +2669,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
               return (
                 <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
                   style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", cursor: "pointer", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
-                  <div style={{ flexShrink: 0, minWidth: 64, textAlign: "center", padding: "6px 8px", borderRadius: 10, background: "#fee2e2", color: "#991b1b", fontSize: c.pn > c.dn ? 16 : 11, fontWeight: 700, lineHeight: 1.3 }}>
+                  <div style={{ flexShrink: 0, minWidth: 64, textAlign: "center", padding: "6px 8px", borderRadius: 10, background: "#f1f5f9", color: "#334155", fontSize: c.pn > c.dn ? 16 : 11, fontWeight: 700, lineHeight: 1.3 }}>
                     {splitLabel(c)}
                   </div>
                   <div style={{ minWidth: 0 }}>
@@ -2647,19 +2684,19 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
           </div>
         </div>
       )}
-
-      {/* 過去の今日の判決 ／ 次の定年退官（幅があれば横並び） */}
-      {(anniv || nextRetire) && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, marginBottom: 14 }}>
+    </>
+  );
+  const annivEl = (
+    <>
           {anniv && (
             <div style={card}>
-              <div style={{ ...label, color: "#1d4ed8", marginBottom: 10 }}>{anniv.off === 0 ? "過去の今日の判決" : "過去の今週の判決"}</div>
+              <div style={{ ...label, color: LABEL_COLOR, marginBottom: 10 }}>{anniv.off === 0 ? "過去の今日の判決" : "過去の今週の判決"}</div>
               {anniv.items.map(({ c, years }, i) => {
                 const activate = () => openCase(c.id);
                 return (
                   <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}
                     style={{ padding: "10px 0", cursor: "pointer", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
-                    <div style={{ fontSize: 11, color: "#1d4ed8", fontWeight: 700, marginBottom: 2 }}>
+                    <div style={{ fontSize: 11, color: "#475569", fontWeight: 700, marginBottom: 2 }}>
                       {years}年前の{anniv.off === 0 ? "今日" : `${anniv.m}月${anniv.day}日`}
                       <span style={{ color: "#64748b", fontWeight: 400 }}>　{c.dt}{c.dn > 0 ? `　${splitLabel(c)}` : ""}</span>
                     </div>
@@ -2670,12 +2707,16 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
               })}
             </div>
           )}
+    </>
+  );
+  const retireEl = (
+    <>
           {nextRetire && (() => {
             const { j, info, days } = nextRetire;
             const activate = () => onJudge && onJudge(j);
             return (
               <div style={{ ...card, cursor: onJudge ? "pointer" : "default" }} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)}>
-                <div style={{ ...label, color: "#b45309", marginBottom: 10 }}>次の定年退官まで</div>
+                <div style={{ ...label, color: LABEL_COLOR, marginBottom: 10 }}>次の定年退官まで</div>
                 <div style={{ fontSize: 13, color: "#64748b" }}>あと</div>
                 <div style={{ fontSize: 40, fontWeight: 700, color: "#0f172a", lineHeight: 1.2 }}>{days}<span style={{ fontSize: 16, marginLeft: 4 }}>日</span></div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 8 }}>
@@ -2685,14 +2726,15 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
               </div>
             );
           })()}
-        </div>
-      )}
-
+    </>
+  );
+  const picksEl = (
+    <>
       {/* 注目の個別意見（日替わり3件） */}
       {onOpinion && picks.length > 0 && (
         <div style={{ ...card, marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
-            <div style={{ ...label, color: "#7c3aed" }}>注目の個別意見</div>
+            <div style={{ ...label, color: LABEL_COLOR }}>注目の個別意見</div>
             <span onClick={onAllOpinions} role="button" tabIndex={0} onKeyDown={keyActivate(onAllOpinions)} style={{ fontSize: 12, color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>すべて見る（{NOTABLE_OPINIONS.length}件）</span>
           </div>
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>背景や意義の解説をつけた個別意見です。毎日入れ替わります。</div>
@@ -2713,25 +2755,31 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
           })}
         </div>
       )}
-
+    </>
+  );
+  const shindanEl = (
+    <>
       {/* 診断への入口 */}
       {openPage && (
-        <div onClick={() => openPage("shindan")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("shindan"))}
+        <div className="home-shindan" onClick={() => openPage("shindan")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("shindan"))}
           style={{ ...card, marginBottom: 14, cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ flex: 1 }}>
-            <div style={{ ...label, color: "#b91c1c", marginBottom: 4 }}>判決くらべ</div>
+            <div style={{ ...label, color: LABEL_COLOR, marginBottom: 4 }}>判決くらべ</div>
             <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>あなたの考えに近い裁判官は？</div>
             <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginTop: 2 }}>意見が分かれた実際の事件に答えると、同じ結論だった現職の裁判官が分かります（約3分）。</div>
           </div>
           <div style={{ flexShrink: 0, fontSize: 13, fontWeight: 700, color: "white", background: "#0f172a", borderRadius: 10, padding: "10px 16px" }}>やってみる ▶</div>
         </div>
       )}
-
+    </>
+  );
+  const guideEl = (
+    <>
       {/* 解説への入口 */}
       {openPage && (
         <div style={{ ...card, marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-            <div style={{ ...label, color: "#0f766e" }}>基礎から知る</div>
+            <div style={{ ...label, color: LABEL_COLOR }}>基礎から知る</div>
             <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ fontSize: 12, color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>すべて見る</span>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -2742,9 +2790,16 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
           </div>
         </div>
       )}
-
+    </>
+  );
+  const popularEl = (
+    <>
       {/* お知らせ（新しい順に3件。「もっと見る」で5件ずつ足す） */}
       <PopularCases card={card} label={label} />
+    </>
+  );
+  const newsEl = (
+    <>
       {news.length > 0 && (
         <div style={{ ...card, padding: "14px 20px" }}>
           <div style={{ ...label, color: "#64748b", marginBottom: 6 }}>お知らせ</div>
@@ -2762,6 +2817,26 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
           )}
         </div>
       )}
+    </>
+  );
+  if (wide) {
+    return (
+      <div style={{ marginBottom: 28 }}>
+        {todayEl}
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 320px", gap: 16, alignItems: "start" }}>
+          <div style={{ minWidth: 0 }}>{splitEl}{freshEl}{hearingsEl}{picksEl}{guideEl}</div>
+          <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }} className="home-side">{retireEl}{annivEl}{popularEl}{shindanEl}{newsEl}</div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div style={{ marginBottom: 28 }}>
+      {todayEl}{hearingsEl}{freshEl}{splitEl}
+      {(anniv || nextRetire) && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, marginBottom: 14 }}>{annivEl}{retireEl}</div>
+      )}
+      {picksEl}{shindanEl}{guideEl}{popularEl}{newsEl}
     </div>
   );
 }
@@ -2789,9 +2864,9 @@ function CaseCard({ c, onClick, lower }) {
         <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.75, marginBottom: 10 }}>{c.gist}</div>
       )}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon} {c.outcome || "—"}</span>
-        {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#eef2ff", color: "#3730a3" }}>{opiLabel(c)}</span>}
-        {c.dis && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: "#fee2e2", color: "#991b1b" }}>反対意見あり</span>}
+        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: os.bg, color: os.text, border: `1px solid ${os.border}` }}>{os.icon ? os.icon + " " : ""}{c.outcome || "—"}</span>
+        {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: TAG_GRAY.bg, color: TAG_GRAY.text }}>{opiLabel(c)}</span>}
+        {c.dis && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: TYPE_COLOR.dis.bg, color: TYPE_COLOR.dis.text }}>反対意見あり</span>}
         {lower && <LowerStages items={lower} />}
       </div>
     </div>
@@ -2803,19 +2878,38 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
   const resolve = resolveJudge || resolveAppJudge;
   // 解説の難易度。normal=一般向け（既定）/ easy=やさしい解説
   const [caseLevel, setCaseLevel] = useState("normal");
+  // 広い画面は2段組（右に答えと裁判官の判断）。狭い画面は外枠を外して本文の幅を確保する
+  const wide = useMinWidth(900);
+  const narrow = !useMinWidth(720);
+  const sideRef = useRef(null);
+  const [side, setSide] = useState({ sticky: false, top: 72 });
+  useEffect(() => {
+    if (!wide) return;
+    const el = sideRef.current;
+    if (!el) return;
+    const check = () => {
+      const top = stickyOffset();
+      // 右列が画面に収まるときだけ固定する（収まらないと下が見えなくなるため）
+      setSide({ sticky: el.offsetHeight + top + 16 < window.innerHeight, top });
+    };
+    check();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(check) : null;
+    if (ro) ro.observe(el);
+    window.addEventListener("resize", check);
+    return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", check); };
+  }, [wide, data, loading]);
   return (
-    <div style={{ background: "white", borderRadius: 10, border: "2px solid #0f172a", overflow: "hidden" }}>
-      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", padding: "24px 28px", position: "relative" }}>
-        <button onClick={onClose} aria-label="閉じる" style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.1)", border: "none", color: "white", borderRadius: "50%", width: 32, height: 32, cursor: "pointer", fontSize: 16 }}>✕</button>
+    <div style={narrow ? {} : { background: "white", borderRadius: 10, border: "2px solid #0f172a" }}>
+      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", padding: narrow ? "20px 18px" : "24px 28px", position: "relative", borderRadius: narrow ? 10 : "8px 8px 0 0" }}>
         {data?.question ? (
           <>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: "white", lineHeight: 1.45, margin: "0 0 6px", paddingRight: 36 }}>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: "white", lineHeight: 1.45, margin: "0 0 6px" }}>
               {caseLevel === "easy" && data.questionEasy ? data.questionEasy : data.question}
             </h1>
             <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 8 }}>{data.caseName}</div>
           </>
         ) : (
-          <h1 style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, margin: "0 0 8px", paddingRight: 36 }}>
+          <h1 style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, margin: "0 0 8px" }}>
             {data?.caseName || (loading ? "読み込み中…" : "判例")}
           </h1>
         )}
@@ -2828,17 +2922,19 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
         )}
       </div>
 
-      <div style={{ padding: "24px 28px" }}>
+      <div style={{ padding: narrow ? "16px 0 0" : "24px 28px" }}>
         {loading && <div style={{ padding: "40px 0", textAlign: "center", color: "#64748b", fontSize: 13 }}>本文を読み込んでいます…</div>}
-        {error && !loading && <div style={{ padding: "20px", borderRadius: 10, background: "#fef2f2", color: "#b91c1c", fontSize: 13 }}>本文を取得できませんでした。時間をおいて開き直してください。</div>}
+        {error && !loading && <div style={{ padding: "20px", borderRadius: 10, background: "#f1f5f9", color: "#334155", fontSize: 13 }}>本文を取得できませんでした。時間をおいて開き直してください。</div>}
         {data && !loading && (
-          <>
+          (() => {
+            const sideBlocks = (
+              <>
             {/* 結果バナー */}
             {data.outcome && (() => {
               const os = OUTCOME_STYLE[outcomeKindOf(data.outcome)] || OUTCOME_STYLE["棄却"];
               return (
                 <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, padding: "16px 18px", borderRadius: 10, background: os.bg, border: `1.5px solid ${os.border}` }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "white", fontSize: 20 }}>{os.icon}</div>
+                  {os.icon && <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "white", fontSize: 20, color: os.text }}>{os.icon}</div>}
                   <div>
                     <div style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 1, marginBottom: 2, opacity: 0.8 }}>判決の結果 ・ {os.label}{openPage && <span onClick={() => openPage("guide-kekka-no-kotoba")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-kekka-no-kotoba"))} style={{ marginLeft: 8, letterSpacing: 0, fontWeight: 400, cursor: "pointer", textDecoration: "underline" }}>この言葉の意味</span>}</div>
                     <div style={{ fontSize: 16, fontWeight: 700, color: os.text }}>{data.outcome}</div>
@@ -2861,6 +2957,10 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             {/* 裁判官の判断（多数意見・反対意見の人数を図で） */}
             <VoteBreakdown data={data} resolve={resolve} onOpenJudge={onOpenJudge} />
 
+              </>
+            );
+            const mainBlocks = (
+              <>
             {/* 運営者による「ここがポイント」と読み物への導線（src/editorial.json） */}
             {(() => {
               const ed = EDITORIAL.cases && EDITORIAL.cases[String(id)];
@@ -2894,7 +2994,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             ) : (
               <>
                 {/* 判決のポイント（legalPoint=争点と判断の核心）。要点を先頭に置く */}
-                {data.legalPoint && <Section title="📌 判決のポイント" color="#f8fafc" textColor="#334155">{data.legalPoint}</Section>}
+                {data.legalPoint && <Section title="判決のポイント" color="#f8fafc" textColor="#334155">{data.legalPoint}</Section>}
                 {/* 解説：難易度トグル（一般向け⇔やさしい）。summaryとsummaryEasyの両方があるときだけトグル表示。文章だけ差し替え＝項目数は不変 */}
                 {(() => {
                   const hasN = !!data.summary, hasE = !!data.summaryEasy;
@@ -2917,12 +3017,12 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                         </div>
                       )}
                       {isEasy
-                        ? <Section title="🟢 やさしい解説" color="#f0fdf4" textColor="#166534">{data.summaryEasy}</Section>
-                        : <Section title="🤖 ひとことで言うと" color="#eff6ff" textColor="#1d4ed8">{data.summary}</Section>}
+                        ? <Section title="やさしい解説" color="#f8fafc" textColor="#334155">{data.summaryEasy}</Section>
+                        : <Section title="ひとことで言うと" color="#f8fafc" textColor="#334155">{data.summary}</Section>}
                     </div>
                   );
                 })()}
-                {data.dissent && !(data.individualOpinions || []).some(o => o.summary || o.summaryEasy) && <Section title="✍️ 個別意見の要約" color="#fff7ed" textColor="#9a3412" highlight>{data.dissent}</Section>}
+                {data.dissent && !(data.individualOpinions || []).some(o => o.summary || o.summaryEasy) && <Section title="個別意見の要約" color="#f8fafc" textColor="#334155" highlight>{data.dissent}</Section>}
               </>
             )}
 
@@ -2965,11 +3065,19 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
 
             {/* リンク */}
             <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-              <a href={pdfUrl(id)} target="_blank" rel="noopener noreferrer" style={{ flex: "1 1 200px", display: "flex", alignItems: "center", gap: 8, justifyContent: "center", padding: "12px", background: "#0f172a", color: "white", borderRadius: 10, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>📄 判例全文（PDF）→</a>
-              <a href={courtsUrl(id)} target="_blank" rel="noopener noreferrer" style={{ flex: "1 1 200px", display: "flex", alignItems: "center", gap: 8, justifyContent: "center", padding: "12px", background: "#f1f5f9", color: "#334155", borderRadius: 10, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>⚖️ 裁判所サイトで見る →</a>
+              <a href={pdfUrl(id)} target="_blank" rel="noopener noreferrer" style={{ flex: "1 1 200px", display: "flex", alignItems: "center", gap: 8, justifyContent: "center", padding: "12px", background: "#0f172a", color: "white", borderRadius: 10, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>判例全文（PDF）→</a>
+              <a href={courtsUrl(id)} target="_blank" rel="noopener noreferrer" style={{ flex: "1 1 200px", display: "flex", alignItems: "center", gap: 8, justifyContent: "center", padding: "12px", background: "#f1f5f9", color: "#334155", borderRadius: 10, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>裁判所サイトで見る →</a>
             </div>
             <div style={{ marginTop: 12, fontSize: 11, color: "#64748b", lineHeight: 1.7 }}>AI要約はClaudeによる要約です。正確な内容は判決全文でご確認ください。</div>
-          </>
+              </>
+            );
+            return wide ? (
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 330px", gap: 24, alignItems: "start" }}>
+                <div style={{ minWidth: 0 }}>{mainBlocks}</div>
+                <aside ref={sideRef} aria-label="判決の結論と裁判官の判断" style={side.sticky ? { position: "sticky", top: side.top } : undefined}>{sideBlocks}</aside>
+              </div>
+            ) : <>{sideBlocks}{mainBlocks}</>;
+          })()
         )}
       </div>
     </div>
@@ -3120,14 +3228,13 @@ function QuizPage({ judges, openCase, onJudgeId }) {
   // ── はじめに ──
   if (step < 0) {
     return (
-      <div style={{ maxWidth: 680, margin: "0 auto" }}>
+      <div>
         <div style={{ ...card, background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", border: "none" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: "#f87171", marginBottom: 10 }}>判決くらべ</div>
           <div style={{ fontSize: 22, fontWeight: 700, color: "white", lineHeight: 1.5, marginBottom: 10 }}>あなたの考えに近い裁判官は？</div>
           <div style={{ fontSize: 13.5, color: "#cbd5e1", lineHeight: 1.9, marginBottom: 18 }}>
             最高裁で裁判官の意見が分かれた{n}の事件について、あなたならどう判断するかを答えてください。最後に、同じ結論だった現職の裁判官と、事件ごとの実際の結果を表示します。
           </div>
-          <button type="button" style={{ ...btn, background: "#dc2626", color: "white" }} onClick={() => { setStep(0); top(); }}>はじめる（{n}問・約3分）</button>
+          <button type="button" style={{ ...btn, background: "white", color: INK }} onClick={() => { setStep(0); top(); }}>はじめる（{n}問・約3分）</button>
         </div>
         <div style={{ ...note, padding: "0 4px" }}>
           ※ 設問は、反対意見が付いた実際の判決から選んでいます。背景の説明は短くまとめたもので、実際の事件にはここに書ききれない事情があります。回答はこの画面の中だけで使い、保存も送信もしません。
@@ -3143,7 +3250,7 @@ function QuizPage({ judges, openCase, onJudgeId }) {
     const cur = answers[it.id];
     const opt = (v) => ({ ...btn, display: "block", width: "100%", textAlign: "left", marginBottom: 10, background: cur === v ? "#0f172a" : "#f1f5f9", color: cur === v ? "white" : "#0f172a", border: "1px solid " + (cur === v ? "#0f172a" : "#e2e8f0") });
     return (
-      <div style={{ maxWidth: 680, margin: "0 auto" }}>
+      <div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
           <div style={{ flex: 1, height: 6, borderRadius: 6, background: "#e2e8f0", overflow: "hidden" }}>
             <div style={{ width: `${(step / n) * 100}%`, height: "100%", background: "#0f172a" }} />
@@ -3190,9 +3297,9 @@ function QuizPage({ judges, openCase, onJudgeId }) {
   const linkBtn = { background: "none", border: "none", padding: 0, color: LINK_COLOR, cursor: "pointer", fontFamily: "inherit", fontSize: "inherit", fontWeight: 700, textDecoration: "underline" };
 
   return (
-    <div style={{ maxWidth: 680, margin: "0 auto" }}>
+    <div>
       <div style={{ ...card, background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", border: "none" }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: "#f87171", marginBottom: 10 }}>結果</div>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: "#94a3b8", marginBottom: 10 }}>結果</div>
         {answered.length === 0 ? (
           <div style={{ fontSize: 15, color: "white", lineHeight: 1.8 }}>答えた設問がありません。もう一度お試しください。</div>
         ) : (
@@ -3561,18 +3668,52 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
 }
 
 // 上部ナビゲーションの項目（PCはタブ、スマホはメニュー）
-const NAV_TABS = [
-  { key: "home",     icon: "🏠", label: "ホーム" },
-  { key: "opinions", icon: "📝", label: "注目の個別意見" },
-  { key: "judges",   icon: "👤", label: "裁判官一覧" },
-  { key: "cases",    icon: "🔎", label: "判例を探す" },
-  { key: "matrix",   icon: "📊", label: "分野マトリクス" },
-  { key: "timeline", icon: "📅", label: "在任・国民審査" },
-  { key: "topics",   icon: "🏷", label: "テーマ別" },
-  // page を持つ項目はタブではなく独立ページ（/ranking）へ移動する
-  { key: "ranking",  icon: "📈", label: "ランキング", page: "ranking" },
+// コンテナ幅（全ページ共通）。ページごとに幅を変えない（左端の位置をそろえる）
+const PAGE_W = 1080;
+// グローバルメニュー（5項目）。グループ内のページは各ページ上部のタブ（SUB_NAV）で切り替える
+const NAV_GROUPS = [
+  { key: "cases",   label: "判例",         tab: "cases" },
+  { key: "judges",  label: "裁判官",       tab: "judges" },
+  { key: "review",  label: "国民審査",     tab: "timeline" },
+  { key: "guide",   label: "解説・読み物", page: "guide" },
+  { key: "shindan", label: "判決くらべ",   page: "shindan" },
 ];
-const navActive = (t, tab, sitePage) => (t.page ? sitePage === t.page : !sitePage && tab === t.key);
+const SUB_NAV = {
+  cases:  [{ tab: "cases", label: "判例を探す" }, { tab: "topics", label: "テーマ別" }, { tab: "opinions", label: "注目の個別意見" }, { page: "ranking", label: "ランキング" }],
+  judges: [{ tab: "judges", label: "裁判官一覧" }, { tab: "matrix", label: "分野マトリクス" }],
+};
+const navGroupOf = (tab, sitePage) => {
+  if (sitePage) {
+    if (sitePage === "ranking") return "cases";
+    if (sitePage === "shindan") return "shindan";
+    if (sitePage === "guide" || sitePage.startsWith("guide-")) return "guide";
+    return null;
+  }
+  if (["cases", "topics", "opinions"].includes(tab)) return "cases";
+  if (["judges", "matrix"].includes(tab)) return "judges";
+  if (tab === "timeline") return "review";
+  return null;
+};
+const subNavActive = (it, tab, sitePage) => (it.page ? sitePage === it.page : !sitePage && tab === it.tab);
+const SEARCH_ICON = (size, color = "#94a3b8") => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+);
+
+// 詳細ページの現在地（パンくず）。最後の項目は現在のページ
+function Breadcrumb({ items }) {
+  return (
+    <nav aria-label="パンくずリスト" style={{ fontSize: 12.5, color: "#64748b", margin: "0 0 12px", lineHeight: 1.7 }}>
+      {items.map((it, i) => (
+        <span key={i}>
+          {i > 0 && <span aria-hidden="true" style={{ margin: "0 8px", color: "#94a3b8" }}>›</span>}
+          {it.onClick
+            ? <a href={it.href || "/"} onClick={(e) => { e.preventDefault(); it.onClick(); }} style={{ color: "#64748b", textDecoration: "underline", textUnderlineOffset: 2 }}>{it.label}</a>
+            : <span aria-current="page" style={{ color: "#475569" }}>{it.label}</span>}
+        </span>
+      ))}
+    </nav>
+  );
+}
 
 // 文中リンクの色。青にせず、まわりの文字色を少し薄くした色＋下線で示す
 const LINK_COLOR = "color-mix(in srgb, currentColor 68%, transparent)";
@@ -3663,7 +3804,7 @@ function RankingPage() {
   const pick = (t) => { setType(t); window.history.replaceState({}, "", t === "judges" ? "/ranking?type=judges" : "/ranking"); };
   const list = (data && data[type]) || [];
   return (
-    <div style={{ maxWidth: 720, margin: "0 auto" }}>
+    <div>
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
         <h1 style={{ fontSize: 20, margin: "0 0 6px", lineHeight: 1.5 }}>よく見られている判例・裁判官</h1>
         <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#64748b", margin: "0 0 16px" }}>
@@ -3759,7 +3900,7 @@ function GuideIndex({ openPage }) {
     );
   };
   return (
-    <div style={{ maxWidth: 720, margin: "0 auto" }}>
+    <div>
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
         <h1 style={{ fontSize: 20, margin: "0 0 6px", lineHeight: 1.5 }}>基礎から知る</h1>
         <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#64748b", margin: "0 0 14px" }}>最高裁の判例を読むときに出てくる疑問を、実際の判例とあわせて解説します。</p>
@@ -3854,7 +3995,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
   const [activeSec, tocOffset] = useActiveSection(hasToc ? pg.sections.length : 0, id);
   // 存在しないページ（古いリンクや入力ミス）でも白紙にしない
   if (!pg) return (
-    <div style={{ maxWidth: 720, margin: "0 auto", background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px", fontSize: 14, lineHeight: 1.9, color: "#334155" }}>
+    <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px", fontSize: 14, lineHeight: 1.9, color: "#334155" }}>
       お探しのページが見つかりませんでした。
       <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline", marginLeft: 6 }}>解説の一覧を見る</span>
     </div>
@@ -3871,7 +4012,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
   })();
   const tocSide = hasToc && vw >= GUIDE_TOC_SIDE_VW;
   return (
-    <div style={tocSide ? { display: "grid", gridTemplateColumns: "180px minmax(0, 1fr)", gap: 24, alignItems: "start" } : { maxWidth: 720, margin: "0 auto" }}>
+    <div style={tocSide ? { display: "grid", gridTemplateColumns: "180px minmax(0, 1fr)", gap: 24, alignItems: "start" } : undefined}>
       {tocSide && <GuideToc sections={pg.sections} active={activeSec} offset={tocOffset} side />}
       <div style={{ minWidth: 0 }}>
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
@@ -4350,10 +4491,11 @@ export default function App() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  // これより狭い画面ではタブをメニューボタンにまとめる。
-  // 8項目（ランキング追加後）が横1列に収まるのは幅およそ840px以上（2026-11-25 計測）
+  // これより狭い画面ではメニューをボタンにまとめ、検索欄はアイコンで開く。
+  // ロゴ・5項目・検索欄が1行に収まるのは幅およそ820px以上（2026-12-02 計測）
   const compactTabs = vw < 860;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false); // 狭い画面で検索欄を開いているか
   // ホームで検索語を入れたら「判例を探す」で結果を出す（ホーム自体には検索結果の一覧がないため）
   useEffect(() => {
     if (tab === "home" && !sitePage && query.trim()) setTab("cases");
@@ -4537,118 +4679,131 @@ export default function App() {
   }, [scrollTarget]);
 
   // h1の割り当て：本文側に固有のh1がある画面ではヘッダーにh1を置かない
-  const ownH1 = (tab === "cases" && selectedCase) || (tab === "judges" && selectedJudge) || (tab === "opinions" && selectedOpinion)
+  const ownH1 = (tab === "cases" && selectedCase) || (tab === "judges" && selectedJudge) || (tab === "opinions" && selectedOpinion) || (tab === "topics" && activeTopic)
     || (tab === "__page" && sitePage && sitePage !== "shindan");
   const isHomeView = tab === "home" && !sitePage && !ownH1;
   const pageHeading = (isHomeView || ownH1) ? null : (() => {
-    if (tab === "__page" && sitePage === "shindan") return "あなたの考えに近い裁判官は？";
+    if (tab === "__page" && sitePage === "shindan") return "判決くらべ";
     if (tab === "topics") {
       const ct = topicsData && (topicsData.topics || []).find(t => t.slug === activeTopic);
       return ct ? `${ct.label}の判例` : "テーマ別で読む最高裁判例";
     }
     return { opinions: "注目の個別意見", judges: "裁判官一覧", cases: "判例検索", matrix: "分野別マトリクス", timeline: "在任タイムライン・国民審査" }[tab] || null;
   })();
-  const SiteTitleTag = isHomeView ? "h1" : "div";
+  // メニュー・パンくず
+  const curGroup = navGroupOf(tab, sitePage);
+  const navGo = (it) => { setMenuOpen(false); setSearchOpen(false); if (it.page) openPage(it.page); else changeTab(it.tab); };
+  const navHref = (it) => (it.page ? buildPath("page", it.page) : (TAB_PATH[it.tab] || "/"));
+  const crumbHome = { label: "ホーム", href: "/", onClick: goHome };
+  const crumbs = (() => {
+    if (tab === "cases" && selectedCase) {
+      const from = caseFromTopic.current && topicsData && (topicsData.topics || []).find(t => t.slug === caseFromTopic.current);
+      const name = selectedCase.data ? (selectedCase.data.caseName || "判例") : (selectedCase.loading ? "読み込み中…" : "判例");
+      return [crumbHome, { label: "判例", href: "/cases", onClick: () => changeTab("cases") },
+        ...(from ? [{ label: from.label, href: buildPath("topic", from.slug), onClick: () => goTopic(from.slug) }] : []),
+        { label: name }];
+    }
+    if (tab === "topics" && activeTopic) {
+      const ct = topicsData && (topicsData.topics || []).find(t => t.slug === activeTopic);
+      return [crumbHome, { label: "判例", href: "/cases", onClick: () => changeTab("cases") }, { label: "テーマ別", href: "/topics", onClick: () => changeTab("topics") }, { label: ct ? ct.label : "テーマ" }];
+    }
+    if (tab === "judges" && selectedJudge) return [crumbHome, { label: "裁判官", href: "/judges", onClick: () => changeTab("judges") }, { label: selectedJudge.name }];
+    if (tab === "opinions" && selectedOpinion) return [crumbHome, { label: "判例", href: "/cases", onClick: () => changeTab("cases") }, { label: "注目の個別意見", href: "/opinions", onClick: () => changeTab("opinions") }, { label: selectedOpinion.caseName || "注目の個別意見" }];
+    return null;
+  })();
+  const subItems = (!crumbs && !(tab === "judges" && pendingJudgeId) && curGroup && SUB_NAV[curGroup]) || null;
+  const barIconBtn = { width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", color: "#fff", cursor: "pointer", fontFamily: "inherit", borderRadius: 6, padding: 0 };
+  const searchBox = (w) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "0 10px", width: w, maxWidth: "100%", flex: w === "100%" ? "1 1 auto" : "0 1 auto", minWidth: 0, height: 36, boxSizing: "border-box" }}>
+      {SEARCH_ICON(16)}
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="裁判官名・事件名・事件番号" aria-label="サイト内検索"
+        style={{ flex: 1, minWidth: 0, background: "transparent", color: "#fff", border: "none", outline: "none", fontSize: 13, fontFamily: "inherit", padding: 0, height: "100%" }} />
+      {query && (
+        <button onClick={() => setQuery("")} aria-label="検索クリア" style={{ background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 14, padding: "2px 4px" }}>✕</button>
+      )}
+    </div>
+  );
 
   return (
     <div style={{ fontFamily: "'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', system-ui, sans-serif", background: "#f1f5f9", minHeight: "100vh" }}>
 
-      {/* ヘッダー */}
-      <div ref={titleHeaderRef} style={{
-        background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
-        color: "white", padding: "36px 20px 28px",
-      }}>
-        <div style={{ maxWidth: 860, margin: "0 auto" }}>
-          <div style={{ fontSize: 10, letterSpacing: 5, color: "#7dd3fc", fontWeight: 600, textTransform: "uppercase", marginBottom: 10 }}>Supreme Court Watch</div>
-          <SiteTitleTag onClick={goHome} role="link" tabIndex={0} onKeyDown={keyActivate(goHome)} style={{ fontSize: 26, fontWeight: 800, margin: pageHeading ? 0 : "0 0 8px", lineHeight: 1.3, cursor: "pointer" }}>
-            最高裁ウォッチ
-            {!pageHeading && <><br/><span style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1" }}>最高裁判所の裁判官・判例データベース</span></>}
-          </SiteTitleTag>
-          {pageHeading && <h1 style={{ fontSize: 14, fontWeight: 400, color: "#cbd5e1", margin: "0 0 8px", lineHeight: 1.3 }}>{pageHeading}</h1>}
-          <p style={{ fontSize: 12, color: "#cbd5e1", margin: "10px 0 24px", lineHeight: 1.8 }}>
-            現職{judgeCount.active}名・退官{judgeCount.retired}名の裁判官と、最高裁の全判例を公開情報から整理しています
-          </p>
+      {/* 上部バー（固定）：ロゴ・メニュー5項目・検索。狭い画面は検索アイコンとメニューボタン */}
+      <div ref={tabBarRef} data-sticky-bar="" style={{ position: "sticky", top: 0, zIndex: 50, background: INK, boxShadow: "0 2px 10px rgba(0,0,0,0.15)" }}>
+        <div style={{ maxWidth: PAGE_W, margin: "0 auto", padding: compactTabs ? "0 6px 0 16px" : "0 16px", display: "flex", alignItems: "center", gap: compactTabs ? 2 : 24, height: compactTabs ? 52 : 56 }}>
+          <a href="/" onClick={(e) => { e.preventDefault(); setMenuOpen(false); setSearchOpen(false); goHome(); }}
+            style={{ color: "#fff", textDecoration: "none", fontWeight: 800, fontSize: compactTabs ? 17 : 18, letterSpacing: "0.02em", whiteSpace: "nowrap", flex: compactTabs ? 1 : "0 0 auto", padding: "4px 0" }}>最高裁ウォッチ</a>
+          {!compactTabs && (
+            <nav aria-label="メイン" style={{ display: "flex", gap: 2, flex: 1, alignSelf: "stretch" }}>
+              {NAV_GROUPS.map(g => {
+                const on = g.key === curGroup;
+                return (
+                  <a key={g.key} href={navHref(g)} onClick={(e) => { e.preventDefault(); navGo(g); }} aria-current={on ? "page" : undefined}
+                    style={{ display: "flex", alignItems: "center", padding: "0 10px", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", textDecoration: "none", color: on ? "#fff" : "#94a3b8", borderTop: "2px solid transparent", borderBottom: `2px solid ${on ? "#fff" : "transparent"}`, borderRadius: 0 }}>{g.label}</a>
+                );
+              })}
+            </nav>
+          )}
+          {!compactTabs ? searchBox(280) : (
+            <>
+              <button type="button" aria-label="検索" aria-expanded={searchOpen || !!query} onClick={() => { setSearchOpen(v => !v); setMenuOpen(false); }} style={barIconBtn}>{SEARCH_ICON(20, "#cbd5e1")}</button>
+              <button type="button" aria-label="メニュー" aria-expanded={menuOpen} onClick={() => { setMenuOpen(v => !v); setSearchOpen(false); }} style={{ ...barIconBtn, fontSize: 20 }}>{menuOpen ? "✕" : "☰"}</button>
+            </>
+          )}
         </div>
-      </div>
-
-      {/* タブ（上部固定） */}
-      <div ref={tabBarRef} data-sticky-bar="" style={{
-        position: "sticky", top: 0, zIndex: 50,
-        background: "#1e293b",
-        boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
-      }}>
-        {compactTabs ? (
-          /* スマホ：メニューボタン（押すと項目の一覧が開く） */
-          <div style={{ maxWidth: 860, margin: "0 auto", padding: "0 12px", position: "relative" }}>
-            <button type="button" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen} aria-label="メニュー"
-              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 4px", border: "none", background: "transparent", color: "#fff", cursor: "pointer", fontSize: 14, fontWeight: 700, fontFamily: "inherit", textAlign: "left" }}>
-              <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>{menuOpen ? "✕" : "☰"}</span>
-              <span style={{ flex: 1 }}>{(() => { const cur = NAV_TABS.find(t => navActive(t, tab, sitePage)); return cur ? `${cur.icon} ${cur.label}` : "メニュー"; })()}</span>
-              <span style={{ fontSize: 11, fontWeight: 400, color: "#94a3b8" }}>{menuOpen ? "閉じる" : "メニュー"}</span>
-            </button>
-            {menuOpen && (
-              <div style={{ position: "absolute", left: 0, right: 0, top: "100%", background: "#1e293b", borderTop: "1px solid #334155", boxShadow: "0 12px 24px rgba(0,0,0,0.3)", padding: "4px 12px 10px", zIndex: 60 }}>
-                {NAV_TABS.map(t => {
-                  const on = navActive(t, tab, sitePage);
-                  return (
-                    <button key={t.key} type="button" onClick={() => { setMenuOpen(false); t.page ? goPath(`/${t.page}`) : changeTab(t.key); }}
-                      style={{ display: "block", width: "100%", textAlign: "left", padding: "13px 8px", border: "none", borderBottom: "1px solid #334155", background: "transparent", cursor: "pointer", fontSize: 15, fontWeight: 700, fontFamily: "inherit", color: on ? "#fff" : "#cbd5e1", borderLeft: on ? "3px solid #f87171" : "3px solid transparent" }}>
-                      <span style={{ marginRight: 10 }}>{t.icon}</span>{t.label}
-                    </button>
-                  );
-                })}
+        {compactTabs && (searchOpen || query) && (
+          <div style={{ padding: "0 12px 10px" }}>{searchBox("100%")}</div>
+        )}
+        {compactTabs && menuOpen && (
+          <div style={{ position: "absolute", left: 0, right: 0, top: "100%", background: "#1e293b", boxShadow: "0 12px 24px rgba(0,0,0,0.3)", padding: "4px 16px 12px", zIndex: 60, maxHeight: "calc(100vh - 52px)", overflowY: "auto" }}>
+            {NAV_GROUPS.map(g => (
+              <div key={g.key} style={{ borderBottom: "1px solid #334155", padding: "4px 0 6px" }}>
+                <button type="button" onClick={() => { setMenuOpen(false); navGo(g); }}
+                  style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 4px", border: "none", background: "transparent", cursor: "pointer", fontSize: 15, fontWeight: 700, fontFamily: "inherit", color: g.key === curGroup ? "#fff" : "#e2e8f0" }}>{g.label}</button>
+                {SUB_NAV[g.key] && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0 18px", padding: "0 4px 4px" }}>
+                    {SUB_NAV[g.key].map(it => (
+                      <button key={it.label} type="button" onClick={() => { setMenuOpen(false); navGo(it); }}
+                        style={{ padding: "6px 0", border: "none", background: "transparent", cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "inherit", color: subNavActive(it, tab, sitePage) ? "#fff" : "#94a3b8" }}>{it.label}</button>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        ) : (
-          <div style={{
-            maxWidth: 860, margin: "0 auto", padding: "0 12px",
-            display: "flex", gap: 0,
-            flexWrap: "nowrap", overflowX: "auto",
-            WebkitOverflowScrolling: "touch", scrollbarWidth: "none",
-          }}>
-            {NAV_TABS.map(t => (
-              <button key={t.key} onClick={() => (t.page ? goPath(`/${t.page}`) : changeTab(t.key))} style={{
-                flex: "0 0 auto",
-                whiteSpace: "nowrap",
-                padding: "12px 8px",
-                border: "none", cursor: "pointer",
-                fontSize: 12.5, fontWeight: 700,
-                background: "transparent",
-                color: navActive(t, tab, sitePage) ? "#fff" : "#94a3b8",
-                borderBottom: navActive(t, tab, sitePage) ? "3px solid #f87171" : "3px solid transparent",
-                transition: "color 0.2s",
-              }}>{t.icon} {t.label}</button>
             ))}
           </div>
         )}
-        {/* 全体横断検索 */}
-        <div style={{ background: "#0f172a" }}>
-          <div style={{ maxWidth: 860, margin: "0 auto", padding: "8px 12px", display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ color: "#64748b", fontSize: 14 }}>🔍</span>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="裁判官名・事件名・事件番号で検索"
-              style={{
-                flex: 1, minWidth: 0,
-                background: "#1e293b", color: "#fff",
-                border: "1px solid #334155", borderRadius: 6,
-                padding: "8px 12px", fontSize: 13, fontFamily: "inherit",
-                outline: "none",
-              }}
-            />
-            {query && (
-              <button onClick={() => setQuery("")} aria-label="検索クリア" style={{
-                background: "transparent", border: "none", color: "#94a3b8",
-                cursor: "pointer", fontSize: 16, padding: "4px 6px",
-              }}>✕</button>
-            )}
-          </div>
-        </div>
       </div>
 
-      <div style={{ maxWidth: 860, margin: "0 auto", padding: "24px 16px" }}>
+      {/* ホームだけ：サイトの説明（h1） */}
+      {isHomeView && (
+        <div ref={titleHeaderRef} style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", color: "white", padding: compactTabs ? "16px 0 18px" : "22px 0" }}>
+          <div style={{ maxWidth: PAGE_W, margin: "0 auto", padding: "0 16px" }}>
+            <h1 style={{ fontSize: compactTabs ? 15 : 17, fontWeight: 700, margin: 0, lineHeight: 1.5 }}>最高裁判所の裁判官・判例データベース</h1>
+            <p style={{ fontSize: 12.5, color: "#cbd5e1", margin: "4px 0 0", lineHeight: 1.7 }}>
+              現職{judgeCount.active}名・退官{judgeCount.retired}名の裁判官と、最高裁の全判例を公開情報から整理しています
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div style={{ maxWidth: PAGE_W, margin: "0 auto", padding: "24px 16px" }}>
+
+        {/* グループ内のページ切り替え（判例・裁判官） */}
+        {subItems && (
+          <nav aria-label="ページの切り替え" style={{ display: "flex", gap: compactTabs ? 18 : 24, borderBottom: "1px solid #e2e8f0", margin: "-6px 0 18px", overflowX: "auto", scrollbarWidth: "none" }}>
+            {subItems.map(it => {
+              const on = subNavActive(it, tab, sitePage);
+              return (
+                <a key={it.label} href={navHref(it)} onClick={(e) => { e.preventDefault(); navGo(it); }} aria-current={on ? "page" : undefined}
+                  style={{ padding: "10px 0 9px", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", textDecoration: "none", color: on ? INK : "#64748b", borderBottom: `2px solid ${on ? INK : "transparent"}`, marginBottom: -1, borderRadius: 0 }}>{it.label}</a>
+              );
+            })}
+          </nav>
+        )}
+        {/* 一覧ページの見出し（h1） */}
+        {pageHeading && <h1 style={{ fontSize: compactTabs ? 19 : 22, fontWeight: 800, color: INK, margin: "0 0 14px", lineHeight: 1.4 }}>{pageHeading}</h1>}
+        {/* 詳細ページの現在地 */}
+        {crumbs && <Breadcrumb items={crumbs} />}
+
 
         {/* ホーム */}
         {tab === "home" && (
@@ -4689,7 +4844,7 @@ export default function App() {
                   marginBottom: 20, display: "flex", gap: 12, alignItems: "flex-start",
                   border: "1px solid #e2e8f0",
                 }}>
-                  <span style={{ fontSize: 20 }}>ℹ️</span>
+                  
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>個別意見とは？</div>
                     <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7 }}>
@@ -4720,10 +4875,10 @@ export default function App() {
                 {/* 編集記事レイヤーの説明 */}
                 <div style={{
                   marginTop: 24, padding: "14px 18px", borderRadius: 10,
-                  background: "#eff6ff", border: "1px solid #bfdbfe",
-                  fontSize: 12, color: "#1e40af", lineHeight: 1.7,
+                  background: "#f8fafc", border: "1px solid #e2e8f0",
+                  fontSize: 12, color: "#475569", lineHeight: 1.7,
                 }}>
-                  📝 ここは背景や意義の解説をつけた「注目の個別意見」です（編集記事）。最高裁の全判例と全裁判官の個別意見は「🔎 判例を探す」「👤 裁判官一覧」から確認できます。
+                  ここは背景や意義の解説をつけた「注目の個別意見」です（編集記事）。最高裁の全判例と全裁判官の個別意見は「判例を探す」「裁判官一覧」から確認できます。
                 </div>
               </>
             )}
@@ -4805,21 +4960,21 @@ export default function App() {
               <div style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
                 marginBottom: 12, padding: "10px 14px", borderRadius: 10,
-                background: "#eff6ff", border: "1px solid #93c5fd",
-                fontSize: 12, color: "#1e40af",
+                background: "#f8fafc", border: "1px solid #cbd5e1",
+                fontSize: 12, color: "#334155",
               }}>
                 <span>
                   {judgeStatus === "現職" ? "退任" : "現職"}の裁判官にも「{query}」のヒットが{hiddenMatchCount}名あります
                 </span>
                 <button onClick={() => setJudgeStatus("全て")} style={{
                   flexShrink: 0, padding: "6px 12px", borderRadius: 6,
-                  border: "1px solid #93c5fd", background: "white", color: "#1e40af",
+                  border: "1px solid #cbd5e1", background: "white", color: INK,
                   fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                 }}>すべて表示</button>
               </div>
             )}
 
-            <div style={{ display: "grid", gap: 10 }}>
+            <div style={{ display: "grid", gap: 10, alignItems: "start", gridTemplateColumns: vw >= 900 ? "repeat(3, minmax(0, 1fr))" : "1fr" }}>
             {visibleJudges.length === 0 && (
               <div style={{ background: "white", borderRadius: 10, padding: "32px 20px", textAlign: "center", color: "#64748b", fontSize: 13, border: "1px solid #e2e8f0" }}>
                 {query ? `「${query}」に一致する裁判官は見つかりませんでした` : "該当する裁判官がいません"}
@@ -4849,14 +5004,10 @@ export default function App() {
                     transition: "all 0.2s", position: "relative", overflow: "hidden",
                   }}
                 >
-                  <div style={{
-                    position: "absolute", left: 0, top: 0, bottom: 0, width: 4,
-                    background: judge.color,
-                  }} />
                   <div style={{ display: "flex", alignItems: "center", gap: 14, paddingLeft: 8 }}>
                     <div style={{
                       width: 44, height: 44, borderRadius: "50%", flexShrink: 0,
-                      background: `linear-gradient(135deg, ${judge.color}, #00000066)`,
+                      background: "#475569",
                       display: "flex", alignItems: "center", justifyContent: "center",
                       color: "white", fontSize: 16, fontWeight: 700,
                     }}>{judge.name[0]}</div>
@@ -4870,7 +5021,7 @@ export default function App() {
                           <span style={{ fontSize: 10, background: "#e2e8f0", color: "#475569", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>退任</span>
                         )}
                         {individualCount > 0 && (
-                          <span style={{ fontSize: 10, background: "#fee2e2", color: "#991b1b", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>
+                          <span style={{ fontSize: 10, background: TAG_GRAY.bg, color: TAG_GRAY.text, padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>
                             個別意見 {individualCount}件
                           </span>
                         )}
@@ -4888,7 +5039,7 @@ export default function App() {
 
                   {isOpen && (
                     <div style={{ marginTop: 16, paddingLeft: 8 }}>
-                      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 10, letterSpacing: 1 }}>📚 経歴</div>
+                      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 10, letterSpacing: 1 }}>経歴</div>
                       <div style={{ background: "#f8fafc", borderRadius: 6, padding: "12px 14px", border: "1px solid #e2e8f0", marginBottom: 16 }}>
                         {judge.birthYear && <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>{judge.birthYear}年生</div>}
                         {hasCareer && <div style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>{judge.career[0].event}</div>}
@@ -5002,10 +5153,10 @@ export default function App() {
                   <div style={{ display: "grid", gap: 8, marginBottom: 12 }}>
                     {topicHits.map(tp => (
                       <button key={tp.slug} type="button" onClick={() => goTopic(tp.slug)}
-                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, textAlign: "left", padding: "12px 16px", borderRadius: 10, border: "1px solid #c7d2fe", background: "#eef2ff", color: "#3730a3", cursor: "pointer", fontFamily: "inherit" }}>
+                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, textAlign: "left", padding: "12px 16px", borderRadius: 10, border: "1px solid #cbd5e1", background: "white", color: INK, cursor: "pointer", fontFamily: "inherit" }}>
                         <span>
-                          <span style={{ display: "block", fontSize: 14, fontWeight: 700 }}>🏷 {tp.label}の判例を読む（{tp.count}件）</span>
-                          {tp.lead && <span style={{ display: "block", fontSize: 12, color: "#4338ca", marginTop: 2, lineHeight: 1.6 }}>{tp.lead}</span>}
+                          <span style={{ display: "block", fontSize: 14, fontWeight: 700 }}>{tp.label}の判例を読む（{tp.count}件）</span>
+                          {tp.lead && <span style={{ display: "block", fontSize: 12, color: "#475569", marginTop: 2, lineHeight: 1.6 }}>{tp.lead}</span>}
                         </span>
                         <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 700 }}>テーマ別へ ▶</span>
                       </button>
@@ -5051,7 +5202,7 @@ export default function App() {
         {tab === "matrix" && (
           <div>
             <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-              {[["field", "📊 分野別"], ["pair", "⚖️ 対立関係"]].map(([k, label]) => (
+              {[["field", "分野別"], ["pair", "対立関係"]].map(([k, label]) => (
                 <button key={k} onClick={() => setMatrixMode(k)}
                   style={{ padding: "6px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer", border: matrixMode === k ? "1.5px solid #0f172a" : "1px solid #cbd5e1", background: matrixMode === k ? "#0f172a" : "white", color: matrixMode === k ? "white" : "#475569" }}>
                   {label}
