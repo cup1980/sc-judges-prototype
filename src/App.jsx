@@ -90,6 +90,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.14: 解説の一覧（/guide）に検索を追加。タイトル・説明・本文・表まで対象。複数語はすべて含むものだけ。本文で当たったものは該当箇所を抜き出して表示。
 //   v1.0.13: 解説・読み物の表で、長い列は折り返す（横スクロールを解消）。1列目の「見出し：中身」を2行に分ける。ページ末の「あわせて読む」を、同じグループの最大6本のリンク一覧に整理。
 //   v1.0.12: 解説・読み物のページに、章へ移動できる目次を追加（広い画面は左に固定し、今いる章を強調。スマホは本文の上に一覧）。章が3つ以上のページだけ。
 //   v1.0.2: 憲法の条文ページ8本と判例13件の読み分けを追加（下記 v0.1.26）。
@@ -119,7 +120,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.13";
+const APP_VERSION = "v1.0.14";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3708,26 +3709,69 @@ function goPath(href) {
 }
 
 // 解説の一覧（/guide）
+// 解説・読み物の検索用に、1本ぶんの文字（タイトル・説明・見出し・本文・表など）を集める。全角半角と大文字小文字はそろえる
+const normText = t => String(t).normalize("NFKC").toLowerCase();
+function guideText(g) {
+  const out = [];
+  const walk = v => {
+    if (typeof v === "string") out.push(v);
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) { if (k !== "t" && k !== "href" && k !== "ids" && k !== "query" && k !== "svg") walk(x); }
+  };
+  walk([g.lead, g.points, g.sections]);
+  return out.join("　").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+}
+const GUIDE_SEARCH = GUIDES.map(g => {
+  const body = guideText(g);
+  return { g, head: normText([g.title, g.short, g.desc, g.group, g.series].filter(Boolean).join(" ")), body, bodyN: normText(body) };
+});
+// 本文で最初に当たった語の前後を抜き出す（NFKCで文字数が変わる記号はまれなので、位置はそのまま使う）
+function guideSnippet(x, terms) {
+  for (const t of terms) {
+    const k = x.bodyN.indexOf(t);
+    if (k < 0) continue;
+    const a = Math.max(0, k - 30), z = Math.min(x.body.length, k + t.length + 50);
+    return { pre: (a > 0 ? "…" : "") + x.body.slice(a, k), hit: x.body.slice(k, k + t.length), post: x.body.slice(k + t.length, z) + (z < x.body.length ? "…" : "") };
+  }
+  return null;
+}
 function GuideIndex({ openPage }) {
+  const [q, setQ] = useState("");
   const groups = [];
   for (const g of GUIDES) { let x = groups.find(k => k.name === g.group); if (!x) groups.push(x = { name: g.group, items: [] }); x.items.push(g); }
+  const terms = normText(q).split(/\s+/).filter(Boolean);
+  // すべての語を含むものだけ。タイトルや説明で当たったものを先に並べる
+  const hits = terms.length === 0 ? null : GUIDE_SEARCH
+    .filter(x => terms.every(t => x.head.includes(t) || x.bodyN.includes(t)))
+    .map(x => ({ x, score: terms.filter(t => x.head.includes(t)).length }))
+    .sort((a, b) => b.score - a.score)
+    .map(({ x }) => x);
+  const row = (g, i, snip) => {
+    const activate = () => openPage("guide-" + g.slug);
+    return (
+      <div key={g.slug} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "12px 2px", cursor: "pointer", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
+        {snip !== undefined && g.group && <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.5 }}>{g.group}</div>}
+        <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
+        <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginTop: 2 }}>{g.desc}</div>
+        {snip && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: 4, paddingLeft: 8, borderLeft: "2px solid #e2e8f0" }}>{snip.pre}<mark style={{ background: "#fef08a", color: "inherit", padding: 0 }}>{snip.hit}</mark>{snip.post}</div>}
+      </div>
+    );
+  };
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
         <h1 style={{ fontSize: 20, margin: "0 0 6px", lineHeight: 1.5 }}>基礎から知る</h1>
-        <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#64748b", margin: "0 0 18px" }}>最高裁の判例を読むときに出てくる疑問を、実際の判例とあわせて解説します。</p>
-        {groups.map(gr => (
+        <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#64748b", margin: "0 0 14px" }}>最高裁の判例を読むときに出てくる疑問を、実際の判例とあわせて解説します。</p>
+        <div role="search" style={{ marginBottom: 18 }}>
+          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="解説・読み物を検索（例：違憲状態、国民審査、14条）" aria-label="解説・読み物を検索"
+            style={{ width: "100%", fontSize: 15, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 6, fontFamily: "inherit", color: "#0f172a", background: "white" }} />
+          {hits && <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 6 }} aria-live="polite">{hits.length > 0 ? `${hits.length}件見つかりました` : "見つかりませんでした。言葉を短くするか、別の言い方で探してください。"}</div>}
+        </div>
+        {hits && hits.map((x, i) => row(x.g, i, terms.some(t => x.head.includes(t)) && terms.every(t => x.head.includes(t)) ? null : guideSnippet(x, terms.filter(t => !x.head.includes(t)))))}
+        {!hits && groups.map(gr => (
           <div key={gr.name} style={{ marginBottom: 18 }}>
             <h2 style={{ fontSize: 15, margin: "0 0 8px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{gr.name}</h2>
-            {gr.items.map((g, i) => {
-              const activate = () => openPage("guide-" + g.slug);
-              return (
-                <div key={g.slug} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "12px 2px", cursor: "pointer", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
-                  <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginTop: 2 }}>{g.desc}</div>
-                </div>
-              );
-            })}
+            {gr.items.map((g, i) => row(g, i))}
           </div>
         ))}
       </div>
