@@ -23,7 +23,7 @@ v2: 判例カードに出す一行要約（gist）をシャードから取り込
           "generated": "2026-08-14",
           "topics": [
             {"slug","label","lead","count","span",
-             "cases":[{"id","name","date","sd","div","field","outcome","opi","gist"}]}
+             "cases":[{"id","name","date","sd","div","field","outcome","opi","opn","opp","gist"}]}
           ]
         }
 
@@ -133,6 +133,8 @@ def main():
                 "field": meta["field"],
                 "outcome": meta["outcome"],
                 "opi": meta.get("opi", 0),
+                **({"opn": meta["opn"]} if meta.get("opn") else {}),   # 個別意見の本数・書いた人数（表示をほかの画面とそろえる）
+                **({"opp": meta["opp"]} if meta.get("opp") else {}),
                 "gist": make_gist(reader.get(h["hanreiId"])),
             })
             if not cases[-1]["gist"]:

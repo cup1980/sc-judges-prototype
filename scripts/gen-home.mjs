@@ -55,6 +55,9 @@ for (const f of shardFiles) {
       div: c.division || "", f: c.field || "", o: c.outcome || "",
       opi: ops.length, dn: dissenters.size, pn: Array.isArray(c.panel) ? c.panel.length : 0,
     };
+    // やさしい版の問い・答え（トップの「今日の問い」はこちらを大きく出す。2026-12-03 外部レビュー8）
+    if (c.questionEasy) rec.qe = c.questionEasy;
+    if (c.answerEasy) rec.ae = c.answerEasy;
     if (lead) rec.hl = lead.headline;
     if (c.also) rec.al = c.also;
     out.push(rec);
