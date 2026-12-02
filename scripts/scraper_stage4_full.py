@@ -40,8 +40,12 @@ OUT_JSON    = "data/opinions_summary.json"
 TAGS = ["憲法・人権","家族法","労働","税務","選挙","社会保障","知的財産",
         "倒産・債権","不動産・借地借家","損害賠償・交通","消費者","出入国・難民"]
 
+from clean_summaries import clean_ai_summary  # noqa: E402
+
 SYSTEM = """あなたは日本の最高裁判例を一般市民にわかりやすく伝える編集者です。
 正確さを最優先し、判決文に書かれていないことは推測で補いません。
+渡された材料について「提供された本文には」「判決文には書かれていません」のように述べず、書かれていないことには触れません。
+裁判官の人数は書きません（材料に人数がなく、推測で誤るため）。
 当事者名はPDFの通り（A・Xなど匿名は匿名のまま）扱います。
 指定のJSON形式のみを出力し、前後に説明やマークダウン記号を付けません。"""
 
@@ -220,7 +224,7 @@ def main():
                 f"{PDF_BASE}hanrei-pdf-{hid}.pdf", headers=HEADERS, timeout=60)
             r.raise_for_status()
             gist = rich_gist(extract_text(io.BytesIO(r.content)))   # v5: 冒頭＋結論部分を渡す
-            summary = summarize(client, model, rec, gist)
+            summary = clean_ai_summary(summarize(client, model, rec, gist))  # 材料に言及する文を除く（clean_summaries）
             out = dict(rec)
             out["aiSummary"] = summary
             out["model"] = model

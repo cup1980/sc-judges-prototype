@@ -48,6 +48,7 @@ import os
 import re
 import sys
 
+from clean_summaries import clean_ai_summary
 from scraper_stage4_full import (PROMPT, SYSTEM, TAGS, extract_gist, opinions_info, rich_gist,
                                  MODEL_ACTIVE, MODEL_OTHER, MAX_TOKENS, response_text)
 
@@ -287,13 +288,13 @@ def collect(client):
         skip.pop(hid, None)
         if hid not in backup:
             backup[hid] = rec.get("aiSummary")
-        rec["aiSummary"] = {
+        rec["aiSummary"] = clean_ai_summary({   # 材料に言及する文を除く（clean_summaries）
             "summary": d.get("summary") or "",
             "summaryEasy": d.get("summaryEasy") or "",
             "legalPoint": d.get("legalPoint") or "",
             "dissent": d.get("dissent") or "",
             "tags": [t for t in (d.get("tags") or []) if t in TAGS][:3],
-        }
+        })
         rec["model"] = entry.result.message.model or model_for(rec)
         rec["resummarized"] = today
         rec.pop("needsSummaryReview", None)

@@ -18,6 +18,7 @@ scraper_stage4_full.py と同じ scripts/ に置くこと。
 実行前: pip install anthropic requests pdfminer.six
 """
 import os, sys, json, io, re
+from clean_summaries import clean_ai_summary  # noqa: E402
 import requests as http
 import anthropic
 from pdfminer.high_level import extract_text
@@ -147,7 +148,7 @@ def collect(client):
         if entry.result.type == "succeeded":
             try:
                 text = response_text(entry.result.message)
-                summary = parse_summary(text)
+                summary = clean_ai_summary(parse_summary(text))  # 材料に言及する文を除く（clean_summaries）
                 out = dict(rec)
                 out["aiSummary"] = summary
                 out["model"] = model

@@ -11,7 +11,7 @@
 //   - 現職が1名以上関与していること
 //
 // 出力スキーマ:
-//   items: [{ id, tag, bg, q, yes, no, majority,      … src/quiz.json のまま
+//   items: [{ id, tag, bg, q, yes, no, majority,      … src/quiz.json のまま（minority / minorityLabel / also / note があればそれも）
 //             dt, div, pn, dn,                         … 日付、法廷、裁判体の人数、反対意見の人数
 //             members: [judgeId], dis: [judgeId],      … 現職のうち関与した人／そのうち反対意見を書いた人
 //             disNames: [氏名] }]                       … 反対意見を書いた全員（退官者を含む。結果画面に出す）
@@ -56,6 +56,19 @@ for (const it of items) {
       if (!isDis) continue;
       if (m) dis.add(m);
       if (a.name && !disNames.includes(a.name)) disNames.push(a.name);
+    }
+  }
+  // 問いへの答えが結論と分かれる裁判官がいる設問（違憲としつつ結論には賛成した「意見」など）は、
+  // src/quiz.json の minority（問いに少数側の答えをした裁判官の氏名）で数える（2026-12-02 外部レビュー。夫婦の名字・一票の格差）
+  if (Array.isArray(it.minority) && it.minority.length) {
+    const inPanel = new Set((c.panel || []).map((p) => norm(p.name)));
+    dis.clear();
+    disNames.length = 0;
+    for (const nm of it.minority) {
+      if (!inPanel.has(norm(nm))) { errors.push(`${it.id}: minority の「${nm}」が裁判体にいません`); continue; }
+      disNames.push(nm);
+      const m = match(nm, null);
+      if (m) dis.add(m);
     }
   }
   if (!disNames.length) { errors.push(`${it.id}: 反対意見がありません（設問に使えません）`); continue; }
