@@ -1,0 +1,111 @@
+name: x-post
+
+# 最高裁ウォッチの内容を X に自動投稿する（1日1件）。中身は scripts/x_post.py。
+#
+# ネタの優先順: 新着の判決 → 判決・弁論の予告（1〜3日前）→ 割れた判決（過去の判例。毎日の定番）
+# 文面にリンク・ハッシュタグは入れない。画像1枚と代替テキストを付ける。
+#
+# 安全装置:
+#   定時実行は、リポジトリの Variables に X_POST_ENABLED=1 を入れるまで「下書きだけ」（投稿しない）。
+#   下書き（画像と文面）は、実行結果の Summary と Artifacts「x-drafts」で確認できる。
+#   投稿したネタは data/x_posts.json に記録し、同じ判例・同じ問いは二度出さない。
+#
+# 必要な Secrets（X Developer Console の「Keys and tokens」。アプリの権限は Read and write）:
+#   X_API_KEY / X_API_SECRET                 … Consumer Keys
+#   X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET   … Access Token and Secret（投稿するアカウントのもの）
+#   未設定のあいだは投稿せずに終わる（失敗にはしない）。
+#
+# 費用（2026年12月時点の従量課金）: 1件あたり 投稿 $0.015 ＋ 代替テキスト $0.005 程度。
+#   URL付きの投稿は $0.20 になるため、リンクはプロフィールに置く。
+on:
+  schedule:
+    - cron: "7 12 * * *"   # 毎日 21:07（日本時間）。daily-update（19:17）と build-ranking（20:43）の後
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1=下書きだけ（投稿しない） / 0=投稿する"
+        required: true
+        type: choice
+        default: "1"
+        options:
+          - "1"
+          - "0"
+      pick:
+        description: "ネタを指定（例 case:97313）。空なら自動で選ぶ"
+        required: false
+        default: ""
+      max_posts:
+        description: "投稿する件数（既定1、上限3）"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 日本語フォントと部品
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install pillow requests requests-oauthlib budoux
+
+      - name: 投稿（または下書き）
+        env:
+          EVENT: ${{ github.event_name }}
+          ENABLED: ${{ vars.X_POST_ENABLED }}
+          INPUT_DRY: ${{ inputs.dry_run }}
+          PICK: ${{ inputs.pick }}
+          MAX_POSTS: ${{ inputs.max_posts || '1' }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: |
+          # 定時実行は X_POST_ENABLED=1 のときだけ投稿。手動実行は入力の dry_run に従う
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$ENABLED" = "1" ]; then export DRY_RUN=0; else export DRY_RUN=1; fi
+          else
+            export DRY_RUN="${INPUT_DRY:-1}"
+          fi
+          python scripts/x_post.py
+
+      - name: 下書きの保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-drafts
+          path: x_out/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # 投稿のあとで失敗しても、投稿済みの記録は必ず残す（二重投稿の防止）
+      - name: 記録をコミット
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f data/x_posts.json ] || { echo "記録なし。"; exit 0; }
+          git add data/x_posts.json
+          if git diff --staged --quiet; then
+            echo "変更なし。"
+          else
+            git commit -m "chore: x posts"
+            for i in $(seq 1 5); do
+              git pull --rebase origin main && git push origin main && exit 0
+              echo "retry $i/5..."; sleep 10
+            done
+            exit 1
+          fi

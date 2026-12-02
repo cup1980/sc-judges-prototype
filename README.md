@@ -122,6 +122,23 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |
 | 答えとは別の重要な判断を添える | `data/case_questions.json` の該当判例に `"also": "…"`（例：95548「警備員の欠格規定そのものは違憲と判断」）。答えの下に「あわせて：…」と出て、票数が答えに対するものだと分かる | `MODE=merge python scripts/case_questions.py` → push |
 | AIの答えを手で直す | `data/case_questions.json` の `answer` / `answerEasy` を直し、`"fixed"` に日付と理由 | 同上。ランキングは `python scripts/build_ranking.py enrich` |
+| Xに出したくない判例がある | `data/x_posts.json` の `posts` に `{"key": "case:判例ID"}` を1行足す（投稿済み扱いになる） | push |
+
+### 2-6. 毎日（自動）：X への投稿
+
+ワークフロー `x-post`。毎日 21:07（日本時間）に1件。中身は `scripts/x_post.py`。
+
+| ネタ | 条件 | 優先 |
+|---|---|---|
+| 新着の判決 | 判決日から7日以内で問いがある判例。大法廷・反対意見ありを優先 | 高 |
+| 判決・弁論の予告 | 開廷期日の1〜3日前で問いがあるもの | 中 |
+| 割れた判決 | 反対意見がある過去の判例（約380件・2026-12時点）。現職裁判官の反対を優先 | 定番 |
+
+- 文面にリンク・ハッシュタグは入れない（URL付きの投稿は $0.20、無しは $0.015）。画像1枚（1200×675）と代替テキストを付ける。
+- 同じ判例・同じ問い・同じ日の同種事件は二度出さない。記録は `data/x_posts.json`。
+- 定時実行は Variables `X_POST_ENABLED=1` を入れるまで下書きだけ。下書きは実行結果の Summary と Artifacts `x-drafts` で見られる。
+- 手動実行では `dry_run`（1=下書き／0=投稿）・`pick`（ネタの指定。例 `case:97313`）・`max_posts` を選べる。
+- 自動で行うのは投稿だけ。フォロー・フォローバック・いいねはXの自動化ルールで禁止または凍結の恐れがあるため手で行う。
 
 ---
 
@@ -137,6 +154,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `build-judges.yml` | 毎月2日／手動 | 裁判官の更新（2-2） | する |
 | `indexnow.yml` | daily-update 成功後／main へ push 後／手動 | 更新したページ（lastmod が昨日以降）を IndexNow で Bing などに通知。手動で all=true にすると全URL。鍵は `public/<鍵>.txt` | しない |
 | `build-topics.yml` | 手動 | テーマ別の集計と公開 | する |
+| `x-post.yml` | 毎日21:07／手動 | X への自動投稿（2-6）。`X_POST_ENABLED=1` までは下書きだけ | しない |
 
 **まとめて処理するとき（バッチ・全件）**
 
@@ -189,6 +207,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `lower_court_summaries.py` | — | 下級審判決の要約（何を訴えたか／どう判断したか） | `lower_court_summaries.json` |
 | `build_ranking.py` | — | よく見られている判例（GA4の閲覧数、直近7日・30日） | `app-data/ranking.json` |
 | `x_counts.py` | `data/x_watch.json` | 判決日前後の日別投稿件数（件数のみ。本文・ユーザー情報は取らない） | `data/x_counts.json`、`app-data/x_reaction.json` |
+| `x_post.py` | — | X への投稿。ネタ選び・文面・画像を作り、投稿する（2-6） | `data/x_posts.json`、`x_out/`（下書き） |
 | `build_judges.py` | — | 裁判官一覧（現職の取得＋退官の引き継ぎ） | `judges.json`、`judges_archive.json` |
 | `build_app_data.py` | — | サイト用データの生成。`JUDGES_ONLY=1` で裁判官だけ | `app-data/` 一式 |
 | `daily_update.py` | — | 日次更新の補助（期間・未処理件数・PDF確認） | — |
@@ -250,6 +269,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `topic_hits.json` | テーマ集計の調査用結果 |
 | `lower_courts_check.json` | テーマ別の判例ごとの下級審判決（控訴審・第一審）の有無と裁判所サイトのID（調査用） |
 | `lower_court_summaries.json` | 下級審判決ごとの要約（claim＝訴え、ruling＝判断、outcome＝結論） |
+| `x_posts.json` | X に投稿したネタの記録（キー・投稿ID・問い）。同じネタを二度出さないために使う |
 | `batch_state.json` / `opinion_batch_state.json` / `question_batch_state.json` | 第4・5・6段のバッチの投入状態 |
 | `review_list.csv` / `recheck_after_patch.json` / `opinion_extract_debug.json` | 要チェック一覧・やり直し対象・取りこぼしの記録 |
 
@@ -296,6 +316,8 @@ URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判�
 | 場所 | 名前 | 用途 |
 |---|---|---|
 | GitHub Secrets | `ANTHROPIC_API_KEY` | AIの呼び出し |
+| GitHub Secrets | `X_API_KEY`、`X_API_SECRET`、`X_ACCESS_TOKEN`、`X_ACCESS_TOKEN_SECRET` | X への投稿（`x-post`）。アプリの権限は Read and write |
+| GitHub Variables | `X_POST_ENABLED` | `1` で `x-post` の定時実行が投稿する（それ以外は下書きだけ） |
 | Vercel 環境変数 | `SITE_URL` | サイトマップ・静的HTMLの正規URL（未設定だと vercel.app になる） |
 | Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告 |
 | Vercel 環境変数 | `VITE_SITE_OPERATOR`、`VITE_GTM_ID` | 運営者表示・計測（問い合わせ先はGoogleフォーム固定：`CONTACT_FORM_LINK`。メールアドレスは掲載しない） |

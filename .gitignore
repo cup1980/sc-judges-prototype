@@ -25,3 +25,6 @@ dist-ssr
 
 # Python
 __pycache__/
+
+# X 投稿の下書き（scripts/x_post.py の出力）
+x_out/
