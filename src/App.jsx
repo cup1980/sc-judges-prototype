@@ -2827,7 +2827,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
       <div style={{ marginBottom: 28 }}>
         {todayEl}
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 320px", gap: 16, alignItems: "start" }}>
-          <div style={{ minWidth: 0 }}>{splitEl}{freshEl}{hearingsEl}{picksEl}{guideEl}</div>
+          <div style={{ minWidth: 0 }}>{freshEl}{picksEl}{hearingsEl}{splitEl}{guideEl}</div>
           <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }} className="home-side">{retireEl}{annivEl}{popularEl}{shindanEl}{newsEl}</div>
         </div>
       </div>
@@ -2835,11 +2835,11 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
   }
   return (
     <div style={{ marginBottom: 28 }}>
-      {todayEl}{hearingsEl}{freshEl}{splitEl}
+      {todayEl}{freshEl}{picksEl}{hearingsEl}{splitEl}
       {(anniv || nextRetire) && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, marginBottom: 14 }}>{annivEl}{retireEl}</div>
       )}
-      {picksEl}{shindanEl}{guideEl}{popularEl}{newsEl}
+      {shindanEl}{guideEl}{popularEl}{newsEl}
     </div>
   );
 }
