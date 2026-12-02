@@ -90,6 +90,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.15: 解説の一覧の検索欄を検索らしい見た目に（虫めがね・濃い枠・検索ボタン・件数の案内）。
 //   v1.0.14: 解説の一覧（/guide）に検索を追加。タイトル・説明・本文・表まで対象。複数語はすべて含むものだけ。本文で当たったものは該当箇所を抜き出して表示。
 //   v1.0.13: 解説・読み物の表で、長い列は折り返す（横スクロールを解消）。1列目の「見出し：中身」を2行に分ける。ページ末の「あわせて読む」を、同じグループの最大6本のリンク一覧に整理。
 //   v1.0.12: 解説・読み物のページに、章へ移動できる目次を追加（広い画面は左に固定し、今いる章を強調。スマホは本文の上に一覧）。章が3つ以上のページだけ。
@@ -120,7 +121,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.14";
+const APP_VERSION = "v1.0.15";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3762,11 +3763,20 @@ function GuideIndex({ openPage }) {
       <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
         <h1 style={{ fontSize: 20, margin: "0 0 6px", lineHeight: 1.5 }}>基礎から知る</h1>
         <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#64748b", margin: "0 0 14px" }}>最高裁の判例を読むときに出てくる疑問を、実際の判例とあわせて解説します。</p>
-        <div role="search" style={{ marginBottom: 18 }}>
-          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="解説・読み物を検索（例：違憲状態、国民審査、14条）" aria-label="解説・読み物を検索"
-            style={{ width: "100%", fontSize: 15, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 6, fontFamily: "inherit", color: "#0f172a", background: "white" }} />
-          {hits && <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 6 }} aria-live="polite">{hits.length > 0 ? `${hits.length}件見つかりました` : "見つかりませんでした。言葉を短くするか、別の言い方で探してください。"}</div>}
-        </div>
+        <form role="search" onSubmit={e => { e.preventDefault(); const el = e.currentTarget.querySelector("input"); if (!q.trim()) el.focus(); else el.blur(); }} style={{ marginBottom: 18 }}>
+          {/* 入力した時点で絞り込む。ボタンは「ここで探せる」ことを示すためと、スマホでキーボードを閉じるため */}
+          <div style={{ display: "flex", alignItems: "stretch", border: "2px solid #0f172a", borderRadius: 6, overflow: "hidden", background: "white" }}>
+            <span aria-hidden="true" style={{ display: "flex", alignItems: "center", padding: "0 4px 0 12px", color: "#64748b" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+            </span>
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="例：違憲状態、14条" aria-label="解説・読み物を検索" enterKeyHint="search"
+              style={{ flex: 1, minWidth: 0, fontSize: 15, padding: "11px 8px", border: "none", outline: "none", fontFamily: "inherit", color: "#0f172a", background: "transparent" }} />
+            <button type="submit" style={{ flex: "0 0 auto", border: "none", background: "#0f172a", color: "white", fontSize: 14, fontWeight: 700, padding: "0 18px", cursor: "pointer", fontFamily: "inherit" }}>検索</button>
+          </div>
+          {hits
+            ? <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 6 }} aria-live="polite">{hits.length > 0 ? `${hits.length}件見つかりました` : "見つかりませんでした。言葉を短くするか、別の言い方で探してください。"}</div>
+            : <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 6 }}>{GUIDES.length}本の解説・読み物から、本文まで探します。</div>}
+        </form>
         {hits && hits.map((x, i) => row(x.g, i, terms.some(t => x.head.includes(t)) && terms.every(t => x.head.includes(t)) ? null : guideSnippet(x, terms.filter(t => !x.head.includes(t)))))}
         {!hits && groups.map(gr => (
           <div key={gr.name} style={{ marginBottom: 18 }}>
