@@ -7059,14 +7059,6 @@
   "confident": true,
   "model": "claude-sonnet-5-5"
  },
- "91054": {
-  "question": "違憲を掲げても実質が法令違反なら上告理由になるか？",
-  "questionEasy": "憲法違反と言っても中身が法令違反だけなら上告できる？",
-  "answer": "ならない（上告理由に当たらない）",
-  "answerEasy": "できない",
-  "confident": true,
-  "model": "claude-sonnet-5-5"
- },
  "97108": {
   "question": "競合提案の公表で、反対株主の株式買取価格は増額すべきか？",
   "questionEasy": "他社の買収提案があれば、反対株主の株の買取額は上がる？",

@@ -138,6 +138,8 @@ def load_shards():
 # 個別意見のない判例も、この年以降なら対象にする（2026-12-03〜。0 で無効）。
 # 事件名だけでは中身が分からず、同じ日・同じ事件名の判例を見分けられないため（外部レビュー6。97225 と 97227 など）
 NO_OPINION_SINCE = int(os.environ.get("NO_OPINION_SINCE", "2022"))
+# 上告理由に当たらないとだけ述べる決定（いわゆる三行決定）は、問いにしても中身がないため除く
+BOILERPLATE_RE = re.compile(r"(?:上告|抗告|上告受理申立て)の?理由に明らかに(?:当たらない|該当しない)")
 
 
 def collect_targets(shards):
@@ -150,7 +152,8 @@ def collect_targets(shards):
             if any(o.get("summary") and o.get("substantive") for o in ops):
                 out[hid] = rec
             elif (NO_OPINION_SINCE and not ops and rec.get("summary")
-                  and sort_date(rec.get("date")) >= NO_OPINION_SINCE * 10000):
+                  and sort_date(rec.get("date")) >= NO_OPINION_SINCE * 10000
+                  and not BOILERPLATE_RE.search(rec["summary"])):
                 out[hid] = rec
     return out
 
