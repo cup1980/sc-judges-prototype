@@ -90,6 +90,12 @@ def main():
                 nohead.append(hid)
             if DRY_RUN and done <= 8:
                 print("  例", hid, len(pages), "頁", heads[:3], file=sys.stderr)
+            if DRY_RUN and not heads:
+                # 見出しが取れない原因を調べるため、文字数と「意見」の前後を出す
+                full = norm("".join(pages))
+                i = full.find("意見は")
+                print(f"  見出しなし {hid}: {len(pages)}頁 {len(full)}字 / "
+                      f"{full[max(0, i - 40):i + 20] if i >= 0 else full[:80]!r}", file=sys.stderr)
         except Exception as e:
             print(f"  失敗 {hid}: {type(e).__name__} {str(e)[:80]}", file=sys.stderr)
         time.sleep(SLEEP)
