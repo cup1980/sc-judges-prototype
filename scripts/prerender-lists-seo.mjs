@@ -85,7 +85,7 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
 {
   const bgCount = {};
   for (const j of active) for (const b of (j.backgrounds && j.backgrounds.length ? j.backgrounds : [j.background])) if (b) bgCount[b] = (bgCount[b] || 0) + 1;
-  const desc = "現職・退任を含む最高裁判所の裁判官一覧。出身や就任時期、関与した判例から探せます。";
+  const desc = "現職・退任を含む最高裁判所の裁判官一覧。裁判官・弁護士・検察官・行政官・学者といった出身や就任時期から探せ、各裁判官のページでは関与した判例と個別意見を確認できます。";
   let h = `<article><h1>裁判官一覧</h1>` +
     `<p>最高裁判所の裁判官は、長官1名と判事14名の計15名です。当サイトでは現職${active.length}名と、退任した${retired.length}名の計${F.judges.length}名を掲載しています。` +
     `現職の出身分野は${Object.entries(bgCount).sort((a, b) => b[1] - a[1]).map(([b, n]) => `${b}${n}名`).join("・")}です（複数の分野を経た人は重複して数えています）。</p>` +
@@ -117,7 +117,7 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
   const recent = [...all].sort((a, b) => (b.sd || 0) - (a.sd || 0)).slice(0, 20);
   const manyOps = all.filter((c) => c.opi).sort((a, b) => (b.opi || 0) - (a.opi || 0) || (b.sd || 0) - (a.sd || 0)).slice(0, 10);
   const topics = (readJSON(path.join(APPDATA, "topics.json"), {}).topics || []);
-  const desc = `最高裁判所の判例（約${fmt(Math.round(all.length / 1000) * 1000)}件）を、分野・法廷・キーワードで検索できます。`;
+  const desc = `最高裁判所の判例（約${fmt(Math.round(all.length / 1000) * 1000)}件）を、事件名・分野・法廷・キーワードで検索できます。判例ごとに要旨・判決結果・関与した裁判官と個別意見をまとめています。`;
   const tbl = (obj, order) => `<table><tbody>${(order || Object.keys(obj).sort((a, b) => obj[b] - obj[a])).filter((k) => obj[k]).map((k) => `<tr><td>${esc(k)}</td><td>${fmt(obj[k])}件</td></tr>`).join("")}</tbody></table>`;
   let h = `<article><h1>判例を探す</h1>` +
     `<p>裁判所のウェブサイトに掲載されている最高裁判所の判例${fmt(all.length)}件を、事件名・分野・法廷・キーワードで検索できます。` +
@@ -147,7 +147,7 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
   const pairs = Object.entries(cp.pairs || {}).map(([k, v]) => ({ a: k.split("|")[0], b: k.split("|")[1], ...v }));
   const split = pairs.filter((p) => p.o > 0).sort((x, y) => y.o - x.o || y.n - x.n).slice(0, 10);
   const close = pairs.filter((p) => p.o === 0).sort((x, y) => y.n - x.n).slice(0, 5);
-  const desc = "裁判官×分野（人権・家族・労働など）で個別意見の傾向を一覧できます。";
+  const desc = "裁判官×分野（人権・家族・労働など）で反対意見・補足意見などの個別意見の件数を一覧にし、どの裁判官がどの分野で独自の意見を書いてきたかを比べられます。";
   let h = `<article><h1>分野別マトリクス</h1>` +
     `<p>現職の裁判官が、どの分野の判例で個別意見（反対意見・意見・補足意見）を書いているかを集計した表です。件数が多い分野ほど、その裁判官が自分の考えを書き添えることが多い分野といえます。</p>` +
     `<h2>裁判官×分野の個別意見の件数</h2><table><thead><tr><th>裁判官</th>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}<th>合計</th></tr></thead><tbody>` +
@@ -168,7 +168,7 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
     .sort((a, b) => ((a.rt && a.rt.sort) || 99999999) - ((b.rt && b.rt.sort) || 99999999));
   const pending = rows.filter((r) => !r.reviewed);
   const next = rows.find((r) => r.rt);
-  const desc = "現職裁判官の任命から定年までを時間軸で一覧。次の衆院選で国民審査を受ける裁判官もわかります。";
+  const desc = "現職の最高裁判所裁判官の任命から定年（70歳）までを時間軸で一覧にしました。次の衆院選で国民審査を受ける裁判官や、これまでの国民審査の結果もわかります。";
   let h = `<article><h1>在任タイムライン・国民審査</h1>` +
     `<p>最高裁判所の裁判官は70歳で定年となり、70歳の誕生日の前日に退官します。現職${rows.length}名の就任日と定年予定日を、退官が近い順に並べました。` +
     (next ? `次に定年を迎えるのは${esc(next.j.name)}（${esc(next.rt.disp)}）です。` : "") + `</p>` +

@@ -130,7 +130,7 @@ function writePage(segments, html) {
 {
   const canonical = `${SITE_URL}/guide`;
   const title = `基礎から知る（解説一覧）｜${SITE_NAME}`;
-  const desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味など、最高裁の判例を読むときの疑問を実例つきで解説します。";
+  const desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味、憲法の条文と判例など、最高裁の判例を読むときの疑問を実際の判例を例に基礎から解説します。";
   const bodyHtml = `<h1>基礎から知る</h1><ul>` + guides.map(g =>
     `<li><a href="${SITE_URL}/guide/${g.slug}">${esc(g.title.split(" — ")[0])}</a> — ${esc(g.desc)}</li>`).join("") + `</ul>`;
   writePage(["guide"], render({ title, desc, canonical, bodyHtml,
@@ -162,7 +162,7 @@ for (const g of guides) {
   const judges = r.judges || [];
   const canonical = `${SITE_URL}/ranking`;
   const title = `よく見られている判例・裁判官｜${SITE_NAME}`;
-  const desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。毎日更新しています。";
+  const desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。いま関心を集めている判決や裁判官がひと目で分かります。毎日更新しています。";
   const asOf = r.generated ? `（${r.generated.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${y}年${+m}月${+d}日`)}時点）` : "";
   const bodyHtml = `<h1>よく見られている判例・裁判官</h1><p>${esc(desc)}${esc(asOf)}</p>` +
     (cases.length ? `<h2>判例</h2><ol>` + cases.map(c => {

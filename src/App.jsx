@@ -4173,10 +4173,10 @@ const detailTitle = (name, kind) => `${clipTitle(name)}｜${kind}${SITE_SUFFIX}`
 const HOME_DESC = "最高裁判所の全裁判官と判例を、経歴・個別意見・判決結果から検索できる非公式データベース。";
 const LIST_DESC = {
   opinions: "最高裁判所の判決に付された反対意見・補足意見・意見のうち、注目されたものを背景や意義の解説つきで紹介します。",
-  judges: "現職・退任を含む最高裁判所の裁判官一覧。出身や就任時期、関与した判例から探せます。",
-  cases: "最高裁判所の判例（約29,000件）を、分野・法廷・キーワードで検索できます。",
-  matrix: "裁判官×分野（人権・家族・労働など）で個別意見の傾向を一覧できます。",
-  timeline: "現職裁判官の任命から定年までを時間軸で一覧。次の衆院選で国民審査を受ける裁判官もわかります。",
+  judges: "現職・退任を含む最高裁判所の裁判官一覧。裁判官・弁護士・検察官・行政官・学者といった出身や就任時期から探せ、各裁判官のページでは関与した判例と個別意見を確認できます。",
+  cases: "最高裁判所の判例（約29,000件）を、事件名・分野・法廷・キーワードで検索できます。判例ごとに要旨・判決結果・関与した裁判官と個別意見をまとめています。",
+  matrix: "裁判官×分野（人権・家族・労働など）で反対意見・補足意見などの個別意見の件数を一覧にし、どの裁判官がどの分野で独自の意見を書いてきたかを比べられます。",
+  timeline: "現職の最高裁判所裁判官の任命から定年（70歳）までを時間軸で一覧にしました。次の衆院選で国民審査を受ける裁判官や、これまでの国民審査の結果もわかります。",
   topics: "NHK受信料・旧統一教会・一票の格差など、争点ごとに最高裁の判例をまとめています。",
 };
 const clipDesc = (s) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > 110 ? t.slice(0, 109) + "…" : t; };
@@ -4259,10 +4259,10 @@ export default function App() {
       desc = "最高裁で意見が分かれた実際の事件について、あなたならどう判断するかを答えると、同じ結論だった現職の裁判官と、事件ごとの結果が分かります。";
     } else if (sitePage === "ranking") {
       title = "よく見られている判例・裁判官" + SITE_SUFFIX;
-      desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。毎日更新しています。";
+      desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。いま関心を集めている判決や裁判官がひと目で分かります。毎日更新しています。";
     } else if (sitePage === "guide") {
       title = "基礎から知る（解説一覧）" + SITE_SUFFIX;
-      desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味など、最高裁の判例を読むときの疑問を実例つきで解説します。";
+      desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味、憲法の条文と判例など、最高裁の判例を読むときの疑問を実際の判例を例に基礎から解説します。";
     } else if (sitePage && SITE_PAGES[sitePage]) {
       title = SITE_PAGES[sitePage].title.split(" — ")[0] + SITE_SUFFIX;
       desc = SITE_PAGES[sitePage].desc;
@@ -4275,7 +4275,17 @@ export default function App() {
       judgeNoindex = !!((jj && jj.noindex) || selectedJudge.noindex);
       title = detailTitle(selectedJudge.name || "裁判官", "裁判官");
       const bg = selectedJudge.background && selectedJudge.background !== "—" ? `${selectedJudge.background}出身の` : "";
-      desc = clipDesc(`${selectedJudge.name}（${bg}最高裁判所裁判官）の経歴・関与した判例・個別意見のまとめ。`);
+      // 初回HTML（scripts/prerender-seo.mjs）の description に近い形にそろえる
+      const sj = jj || selectedJudge;
+      const ap = sj.appointedDisp || "";
+      const rt = (() => {
+        const t = String(sj.retired || "").replace(/\D/g, "");
+        if (sj.isActive || t.length !== 8) return "";
+        return /^(令和|平成|昭和)/.test(ap) ? "" : `${+t.slice(0, 4)}年${+t.slice(4, 6)}月`;
+      })();
+      const tenure = `${ap ? ap + "就任" : ""}${rt ? `${ap ? "、" : ""}${rt}退官` : ""}`;
+      desc = clipDesc(`${selectedJudge.name}は${bg}最高裁判所${sj.role || "判事"}（${sj.isActive ? "現職" : "退任"}）。` +
+        `${sj.previousPost ? `前職は${sj.previousPost}。` : ""}${tenure ? tenure + "。" : ""}経歴・関与した判例・個別意見をまとめています。`);
     } else if (selectedCase) {
       const d = selectedCase.data;
       title = (d && d.question)

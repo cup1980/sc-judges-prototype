@@ -95,8 +95,8 @@ for (const j of judges) {
   const id = j.judgeId || j.id;
   if (!id) continue;
   const name = j.name || "";
-  const bg = j.background || (j.backgrounds && j.backgrounds[0]) || "";
-  const bgs = (Array.isArray(j.backgrounds) && j.backgrounds.length ? j.backgrounds : [bg]).filter(Boolean);
+  const bg = [j.background, ...(j.backgrounds || [])].find((b) => b && b !== "—") || ""; // 「—」（不明）は出身なし扱い
+  const bgs = (Array.isArray(j.backgrounds) && j.backgrounds.length ? j.backgrounds : [bg]).filter((b) => b && b !== "—");
   const appointed = j.appointedDisp || "";
   const active = j.isActive ? "現職" : "退任";
   const role = j.role || "判事";
@@ -104,7 +104,20 @@ for (const j of judges) {
   const fx = F.judgeFacts(j);
   const opTotal = fx.ops.length;
   const title = `${clip(name, 20)}｜裁判官｜${SITE_NAME}`;
-  const desc = clip(`${name}は${bg ? bg + "出身の" : ""}最高裁判所${role}（${active}）。${appointed ? appointed + "就任。" : ""}` +
+  // description：個別意見のない裁判官は短くなりがち（Bingの「too short」指摘）なので、
+  // 前職・在任期間・関与件数を足して80字程度以上にする。
+  // 退官日は就任日の表記（西暦「1997年9月」/和暦「令和元年9月2日」）に合わせる
+  const retiredDisp = (() => {
+    const t = String(j.retired || "").replace(/\D/g, "");
+    if (t.length !== 8) return "";
+    return /^(令和|平成|昭和)/.test(appointed) ? warekiOf(t) : `${+t.slice(0, 4)}年${+t.slice(4, 6)}月`;
+  })();
+  const tenure = j.isActive
+    ? `${appointed ? appointed + "就任" : ""}${fx.retirement ? `${appointed ? "、" : ""}${fx.retirement.disp}に定年退官予定` : ""}`
+    : `${appointed ? appointed + "就任" : ""}${retiredDisp ? `${appointed ? "、" : ""}${retiredDisp}退官` : ""}`;
+  const desc = clip(`${name}は${bg ? bg + "出身の" : ""}最高裁判所${role}（${active}）。` +
+    `${j.previousPost ? `前職は${j.previousPost}。` : ""}${tenure ? tenure + "。" : ""}` +
+    (fx.panelN ? `当サイト掲載の判例${fx.panelN}件に関与。` : "") +
     (opTotal ? `個別意見${opTotal}件（${["反対意見", "補足意見", "意見"].filter((t) => fx.typeCount[t]).map((t) => `${t}${fx.typeCount[t]}件`).join("・")}）の要点と、` : "") +
     `経歴・関与した判例をまとめています。`, 118);
 
