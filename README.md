@@ -176,6 +176,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | ファイル | 用途 |
 |---|---|
 | `patch-casenum.yml` | 事件名・分野を全データでそろえる |
+| `opinion-pages.yml` | 判決PDFで各個別意見の書き出しの頁を探す（`opinion_pages.py`）。判例ページの「原文で読む（PDF・○頁）」に使う。dry_run=false で保存し、サイト用データも作り直す。新着分は毎日の更新でも処理する |
 | `fill-outcome.yml` | 結果が空の判例（一部破棄・免訴・原判決変更など）の結果を、判決PDFの主文から補う（`fill_outcome.py` の MODE=pdf）。dry_run=false で保存し、サイト用データも作り直す |
 | `patch-notext-summary.yml` | 本文が取れないPDFの要約を「抽出不可」に確定 |
 | `check-review.yml` / `check-summary.yml` | 要チェック件数・要約の状態を表示するだけ |
@@ -202,7 +203,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `build_text_index.py` | — | 判決本文のインデックス | `text_index.jsonl.gz` |
 | `opinion_summaries.py` | 5 | 個別意見の本文切り出しと要約 | `opinion_bodies.json`、`opinion_summaries.json` |
 | `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合 | `app-data/cases/*.json` |
-| `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映 | `case_questions.json`、`app-data` |
+| `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映（個別意見のある判例と、2022年以降の個別意見のない判例。`NO_OPINION_SINCE`） | `case_questions.json`、`app-data` |
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
 | `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す／サイト用データ | `lower_courts_check.json`、`app-data/lower_courts.json` |
 | `lower_court_summaries.py` | — | 下級審判決の要約（何を訴えたか／どう判断したか） | `lower_court_summaries.json` |
@@ -220,6 +221,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 |---|---|
 | `fix_judge_names.py` | 裁判官名の欠字・字体ずれを名簿に合わせて修復 |
 | `patch_casenum.py` | 事件名・分野を全データでそろえる |
+| `opinion_pages.py` | 判決PDFで「裁判官○○の反対意見は、次のとおりである」の頁を探す。出力 `data/opinion_pages.json`（`build_app_data.py` が個別意見に `page` を付ける。氏名の異体字はそろえて突き合わせる） |
 | `fill_outcome.py` | 結果が空の判例について、主文から結果の種類と主文の各項を補う。出力 `data/outcome_fill.json`（`build_app_data.py` が結果の空の判例にだけ使い、主文の各項は判例ページの冒頭に出す）。MODE=text は本文インデックスから、MODE=pdf はPDFから |
 | `clean_summaries.py` | 判決要約から、AIが材料について書いた文（「提供された本文には…」「判決文には書かれていません」など）を取り除く。第4段・作り直しの取り込み時にも自動で通す。消した文は `data/clean_summaries_log.json` |
 | `reset_cases.py` | 指定した判例を未抽出に戻す（`daily-update` の `reextract_ids` から使う） |

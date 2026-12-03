@@ -145,6 +145,19 @@ jobs:
           MODE=extract python scripts/opinion_summaries.py
           MODE=direct  python scripts/opinion_summaries.py
 
+      - name: 主文から結果を補う（結果の語が一覧にない新着。fill_outcome）
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        run: |
+          MODE=text python scripts/fill_outcome.py
+          MODE=pdf LIMIT=50 SLEEP=1 python scripts/fill_outcome.py
+
+      - name: 個別意見の原文の頁（新着。opinion_pages）
+        if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
+        env:
+          LIMIT: "50"
+          SLEEP: "1"
+        run: python scripts/opinion_pages.py
+
       - name: app-data の再生成と要約の統合
         if: ${{ env.PENDING != '0' && env.MODE_IN == 'run' }}
         run: |
@@ -156,7 +169,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          MODE=direct python scripts/case_questions.py
+          # 新着の数件だけその場で作る。まとまった未生成分は case-questions（Batch API）で
+          TEST_LIMIT=10 MODE=direct python scripts/case_questions.py
           MODE=merge  python scripts/case_questions.py
 
       - name: テーマ別の更新

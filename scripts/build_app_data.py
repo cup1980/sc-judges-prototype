@@ -28,7 +28,8 @@ v2変更点:
                           判例シャードには触れない（シャードを作り直すと、後から統合した
                           個別意見の要約が消えるため。build-judges ワークフローが使う）。
 """
-import json, os, sys, re, datetime
+import json
+import re, os, sys, re, datetime
 
 SRC = "data"
 OUT = "public/app-data"
@@ -158,6 +159,33 @@ def judges_only():
     active = sum(1 for j in judges if j["isActive"])
     print(f"判事 {len(judges)}名（現職{active} / 退官{len(judges) - active}）を更新", file=sys.stderr)
 
+# 判決文の氏名は異体字のことがある（渡辺惠理子／渡辺恵理子など）。突き合わせのときだけそろえる
+_VARIANT = str.maketrans({"惠": "恵", "髙": "高", "﨑": "崎", "德": "徳", "邊": "辺", "邉": "辺", "濵": "浜", "瀨": "瀬",
+                          "眞": "真", "愼": "慎", "櫻": "桜", "廣": "広", "國": "国", "澤": "沢", "齋": "斎", "齊": "斉"})
+
+
+def _nm(x):
+    return re.sub(r"\s+", "", x or "").translate(_VARIANT)
+
+
+def with_page(o, heads):
+    """個別意見 o に、判決PDFで書き出しがある頁（page）を付けたコピーを返す。見つからなければそのまま"""
+    name, typ = _nm(o.get("judge")), (o.get("opinionType") or "")
+    best, score = None, 0
+    for h in heads:
+        names = [_nm(x) for x in h.get("names") or []]
+        if name not in names and not any(n[:2] == name[:2] and len(n) >= 3 for n in names):
+            continue
+        ht = h.get("type") or ""
+        sc = 3 if ht == typ else 2 if ht == "共同" + typ else 1 if typ and typ in ht else 0
+        if sc > score:
+            best, score = h, sc
+    if not best:
+        return o
+    o = dict(o)
+    o["page"] = best["page"]
+    return o
+
 def main():
     if os.environ.get("JUDGES_ONLY", "").lower() in ("1", "true", "yes"):
         judges_only()
@@ -177,6 +205,8 @@ def main():
 
     # 結果が空の判例は、主文から補った結果を使う（fill_outcome.py の出力。2026-12-02〜）
     fills = load("outcome_fill.json") or {}
+    # 個別意見の書き出しがある判決PDFの頁（opinion_pages.py の出力。2026-12-03〜）
+    op_pages = load("opinion_pages.json") or {}
 
     os.makedirs(os.path.join(OUT, "cases"), exist_ok=True)
 
@@ -188,6 +218,8 @@ def main():
     for r in detail:
         hid = str(r.get("hanreiId"))
         ops = r.get("individualOpinions") or []
+        if hid in op_pages and ops:
+            ops = [with_page(o, op_pages[hid].get("heads") or []) for o in ops]
         s = smap.get(hid, {})
         fill = fills.get(hid) if not r.get("outcome") else None
         outcome = r.get("outcome") or (fill or {}).get("outcome")

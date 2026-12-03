@@ -19,6 +19,7 @@ MODE=merge   : case_questions.json を判例シャードと cases_index.json に
                （AI不要・無料。サイトに反映される）。
 
 対象: 個別意見の要約があり、本件固有の論述（substantive）を1件以上持つ判例。
+      2026-12-03〜 2022年以降の個別意見のない判例も（NO_OPINION_SINCE。0 で無効）。
 
 入力: public/app-data/cases/*.json      （判決要約＋個別意見の要約。統合済みのもの）
       data/text_index.jsonl.gz   （判決本文。冒頭と、多数意見の結論部分を渡す）
@@ -134,13 +135,22 @@ def load_shards():
     return [(p, json.load(open(p, encoding="utf-8"))) for p in paths]
 
 
+# 個別意見のない判例も、この年以降なら対象にする（2026-12-03〜。0 で無効）。
+# 事件名だけでは中身が分からず、同じ日・同じ事件名の判例を見分けられないため（外部レビュー6。97225 と 97227 など）
+NO_OPINION_SINCE = int(os.environ.get("NO_OPINION_SINCE", "2022"))
+
+
 def collect_targets(shards):
-    """{判例ID: レコード}。本件固有の論述がある意見要約を1件以上持つ判例。"""
+    """{判例ID: レコード}。本件固有の論述がある意見要約を1件以上持つ判例と、
+    NO_OPINION_SINCE 年以降の個別意見のない判例（判決の要約があるもの）。"""
     out = {}
     for _, data in shards:
         for hid, rec in data.items():
             ops = rec.get("individualOpinions") or []
             if any(o.get("summary") and o.get("substantive") for o in ops):
+                out[hid] = rec
+            elif (NO_OPINION_SINCE and not ops and rec.get("summary")
+                  and sort_date(rec.get("date")) >= NO_OPINION_SINCE * 10000):
                 out[hid] = rec
     return out
 
@@ -211,7 +221,7 @@ def build_prompt(rec, parts):
         outcome=rec.get("outcome") or "（記載なし）",
         summary=rec.get("summary") or "（なし）",
         legalPoint=rec.get("legalPoint") or "（なし）",
-        opinions="\n".join(lines),
+        opinions="\n".join(lines) or "（個別意見はありません。裁判官全員一致の判断です）",
         textblock=textblock,
     )
 

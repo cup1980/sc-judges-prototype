@@ -121,7 +121,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.18";
+const APP_VERSION = "v1.0.19";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2260,7 +2260,7 @@ const STANCE_STYLE = {
 const concurOf = (o, concurrences) => (concurrences || []).filter(c =>
   normJ(c.withJudge) === normJ(o.judge) && c.opinionType === o.opinionType);
 
-function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level }) {
+function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level, pdfHref }) {
   const [open, setOpen] = useState(() => new Set());
   const toggle = (i) => setOpen(prev => {
     const n = new Set(prev);
@@ -2312,11 +2312,23 @@ function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level }) {
                   {joined.map(c => c.judge).join("・")}判事が同調
                 </div>
               )}
+              {/* 要約がない意見も、原文の頁へは進めるようにする */}
+              {!has && o.page > 0 && pdfHref && (
+                <a href={pdfHref(o.page)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
+                  style={{ display: "inline-block", marginTop: 6, fontSize: 12, fontWeight: 700, color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 2 }}>原文で読む（PDF・{o.page}頁）</a>
+              )}
             </div>
             {isOpen && has && (
               <div style={{ padding: "12px 14px", borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
+                {summary && <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>このサイトによる要約</div>}
                 {summary && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.85 }}>{summary}</div>}
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+                  {o.page > 0 && pdfHref && (
+                    <a href={pdfHref(o.page)} target="_blank" rel="noopener noreferrer"
+                      style={{ fontSize: 12, fontWeight: 700, color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 2 }}>
+                      {members.length > 1 ? `${members.length}名の${o.opinionType}` : `${members[0].name}判事の${o.opinionType}`}を原文で読む（PDF・{o.page}頁）
+                    </a>
+                  )}
                   {o.bodyLength > 0 && <span style={{ fontSize: 11, color: "#64748b" }}>意見の全文 約{o.bodyLength.toLocaleString()}字</span>}
                   {members.map((m, k) => {
                     const jd = resolve(m.name);
@@ -3105,6 +3117,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                   onOpenJudge={onOpenJudge}
                   resolve={resolve}
                   level={caseLevel}
+                  pdfHref={pdfUrl ? (p) => `${pdfUrl(id)}#page=${p}` : null}
                 />
               </div>
             )}
