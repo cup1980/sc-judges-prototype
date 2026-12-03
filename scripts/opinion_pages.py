@@ -46,11 +46,18 @@ def norm(t):
 
 def page_texts(pdf_bytes):
     from pdfminer.high_level import extract_pages
-    from pdfminer.layout import LTTextContainer
-    out = []
-    for page in extract_pages(io.BytesIO(pdf_bytes)):
-        out.append("".join(el.get_text() for el in page if isinstance(el, LTTextContainer)))
-    return out
+    from pdfminer.layout import LAParams, LTChar, LTContainer, LTTextContainer
+
+    # 2024年ごろの判決PDFには、本文が図形（Form XObject）の中に入っているものがある。
+    # 頁の直下だけを見ると0字になるため、図形の中も読む（all_texts と再帰）
+    def text_of(el):
+        if isinstance(el, (LTTextContainer, LTChar)):
+            return el.get_text()
+        if isinstance(el, LTContainer):
+            return "".join(text_of(c) for c in el)
+        return ""
+
+    return [text_of(page) for page in extract_pages(io.BytesIO(pdf_bytes), laparams=LAParams(all_texts=True))]
 
 
 def find_heads(pages):
