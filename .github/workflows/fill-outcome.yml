@@ -48,23 +48,7 @@ jobs:
           SLEEP: "0.5"
         run: python scripts/fill_outcome.py
 
-      - name: Rebuild app data
+      - name: Rebuild app data, commit & push
         if: ${{ inputs.dry_run == 'false' }}
         run: |
-          python scripts/build_app_data.py
-          python scripts/merge_opinion_summaries.py
-          MODE=merge python scripts/case_questions.py
-
-      - name: Commit & push
-        if: ${{ inputs.dry_run == 'false' }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/outcome_fill.json public/app-data
-          if git diff --staged --quiet; then
-            echo "変更なし。コミットしません。"
-          else
-            git commit -m "data: 主文から判例の結果を補う（fill-outcome）"
-            git pull --rebase
-            git push
-          fi
+          bash scripts/commit_with_rebuild.sh data/outcome_fill.json "data: 主文から判例の結果を補う（fill-outcome）"

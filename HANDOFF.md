@@ -155,3 +155,4 @@ UI/UX の見直し（類似サイト比較のうえ、画像の案で確認し�
 1. 毎日の更新に「主文から結果を補う」（`fill_outcome.py`）と「個別意見の原文の頁」（`opinion_pages.py`）を追加。新着で結果欄が空のままになっていたため（97482・97483）。
 2. 判例ページの個別意見に「○○裁判官の反対意見を原文で読む（PDF・○頁）」を付けた。要約には「このサイトによる要約」と表示。頁は `opinion-pages` ワークフローで全件を調べる。
 3. 問い形式の見出しを、2022年以降の個別意見のない判例にも作る（`case_questions.py` の NO_OPINION_SINCE。約180件。Batch API・Sonnet 5.5）。毎日の更新でも新着に付く。
+4. opinion-pages と fill-outcome のコミットは `scripts/commit_with_rebuild.sh` 経由。app-data を git pull --rebase で合わせると衝突するため（初回の opinion-pages が失敗）。
