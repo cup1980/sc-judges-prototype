@@ -32,10 +32,16 @@ SLEEP = float(os.environ.get("SLEEP", "1.0"))
 FORCE = {x.strip() for x in os.environ.get("FORCE_IDS", "").split(",") if x.strip()}
 
 # 「裁判官宮崎裕子，同宇賀克也の反対意見は，次のとおりである」など（空白・改行は除いてから探す）
+# 昭和の判決は書き方が揺れる（「つぎのとおり」「次の通り」「左のとおり」、
+# 「裁判官○○の上告趣意第二点についての補足意見は」、「○○の反対意見は、前掲大法廷判決…と同一であるから」）
+_TYPE = r"((?:追加|共同)?(?:補足意見|反対意見|少数意見|意見))"
+_QUAL = r"(?:[^。]{0,40}?(?:について|に関する|に対する)の?)?"
+_TAIL = r"は[,、]?(?:(?:次|つぎ|左)の(?:とおり|通り)|(?:最高裁|前記|前掲|本判決|当裁判所))"
 HEAD_RE = re.compile(
-    r"裁判官((?:[^。のは]{2,12}?)(?:[,、](?:同|裁判官)?[^。のは]{2,12}?){0,14})の"
-    r"((?:追加|共同)?(?:補足意見|反対意見|少数意見|意見))は[,、]?次のとおり"
+    r"裁判官((?:[^。のは()]{2,12}?)(?:[,、・](?:同|裁判官)?[^。のは()]{2,12}?){0,14})の" + _QUAL + _TYPE + _TAIL
 )
+# 「千種裁判官の補足意見は、次のとおりである」（姓だけ）
+SURNAME_RE = re.compile(r"。([^。、,のは裁判]{1,4})裁判官の" + _QUAL + _TYPE + _TAIL)
 
 
 def norm(t):
@@ -67,11 +73,16 @@ def find_heads(pages):
         starts.append(len(full))
         full += norm(t)
     heads = []
+    page_of = lambda pos: max(i for i, s in enumerate(starts) if s <= pos) + 1
     for m in HEAD_RE.finditer(full):
-        pos = m.start()
-        page = max(i for i, s in enumerate(starts) if s <= pos) + 1
-        names = [re.sub(r"^(?:同|裁判官)", "", x) for x in re.split(r"[,、]", m.group(1)) if x]
-        heads.append({"names": names, "type": m.group(2), "page": page})
+        # 「平木正洋及び同中村愼」「斎藤悠輔同沢田竹治郎」も分ける
+        names = [re.sub(r"^(?:同|裁判官)", "", x) for x in re.split(r"[,、・]|及び|(?<=.)同", m.group(1))]
+        names = [x for x in names if x]
+        heads.append({"names": names, "type": m.group(2), "page": page_of(m.start())})
+    for m in SURNAME_RE.finditer(full):
+        # 姓だけの見出し。build_app_data.py は姓の前方一致で突き合わせる
+        heads.append({"names": [m.group(1)], "type": m.group(2), "page": page_of(m.start() + 1), "surname": True})
+    heads.sort(key=lambda h: h["page"])
     return heads
 
 
