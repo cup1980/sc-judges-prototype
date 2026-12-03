@@ -174,15 +174,21 @@ def _nm(x):
 def with_page(o, heads):
     """個別意見 o に、判決PDFで書き出しがある頁（page）を付けたコピーを返す。見つからなければそのまま"""
     name, typ = _nm(o.get("judge")), (o.get("opinionType") or "")
-    best, score = None, 0
+    best, score, hits = None, 0, []
     for h in heads:
         names = [_nm(x) for x in h.get("names") or []]
-        if name not in names and not any(n[:2] == name[:2] and len(n) >= 3 for n in names):
+        if h.get("surname"):   # 「千種裁判官の補足意見は」のように姓だけの見出し
+            if not any(n and name.startswith(n) for n in names):
+                continue
+        elif name not in names and not any(n[:2] == name[:2] and len(n) >= 3 for n in names):
             continue
+        hits.append(h)
         ht = h.get("type") or ""
         sc = 3 if ht == typ else 2 if ht == "共同" + typ else 1 if typ and typ in ht else 0
         if sc > score:
             best, score = h, sc
+    if not best and len(hits) == 1:
+        best = hits[0]   # 種類の呼び方が違う（少数意見／反対意見など）が、その裁判官の見出しは1つだけ
     if not best:
         return o
     o = dict(o)
