@@ -221,6 +221,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 |---|---|
 | `fix_judge_names.py` | 裁判官名の欠字・字体ずれを名簿に合わせて修復 |
 | `patch_casenum.py` | 事件名・分野を全データでそろえる |
+| `commit_with_rebuild.sh` | opinion-pages・fill-outcome のコミット用。最新の main に戻してから JSON を合わせ直し、app-data を作り直してコミットする（app-data の衝突を避ける） |
 | `opinion_pages.py` | 判決PDFで「裁判官○○の反対意見は、次のとおりである」の頁を探す。出力 `data/opinion_pages.json`（`build_app_data.py` が個別意見に `page` を付ける。氏名の異体字はそろえて突き合わせる） |
 | `fill_outcome.py` | 結果が空の判例について、主文から結果の種類と主文の各項を補う。出力 `data/outcome_fill.json`（`build_app_data.py` が結果の空の判例にだけ使い、主文の各項は判例ページの冒頭に出す）。MODE=text は本文インデックスから、MODE=pdf はPDFから |
 | `clean_summaries.py` | 判決要約から、AIが材料について書いた文（「提供された本文には…」「判決文には書かれていません」など）を取り除く。第4段・作り直しの取り込み時にも自動で通す。消した文は `data/clean_summaries_log.json` |
