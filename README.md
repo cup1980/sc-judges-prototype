@@ -203,7 +203,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `build_text_index.py` | — | 判決本文のインデックス | `text_index.jsonl.gz` |
 | `opinion_summaries.py` | 5 | 個別意見の本文切り出しと要約 | `opinion_bodies.json`、`opinion_summaries.json` |
 | `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合 | `app-data/cases/*.json` |
-| `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映（個別意見のある判例と、2022年以降の個別意見のない判例。`NO_OPINION_SINCE`） | `case_questions.json`、`app-data` |
+| `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映（個別意見のある判例と、2022年以降の個別意見のない判例。`NO_OPINION_SINCE`。上告理由に当たらないとだけ述べる決定は除く） | `case_questions.json`、`app-data` |
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
 | `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す／サイト用データ | `lower_courts_check.json`、`app-data/lower_courts.json` |
 | `lower_court_summaries.py` | — | 下級審判決の要約（何を訴えたか／どう判断したか） | `lower_court_summaries.json` |
