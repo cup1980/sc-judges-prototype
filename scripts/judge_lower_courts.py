@@ -194,6 +194,7 @@ def main():
                 continue
             d = ymd(r["line2"])
             no, case_name = split_line1(r["line1"])
+            case_name = re.sub(r"[（(]原審[・･].*$", "", case_name).strip()   # 行政事件の一覧は事件名に原審が付く
             rec = {"id": r["id"], "date": d, "court": court, "no": no, "name": case_name, "decision": None}
             if d and d >= scf:
                 rec["decision"] = "最高裁判事に就任した後の日付（引用とみなして除外）"

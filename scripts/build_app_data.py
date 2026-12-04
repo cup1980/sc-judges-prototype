@@ -137,6 +137,16 @@ def enrich_judge(j):
         tags = [t] if t else ["—"]
         primary = t or "—"
     disp, srt = appointed_of(j)
+    # 在任期間（最高裁判事として）。長官に昇任した人も判事に就任した日から数える（出身分野の比較で使う）
+    sc_from = srt
+    for c in j.get("career") or []:
+        e = c.get("event", "") or ""
+        if "最高裁判所判事" in e or "最高裁判所長官" in e:
+            sc_from = parse_date(c.get("date"))[0] or srt
+            break
+    j["scFrom"] = sc_from
+    rt = j.get("retired")
+    j["scTo"] = (int(rt[:4]) * 10000 + int(rt[5:7]) * 100 + int(rt[8:10])) if rt and re.match(r"\d{4}/\d{2}/\d{2}", rt) else None
     j["backgrounds"] = tags or ["—"]
     j["background"] = primary
     j["appointedDisp"] = disp

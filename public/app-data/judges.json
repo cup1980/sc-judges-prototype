@@ -86,6 +86,8 @@
         "event": "最高裁判所長官 この度最高裁判所長官に任命されました。就任に際しての私の思いについては、 「就任談話（令和6年8月16日）」 として述べたとおりです。"
       }
     ],
+    "scFrom": 20220624,
+    "scTo": null,
     "backgrounds": [
       "裁判官",
       "行政官"
@@ -187,6 +189,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20190902,
+    "scTo": null,
     "backgrounds": [
       "裁判官",
       "行政官"
@@ -280,6 +284,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20191002,
+    "scTo": null,
     "backgrounds": [
       "弁護士",
       "行政官"
@@ -377,6 +383,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20210716,
+    "scTo": null,
     "backgrounds": [
       "裁判官",
       "行政官"
@@ -478,6 +486,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20210716,
+    "scTo": null,
     "backgrounds": [
       "弁護士",
       "学者"
@@ -599,6 +609,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20210903,
+    "scTo": null,
     "backgrounds": [
       "検察官"
     ],
@@ -687,6 +699,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20220705,
+    "scTo": null,
     "backgrounds": [
       "裁判官",
       "行政官"
@@ -796,6 +810,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20231106,
+    "scTo": null,
     "backgrounds": [
       "弁護士",
       "学者"
@@ -901,6 +917,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20240417,
+    "scTo": null,
     "backgrounds": [
       "行政官"
     ],
@@ -993,6 +1011,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20240816,
+    "scTo": null,
     "backgrounds": [
       "裁判官",
       "行政官"
@@ -1082,6 +1102,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20240911,
+    "scTo": null,
     "backgrounds": [
       "裁判官",
       "行政官"
@@ -1179,6 +1201,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20250327,
+    "scTo": null,
     "backgrounds": [
       "弁護士",
       "学者"
@@ -1260,6 +1284,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20250724,
+    "scTo": null,
     "backgrounds": [
       "学者"
     ],
@@ -1364,6 +1390,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20260202,
+    "scTo": null,
     "backgrounds": [
       "弁護士",
       "学者"
@@ -1397,6 +1425,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20261027,
+    "scTo": null,
     "backgrounds": [
       "検察官"
     ],
@@ -1420,6 +1450,8 @@
     "note": "初代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19500302,
     "backgrounds": [
       "学者"
     ],
@@ -1443,6 +1475,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19510214,
     "backgrounds": [
       "弁護士"
     ],
@@ -1466,6 +1500,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19511130,
     "backgrounds": [
       "弁護士"
     ],
@@ -1489,6 +1525,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19520801,
     "backgrounds": [
       "裁判官"
     ],
@@ -1512,6 +1550,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19541014,
     "backgrounds": [
       "裁判官"
     ],
@@ -1535,6 +1575,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19550409,
     "backgrounds": [
       "裁判官"
     ],
@@ -1558,6 +1600,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19561005,
     "backgrounds": [
       "行政官"
     ],
@@ -1581,6 +1625,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19580608,
     "backgrounds": [
       "弁護士"
     ],
@@ -1604,6 +1650,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19480628,
     "backgrounds": [
       "弁護士"
     ],
@@ -1627,6 +1675,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19601223,
     "backgrounds": [
       "弁護士"
     ],
@@ -1650,6 +1700,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19610824,
     "backgrounds": [
       "裁判官"
     ],
@@ -1673,6 +1725,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19620520,
     "backgrounds": [
       "検察官"
     ],
@@ -1696,6 +1750,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19620804,
     "backgrounds": [
       "裁判官"
     ],
@@ -1719,6 +1775,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19561110,
     "backgrounds": [
       "裁判官"
     ],
@@ -1742,6 +1800,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19470804,
+    "scTo": 19631231,
     "backgrounds": [
       "学者"
     ],
@@ -1765,6 +1825,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19490226,
+    "scTo": 19510729,
     "backgrounds": [
       "学者"
     ],
@@ -1788,6 +1850,8 @@
     "note": "2代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19500303,
+    "scTo": 19601024,
     "backgrounds": [
       "学者"
     ],
@@ -1811,6 +1875,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19510412,
+    "scTo": 19561110,
     "backgrounds": [
       "弁護士"
     ],
@@ -1834,6 +1900,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19511005,
+    "scTo": 19580602,
     "backgrounds": [
       "裁判官"
     ],
@@ -1857,6 +1925,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19520121,
+    "scTo": 19570114,
     "backgrounds": [
       "弁護士"
     ],
@@ -1880,6 +1950,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19520830,
+    "scTo": 19710109,
     "backgrounds": [
       "行政官"
     ],
@@ -1903,6 +1975,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19541102,
+    "scTo": 19630522,
     "backgrounds": [
       "検察官"
     ],
@@ -1926,6 +2000,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19550526,
+    "scTo": 19631114,
     "backgrounds": [
       "裁判官"
     ],
@@ -1949,6 +2025,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19561122,
+    "scTo": 19630601,
     "backgrounds": [
       "弁護士"
     ],
@@ -1972,6 +2050,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19561122,
+    "scTo": 19640128,
     "backgrounds": [
       "裁判官"
     ],
@@ -1995,6 +2075,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19561122,
+    "scTo": 19681117,
     "backgrounds": [
       "行政官"
     ],
@@ -2018,6 +2100,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19570130,
+    "scTo": 19611229,
     "backgrounds": [
       "弁護士"
     ],
@@ -2041,6 +2125,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19580628,
+    "scTo": 19630314,
     "backgrounds": [
       "裁判官"
     ],
@@ -2064,6 +2150,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19580628,
+    "scTo": 19650913,
     "backgrounds": [
       "裁判官"
     ],
@@ -2087,6 +2175,8 @@
     "note": "3代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19601025,
+    "scTo": 19660805,
     "backgrounds": [
       "学者"
     ],
@@ -2110,6 +2200,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19601227,
+    "scTo": 19660421,
     "backgrounds": [
       "弁護士"
     ],
@@ -2133,6 +2225,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19610826,
+    "scTo": 19661231,
     "backgrounds": [
       "裁判官"
     ],
@@ -2156,6 +2250,8 @@
     "note": "4代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19620228,
+    "scTo": 19690110,
     "backgrounds": [
       "裁判官"
     ],
@@ -2179,6 +2275,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19620529,
+    "scTo": 19640809,
     "backgrounds": [
       "行政官"
     ],
@@ -2202,6 +2300,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19620812,
+    "scTo": 19701024,
     "backgrounds": [
       "検察官"
     ],
@@ -2225,6 +2325,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19630405,
+    "scTo": 19710331,
     "backgrounds": [
       "検察官"
     ],
@@ -2248,6 +2350,8 @@
     "note": "5代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19630606,
+    "scTo": 19730519,
     "backgrounds": [
       "裁判官"
     ],
@@ -2271,6 +2375,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19630606,
+    "scTo": 19701219,
     "backgrounds": [
       "弁護士"
     ],
@@ -2294,6 +2400,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19631213,
+    "scTo": 19670919,
     "backgrounds": [
       "弁護士"
     ],
@@ -2317,6 +2425,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19640116,
+    "scTo": 19730331,
     "backgrounds": [
       "学者"
     ],
@@ -2340,6 +2450,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19640131,
+    "scTo": 19700729,
     "backgrounds": [
       "裁判官"
     ],
@@ -2363,6 +2475,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19640831,
+    "scTo": 19721125,
     "backgrounds": [
       "裁判官"
     ],
@@ -2386,6 +2500,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19650914,
+    "scTo": 19730101,
     "backgrounds": [
       "裁判官"
     ],
@@ -2409,6 +2525,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19660510,
+    "scTo": 19730129,
     "backgrounds": [
       "弁護士"
     ],
@@ -2432,6 +2550,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19660909,
+    "scTo": 19741001,
     "backgrounds": [
       "学者"
     ],
@@ -2455,6 +2575,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19670117,
+    "scTo": 19711205,
     "backgrounds": [
       "弁護士"
     ],
@@ -2478,6 +2600,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19670920,
+    "scTo": 19710426,
     "backgrounds": [
       "弁護士"
     ],
@@ -2501,6 +2625,8 @@
     "note": "6代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19681119,
+    "scTo": 19760524,
     "backgrounds": [
       "裁判官"
     ],
@@ -2524,6 +2650,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19690117,
+    "scTo": 19751202,
     "backgrounds": [
       "裁判官"
     ],
@@ -2547,6 +2675,8 @@
     "note": "7代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19700731,
+    "scTo": 19770825,
     "backgrounds": [
       "弁護士"
     ],
@@ -2570,6 +2700,8 @@
     "note": "8代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19701028,
+    "scTo": 19790331,
     "backgrounds": [
       "検察官"
     ],
@@ -2593,6 +2725,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19701222,
+    "scTo": 19750806,
     "backgrounds": [
       "弁護士"
     ],
@@ -2616,6 +2750,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19710112,
+    "scTo": 19770402,
     "backgrounds": [
       "行政官"
     ],
@@ -2639,6 +2775,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19710402,
+    "scTo": 19780713,
     "backgrounds": [
       "裁判官"
     ],
@@ -2662,6 +2800,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19710521,
+    "scTo": 19780920,
     "backgrounds": [
       "検察官"
     ],
@@ -2685,6 +2825,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19711207,
+    "scTo": 19760326,
     "backgrounds": [
       "弁護士"
     ],
@@ -2708,6 +2850,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19721128,
+    "scTo": 19780921,
     "backgrounds": [
       "裁判官"
     ],
@@ -2731,6 +2875,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19730109,
+    "scTo": 19800319,
     "backgrounds": [
       "裁判官"
     ],
@@ -2754,6 +2900,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19730202,
+    "scTo": 19800204,
     "backgrounds": [
       "弁護士"
     ],
@@ -2777,6 +2925,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19730404,
+    "scTo": 19800118,
     "backgrounds": [
       "行政官"
     ],
@@ -2800,6 +2950,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19730521,
+    "scTo": 19790228,
     "backgrounds": [
       "裁判官"
     ],
@@ -2823,6 +2975,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19741004,
+    "scTo": 19831107,
     "backgrounds": [
       "学者"
     ],
@@ -2846,6 +3000,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19750808,
+    "scTo": 19790330,
     "backgrounds": [
       "弁護士"
     ],
@@ -2869,6 +3025,8 @@
     "note": "9代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19751203,
+    "scTo": 19820930,
     "backgrounds": [
       "裁判官"
     ],
@@ -2892,6 +3050,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19760327,
+    "scTo": 19820411,
     "backgrounds": [
       "弁護士"
     ],
@@ -2915,6 +3075,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19760525,
+    "scTo": 19820526,
     "backgrounds": [
       "裁判官"
     ],
@@ -2938,6 +3100,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19770405,
+    "scTo": 19841215,
     "backgrounds": [
       "行政官"
     ],
@@ -2961,6 +3125,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19770826,
+    "scTo": 19820810,
     "backgrounds": [
       "弁護士"
     ],
@@ -2984,6 +3150,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19780714,
+    "scTo": 19800325,
     "backgrounds": [
       "裁判官"
     ],
@@ -3007,6 +3175,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19780922,
+    "scTo": 19840219,
     "backgrounds": [
       "裁判官"
     ],
@@ -3030,6 +3200,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19780922,
+    "scTo": 19840610,
     "backgrounds": [
       "検察官"
     ],
@@ -3053,6 +3225,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19790301,
+    "scTo": 19860114,
     "backgrounds": [
       "裁判官"
     ],
@@ -3076,6 +3250,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19790402,
+    "scTo": 19811017,
     "backgrounds": [
       "弁護士"
     ],
@@ -3099,6 +3275,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19790402,
+    "scTo": 19850522,
     "backgrounds": [
       "検察官"
     ],
@@ -3122,6 +3300,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19800119,
+    "scTo": 19890920,
     "backgrounds": [
       "学者"
     ],
@@ -3145,6 +3325,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19800206,
+    "scTo": 19840504,
     "backgrounds": [
       "弁護士"
     ],
@@ -3168,6 +3350,8 @@
     "note": "10代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19800322,
+    "scTo": 19851103,
     "backgrounds": [
       "裁判官"
     ],
@@ -3191,6 +3375,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19800416,
+    "scTo": 19870127,
     "backgrounds": [
       "裁判官"
     ],
@@ -3214,6 +3400,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19811102,
+    "scTo": 19860612,
     "backgrounds": [
       "弁護士"
     ],
@@ -3237,6 +3425,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19820412,
+    "scTo": 19860108,
     "backgrounds": [
       "弁護士"
     ],
@@ -3260,6 +3450,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19820528,
+    "scTo": 19891124,
     "backgrounds": [
       "裁判官"
     ],
@@ -3283,6 +3475,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19820816,
+    "scTo": 19860423,
     "backgrounds": [
       "弁護士"
     ],
@@ -3306,6 +3500,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19821001,
+    "scTo": 19900504,
     "backgrounds": [
       "裁判官"
     ],
@@ -3329,6 +3525,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19831108,
+    "scTo": 19901203,
     "backgrounds": [
       "行政官"
     ],
@@ -3352,6 +3550,8 @@
     "note": "11代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19840220,
+    "scTo": 19900219,
     "backgrounds": [
       "裁判官"
     ],
@@ -3375,6 +3575,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19840508,
+    "scTo": 19900123,
     "backgrounds": [
       "弁護士"
     ],
@@ -3398,6 +3600,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19840612,
+    "scTo": 19880316,
     "backgrounds": [
       "検察官"
     ],
@@ -3421,6 +3625,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19841217,
+    "scTo": 19880502,
     "backgrounds": [
       "行政官"
     ],
@@ -3444,6 +3650,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19850523,
+    "scTo": 19940101,
     "backgrounds": [
       "検察官"
     ],
@@ -3467,6 +3675,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19851105,
+    "scTo": 19920323,
     "backgrounds": [
       "裁判官"
     ],
@@ -3490,6 +3700,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19860117,
+    "scTo": 19910504,
     "backgrounds": [
       "裁判官"
     ],
@@ -3513,6 +3725,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19860117,
+    "scTo": 19930331,
     "backgrounds": [
       "弁護士"
     ],
@@ -3536,6 +3750,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19860521,
+    "scTo": 19900104,
     "backgrounds": [
       "弁護士"
     ],
@@ -3559,6 +3775,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19860613,
+    "scTo": 19870806,
     "backgrounds": [
       "弁護士"
     ],
@@ -3582,6 +3800,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19870128,
+    "scTo": 19920208,
     "backgrounds": [
       "裁判官"
     ],
@@ -3605,6 +3825,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19870905,
+    "scTo": 19900826,
     "backgrounds": [
       "弁護士"
     ],
@@ -3628,6 +3850,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19880317,
+    "scTo": 19930912,
     "backgrounds": [
       "裁判官"
     ],
@@ -3651,6 +3875,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19880617,
+    "scTo": 19950810,
     "backgrounds": [
       "検察官"
     ],
@@ -3674,6 +3900,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19890921,
+    "scTo": 19990331,
     "backgrounds": [
       "学者"
     ],
@@ -3697,6 +3925,8 @@
     "note": "12代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19891127,
+    "scTo": 19951107,
     "backgrounds": [
       "裁判官"
     ],
@@ -3720,6 +3950,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19900111,
+    "scTo": 19930412,
     "backgrounds": [
       "弁護士"
     ],
@@ -3743,6 +3975,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19900124,
+    "scTo": 19950901,
     "backgrounds": [
       "行政官"
     ],
@@ -3766,6 +4000,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19900220,
+    "scTo": 19940215,
     "backgrounds": [
       "弁護士"
     ],
@@ -3789,6 +4025,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19900510,
+    "scTo": 19970308,
     "backgrounds": [
       "裁判官"
     ],
@@ -3812,6 +4050,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19900903,
+    "scTo": 19940724,
     "backgrounds": [
       "弁護士"
     ],
@@ -3835,6 +4075,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19901210,
+    "scTo": 19940206,
     "backgrounds": [
       "行政官"
     ],
@@ -3858,6 +4100,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19910513,
+    "scTo": 19980909,
     "backgrounds": [
       "裁判官"
     ],
@@ -3881,6 +4125,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19920213,
+    "scTo": 20000315,
     "backgrounds": [
       "裁判官"
     ],
@@ -3904,6 +4150,8 @@
     "note": "13代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19920325,
+    "scTo": 19971030,
     "backgrounds": [
       "裁判官"
     ],
@@ -3927,6 +4175,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19930401,
+    "scTo": 19970902,
     "backgrounds": [
       "弁護士"
     ],
@@ -3950,6 +4200,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19930413,
+    "scTo": 19950213,
     "backgrounds": [
       "弁護士"
     ],
@@ -3973,6 +4225,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19930913,
+    "scTo": 20020220,
     "backgrounds": [
       "裁判官"
     ],
@@ -3996,6 +4250,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19940111,
+    "scTo": 19981203,
     "backgrounds": [
       "検察官"
     ],
@@ -4019,6 +4275,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19940209,
+    "scTo": 19970920,
     "backgrounds": [
       "行政官"
     ],
@@ -4042,6 +4300,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19940216,
+    "scTo": 19990418,
     "backgrounds": [
       "弁護士"
     ],
@@ -4065,6 +4325,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19940725,
+    "scTo": 20020610,
     "backgrounds": [
       "弁護士"
     ],
@@ -4088,6 +4350,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19950213,
+    "scTo": 20000912,
     "backgrounds": [
       "弁護士"
     ],
@@ -4111,6 +4375,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19950811,
+    "scTo": 20021006,
     "backgrounds": [
       "検察官"
     ],
@@ -4134,6 +4400,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19950904,
+    "scTo": 20050801,
     "backgrounds": [
       "行政官"
     ],
@@ -4157,6 +4425,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19951107,
+    "scTo": 20021106,
     "backgrounds": [
       "裁判官"
     ],
@@ -4180,6 +4450,8 @@
     "note": "14代長官",
     "birth": null,
     "career": [],
+    "scFrom": 19970310,
+    "scTo": 20021103,
     "backgrounds": [
       "裁判官"
     ],
@@ -4203,6 +4475,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19970908,
+    "scTo": 20010421,
     "backgrounds": [
       "弁護士"
     ],
@@ -4226,6 +4500,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19970924,
+    "scTo": 20011219,
     "backgrounds": [
       "行政官"
     ],
@@ -4249,6 +4525,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19971031,
+    "scTo": 20050516,
     "backgrounds": [
       "裁判官"
     ],
@@ -4272,6 +4550,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19980910,
+    "scTo": 20041226,
     "backgrounds": [
       "裁判官"
     ],
@@ -4295,6 +4575,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19981204,
+    "scTo": 20040225,
     "backgrounds": [
       "検察官"
     ],
@@ -4318,6 +4600,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19990401,
+    "scTo": 20020927,
     "backgrounds": [
       "学者"
     ],
@@ -4341,6 +4625,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 19990421,
+    "scTo": 20050114,
     "backgrounds": [
       "弁護士"
     ],
@@ -4364,6 +4650,8 @@
     "note": "15代長官",
     "birth": null,
     "career": [],
+    "scFrom": 20000322,
+    "scTo": 20061015,
     "backgrounds": [
       "裁判官"
     ],
@@ -4387,6 +4675,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20000914,
+    "scTo": 20040104,
     "backgrounds": [
       "弁護士"
     ],
@@ -4410,6 +4700,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20010501,
+    "scTo": 20060523,
     "backgrounds": [
       "弁護士"
     ],
@@ -4433,6 +4725,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20011219,
+    "scTo": 20080911,
     "backgrounds": [
       "行政官"
     ],
@@ -4456,6 +4750,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20020221,
+    "scTo": 20070522,
     "backgrounds": [
       "裁判官"
     ],
@@ -4479,6 +4775,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20020611,
+    "scTo": 20061030,
     "backgrounds": [
       "弁護士"
     ],
@@ -4502,6 +4800,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20020930,
+    "scTo": 20100405,
     "backgrounds": [
       "学者"
     ],
@@ -4525,6 +4825,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20021007,
+    "scTo": 20100101,
     "backgrounds": [
       "検察官"
     ],
@@ -4548,6 +4850,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20021106,
+    "scTo": 20090124,
     "backgrounds": [
       "裁判官"
     ],
@@ -4571,6 +4875,8 @@
     "note": "16代長官",
     "birth": null,
     "career": [],
+    "scFrom": 20021107,
+    "scTo": 20081121,
     "backgrounds": [
       "裁判官"
     ],
@@ -4594,6 +4900,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20040106,
+    "scTo": 20080902,
     "backgrounds": [
       "弁護士"
     ],
@@ -4617,6 +4925,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20040226,
+    "scTo": 20081019,
     "backgrounds": [
       "行政官"
     ],
@@ -4640,6 +4950,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20041227,
+    "scTo": 20091225,
     "backgrounds": [
       "裁判官"
     ],
@@ -4663,6 +4975,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20050119,
+    "scTo": 20091222,
     "backgrounds": [
       "弁護士"
     ],
@@ -4686,6 +5000,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20050517,
+    "scTo": 20100615,
     "backgrounds": [
       "裁判官"
     ],
@@ -4709,6 +5025,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20050802,
+    "scTo": 20120407,
     "backgrounds": [
       "検察官"
     ],
@@ -4732,6 +5050,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20060525,
+    "scTo": 20120210,
     "backgrounds": [
       "弁護士"
     ],
@@ -4755,6 +5075,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20061016,
+    "scTo": 20091217,
     "backgrounds": [
       "裁判官"
     ],
@@ -4778,6 +5100,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20061101,
+    "scTo": 20130422,
     "backgrounds": [
       "弁護士"
     ],
@@ -4801,6 +5125,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20070523,
+    "scTo": 20101121,
     "backgrounds": [
       "裁判官"
     ],
@@ -4824,6 +5150,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20080903,
+    "scTo": 20120227,
     "backgrounds": [
       "弁護士"
     ],
@@ -4847,6 +5175,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20080911,
+    "scTo": 20170115,
     "backgrounds": [
       "行政官"
     ],
@@ -4870,6 +5200,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20081021,
+    "scTo": 20130719,
     "backgrounds": [
       "行政官"
     ],
@@ -4893,6 +5225,8 @@
     "note": "17代長官",
     "birth": null,
     "career": [],
+    "scFrom": 20081125,
+    "scTo": 20140331,
     "backgrounds": [
       "裁判官"
     ],
@@ -4916,6 +5250,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20090126,
+    "scTo": 20150331,
     "backgrounds": [
       "裁判官"
     ],
@@ -4939,6 +5275,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20091228,
+    "scTo": 20121226,
     "backgrounds": [
       "弁護士"
     ],
@@ -4962,6 +5300,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20091228,
+    "scTo": 20160824,
     "backgrounds": [
       "裁判官"
     ],
@@ -4985,6 +5325,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20100106,
+    "scTo": 20141001,
     "backgrounds": [
       "検察官"
     ],
@@ -5008,6 +5350,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20100115,
+    "scTo": 20150214,
     "backgrounds": [
       "裁判官"
     ],
@@ -5031,6 +5375,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20100412,
+    "scTo": 20190319,
     "backgrounds": [
       "学者"
     ],
@@ -5054,6 +5400,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20100617,
+    "scTo": 20170309,
     "backgrounds": [
       "裁判官"
     ],
@@ -5077,6 +5425,8 @@
     "note": "18代長官",
     "birth": null,
     "career": [],
+    "scFrom": 20101227,
+    "scTo": 20180108,
     "backgrounds": [
       "裁判官"
     ],
@@ -5100,6 +5450,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20120213,
+    "scTo": 20170330,
     "backgrounds": [
       "弁護士"
     ],
@@ -5123,6 +5475,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20120301,
+    "scTo": 20160703,
     "backgrounds": [
       "弁護士"
     ],
@@ -5146,6 +5500,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20120411,
+    "scTo": 20180116,
     "backgrounds": [
       "検察官"
     ],
@@ -5169,6 +5525,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20130206,
+    "scTo": 20190206,
     "backgrounds": [
       "弁護士"
     ],
@@ -5192,6 +5550,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20130425,
+    "scTo": 20180101,
     "backgrounds": [
       "弁護士"
     ],
@@ -5215,6 +5575,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20130820,
+    "scTo": 20190925,
     "backgrounds": [
       "行政官"
     ],
@@ -5238,6 +5600,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20140401,
+    "scTo": 20190830,
     "backgrounds": [
       "裁判官"
     ],
@@ -5261,6 +5625,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20141002,
+    "scTo": 20210828,
     "backgrounds": [
       "検察官"
     ],
@@ -5284,6 +5650,8 @@
     "note": "19代長官",
     "birth": null,
     "career": [],
+    "scFrom": 20150217,
+    "scTo": 20220622,
     "backgrounds": [
       "裁判官"
     ],
@@ -5307,6 +5675,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20150402,
+    "scTo": 20210702,
     "backgrounds": [
       "裁判官"
     ],
@@ -5330,6 +5700,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20160719,
+    "scTo": 20210826,
     "backgrounds": [
       "弁護士"
     ],
@@ -5353,6 +5725,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20160905,
+    "scTo": 20220702,
     "backgrounds": [
       "裁判官"
     ],
@@ -5376,6 +5750,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20170206,
+    "scTo": 20231105,
     "backgrounds": [
       "弁護士"
     ],
@@ -5399,6 +5775,8 @@
     "note": "20代長官",
     "birth": null,
     "career": [],
+    "scFrom": 20170314,
+    "scTo": 20240810,
     "backgrounds": [
       "裁判官"
     ],
@@ -5422,6 +5800,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20170410,
+    "scTo": 20210207,
     "backgrounds": [
       "行政官"
     ],
@@ -5445,6 +5825,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20180109,
+    "scTo": 20210708,
     "backgrounds": [
       "弁護士"
     ],
@@ -5468,6 +5850,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20180109,
+    "scTo": 20240901,
     "backgrounds": [
       "裁判官"
     ],
@@ -5491,6 +5875,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20190213,
+    "scTo": 20250321,
     "backgrounds": [
       "弁護士"
     ],
@@ -5514,6 +5900,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20190320,
+    "scTo": 20250720,
     "backgrounds": [
       "学者"
     ],
@@ -5537,6 +5925,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20210208,
+    "scTo": 20240415,
     "backgrounds": [
       "行政官"
     ],
@@ -5560,6 +5950,8 @@
     "note": "",
     "birth": null,
     "career": [],
+    "scFrom": 20210903,
+    "scTo": 20260201,
     "backgrounds": [
       "弁護士"
     ],
@@ -5655,6 +6047,8 @@
         "event": "最高裁判所判事"
       }
     ],
+    "scFrom": 20180226,
+    "scTo": 20261022,
     "backgrounds": [
       "検察官"
     ],

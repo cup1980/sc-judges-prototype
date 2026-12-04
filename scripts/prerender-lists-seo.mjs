@@ -1,6 +1,6 @@
 // prerender-lists-seo.mjs (v2)
 // v2: 検索対象外の判例（静的HTMLの無い /case/<id>）用の殻 dist/case-noindex.html を出力。vercel.json の rewrite で返す。
-// 一覧系のタブ（/judges /cases /matrix /timeline /shindan）を静的HTMLとして出力する。
+// 一覧系のタブ（/judges /cases /matrix /origins /timeline /shindan）を静的HTMLとして出力する。
 //
 // なぜ必要か（AdSense「有用性の低いコンテンツ」対策）:
 //   これらのURLは静的HTMLが無く、Vercel の rewrite でトップの index.html が返っていた。
@@ -160,6 +160,41 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
     `<p>※ 裁判所のサイトに掲載された判例のみの集計です。件数は判断の記録であり、裁判官の評価ではありません。</p></article>`;
   writeList("matrix", { title: "分野別マトリクス" + SUFFIX, desc, label: "分野別マトリクス", bodyHtml: h });
   out.push("matrix");
+}
+
+// ---------- /origins（出身分野で比べる。App.jsx の OriginsView と同じ数え方）----------
+{
+  const GROUPS = ["裁判官", "弁護士", "検察官", "行政官", "学者"];
+  const yr = (n) => (n ? Math.floor(n / 10000) + (Math.floor(n / 100) % 100 - 1) / 12 + ((n % 100) - 1) / 365 : null);
+  const d = new Date();
+  const now = d.getFullYear() + d.getMonth() / 12 + (d.getDate() - 1) / 365;
+  const med = (a) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
+  const rows = F.judges.filter((j) => GROUPS.includes(j.background) && j.scFrom).map((j) => {
+    const from = yr(j.scFrom), to = j.isActive ? now : yr(j.scTo);
+    const ops = F.judgeIndex[j.nameNormalized] || [];
+    return { j, g: j.background, from, yrs: Math.max((to || from) - from, 0.1),
+      dis: ops.filter((o) => (o.type || "").includes("反対")).length,
+      con: ops.filter((o) => (o.type || "").includes("補足")).length,
+      opi: ops.filter((o) => !/(反対|補足)/.test(o.type || "")).length };
+  }).filter((r) => r.from != null);
+  const pool = rows.filter((r) => r.from >= 1990);
+  const line = (g) => {
+    const grp = pool.filter((r) => r.g === g);
+    const y = grp.reduce((s, r) => s + r.yrs, 0);
+    const c = (k) => grp.reduce((s, r) => s + r[k], 0);
+    return `<tr><td>${esc(g)}</td><td>${grp.length}人</td><td>${(y ? c("dis") / y : 0).toFixed(2)}本</td><td>${med(grp.map((r) => r.dis / r.yrs)).toFixed(2)}本</td><td>${grp.filter((r) => r.dis === 0).length}人</td><td>${(y ? c("con") / y : 0).toFixed(2)}本</td></tr>`;
+  };
+  const act = rows.filter((r) => r.j.isActive).sort((a, b) => a.from - b.from);
+  const desc = "最高裁判所の判事を裁判官・弁護士・検察官・行政官・学者の出身分野ごとに並べ、在任1年あたりに書いた反対意見・補足意見・意見の本数を比べます。";
+  const h = `<article><h1>出身分野で比べる</h1>` +
+    `<p>最高裁の判事は慣行として裁判官・弁護士・検察官・行政官・学者の各分野から選ばれます。1990年以降に就任した判事${pool.length}人について、出身分野ごとに在任1年あたりに書いた個別意見の本数を比べました。</p>` +
+    `<h2>出身分野ごとの反対意見・補足意見（1990年以降に就任）</h2><table><thead><tr><th>出身分野</th><th>人数</th><th>反対意見（分野全体・1年あたり）</th><th>反対意見（中央値・1年あたり）</th><th>反対意見0本の人</th><th>補足意見（分野全体・1年あたり）</th></tr></thead><tbody>` +
+    GROUPS.map(line).join("") + `</tbody></table>` +
+    `<h2>現職${act.length}人の個別意見</h2><table><thead><tr><th>氏名</th><th>出身分野</th><th>在任</th><th>反対意見</th><th>補足意見</th><th>意見</th></tr></thead><tbody>` +
+    act.map((r) => `<tr><td>${judgeLink(r.j)}</td><td>${esc(r.g)}</td><td>${r.yrs.toFixed(1)}年</td><td>${r.dis}本</td><td>${r.con}本</td><td>${r.opi}本</td></tr>`).join("") + `</tbody></table>` +
+    `<p>※ 出身分野は最高裁判所の「最高裁判所判事一覧表」の前職によります（現職は経歴から）。本数は裁判所サイトに掲載された判例で数えています。掲載されない事件が大半のため、実際に書いた数とは異なります。本数は判断の記録であり、裁判官の評価ではありません。</p></article>`;
+  writeList("origins", { title: "出身分野で比べる" + SUFFIX, desc, label: "出身分野で比べる", bodyHtml: h });
+  out.push("origins");
 }
 
 // ---------- /timeline ----------

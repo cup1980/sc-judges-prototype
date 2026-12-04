@@ -55,7 +55,7 @@ const mainUrls = [];
 // lastmod は「実際に変わった日」だけを書く（毎日今日にすると Google が lastmod を信用しなくなる）。
 // トップと判例検索は毎日の新着で変わるので今日。それ以外の一覧は変わった日が分からないため書かない。
 const LIST_LASTMOD = { "/": TODAY, "/cases": TODAY };
-for (const p of ["/", "/opinions", "/judges", "/cases", "/matrix", "/timeline"]) {
+for (const p of ["/", "/opinions", "/judges", "/cases", "/matrix", "/origins", "/timeline"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, LIST_LASTMOD[p] || null, p === "/" ? "1.0" : "0.8"));
 }
 // 解説は src/guides.json から（記事を足せば自動で載る）。更新日は各記事の updated
