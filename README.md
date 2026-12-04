@@ -286,7 +286,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `cases_index.json` | 判例一覧（検索・一覧用。問い `q` / 答え `a` / 別の判断 `al`、個別意見の本数 `opn`・人数 `opp` を含む） | `build_app_data.py`、`case_questions.py` |
 | `cases/0〜49.json` | 判例の本文データ（要約・個別意見・問い）。判例IDを50で割った余りで分割 | 同上＋`merge_opinion_summaries.py` |
 | `judges.json` | 裁判官一覧 | `build_app_data.py` |
-| `judge_index.json` | 裁判官ごとの個別意見の一覧 | `build_app_data.py` |
+| `judge_index.json` | 裁判官ごとの個別意見の一覧。キーは名簿の表記（`nameNormalized`）にそろえる（斎藤／齋藤などの字体違い・「A同B」の連名も名簿に合わせる。合わない著者は入れずに警告） | `build_app_data.py` |
 | `topics.json` | テーマ別 | `build_topics.py` |
 | `lower_courts.json` | 判例ページの「下級審の判決」（最高裁の判例ID → 下級審判決の一覧） | `build_lower_courts.py` |
 | `ranking.json` | トップの「よく見られている判例」（直近7日・30日の上位） | `build_ranking.py` |
