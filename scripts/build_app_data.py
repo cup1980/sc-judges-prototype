@@ -107,7 +107,7 @@ def prevpost_tag(p):
         return "行政官"
     if "法制局" in p or "局長" in p or "次官" in p or "侍従" in p:
         return "行政官"
-    if "裁判所" in p or "判事" in p:
+    if "裁判所" in p or "判事" in p or "大審院" in p or "控訴院" in p:  # 大審院・控訴院は戦前の裁判所（1947年任命の5名）
         return "裁判官"
     return None
 
@@ -164,11 +164,30 @@ _VARIANT = str.maketrans({"惠": "恵", "髙": "高", "﨑": "崎", "德": "徳"
                           "眞": "真", "愼": "慎", "櫻": "桜", "廣": "広", "國": "国", "澤": "沢", "齋": "斎", "齊": "斉",
                           "團": "団", "萬": "万", "滿": "満", "榮": "栄", "實": "実", "彌": "弥", "濱": "浜",
                           "藏": "蔵", "壽": "寿", "與": "与", "淺": "浅", "靜": "静", "圓": "円", "總": "総",
-                          "豐": "豊", "禮": "礼", "龜": "亀", "會": "会", "學": "学", "鐵": "鉄", "縣": "県"})
+                          "豐": "豊", "禮": "礼", "龜": "亀", "會": "会", "學": "学", "鐵": "鉄", "縣": "県",
+                          "奧": "奥"})
 
 
 def _nm(x):
     return re.sub(r"\s+", "", x or "").translate(_VARIANT)
+
+
+# 連名の切れ目（「斎藤悠輔同沢田竹治郎」「入江俊郎及び同奥野健一」「A、同B」）
+_JOINT_RE = re.compile(r"[、，]?\s*(?:及び)?\s*同\s*|及び\s*")
+
+
+def canon_names(name, canon):
+    """判決文から取った氏名を、名簿の表記（nameNormalized）にそろえて返す（連名なら複数）。
+    字体の違い（斎藤／齋藤、浅／淺 など）で別人扱いにならないようにする。名簿に無い名前は空リスト。"""
+    k = _nm(name)
+    if not k:
+        return []
+    if k in canon:
+        return [canon[k]]
+    parts = [_nm(p) for p in _JOINT_RE.split(name or "") if _nm(p)]
+    if len(parts) > 1 and all(p in canon for p in parts):
+        return [canon[p] for p in parts]
+    return []
 
 
 def with_page(o, heads):
@@ -223,6 +242,10 @@ def main():
     shard_data = {i: {} for i in range(SHARDS)}
     judge_index = {}
     sd_of = {}
+    # judge_index のキーは名簿の表記にそろえる（画面は nameNormalized で引くため）
+    canon = {_nm(j.get("nameNormalized") or j.get("name")): (j.get("nameNormalized") or _nm(j.get("name")))
+             for j in judges}
+    unmatched = []
 
     for r in detail:
         hid = str(r.get("hanreiId"))
@@ -259,9 +282,12 @@ def main():
                     cases_index[-1][short] = q[f]
 
         for o in ops:
-            nm = o.get("judge")  # パイプラインで正規化済みの氏名（appとの突合キー）
-            if nm:
-                judge_index.setdefault(nm, []).append({"id": hid, "type": o.get("opinionType")})
+            nm = o.get("judge")  # パイプラインで正規化済みの氏名（字体は判決文のまま）
+            keys = canon_names(nm, canon)
+            if nm and not keys:
+                unmatched.append(f"{hid}:{nm}")
+            for key in keys:
+                judge_index.setdefault(key, []).append({"id": hid, "type": o.get("opinionType")})
 
         shard = int(hid) % SHARDS
         shard_data[shard][hid] = {
@@ -295,6 +321,9 @@ def main():
                 if q.get(f):
                     shard_data[shard][hid][f] = q[f]
 
+    if unmatched:
+        print(f"名簿と突き合わせられない個別意見の著者 {len(unmatched)}件（judge_index に入れない）: "
+              + "、".join(unmatched[:20]), file=sys.stderr)
     cases_index.sort(key=lambda c: c["sd"], reverse=True)
     for jid, lst in judge_index.items():
         lst.sort(key=lambda x: sd_of.get(x["id"], 0), reverse=True)

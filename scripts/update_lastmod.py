@@ -63,7 +63,7 @@ def main():
         jid = j.get("judgeId") or j.get("id")
         if not jid:
             continue
-        pages[f"judge/{jid}"] = h([j, jidx.get(j.get("name"))])
+        pages[f"judge/{jid}"] = h([j, jidx.get(j.get("nameNormalized"))])
 
     # テーマ
     for t in (load(f"{APP}/topics.json", {}).get("topics") or []):

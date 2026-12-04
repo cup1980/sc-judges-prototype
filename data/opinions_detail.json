@@ -153854,10 +153854,22 @@
     "unanimous": true,
     "individualOpinions": [
       {
-        "judge": "斎藤悠輔同沢田竹治郎",
+        "judge": "斎藤悠輔",
         "opinionType": "反対意見",
         "bodyLength": 1529,
-        "judgeId": null
+        "judgeId": null,
+        "jointWith": [
+          "沢田竹治郎"
+        ]
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1529,
+        "judgeId": null,
+        "jointWith": [
+          "斎藤悠輔"
+        ]
       }
     ],
     "concurrences": [],
