@@ -1397,6 +1397,8 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
   const maj = list.filter(e => e.pos !== "d");
   const dis = list.filter(e => e.pos === "d");
   const hasSub = maj.some(e => e.pos !== "m");
+  // 「問いごとの答えと人数」があるページでは人数はそちらに任せ、ここは「誰が何を書いたか」だけにする（人数と色帯を二重に見せない）
+  const writersOnly = Array.isArray(data.issues) && data.issues.length > 0;
   const chip = (e, i) => {
     const jd = resolve(e.name);
     const go = () => { if (jd && onOpenJudge) onOpenJudge(jd); };
@@ -1406,7 +1408,7 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
       <span key={i} onClick={can ? go : undefined} role={can ? "button" : undefined} tabIndex={can ? 0 : undefined} onKeyDown={can ? keyActivate(go) : undefined}
         style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, padding: "4px 10px", borderRadius: 999, background: "white", border: "1px solid #e2e8f0", color: "#0f172a", cursor: can ? "pointer" : "default" }}>
         {e.name}{e.presiding ? <span style={{ fontSize: 10.5, color: "#64748b" }}>裁判長</span> : null}
-        {e.pos !== "m" && e.pos !== "d" && <span style={{ fontSize: 10.5, fontWeight: 700, padding: "0 6px", borderRadius: 999, background: st.bg, color: st.text }}>{st.label}</span>}
+        {e.pos !== "m" && (e.pos !== "d" || writersOnly) && <span style={{ fontSize: 10.5, fontWeight: 700, padding: "0 6px", borderRadius: 999, background: st.bg, color: st.text }}>{st.label}</span>}
         {can && <span className="go-mark" style={{ fontSize: 9 }}>▶</span>}
       </span>
     );
@@ -1417,6 +1419,24 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{items.map(chip)}</div>
     </div>
   );
+  if (writersOnly) {
+    const writers = [...list].filter(e => e.pos !== "m").sort((a, b) => POS_RANK[a.pos] - POS_RANK[b.pos]);
+    const others = list.filter(e => e.pos === "m");
+    return (
+      <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>個別意見を書いた裁判官</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{writers.map(chip)}</div>
+        {others.length > 0 && (
+          <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
+            このほかの裁判官（多数意見に加わり、個別意見は書いていない）：{others.map(e => e.name).join("、")}
+          </div>
+        )}
+        <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.7, marginTop: 8 }}>
+          補足意見は多数意見に考えを付け足したもの、意見は結論は同じで理由が異なるもの、反対意見は結論に反対するものです。それぞれの問いでどちらの考えだったかは、上の「問いごとの答えと人数」をご覧ください。
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
