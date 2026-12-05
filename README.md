@@ -208,6 +208,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
 | `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す／サイト用データ | `lower_courts_check.json`、`app-data/lower_courts.json` |
 | `judge_lower_courts.py` | — | 全文検索で氏名を探し、判決日・裁判所を経歴の時期・勤務先と照合、判決PDFの末尾の記名で役割（裁判長・裁判官）を確認。最高裁判事に就任した後の日付は除外 | `judge_lower_check.json`（判定理由）、`app-data/judge_lower.json` |
+| `reextract_from_text.py` | — | 保存済みの判決本文（text_index）から個別意見をいまの第3段の処理で取り直す（AI・PDF取得なし）。既定は「本文に個別意見の見出しがあるのにデータが空」の判例。`IDS` で指定も可。後で `fix_judge_names.py` と app-data の作り直し | `opinions_detail.json` |
 | `lower_court_summaries.py` | — | 下級審判決の要約（何を訴えたか／どう判断したか） | `lower_court_summaries.json` |
 | `build_ranking.py` | — | よく見られている判例（GA4の閲覧数、直近7日・30日） | `app-data/ranking.json` |
 | `x_counts.py` | `data/x_watch.json` | 判決日前後の日別投稿件数（件数のみ。本文・ユーザー情報は取らない） | `data/x_counts.json`、`app-data/x_reaction.json` |
