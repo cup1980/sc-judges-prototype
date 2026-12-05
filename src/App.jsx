@@ -577,10 +577,10 @@ function Section({ title, color, textColor, children, highlight }) {
       padding: "14px 16px",
       border: highlight ? `1px solid ${textColor}40` : "none",
     }}>
-      <h2 style={{ fontSize: 11, fontWeight: 700, color: textColor, margin: "0 0 8px", letterSpacing: 0.5 }}>
+      <h2 style={{ ...CS.head, margin: "0 0 6px" }}>
         {title}
       </h2>
-      <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8 }}>{children}</div>
+      <div style={CS.body}>{children}</div>
     </div>
   );
 }
@@ -1349,6 +1349,15 @@ function useJudgeCases() {
 const voteText = (v) => (v && v[1] > 0 ? `${v[0]}対${v[1]}` : "全員一致");
 
 // 判例ページ：裁判官の判断（多数意見と反対意見の人数を1人1マスで見せる）
+// 判例ページの文字の段階（2026-12-05）。意味ごとに大きさを揃える
+//   見出し H=16 太字 ／ 問い Q=14 太字 ／ 答え 20（問いごと）・18（最高裁の答え） ／ 本文 B=14.5 ／ 補足・注記 N=12
+const CS = {
+  head: { fontSize: 16, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 },
+  q: { fontSize: 14, fontWeight: 700, color: "#334155", lineHeight: 1.55 },
+  body: { fontSize: 14.5, color: "#334155", lineHeight: 1.9 },
+  note: { fontSize: 12, color: "#64748b", lineHeight: 1.7 },
+};
+
 // 争点ごとの答えと人数（data.issues。判決原文で人数を確かめて手で入れたものだけ。2026-12-05 外部レビュー01/06）
 // 「10対5」が何についての人数かを、問いごとに直接書く。1人1マスの帯は立場の数だけ（意見の種類は下の「裁判官の判断」で）
 const ISSUE_COLORS = ["#1f4f6e", "#b4572e", "#7c8a99"];
@@ -1356,17 +1365,17 @@ function IssueVotes({ issues, total }) {
   if (!Array.isArray(issues) || !issues.length) return null;
   return (
     <div style={{ marginBottom: 20, padding: "14px 18px 6px", borderRadius: 10, background: "white", border: "1.5px solid #0f172a" }}>
-      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>問いごとの答えと人数</div>
-      <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.6, marginBottom: 4 }}>同じ事件でも、問いによって意見の分かれ方が違います。</div>
+      <h2 style={{ ...CS.head, margin: "0 0 2px" }}>問いごとの答えと人数</h2>
+      <div style={{ ...CS.note, marginBottom: 4 }}>同じ事件でも、問いによって意見の分かれ方が違います。</div>
       {issues.map((it, i) => {
         const split = it.split || [];
         const sum = split.reduce((a, x) => a + (x.n || 0), 0) || total || 0;
         const one = split.length === 1;
         return (
           <div key={i} style={{ padding: "12px 0", borderTop: "1px solid #e2e8f0" }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#334155", lineHeight: 1.55 }}>{it.q}</div>
-            <div style={{ fontSize: 19, fontWeight: 800, color: "#0f172a", lineHeight: 1.4, margin: "2px 0 4px" }}>{it.a}</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 14px", fontSize: 12.5, fontWeight: 700, marginBottom: 6 }}>
+            <div style={CS.q}>{it.q}</div>
+            <div style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", lineHeight: 1.4, margin: "2px 0 4px" }}>{it.a}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 14px", fontSize: 13.5, fontWeight: 700, marginBottom: 6 }}>
               {one
                 ? <span style={{ color: ISSUE_COLORS[0] }}>{sum}人全員が一致</span>
                 : split.map((x, k) => (
@@ -1381,12 +1390,12 @@ function IssueVotes({ issues, total }) {
               )))}
             </div>
             {split.filter(x => x.names && x.names.length).map((x, k) => (
-              <div key={k} style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.6, marginTop: 5 }}>{x.label}：{x.names.join("、")}</div>
+              <div key={k} style={{ ...CS.note, marginTop: 5 }}>{x.label}：{x.names.join("、")}</div>
             ))}
           </div>
         );
       })}
-      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.6, padding: "0 0 8px" }}>人数は判決原文で確認しました。</div>
+      <div style={{ ...CS.note, fontSize: 11.5, padding: "0 0 8px" }}>人数は判決原文で確認しました。</div>
     </div>
   );
 }
@@ -1424,10 +1433,10 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
     const others = list.filter(e => e.pos === "m");
     return (
       <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>個別意見を書いた裁判官</div>
+        <h2 style={{ ...CS.head, margin: "0 0 8px" }}>個別意見を書いた裁判官</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{writers.map(chip)}</div>
         {others.length > 0 && (
-          <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
+          <div style={{ ...CS.note, marginTop: 10 }}>
             このほかの裁判官（多数意見に加わり、個別意見は書いていない）：{others.map(e => e.name).join("、")}
           </div>
         )}
@@ -1440,8 +1449,8 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
   return (
     <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>裁判官の判断<span style={{ fontSize: 12, fontWeight: 400, color: "#64748b", marginLeft: 6 }}>（事件の結論について）</span></span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: dis.length ? TYPE_COLOR.dis.text : "#334155" }}>
+        <h2 style={{ ...CS.head, margin: 0 }}>裁判官の判断<span style={{ fontSize: 12, fontWeight: 400, color: "#64748b", marginLeft: 6 }}>（事件の結論について）</span></h2>
+        <span style={{ fontSize: 14, fontWeight: 700, color: dis.length ? TYPE_COLOR.dis.text : "#334155" }}>
           {dis.length ? `${maj.length}対${dis.length}で判断が分かれた` : `${list.length}人全員が同じ結論`}
         </span>
       </div>
@@ -3404,7 +3413,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
       <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", padding: narrow ? "20px 18px" : "24px 28px", position: "relative", borderRadius: narrow ? 10 : "8px 8px 0 0" }}>
         {data?.question ? (
           <>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: "white", lineHeight: 1.45, margin: "0 0 6px" }}>
+            <h1 style={{ fontSize: narrow ? 20 : 24, fontWeight: 700, color: "white", lineHeight: 1.45, margin: "0 0 6px" }}>
               {caseLevel === "easy" && data.questionEasy ? data.questionEasy : data.question}
             </h1>
             <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 8 }}>{data.caseName}</div>
@@ -3456,7 +3465,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             {data.question && data.answer && !(data.issues && data.issues.length) && (
               <div style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 10, background: "#0f172a" }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", letterSpacing: 1, marginBottom: 4 }}>最高裁の答え</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: "white", lineHeight: 1.5 }}>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.5 }}>
                   {caseLevel === "easy" && data.answerEasy ? data.answerEasy : data.answer}
                 </div>
                 {data.also && <div style={{ fontSize: 13, color: "#cbd5e1", marginTop: 6, lineHeight: 1.6 }}>あわせて：{data.also}</div>}
@@ -3479,8 +3488,8 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 <>
                   {ed.points && ed.points.length > 0 && (
                     <div style={{ marginBottom: 14, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>ここがポイント</div>
-                      {ed.points.map((t, i) => <p key={i} style={{ fontSize: 14, lineHeight: 1.95, color: "#334155", margin: "0 0 6px" }}>{t}</p>)}
+                      <h2 style={{ ...CS.head, margin: "0 0 6px" }}>ここがポイント</h2>
+                      {ed.points.map((t, i) => <p key={i} style={{ ...CS.body, margin: "0 0 6px" }}>{t}</p>)}
                       <EditorialSources sources={ed.sources} />
                     </div>
                   )}
@@ -3517,8 +3526,8 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                       {both && (
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>要約の読み方</div>
-                            <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.6 }}>切り替わるのは、問い・答え・要約・個別意見の要約です</div>
+                            <h2 style={{ ...CS.head, margin: 0 }}>要約の読み方</h2>
+                            <div style={{ ...CS.note, lineHeight: 1.6 }}>切り替わるのは、問い・答え・要約・個別意見の要約です</div>
                           </div>
                           <div style={{ display: "inline-flex", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }} role="group" aria-label="解説の難易度">
                             {[["normal", "一般向け"], ["easy", "やさしい"]].map(([v, label]) => (
@@ -3543,10 +3552,10 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             {/* 個別意見一覧 */}
             {(data.individualOpinions || []).length > 0 && (
               <div style={{ marginTop: 16, marginBottom: 8 }}>
-                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8, letterSpacing: 1 }}>
-                  個別意見を書いた裁判官
-                  {data.individualOpinions.some(o => o.summary || o.summaryEasy) && "（タップで要約）"}
-                </div>
+                <h2 style={{ ...CS.head, margin: "0 0 8px" }}>
+                  個別意見の要約
+                  {data.individualOpinions.some(o => o.summary || o.summaryEasy) && <span style={{ fontSize: 12, fontWeight: 400, color: "#64748b", marginLeft: 6 }}>（名前を押すと開きます）</span>}
+                </h2>
                 <OpinionList
                   opinions={data.individualOpinions}
                   concurrences={data.concurrences}
@@ -3959,11 +3968,11 @@ function EditorialSources({ sources, openCase }) {
 function CaseReading({ r }) {
   const lk = { color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 };
   const go = (href) => (e) => { e.preventDefault(); goPath(href); };
-  const p = { fontSize: 14, lineHeight: 1.95, color: "#334155", margin: "0 0 8px" };
+  const p = { ...CS.body, margin: "0 0 8px" };
   const narrow = typeof window !== "undefined" && window.innerWidth < 640;
   return (
     <div style={{ marginBottom: 14, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
-      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>{r.title || "争点の条文と裁判官の読み分け"}</div>
+      <h2 style={{ ...CS.head, margin: "0 0 6px" }}>{r.title || "争点の条文と裁判官の読み分け"}</h2>
       <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8, marginBottom: 8 }}>
         争点の条文：{r.articleLabel}
         {r.articles && r.articles.length > 0 && <>（{r.articles.map((a, i) => <span key={a.slug}>{i > 0 && "・"}<a href={`/guide/${a.slug}`} onClick={go(`/guide/${a.slug}`)} style={lk}>{a.label}の解説</a></span>)}）</>}
