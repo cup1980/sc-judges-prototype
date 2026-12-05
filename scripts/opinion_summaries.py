@@ -269,6 +269,13 @@ def extract():
                     if key and key in k:
                         cand, key = v, k
                         break
+            if not cand and key:
+                # 本文側でPDFの外字が1文字落ちている場合（渡辺恵理子 → 渡惠理子 など）。
+                # 本文の名前が名簿の名前から1文字だけ欠けた形で、候補が1つに決まるときだけ拾う
+                hits = [(k, v) for k, v in by_name.items()
+                        if len(k) == len(key) - 1 and any(key[:i] + key[i + 1:] == k for i in range(len(key)))]
+                if len(hits) == 1:
+                    cand = hits[0][1]   # キーは名簿側の名前のまま（シャードの氏名と合わせる）
             if not cand:
                 stats["unmatched"] += 1
                 unmatched.append({"hanreiId": hid, "date": rec.get("date"),
