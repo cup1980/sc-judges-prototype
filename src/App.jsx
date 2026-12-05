@@ -2,7 +2,7 @@ import NOTABLE_OPINIONS from "./notable_opinions.json";
 import GUIDES from "./guides.json";
 import EDITORIAL from "./editorial.json"; // 運営者が書いた裁判官の紹介文・判例の「ここがポイント」
 import SITE_INFO from "./site_pages.json";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 
 // =====================
 // 最高裁ウォッチ 本体（src/App.jsx に上書き）。表示版は APP_VERSION（ファイル名の vNN とは別管理）。
@@ -1193,8 +1193,13 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
 // 国民審査を受ける裁判官を先頭に置き、印を付ける。データは report.json（JudgeReport と共通）。
 function ReviewCompare({ rows, onJudge }) {
   const [rep, setRep] = useState(null);
+  // スマホは「氏名｜関与｜反対意見」の3列を初期表示にし、行を開くと残りを出す（横スクロールなしで比べられるように。2026-12-05 外部レビュー13）
+  const wideTable = useMinWidth(640);
+  const [allCols, setAllCols] = useState(false);
+  const [open, setOpen] = useState(null);
   useEffect(() => { let alive = true; loadReport().then(d => { if (alive) setRep(d); }); return () => { alive = false; }; }, []);
   if (!rep || !rep.judges || !rows || !rows.length) return null;
+  const compact = !wideTable && !allCols;
   const list = [...rows].sort((a, b) => (a.reviewed === b.reviewed ? a.apptT - b.apptT : a.reviewed ? 1 : -1));
   const th = { fontSize: 11.5, color: "#64748b", fontWeight: 600, padding: "6px 8px", textAlign: "right", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" };
   const td = { fontSize: 13, color: "#0f172a", padding: "8px 8px", textAlign: "right", borderBottom: "1px solid #e2e8f0", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
@@ -1202,8 +1207,61 @@ function ReviewCompare({ rows, onJudge }) {
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 20 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>現職裁判官の判断の記録</div>
       <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10, lineHeight: 1.7 }}>
-        裁判所サイトに掲載された判例のうち、各裁判官が関与したものの件数です。「審査」の印は次の国民審査を受ける裁判官。名前を押すと詳しい記録を見られます。
+        裁判所サイトに掲載された判例のうち、各裁判官が関与したものの件数です。「審査」の印は次の国民審査を受ける裁判官。{compact ? "行を押すと内訳と詳しい記録へのリンクが開きます。" : "名前を押すと詳しい記録を見られます。"}
       </div>
+      {!wideTable && (
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 6 }}>
+          <button type="button" onClick={() => { setAllCols(v => !v); setOpen(null); }}
+            style={{ fontSize: 12, padding: "3px 10px", borderRadius: 999, border: "1px solid #cbd5e1", background: "white", color: "#334155", cursor: "pointer", fontFamily: "inherit" }}>
+            {allCols ? "要約表示に戻す" : "すべての列を表示"}
+          </button>
+        </div>
+      )}
+      {compact ? (
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th style={{ ...th, textAlign: "left" }}>裁判官</th>
+              <th style={th}>関与した<br />掲載判例</th><th style={th}>反対意見</th><th style={{ ...th, width: 20 }} aria-label="開く" />
+            </tr>
+          </thead>
+          <tbody>
+            {list.map(j => {
+              const m = rep.judges[j.id];
+              const has = m && m.n > 0;
+              const isOpen = open === j.id;
+              const toggle = () => setOpen(isOpen ? null : j.id);
+              const cell = { ...td, borderBottom: isOpen ? "none" : td.borderBottom };
+              return (
+                <Fragment key={j.id}>
+                  <tr onClick={has ? toggle : undefined} role={has ? "button" : undefined} tabIndex={has ? 0 : undefined} onKeyDown={has ? keyActivate(toggle) : undefined} aria-expanded={has ? isOpen : undefined} style={{ cursor: has ? "pointer" : "default" }}>
+                    <td style={{ ...cell, textAlign: "left", whiteSpace: "normal" }}>
+                      {!j.reviewed && <span title="次の国民審査を受ける" style={{ marginRight: 6, fontSize: 10, fontWeight: 700, color: REVIEW_ACCENT.main, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 4, padding: "0 4px", verticalAlign: 1 }}>審査</span>}
+                      <span style={{ fontWeight: 700 }}>{j.name}</span>
+                      <span style={{ fontSize: 11, color: "#64748b", marginLeft: 6 }}>{j.background}</span>
+                    </td>
+                    {has ? (<><td style={cell}>{m.n}</td><td style={cell}>{m.dis}</td></>) : <td style={{ ...cell, color: "#64748b", fontSize: 12 }} colSpan={2}>掲載なし</td>}
+                    <td style={{ ...cell, color: "#64748b", fontSize: 11, paddingLeft: 0 }}>{has ? (isOpen ? "▲" : "▼") : ""}</td>
+                  </tr>
+                  {isOpen && has && (
+                    <tr>
+                      <td colSpan={4} style={{ padding: "0 8px 10px", borderBottom: "1px solid #e2e8f0" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "2px 12px", fontSize: 12.5, color: "#334155", background: "#f8fafc", borderRadius: 6, padding: "8px 10px", fontVariantNumeric: "tabular-nums" }}>
+                          <span>個別意見を書いた</span><span>{m.op}件（{pctText(m.op, m.n)}）</span>
+                          <span>反対意見</span><span>{m.dis}件</span>
+                          <span>意見</span><span>{m.iken}件</span>
+                          <span>補足意見</span><span>{m.hosoku}件</span>
+                        </div>
+                        {onJudge && <a href={buildPath("judge", j.id)} onClick={spaClick(() => onJudge(j))} style={{ display: "inline-block", marginTop: 6, fontSize: 12.5, fontWeight: 700, color: LINK_COLOR }}>{j.name}裁判官の記録を見る ▶</a>}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : (
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
           <thead>
@@ -1230,7 +1288,7 @@ function ReviewCompare({ rows, onJudge }) {
                       <td style={td}>{m.dis}</td><td style={td}>{m.iken}</td><td style={td}>{m.hosoku}</td>
                     </>
                   ) : (
-                    <td style={{ ...td, textAlign: "left", color: "#64748b", fontSize: 12 }} colSpan={5}>掲載された判例はまだありません</td>
+                    <td style={{ ...td, textAlign: "left", color: "#64748b", fontSize: 12 }} colSpan={5}>掲載なし（掲載された判例はまだありません）</td>
                   )}
                 </tr>
               );
@@ -1238,6 +1296,7 @@ function ReviewCompare({ rows, onJudge }) {
           </tbody>
         </table>
       </div>
+      )}
       <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.7, marginTop: 8 }}>
         ※ 掲載されるのは最高裁の事件の一部です。就任からの期間が違うため、件数をそのまま比べることはできません。「個別意見を書いた」の割合は、関与した判例に対するものです（現職の平均 {pctText(rep.avg.op, rep.avg.n)}）。件数は判断の記録であり、裁判官の評価ではありません。
       </div>
@@ -4783,6 +4842,7 @@ export default function App() {
   }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded, activeTopic, topicsData]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
+  const [caseMore, setCaseMore] = useState(false); // スマホ：法廷・チェック項目を「詳細条件」にまとめて開閉
   const [caseOpiOnly, setCaseOpiOnly] = useState(false);
   const [caseLowerOnly, setCaseLowerOnly] = useState(false);
   const [caseSortAsc, setCaseSortAsc] = useState(false);
@@ -5732,19 +5792,37 @@ export default function App() {
                       <button key={f} onClick={() => setCaseField(f)} style={caseChip(caseField === f)}>{f === "全て" ? "すべて" : f}</button>
                     ))}
                   </div>
+                  {/* スマホは分野・並び順を常時表示し、法廷と下級審などは「詳細条件」にまとめる（2026-12-05 外部レビュー07） */}
+                  {compactTabs && (() => {
+                    const n = (caseDiv !== "全て") + caseOpiOnly + caseLowerOnly;
+                    return (
+                      <button type="button" onClick={() => setCaseMore(v => !v)} aria-expanded={caseMore}
+                        style={{ ...caseSel, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        詳細条件{n > 0 ? `（${n}）` : ""} {caseMore ? "▲" : "▼"}
+                      </button>
+                    );
+                  })()}
+                  {compactTabs && <select value={caseSortAsc ? "asc" : "desc"} onChange={e => setCaseSortAsc(e.target.value === "asc")} style={caseSel} aria-label="並び順">
+                    <option value="desc">新しい順</option>
+                    <option value="asc">古い順</option>
+                  </select>}
+                  {(!compactTabs || caseMore) && (
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", ...(compactTabs ? { width: "100%", padding: "10px 12px", background: "white", border: "1px solid #e2e8f0", borderRadius: 8 } : null) }}>
                   <select value={caseDiv} onChange={e => setCaseDiv(e.target.value)} style={caseSel} aria-label="法廷">
                     {["全て", "大法廷", "第一小法廷", "第二小法廷", "第三小法廷"].map(d => <option key={d} value={d}>{d === "全て" ? "すべての法廷" : d}</option>)}
                   </select>
-                  <select value={caseSortAsc ? "asc" : "desc"} onChange={e => setCaseSortAsc(e.target.value === "asc")} style={caseSel} aria-label="並び順">
+                  {!compactTabs && <select value={caseSortAsc ? "asc" : "desc"} onChange={e => setCaseSortAsc(e.target.value === "asc")} style={caseSel} aria-label="並び順">
                     <option value="desc">新しい順</option>
                     <option value="asc">古い順</option>
-                  </select>
+                  </select>}
                   <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                     <input type="checkbox" checked={caseOpiOnly} onChange={e => setCaseOpiOnly(e.target.checked)} /> 個別意見あり
                   </label>
                   <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                     <input type="checkbox" checked={caseLowerOnly} onChange={e => setCaseLowerOnly(e.target.checked)} /> 下級審掲載あり
                   </label>
+                  </div>
+                  )}
                 </div>
 
                 {topicHits.length > 0 && (
