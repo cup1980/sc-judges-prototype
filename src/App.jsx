@@ -4260,6 +4260,9 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
 // 上部ナビゲーションの項目（PCはタブ、スマホはメニュー）
 // コンテナ幅（全ページ共通）。ページごとに幅を変えない（左端の位置をそろえる）
 const PAGE_W = 1080;
+// 1段組みで文章を読むページ（裁判官・個別意見・解説など）はページの器ごと狭める。
+// 本文だけを狭く折り返すとカードや表との幅がずれるので、器（パンくず・カード・表を含む）全体で揃える（2026-12-05 外部レビュー09）
+const READ_W = 840;
 // グローバルメニュー（5項目）。グループ内のページは各ページ上部のタブ（SUB_NAV）で切り替える
 const NAV_GROUPS = [
   { key: "cases",   label: "判例",         tab: "cases" },
@@ -5301,6 +5304,9 @@ export default function App() {
   const ownH1 = (tab === "cases" && selectedCase) || (tab === "judges" && selectedJudge) || (tab === "opinions" && selectedOpinion) || (tab === "topics" && activeTopic)
     || (tab === "__page" && sitePage && sitePage !== "shindan");
   const isHomeView = tab === "home" && !sitePage && !ownH1;
+  const readingView = (tab === "judges" && !!selectedJudge) || (tab === "opinions" && !!selectedOpinion)
+    // 解説記事（guide-…）は目次との2段組みなので対象外
+    || (tab === "__page" && !!sitePage && sitePage !== "shindan" && sitePage !== "ranking" && !sitePage.startsWith("guide-"));
   const pageHeading = (isHomeView || ownH1) ? null : (() => {
     if (tab === "__page" && sitePage === "shindan") return "判決くらべ";
     if (tab === "topics") {
@@ -5415,7 +5421,7 @@ export default function App() {
         </div>
       )}
 
-      <div style={{ maxWidth: PAGE_W, margin: "0 auto", padding: "24px 16px" }}>
+      <div style={{ maxWidth: readingView ? READ_W : PAGE_W, margin: "0 auto", padding: "24px 16px" }}>
 
         {/* グループ内のページ切り替え（判例・裁判官） */}
         {subItems && (
