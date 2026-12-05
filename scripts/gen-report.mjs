@@ -25,6 +25,8 @@
 //     from, to                              … 集計に入った判例の最初と最後の日付（yyyymmdd）
 //   } }
 // ※「意見」（結論は同じで理由が異なる）と補足意見は、多数側として数える（gen-copair と同じ扱い）。
+// ※ 同調（他の裁判官の意見に加わっただけ）は「書いた」件数（op・dis・iken・hosoku）に入れない。
+//    反対意見への同調は反対側として split・splitDis・ペアの集計に数える（gen-judge-cases の c と同じ考え方）。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -82,17 +84,25 @@ for (const f of fs.readdirSync(casesDir).filter((x) => /^\d+\.json$/.test(x))) {
         wrote.get(m).add(kind);
       }
     }
+    // 同調（自分では書かず、他の裁判官の反対意見などに加わった）は、書いた件数には入れないが立場（反対側か）には数える
+    const concDis = new Set();
+    for (const cc of c.concurrences || []) {
+      const m = match(cc.judge, cc.judgeId);
+      if (!m) continue;
+      members.add(m);
+      if (String(cc.opinionType || "").includes("反対")) { concDis.add(m); anyDissent = true; }
+    }
     if (!members.size) continue;
     used++;
     const sd = dateKey(c.date);
-    const dissenters = [...members].filter((m) => wrote.get(m)?.has("dis"));
+    const dissenters = [...members].filter((m) => wrote.get(m)?.has("dis") || concDis.has(m));
     for (const m of members) {
       const s = stats[m], w = wrote.get(m);
       const fs_ = s.fields[c.field];
       s.n++;
       if (fs_) fs_.n++;
       if (sd) { if (!s.from || sd < s.from) s.from = sd; if (sd > s.to) s.to = sd; }
-      if (anyDissent) { s.split++; if (w?.has("dis")) s.splitDis++; }
+      if (anyDissent) { s.split++; if (w?.has("dis") || concDis.has(m)) s.splitDis++; }
       if (!w) continue;
       s.op++;
       for (const k of ["dis", "iken", "hosoku"]) if (w.has(k)) { s[k]++; if (fs_) fs_[k]++; }

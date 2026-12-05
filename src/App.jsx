@@ -121,7 +121,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.22";
+const APP_VERSION = "v1.0.23";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -1403,32 +1403,46 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
 }
 
 // 裁判官ページ：関与した判例の一覧（立場つき・絞り込み）。現職のみ（judge_cases.json）
-function JudgeCaseList({ judge, appData, openCase }) {
+// 「判断の記録」の件数から絞り込むときのキー: "all" | "split" | "op" | "d" | "f:<分野>:<n|d|i|h>"
+const CASE_KIND_LABEL = { n: "関与", d: "反対意見", i: "意見", h: "補足意見" };
+function JudgeCaseList({ judge, appData, openCase, filter: filterIn, setFilter: setFilterIn, listRef }) {
   const jc = useJudgeCases();
-  const [filter, setFilter] = useState("all");
+  const [filterOwn, setFilterOwn] = useState("all");
+  const filter = filterIn != null ? filterIn : filterOwn;
+  const setFilter = setFilterIn || setFilterOwn;
   const [limit, setLimit] = useState(20);
+  useEffect(() => { setLimit(20); }, [filter]);
   const byId = (appData && appData.casesById) || new Map();
   const items = useMemo(() => {
     if (!jc || !jc.cases) return [];
     return Object.entries(jc.cases)
       .filter(([, c]) => c.p && c.p[judge.id])
-      .map(([id, c]) => ({ id, pos: c.p[judge.id], v: c.v, meta: byId.get(id) }))
+      .map(([id, c]) => ({ id, pos: c.p[judge.id], conc: !!(c.c && c.c.includes(judge.id)), v: c.v, meta: byId.get(id) }))
       .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
   }, [jc, judge.id, byId]);
   if (!items.length) return null;
   const count = { m: 0, h: 0, i: 0, d: 0 };
   items.forEach(x => { count[x.pos]++; });
+  const concN = items.filter(x => x.conc).length;
+  // 同調（自分では書かず、他の裁判官の意見に加わっただけ）は「個別意見を書いた」に入れない（判断の記録の件数と合わせる）
+  const wrote = x => x.pos !== "m" && !x.conc;
   const FILTERS = [
     ["all", "すべて", () => true],
     ["split", "判断が分かれた", x => x.v[1] > 0],
-    ["d", "反対意見を書いた", x => x.pos === "d"],
-    ["op", "個別意見を書いた", x => x.pos !== "m"],
+    ["d", "反対意見を書いた", x => x.pos === "d" && !x.conc],
+    ["op", "個別意見を書いた", wrote],
   ];
+  // 分野×種類（判断の記録の表から）
+  const fm = /^f:(.+):([ndih])$/.exec(filter);
+  if (fm) {
+    const [, fld, kd] = fm;
+    FILTERS.push([filter, `${fld}・${CASE_KIND_LABEL[kd]}`, x => x.meta && x.meta.field === fld && (kd === "n" || (x.pos === kd && !x.conc))]);
+  }
   const fn = (FILTERS.find(f => f[0] === filter) || FILTERS[0])[2];
   const shown = items.filter(fn);
   const chipBase = { fontSize: 12, padding: "5px 11px", borderRadius: 999, border: "1px solid #e2e8f0", background: "white", color: "#475569", cursor: "pointer", fontFamily: "inherit" };
   return (
-    <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16 }}>
+    <div ref={listRef} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16, scrollMarginTop: 72 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>関与した判例（{items.length}件）</div>
       <div style={{ fontSize: 12, color: "#64748b", marginBottom: 12 }}>裁判所サイトに掲載された判例のうち、この裁判官が裁判体に入っていたものです（新しい順）。</div>
 
@@ -1442,7 +1456,7 @@ function JudgeCaseList({ judge, appData, openCase }) {
         {["m", "h", "i", "d"].map(k => (
           <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
             <span style={{ width: 10, height: 10, borderRadius: 2, display: "inline-block", background: POS_STYLE[k].bar }} />
-            {k === "m" ? "多数意見のみ" : POS_STYLE[k].label} {count[k]}件
+            {k === "m" ? "多数意見のみ" : POS_STYLE[k].label} {count[k]}件{k === "h" && concN > 0 ? `（うち同調 ${concN}件）` : ""}
           </span>
         ))}
       </div>
@@ -1476,7 +1490,7 @@ function JudgeCaseList({ judge, appData, openCase }) {
                 {c ? (c.q || c.name) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
               </div>
             </div>
-            <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: st.bg, color: st.text, border: `1px solid ${st.border}`, whiteSpace: "nowrap" }}>{st.label}</span>
+            <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: st.bg, color: st.text, border: `1px solid ${st.border}`, whiteSpace: "nowrap" }}>{x.conc ? `${st.label}に同調` : st.label}</span>
           </div>
         );
       })}
@@ -1832,7 +1846,7 @@ function XReaction({ id }) {
 const pctText = (a, b) => (b > 0 ? (a === 0 ? "0%" : `${(a / b * 100).toFixed(a / b < 0.1 ? 1 : 0)}%`) : "—");
 const ymText = (sd) => (sd ? `${Math.floor(sd / 10000)}年${Math.floor(sd / 100) % 100}月` : "");
 
-function JudgeReport({ judge, judges, onJudgeId }) {
+function JudgeReport({ judge, judges, onJudgeId, onShowCases }) {
   const [rep, setRep] = useState(null);
   useEffect(() => { let alive = true; loadReport().then(d => { if (alive) setRep(d); }); return () => { alive = false; }; }, []);
   const me = rep && rep.judges && rep.judges[judge.id];
@@ -1848,6 +1862,13 @@ function JudgeReport({ judge, judges, onJudgeId }) {
   const allies = me.allies || [];
   const chip = { fontSize: 12.5, padding: "5px 11px", borderRadius: 999, border: "1px solid #e2e8f0", background: "white", color: "#0f172a", cursor: "pointer", fontFamily: "inherit" };
   const fields = ["民事", "刑事", "行政"].filter(f => me.fields && me.fields[f] && me.fields[f].n > 0);
+  // 件数を押すと、下の「関与した判例」をその条件で絞り込んで見せる
+  const tileBtn = { ...tile, textAlign: "left", cursor: onShowCases ? "pointer" : "default", fontFamily: "inherit", color: "inherit" };
+  const more = <div style={{ fontSize: 11.5, color: LINK_COLOR, marginTop: 6, fontWeight: 700 }}>判例を見る<span className="go-mark" style={{ fontSize: 10, marginLeft: 4 }}>▶</span></div>;
+  const show = (k) => () => onShowCases && onShowCases(k);
+  const cellBtn = (v, k) => (v > 0 && onShowCases
+    ? <button type="button" onClick={show(k)} title="この条件の判例を見る" style={{ font: "inherit", color: LINK_COLOR, background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3, textDecorationColor: "#cbd5e1" }}>{v}</button>
+    : v);
   return (
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>判断の記録</div>
@@ -1856,20 +1877,23 @@ function JudgeReport({ judge, judges, onJudgeId }) {
       </div>
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-        <div style={tile}>
+        <button type="button" style={tileBtn} onClick={show("all")}>
           <div style={lab}>関与した判例</div>
           <div style={num}>{me.n}<span style={{ fontSize: 13, marginLeft: 3 }}>件</span></div>
-        </div>
-        <div style={tile}>
+          {onShowCases && more}
+        </button>
+        <button type="button" style={tileBtn} onClick={show("op")}>
           <div style={lab}>個別意見を書いた判例</div>
           <div style={num}>{me.op}<span style={{ fontSize: 13, marginLeft: 3 }}>件</span></div>
           <div style={sub}>関与した判例の {pctText(me.op, me.n)}（現職の平均 {pctText(rep.avg.op, rep.avg.n)}）</div>
-        </div>
-        <div style={tile}>
+          {onShowCases && me.op > 0 && more}
+        </button>
+        <button type="button" style={tileBtn} onClick={show("split")}>
           <div style={lab}>反対意見が付いた判例</div>
           <div style={num}>{me.split}<span style={{ fontSize: 13, marginLeft: 3 }}>件</span></div>
           <div style={sub}>多数側 {me.split - me.splitDis}件・反対側 {me.splitDis}件{me.lone > 0 ? `（うち1人だけの反対 ${me.lone}件）` : ""}</div>
-        </div>
+          {onShowCases && me.split > 0 && more}
+        </button>
       </div>
 
       {fields.length > 0 && (
@@ -1885,7 +1909,7 @@ function JudgeReport({ judge, judges, onJudgeId }) {
               {fields.map(f => (
                 <tr key={f}>
                   <td style={{ ...td, textAlign: "left" }}>{f}</td>
-                  <td style={td}>{me.fields[f].n}</td><td style={td}>{me.fields[f].dis}</td><td style={td}>{me.fields[f].iken}</td><td style={td}>{me.fields[f].hosoku}</td>
+                  <td style={td}>{cellBtn(me.fields[f].n, `f:${f}:n`)}</td><td style={td}>{cellBtn(me.fields[f].dis, `f:${f}:d`)}</td><td style={td}>{cellBtn(me.fields[f].iken, `f:${f}:i`)}</td><td style={td}>{cellBtn(me.fields[f].hosoku, `f:${f}:h`)}</td>
                 </tr>
               ))}
               <tr>
@@ -2217,6 +2241,14 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
   ((lower && lower.items) || []).forEach((it) => { (lowerByCareer[it.careerIndex] = lowerByCareer[it.careerIndex] || []).push(it); });
   const lowerN = (lower && lower.items && lower.items.length) || 0;
   const careerRef = useRef(null);
+  // 「判断の記録」の件数 → 「関与した判例」の絞り込み
+  const [caseFilter, setCaseFilter] = useState("all");
+  const caseListRef = useRef(null);
+  useEffect(() => { setCaseFilter("all"); }, [judge.id]);
+  const showCases = (k) => {
+    setCaseFilter(k);
+    setTimeout(() => { if (caseListRef.current) caseListRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); }, 0);
+  };
   const opinionsRef = useRef(null);
   const scrollToRef = (r) => r.current && r.current.scrollIntoView({ behavior: "smooth", block: "start" });
   const chipBase = { fontSize: 12, fontWeight: 700, padding: "6px 12px", borderRadius: 999, border: "1px solid #e2e8f0", background: "white", color: "#475569", cursor: "pointer", fontFamily: "inherit" };
@@ -2312,11 +2344,11 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
         </div>
       )}
 
-      <JudgeReport judge={judge} judges={appData && appData.judges} onJudgeId={onJudgeId} />
+      <JudgeReport judge={judge} judges={appData && appData.judges} onJudgeId={onJudgeId} onShowCases={showCases} />
 
       <JudgeOriginPosition judge={judge} appData={appData} onOrigins={onOrigins} />
 
-      <JudgeCaseList judge={judge} appData={appData} openCase={openCase} />
+      <JudgeCaseList judge={judge} appData={appData} openCase={openCase} filter={caseFilter} setFilter={setCaseFilter} listRef={caseListRef} />
 
       {Object.keys(fieldTally).length > 0 && (
         <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16 }}>
