@@ -2935,9 +2935,38 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
                 </label>
               )}
             </div>
-            <div style={{ display: "grid", gap: 10 }}>
-              {shown.map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} lower={lower && lower[c.id]} />)}
-            </div>
+            {/* 同じ選挙（elec）・同じ日の判決を束ねて見出しを付ける。正式事件名が同じでも選べるように（2026-12-05 外部レビュー10） */}
+            {(() => {
+              const groups = [];
+              for (const c of shown) {
+                const key = c.elec ? `e:${c.elec}` : `d:${c.sd}`;
+                const last = groups[groups.length - 1];
+                if (last && last.key === key) last.items.push(c);
+                else groups.push({ key, elec: c.elec, date: c.date, items: [c] });
+              }
+              return (
+                <div style={{ display: "grid", gap: 14 }}>
+                  {groups.map(g => {
+                    const head = g.elec
+                      ? `${g.elec}${g.items.length > 1 ? `（${g.items.length}件）` : ""}`
+                      : g.items.length > 1 ? `${g.date}に出た${g.items.length}つの判決` : null;
+                    return (
+                      <div key={g.key + g.items[0].id}>
+                        {head && (
+                          <h3 style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: "0 0 6px", display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+                            {head}
+                            {g.elec && <span style={{ fontSize: 12, fontWeight: 400, color: "#64748b" }}>{g.date}判決</span>}
+                          </h3>
+                        )}
+                        <div style={{ display: "grid", gap: 8 }}>
+                          {g.items.map(c => <CaseCard key={c.id} c={c} onClick={onOpenCase} lower={lower && lower[c.id]} />)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </>
         );
       })()}
@@ -3427,6 +3456,7 @@ function CaseCard({ c, onClick, lower, topic }) {
         <span>{c.q && c.name ? "・" : ""}{c.date}</span>
         <span>・{c.div}</span>
         {c.field && <span>・{c.field}</span>}
+        {c.gc && <span>・原審 {c.gc}</span>}
         {c.no && <span style={{ padding: "0 6px", borderRadius: 6, background: "#f1f5f9", color: "#475569" }}>{c.no}</span>}
       </div>
       {c.gist && (

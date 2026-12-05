@@ -9,6 +9,7 @@ count_topics.py の結果（topic_hits.json）を、フロントエンドが読�
 表示に必要な項目だけに絞り、判例IDで固定した形にする。
 判例IDで持つため、以後データ更新があってもトピックの中身は揺れない。
 
+v3: 選挙事件に「何年のどの選挙か」（elec）を付ける（判決全文から機械的に読み取る）。
 v2: 判例カードに出す一行要約（gist）をシャードから取り込む。
     「棄却」だけでは誰が何を求めた事件か伝わらないため、争点と結論を1文で添える。
     優先順は legalPoint（争点と判断の核心）→ summary。どちらも無ければ空。
@@ -30,6 +31,7 @@ v2: 判例カードに出す一行要約（gist）をシャードから取り込
 並び順: 判例は新しい順（sd降順）、トピックは件数の多い順。
 """
 
+import gzip
 import json
 import os
 import re
@@ -43,8 +45,90 @@ META = "public/app-data/meta.json"
 SHARD_DIR = "public/app-data/cases"
 OUT = "public/app-data/topics.json"
 
+TEXT_INDEX = "data/text_index.jsonl.gz"   # 判決全文（選挙の年と種類を読み取る）
+
 MIN_CASES = int(os.environ.get("MIN_CASES", "3"))   # これ未満のトピックは出力しない
 GIST_MAX = int(os.environ.get("GIST_MAX", "100"))   # 一行要約の最大文字数
+
+
+# ---- 選挙事件の「何年のどの選挙か」（v3・2026-12-05 外部レビュー10）----
+# 一票の格差のように同じ正式事件名（選挙無効請求事件）が並ぶテーマで、どれを読むか選べるようにする。
+# 判決全文の「〇年〇月〇日施行の…選挙（以下「本件選挙」という」等から機械的に読み取る。読み取れないものは付けない。
+_KD = {"〇": 0, "○": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_ERA = {"昭和": 1925, "平成": 1988, "令和": 2018}
+_N = "[元0-9０-９〇○一二三四五六七八九十]+"
+_DATE = re.compile(f"(昭和|平成|令和)({_N})年({_N})月({_N})日")
+_BODY = re.compile(r"(衆議院|参議院|東京都議会|[一-龥]{1,3}[道府県]議会|[一-龥]{1,4}市議会)")
+
+
+def _num(s):
+    s = s.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    if s == "元":
+        return 1
+    if s.isdigit():
+        return int(s)
+    if "十" in s:
+        a, b = s.split("十", 1)
+        return (_KD.get(a, 1) if a else 1) * 10 + (_KD.get(b, 0) if b else 0)
+    v = 0
+    for ch in s:
+        if ch not in _KD:
+            return None
+        v = v * 10 + _KD[ch]
+    return v
+
+
+def election_label(text):
+    """例：『2022年参院選』『2023年千葉県議選』。読み取れなければ None。"""
+    if not text:
+        return None
+    cands = []
+    i = text.find("（以下「本件選挙」")
+    if i > 0:
+        cands.append(text[max(0, i - 120):i])
+    for pat in (f"(?:昭和|平成|令和){_N}年{_N}月{_N}日(?:に)?(?:施行|行われ)(?:の|された|た)[^。]{{0,20}}?(?:衆議院|参議院)",
+                f"(?:昭和|平成|令和){_N}年{_N}月{_N}日の本件(?:衆議院|参議院)"):
+        m = re.search(pat, text)
+        if m:
+            cands.append(m.group(0))
+    for sn in cands:
+        ds = list(_DATE.finditer(sn))
+        bs = list(_BODY.finditer(sn))
+        if not ds or not bs:
+            continue
+        d = ds[-1]
+        y = _num(d.group(2))
+        if y is None:
+            continue
+        after = [b for b in bs if b.start() > d.start()] or bs
+        body = after[0].group(1)
+        kind = {"衆議院": "衆院選", "参議院": "参院選", "東京都議会": "都議選"}.get(body, body.replace("議会", "議選"))
+        return f"{_ERA[d.group(1)] + y}年{kind}"
+    return None
+
+
+def short_court(name):
+    for a, b in (("高等裁判所", "高裁"), ("地方裁判所", "地裁"), ("家庭裁判所", "家裁"), ("簡易裁判所", "簡裁")):
+        name = name.replace(a, b)
+    return name
+
+
+def load_election_labels(ids):
+    """選挙事件のIDだけ全文を読み、{id: ラベル} を返す。全文が無ければ空。"""
+    out = {}
+    if not ids or not os.path.exists(TEXT_INDEX):
+        return out
+    with gzip.open(TEXT_INDEX, "rt", encoding="utf-8") as f:
+        for line in f:
+            try:
+                r = json.loads(line)
+            except Exception:
+                continue
+            if r.get("hanreiId") in ids:
+                lab = election_label(r.get("text", ""))
+                if lab:
+                    out[r["hanreiId"]] = lab
+    return out
 
 
 class ShardReader:
@@ -117,6 +201,11 @@ def main():
     except Exception:
         aliases = {}
 
+    elec_ids = {h["hanreiId"] for t in hits.values() for h in t["hits"]
+                 if "選挙" in (idx.get(h["hanreiId"], {}).get("name") or "")}
+    elec = load_election_labels(elec_ids)
+    print(f"選挙の年・種類: {len(elec)}/{len(elec_ids)}件で読み取り")
+
     for slug, t in hits.items():
         cases = []
         for h in t["hits"]:
@@ -136,6 +225,9 @@ def main():
                 **({"opn": meta["opn"]} if meta.get("opn") else {}),   # 個別意見の本数・書いた人数（表示をほかの画面とそろえる）
                 **({"opp": meta["opp"]} if meta.get("opp") else {}),
                 "gist": make_gist(reader.get(h["hanreiId"])),
+                **({"elec": elec[meta["id"]]} if meta["id"] in elec else {}),
+                # 原審の裁判所（同じ日に出た判決を見分けるため。例：札幌高裁）
+                **({"gc": short_court(gc)} if (gc := (reader.get(h["hanreiId"]) or {}).get("genshinCourt")) else {}),
             })
             if not cases[-1]["gist"]:
                 no_gist += 1
