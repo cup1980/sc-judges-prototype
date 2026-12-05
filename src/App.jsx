@@ -121,7 +121,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.21";
+const APP_VERSION = "v1.0.22";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2185,6 +2185,14 @@ function OriginsView({ appData, onJudge }) {
   );
 }
 
+// 外部サイトへのリンクに付ける印（四角から右上へ出る矢印）。サイト内リンクの「▶」と見分ける
+const ExtIcon = ({ size = 12, color = "#64748b" }) => (
+  <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-1px", marginLeft: 6, color, flexShrink: 0 }}>
+    <path d="M9.5 2H14v4.5M14 2L7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const SR_ONLY = { position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 };
+
 // 下級審の判決（judge_lower.json。scripts/judge_lower_courts.py が作る）
 let lowerJudgePromise = null;
 const loadJudgeLower = () => {
@@ -2351,10 +2359,10 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
                       <div style={{ marginTop: 6, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 12px" }}>
                         <div style={{ fontSize: 11.5, fontWeight: 700, color: "#475569", marginBottom: 4 }}>この時期の判決（裁判所サイトに掲載のもの）{lowerByCareer[i].length}件</div>
                         {lowerByCareer[i].map((h) => (
-                          <a key={h.id} href={`https://www.courts.go.jp/hanrei/${h.id}/detail${h.detail || 2}/index.html`} target="_blank" rel="noopener noreferrer"
+                          <a key={h.id} href={`https://www.courts.go.jp/hanrei/${h.id}/detail${h.detail || 2}/index.html`} target="_blank" rel="noopener noreferrer" title="裁判所サイトで開きます（新しいタブ）"
                             style={{ display: "block", padding: "5px 0", textDecoration: "none", color: "#0f172a" }}>
                             <span style={{ display: "block", fontSize: 11.5, color: "#64748b" }}>{ymdWareki(h.date)}・{h.court}・{h.no}{h.role === "裁判長" ? "・裁判長" : ""}</span>
-                            <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.5 }}>{(h.name || "判決").replace(/[（(]原審[・･].*$/, "")}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+                            <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.5 }}>{(h.name || "判決").replace(/[（(]原審[・･].*$/, "")}<ExtIcon /><span style={SR_ONLY}>（裁判所サイト・新しいタブで開きます）</span></span>
                           </a>
                         ))}
                       </div>
