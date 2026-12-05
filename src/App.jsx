@@ -121,7 +121,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.20";
+const APP_VERSION = "v1.0.21";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -2027,54 +2027,71 @@ const OriginPills = ({ items, value, onChange }) => (
 );
 
 // 裁判官ページの区画「出身分野の中で見る」
+// 3種類（反対意見・補足意見・意見）それぞれ、この人と同じ出身の平均を棒2本で比べ、
+// 平均との差が大きい種類だけを上に書き出す（3本以上書いた種類で平均の2倍以上）。
+const ORIGIN_MIN_N = 3;
+const ratioText = (r) => (r >= 3 ? String(Math.round(r)) : r.toFixed(1));
 function JudgeOriginPosition({ judge, appData, onOrigins }) {
-  const [kind, setKind] = useState("dis");
   const wide = useMinWidth(640);
   const rows = useMemo(() => originRows(appData && appData.judges, appData && appData.judgeIndex), [appData]);
   const me = rows.find((r) => r.id === judge.id);
   if (!me) return null;
   const era = me.from >= 1990 ? ORIGIN_ERAS[0] : ORIGIN_ERAS[1];
-  const pool = rows.filter((r) => r.from >= era.from);
-  const k = OP_KINDS.find((x) => x.key === kind);
-  const rate = (r) => r.n[kind] / r.yrs;
-  const grp = pool.filter((r) => r.g === me.g);
-  const higher = grp.filter((r) => rate(r) > rate(me) + 1e-9).length;
-  const zeros = grp.filter((r) => r.n[kind] === 0).length;
-  // 狭い画面では3つの数字を横長の行にして縦に積む（縦に大きな箱が3つ並ばないように）
-  const tile = wide
-    ? { flex: "1 1 180px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px" }
-    : { flex: "1 1 100%", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "9px 12px", display: "grid", gridTemplateColumns: "1fr auto", columnGap: 10, alignItems: "center" };
-  const lab = { fontSize: 12, color: "#64748b", marginBottom: wide ? 4 : 0 };
-  const num = { fontSize: wide ? 24 : 20, fontWeight: 700, color: "#0f172a", lineHeight: 1.2, ...(wide ? {} : { gridColumn: 2, gridRow: "1 / span 2", textAlign: "right" }) };
-  const sub = { fontSize: 11.5, color: "#64748b", marginTop: wide ? 4 : 0, lineHeight: 1.5 };
+  const grp = rows.filter((r) => r.from >= era.from && r.g === me.g);
+  const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+  const kinds = OP_KINDS.map((k) => {
+    const r = me.n[k.key] / me.yrs;
+    const a = avg(grp.map((x) => x.n[k.key] / x.yrs));
+    const n = me.n[k.key];
+    const ratio = a > 0 ? r / a : 0;
+    const notable = n >= ORIGIN_MIN_N && ratio >= 2;
+    const side = n === 0 ? "書いていない" : ratio >= 1.5 ? `平均の約${ratioText(ratio)}倍` : ratio <= 0.67 ? "平均より少ない" : "平均並み";
+    return { ...k, r, a, n, ratio, notable, side, strong: notable || (n === 0 && a >= 0.1) };
+  });
+  // 棒の長さは全員共通の物差し（0〜3本／年。3本を超える人がいればそこまで伸ばす）。本数の少ない人の棒が大きく見えないように
+  const mx = Math.max(3, ...kinds.map((k) => Math.max(k.r, k.a))) * 1.05;
+  const chipStyle = (c) => ({ fontSize: 13, fontWeight: 700, padding: "5px 12px", borderRadius: 999, background: c.bg, color: c.text, border: `1px solid ${c.border}` });
+  const chips = kinds.filter((k) => k.notable).sort((x, y) => y.ratio - x.ratio)
+    .map((k) => ({ text: `${k.label}が多い（平均の約${ratioText(k.ratio)}倍）`, c: k.color }));
+  if (kinds[0].n === 0) chips.push({ text: "反対意見は0本", c: TAG_GRAY });
+  if (!chips.length) chips.push({ text: kinds.every((k) => k.n < ORIGIN_MIN_N) ? "まだ本数が少なく、はっきりした特徴はありません" : "平均と大きな差はありません", c: TAG_GRAY });
+  const fmt = (v) => (v === 0 ? "0本" : `${v < 1 ? v.toFixed(2) : v.toFixed(1)}本`);
+  const bar = (v, mine) => (
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ height: mine ? 14 : 10, borderRadius: 3, width: v > 0 ? `${(v / mx * 100).toFixed(1)}%` : 3, background: mine ? INK : "#cbd5e1" }} />
+    </div>
+  );
+  const barRow = (label, v, mine) => (
+    <div style={{ display: "grid", gridTemplateColumns: wide ? "150px minmax(0,1fr)" : "96px minmax(0,1fr)", alignItems: "center", gap: 8 }}>
+      <span style={{ fontSize: 12, color: mine ? INK : "#64748b", fontWeight: mine ? 700 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, height: 16 }}>
+        {bar(v, mine)}
+        <span style={{ fontSize: 12, width: wide ? 56 : 44, flexShrink: 0, whiteSpace: "nowrap", color: mine ? INK : "#64748b", fontWeight: mine ? 700 : 400 }}>{fmt(v)}</span>
+      </div>
+    </div>
+  );
+  const badge = (k) => <span style={{ display: "inline-block", fontSize: 12, fontWeight: 700, padding: "2px 9px", borderRadius: 6, background: k.color.bg, color: k.color.text, border: `1px solid ${k.color.border}`, whiteSpace: "nowrap" }}>{k.label}</span>;
+  const sideEl = (k) => <span style={{ fontSize: k.strong ? 14 : 12.5, fontWeight: 700, color: k.strong ? k.color.text : "#64748b", whiteSpace: "nowrap" }}>{k.side}</span>;
   return (
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "16px 18px", marginBottom: 16 }}>
-      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>出身分野の中で見る</div>
-      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 12, lineHeight: 1.7 }}>
-        この裁判官の出身分野は「{me.g}」です。{era.label}した判事{pool.length}人を出身分野ごとに並べ、在任1年あたりに書いた個別意見の本数で比べています。
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 10 }}>出身分野の中で見る</div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        {chips.map((c) => <span key={c.text} style={chipStyle(c.c)}>{c.text}</span>)}
       </div>
-      <div style={{ marginBottom: 12 }}><OriginPills items={OP_KINDS} value={kind} onChange={setKind} /></div>
-      <div style={{ display: "flex", gap: wide ? 10 : 6, flexWrap: "wrap", marginBottom: 12 }}>
-        <div style={tile}>
-          <div style={lab}>{k.label}</div>
-          <div style={num}>{me.n[kind]}<span style={{ fontSize: 13, marginLeft: 3 }}>本</span></div>
-          <div style={sub}>在任{me.yrs.toFixed(1)}年・1年あたり{fmtRate(rate(me))}本</div>
+      {kinds.map((k) => (
+        <div key={k.key} style={wide
+          ? { display: "grid", gridTemplateColumns: "84px minmax(0,1fr) 120px", alignItems: "center", gap: 14, borderTop: "1px solid #f1f5f9", padding: "10px 0" }
+          : { borderTop: "1px solid #f1f5f9", padding: "10px 0" }}>
+          {wide ? <div>{badge(k)}</div> : <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>{badge(k)}{sideEl(k)}</div>}
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {barRow(judge.name, k.r, true)}
+            {barRow(`${me.g}出身の平均`, k.a, false)}
+          </div>
+          {wide && <div style={{ textAlign: "right" }}>{sideEl(k)}</div>}
         </div>
-        <div style={tile}>
-          <div style={lab}>{me.g}出身{grp.length}人の中央値</div>
-          <div style={num}>{fmtRate(medianOf(grp.map(rate)))}<span style={{ fontSize: 13, marginLeft: 3 }}>本／年</span></div>
-          <div style={sub}>出身分野を問わない中央値 {fmtRate(medianOf(pool.map(rate)))}本／年</div>
-        </div>
-        <div style={tile}>
-          <div style={lab}>{me.g}出身の中での位置</div>
-          <div style={num}>{me.n[kind] === 0 ? <>0<span style={{ fontSize: 13, marginLeft: 3 }}>本</span></> : <>{higher + 1}<span style={{ fontSize: 13, marginLeft: 3 }}>位／{grp.length}人</span></>}</div>
-          <div style={sub}>{me.n[kind] === 0 ? `${me.g}出身${grp.length}人のうち0本は${zeros}人` : "1年あたりの本数が多い順"}</div>
-        </div>
-      </div>
-      {me.yrs < 2 && <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>在任2年未満のため、1年あたりの本数は参考値です。</div>}
-      <OriginDots pool={pool} kind={kind} meId={me.id} />
-      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.7, marginTop: 10 }}>
-        ※ 出身分野は最高裁判所の「最高裁判所判事一覧表」の前職によります（現職は経歴から）。本数は裁判所サイトに掲載された判例で数えています。掲載されない事件が大半のため、実際に書いた数とは異なります。本数は判断の記録であり、裁判官の評価ではありません。
+      ))}
+      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.7, marginTop: 6 }}>
+        ※ 1年あたりの本数です（在任{me.yrs.toFixed(1)}年{me.yrs < 2 ? "。在任2年未満のため参考値" : ""}）。平均は{era.label}した{me.g}出身{grp.length}人の平均です。出身分野は最高裁判所の「最高裁判所判事一覧表」の前職によります（現職は経歴から）。本数は裁判所サイトに掲載された判例で数えています。本数は判断の記録であり、裁判官の評価ではありません。
         {onOrigins && <> <a href="/origins" onClick={spaClick(onOrigins)} style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 2, fontWeight: 700 }}>出身分野で比べる</a></>}
       </div>
     </div>
