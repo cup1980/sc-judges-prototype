@@ -7636,5 +7636,85 @@
    }
   ],
   "issuesChecked": "2026-12-05 判決原文で争点ごとの人数を確認"
+ },
+ "91054": {
+  "question": "違憲を理由とする上告は、実質が法令違反だけでも許されるか？",
+  "questionEasy": "憲法違反と言えば、中身が法律違反でも最高裁に上告できる？",
+  "answer": "許されない（上告理由に当たらない）",
+  "answerEasy": "上告は認められない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "90787": {
+  "question": "基準外の政務活動費の支出額は、全額返還しなければならないか？",
+  "questionEasy": "ルール外に使った議員の活動費は、全額返すの？",
+  "answer": "いいえ(適正支出との差額のみ)",
+  "answerEasy": "いいえ。適正な使い分との差額だけ",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "90486": {
+  "question": "会計限定監査役は帳簿との照合だけで常に任務を尽くせるか？",
+  "questionEasy": "会計だけ監査する監査役は、書類が帳簿と合うと確認すれば足りる？",
+  "answer": "常に尽くしたとはいえない",
+  "answerEasy": "確認だけでは足りないことがある",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "90462": {
+  "question": "さんご移植の必要性を否定した知事判断は裁量の逸脱・濫用か？",
+  "questionEasy": "さんごの移植は不要とした知事の判断は行き過ぎで違法？",
+  "answer": "当たる（逸脱・濫用）",
+  "answerEasy": "行き過ぎで違法",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "90390": {
+  "question": "刑事施設で受けた診療の記録は、本人が開示請求できるか？",
+  "questionEasy": "拘置所などでの診療記録を、本人は見せるよう求められる？",
+  "answer": "できる（請求の対象になる）",
+  "answerEasy": "求めることができる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "90269": {
+  "question": "HBe抗原陰性肝炎の損害は陽性肝炎とは別の損害か？",
+  "questionEasy": "HBe抗原陰性の肝炎の損害は、陽性の肝炎と別の損害か？",
+  "answer": "質的に異なる別の損害",
+  "answerEasy": "別の損害と言える",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "90257": {
+  "question": "弁護士の共同事務所規程違反の訴訟行為を相手方は排除できるか？",
+  "questionEasy": "弁護士会のルール違反を理由に、相手は弁護士を外せる？",
+  "answer": "排除を求めることはできない",
+  "answerEasy": "外すことはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "90061": {
+  "question": "補助金の財産処分承認は、根拠条文を誤っても適法になるか？",
+  "questionEasy": "補助金で作った施設の処分許可は、条文を誤っても有効？",
+  "answer": "適法になる（別の根拠の承認として）",
+  "answerEasy": "有効になる（別の根拠の許可として）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89995": {
+  "question": "わいせつ動画の投稿者と運営者に黙示の共謀は成立するか？",
+  "questionEasy": "わいせつ動画サイトの運営者は、暗黙の了解で投稿者と共犯？",
+  "answer": "成立する（共同正犯になる）",
+  "answerEasy": "運営者も共犯になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89851": {
+  "question": "地方議会の議員への出席停止の懲罰は司法審査の対象か？",
+  "questionEasy": "地方議員を出席停止にする処分は裁判で争える？",
+  "answer": "対象となる（審査できる）",
+  "answerEasy": "裁判で争える",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
