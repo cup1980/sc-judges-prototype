@@ -1349,6 +1349,48 @@ function useJudgeCases() {
 const voteText = (v) => (v && v[1] > 0 ? `${v[0]}対${v[1]}` : "全員一致");
 
 // 判例ページ：裁判官の判断（多数意見と反対意見の人数を1人1マスで見せる）
+// 争点ごとの答えと人数（data.issues。判決原文で人数を確かめて手で入れたものだけ。2026-12-05 外部レビュー01/06）
+// 「10対5」が何についての人数かを、問いごとに直接書く。1人1マスの帯は立場の数だけ（意見の種類は下の「裁判官の判断」で）
+const ISSUE_COLORS = ["#1f4f6e", "#b4572e", "#7c8a99"];
+function IssueVotes({ issues, total }) {
+  if (!Array.isArray(issues) || !issues.length) return null;
+  return (
+    <div style={{ marginBottom: 20, padding: "14px 18px 6px", borderRadius: 10, background: "white", border: "1.5px solid #0f172a" }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>問いごとの答えと人数</div>
+      <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.6, marginBottom: 4 }}>同じ事件でも、問いによって意見の分かれ方が違います。</div>
+      {issues.map((it, i) => {
+        const split = it.split || [];
+        const sum = split.reduce((a, x) => a + (x.n || 0), 0) || total || 0;
+        const one = split.length === 1;
+        return (
+          <div key={i} style={{ padding: "12px 0", borderTop: "1px solid #e2e8f0" }}>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#334155", lineHeight: 1.55 }}>{it.q}</div>
+            <div style={{ fontSize: 19, fontWeight: 800, color: "#0f172a", lineHeight: 1.4, margin: "2px 0 4px" }}>{it.a}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 14px", fontSize: 12.5, fontWeight: 700, marginBottom: 6 }}>
+              {one
+                ? <span style={{ color: ISSUE_COLORS[0] }}>{sum}人全員が一致</span>
+                : split.map((x, k) => (
+                  <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5, color: ISSUE_COLORS[k] || "#334155" }}>
+                    <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: ISSUE_COLORS[k] || "#334155" }} />{x.label} {x.n}人
+                  </span>
+                ))}
+            </div>
+            <div style={{ display: "flex", gap: 2 }} aria-hidden="true">
+              {split.flatMap((x, k) => Array.from({ length: x.n || 0 }, (_, m) => (
+                <div key={`${k}-${m}`} style={{ flex: 1, height: 9, borderRadius: 2, background: ISSUE_COLORS[k] || "#334155" }} />
+              )))}
+            </div>
+            {split.filter(x => x.names && x.names.length).map((x, k) => (
+              <div key={k} style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.6, marginTop: 5 }}>{x.label}：{x.names.join("、")}</div>
+            ))}
+          </div>
+        );
+      })}
+      <div style={{ fontSize: 11, color: "#64748b", lineHeight: 1.6, padding: "0 0 8px" }}>人数は判決原文で確認しました。</div>
+    </div>
+  );
+}
+
 function VoteBreakdown({ data, resolve, onOpenJudge }) {
   const list = casePositions(data);
   if (!list.length) return null;
@@ -1378,7 +1420,7 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
   return (
     <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>裁判官の判断</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>裁判官の判断<span style={{ fontSize: 12, fontWeight: 400, color: "#64748b", marginLeft: 6 }}>（事件の結論について）</span></span>
         <span style={{ fontSize: 13, fontWeight: 700, color: dis.length ? TYPE_COLOR.dis.text : "#334155" }}>
           {dis.length ? `${maj.length}対${dis.length}で判断が分かれた` : `${list.length}人全員が同じ結論`}
         </span>
@@ -1391,6 +1433,7 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
       </div>
       {list.some(e => e.pos !== "m") && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 12px", fontSize: 11.5, color: "#475569", marginTop: 6 }}>
+          <span style={{ fontWeight: 700 }}>書いた意見の種類：</span>
           {["m", "h", "i", "d"].filter(k => list.some(e => e.pos === k)).map(k => (
             <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <span style={{ width: 10, height: 10, borderRadius: 2, background: POS_STYLE[k].bar }} />{k === "m" ? "多数意見のみ" : POS_STYLE[k].label}
@@ -3367,6 +3410,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
           (() => {
             const sideBlocks = (
               <>
+            <IssueVotes issues={data.issues} total={(data.panel || []).length} />
             {/* 結果バナー。複数の請求で結論が違う判例（一部破棄など）は主文の各項も出す */}
             {(data.outcome || (data.shubun && data.shubun.length > 0)) && (() => {
               const os = OUTCOME_STYLE[outcomeKindOf(data.outcome)] || OUTCOME_STYLE["その他"];
@@ -3391,7 +3435,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             })()}
 
             {/* 問いへの最高裁の答え（case_questions.py が生成したもの） */}
-            {data.question && data.answer && (
+            {data.question && data.answer && !(data.issues && data.issues.length) && (
               <div style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 10, background: "#0f172a" }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", letterSpacing: 1, marginBottom: 4 }}>最高裁の答え</div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: "white", lineHeight: 1.5 }}>

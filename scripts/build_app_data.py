@@ -327,7 +327,7 @@ def main():
         if fill and fill.get("shubun"):
             shard_data[shard][hid]["shubun"] = fill["shubun"]   # 主文の各項（判例ページの冒頭に出す）
         if q:
-            for f in ("question", "questionEasy", "answer", "answerEasy", "also"):
+            for f in ("question", "questionEasy", "answer", "answerEasy", "also", "issues"):
                 if q.get(f):
                     shard_data[shard][hid][f] = q[f]
 

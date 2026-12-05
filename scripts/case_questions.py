@@ -424,7 +424,10 @@ def collect(client):
 
 # also … 答えとは別に示された重要な判断（任意・手で入れる）。例：95548「欠格規定そのものは違憲」。
 #   票数（10対5など）が「答え」に対するものだと分かるよう、答えの横に添えて出す。
-SHARD_FIELDS = ("question", "questionEasy", "answer", "answerEasy", "also")
+# issues … 争点ごとの答えと人数（任意・手で入れる。判決原文で人数を確かめたものだけ）。
+#   [{q: 争点の問い, a: 答え, split: [{label: 立場, n: 人数, names?: [氏名]}]}]
+#   判例ページの冒頭に「問い｜答え｜人数」で出す（2026-12-05 外部レビュー01）。
+SHARD_FIELDS = ("question", "questionEasy", "answer", "answerEasy", "also", "issues")
 INDEX_FIELDS = (("q", "question"), ("qe", "questionEasy"),
                 ("a", "answer"), ("ae", "answerEasy"), ("al", "also"))
 
@@ -448,6 +451,8 @@ def publishable(done):
             rec["questionEasy"], rec["answerEasy"] = qe, ae
         if v.get("also"):
             rec["also"] = v["also"]
+        if v.get("issues"):
+            rec["issues"] = v["issues"]
         out[hid] = rec
     return out
 
