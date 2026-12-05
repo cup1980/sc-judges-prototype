@@ -237,7 +237,7 @@ def load_done():
 
 def todo_list(targets, done):
     force = os.environ.get("REGENERATE", "").lower() in ("1", "true", "yes")
-    ids = [h for h in targets if force or h not in done or done[h].get("error")]
+    ids = [h for h in targets if force or h not in done or done[h].get("error") or not done[h].get("question")]
     # 新しい判例から。試運転（TEST_LIMIT）で最近の事件を確認できるようにする
     ids.sort(key=lambda h: sort_date(targets[h].get("date")), reverse=True)
     limit = int(os.environ.get("TEST_LIMIT", "0") or 0)
@@ -365,13 +365,24 @@ def direct(client):
             err += 1
             continue
         try:
-            done[hid] = to_record(response_text(msg))
+            done[hid] = keep_manual(done.get(hid), to_record(response_text(msg)))
             ok += 1
         except Exception as e:
-            done[hid] = {"error": f"parse: {str(e)[:80]}"}
+            done[hid] = keep_manual(done.get(hid), {"error": f"parse: {str(e)[:80]}"})
             err += 1
     json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"生成完了: 成功{ok} / 失敗{err} / 累計{len(done)}")
+
+
+MANUAL_FIELDS = ("also", "issues", "issuesChecked")
+
+
+def keep_manual(old, new):
+    """手で入れた項目を新しい記録へ引き継ぐ（AIの再生成で消えないように）。"""
+    for k in MANUAL_FIELDS:
+        if old and old.get(k) and k not in new:
+            new[k] = old[k]
+    return new
 
 
 def collect(client):
@@ -395,22 +406,22 @@ def collect(client):
                 q = (d.get("question") or "").strip()
                 if not q:
                     raise ValueError("question が空")
-                done[hid] = {
+                done[hid] = keep_manual(done.get(hid), {
                     "question": q,
                     "questionEasy": (d.get("questionEasy") or "").strip(),
                     "answer": (d.get("answer") or "").strip(),
                     "answerEasy": (d.get("answerEasy") or "").strip(),
                     "confident": bool(d.get("confident", False)),
                     "model": MODEL,
-                }
+                })
                 ok += 1
                 if not done[hid]["confident"]:
                     unsure += 1
             except Exception as e:
-                done[hid] = {"error": f"parse: {str(e)[:80]}"}
+                done[hid] = keep_manual(done.get(hid), {"error": f"parse: {str(e)[:80]}"})
                 err += 1
         else:
-            done[hid] = {"error": str(entry.result.type)}
+            done[hid] = keep_manual(done.get(hid), {"error": str(entry.result.type)})
             err += 1
 
     json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -441,6 +452,9 @@ def publishable(done):
     out = {}
     for hid, v in done.items():
         q, a = v.get("question") or "", v.get("answer") or ""
+        if v.get("issues") and (v.get("error") or not v.get("confident") or not q or not a):
+            out[hid] = {"issues": v["issues"]}   # 問いは未生成（または不採用）でも、原文で確かめた人数は出す
+            continue
         if v.get("error") or not v.get("confident") or not q or not a:
             continue
         if len(q) > Q_MAX or len(a) > A_MAX:
