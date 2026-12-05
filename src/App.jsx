@@ -3428,32 +3428,30 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
         {error && !loading && <div style={{ padding: "20px", borderRadius: 10, background: "#f1f5f9", color: "#334155", fontSize: 13 }}>本文を取得できませんでした。時間をおいて開き直してください。</div>}
         {data && !loading && (
           (() => {
-            const sideBlocks = (
-              <>
-            <IssueVotes issues={data.issues} total={(data.panel || []).length} />
-            {/* 結果バナー。複数の請求で結論が違う判例（一部破棄など）は主文の各項も出す */}
-            {(data.outcome || (data.shubun && data.shubun.length > 0)) && (() => {
+            const outcomeEl = (data.outcome || (data.shubun && data.shubun.length > 0)) && (() => {
+              // 判決の結果は本文の冒頭に細い帯で出す（右列は「裁判官がどう判断したか」にまとめる。2026-12-05）
               const os = OUTCOME_STYLE[outcomeKindOf(data.outcome)] || OUTCOME_STYLE["その他"];
               const lines = data.shubun || [];
               return (
-                <div style={{ marginBottom: 20, padding: "16px 18px", borderRadius: 10, background: os.bg, border: `1.5px solid ${os.border}` }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                    {os.icon && <div style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "white", fontSize: 20, color: os.text }}>{os.icon}</div>}
-                    <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: os.text, letterSpacing: 1, marginBottom: 2, opacity: 0.8 }}>判決の結果{os.label && data.outcome && !data.outcome.startsWith("一部") ? ` ・ ${os.label}` : ""}{openPage && <span onClick={() => openPage("guide-kekka-no-kotoba")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-kekka-no-kotoba"))} style={{ marginLeft: 8, letterSpacing: 0, fontWeight: 400, cursor: "pointer", textDecoration: "underline" }}>この言葉の意味</span>}</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: os.text }}>{data.outcome || "主文のとおり"}</div>
-                    </div>
+                <div style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0", borderLeft: `4px solid ${os.border}` }}>
+                  <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "2px 10px" }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#64748b" }}>判決の結果</span>
+                    <span style={{ fontSize: 15, fontWeight: 700, color: os.text }}>{os.icon ? `${os.icon} ` : ""}{data.outcome || "主文のとおり"}</span>
+                    {os.label && data.outcome && !data.outcome.startsWith("一部") && <span style={{ fontSize: 12, color: "#64748b" }}>{os.label}</span>}
+                    {openPage && <span onClick={() => openPage("guide-kekka-no-kotoba")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-kekka-no-kotoba"))} style={{ fontSize: 12, color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>この言葉の意味</span>}
                   </div>
                   {lines.length > 0 && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>主文（訴訟費用の部分を除く）</div>
-                      {lines.map((l, i) => <div key={i} style={{ fontSize: 13, color: "#334155", lineHeight: 1.75, marginTop: i ? 4 : 0 }}>{l}</div>)}
+                    <div style={{ marginTop: 6 }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b" }}>主文（訴訟費用の部分を除く）</div>
+                      {lines.map((l, i) => <div key={i} style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: i ? 2 : 0 }}>{l}</div>)}
                     </div>
                   )}
                 </div>
               );
-            })()}
-
+            })();
+            const issuesEl = <IssueVotes issues={data.issues} total={(data.panel || []).length} />;
+            const sideBlocks = (
+              <>
             {/* 問いへの最高裁の答え（case_questions.py が生成したもの） */}
             {data.question && data.answer && !(data.issues && data.issues.length) && (
               <div style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 10, background: "#0f172a" }}>
@@ -3593,10 +3591,10 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             );
             return wide ? (
               <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 330px", gap: 24, alignItems: "start" }}>
-                <div style={{ minWidth: 0 }}>{mainBlocks}</div>
-                <aside ref={sideRef} aria-label="判決の結論と裁判官の判断" style={side.sticky ? { position: "sticky", top: side.top } : undefined}>{sideBlocks}</aside>
+                <div style={{ minWidth: 0 }}>{outcomeEl}{mainBlocks}</div>
+                <aside ref={sideRef} aria-label="最高裁の答えと裁判官の判断" style={side.sticky ? { position: "sticky", top: side.top } : undefined}>{issuesEl}{sideBlocks}</aside>
               </div>
-            ) : <>{sideBlocks}{mainBlocks}</>;
+            ) : <>{issuesEl}{outcomeEl}{sideBlocks}{mainBlocks}</>;
           })()
         )}
       </div>
