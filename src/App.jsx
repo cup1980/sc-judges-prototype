@@ -5116,6 +5116,8 @@ export default function App() {
     setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
     setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
     setActiveTopic(null); caseFromTopic.current = null;
+    // ホームへ戻るときは検索語を消す。残っていると「ホームで検索語あり→判例検索へ」の処理で /cases?q=… に戻されてしまう
+    if (key === "home") setQuery("");
     pushUrl(buildPath("tab", key));
     const headerH = titleHeaderRef.current ? titleHeaderRef.current.getBoundingClientRect().height : 0;
     const wasPastHeader = window.pageYOffset >= headerH - 1;
