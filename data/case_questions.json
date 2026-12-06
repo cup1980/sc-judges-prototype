@@ -7716,5 +7716,85 @@
   "answerEasy": "裁判で争える",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "89841": {
+  "question": "参院選挙区の定数配分は、最大較差3倍で憲法違反か？",
+  "questionEasy": "参院選で一票の重みが最大3倍違うのは憲法違反？",
+  "answer": "違反するとはいえない",
+  "answerEasy": "憲法違反とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89842": {
+  "question": "令和元年参院選の議員定数配分規定は憲法違反か？",
+  "questionEasy": "令和元年参院選の1票の格差は憲法違反？",
+  "answer": "違憲とはいえない",
+  "answerEasy": "憲法違反とまではいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89797": {
+  "question": "参議院比例代表の特定枠制度は憲法43条1項に違反するか？",
+  "questionEasy": "参議院の特定枠という仕組みは憲法に違反する？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89757": {
+  "question": "少年事件を題材にした専門誌の論文公表は、プライバシー侵害で違法か？",
+  "questionEasy": "少年事件を扱った専門誌の論文は、プライバシー侵害になるか？",
+  "answer": "違法とはいえない",
+  "answerEasy": "違法とまではいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89537": {
+  "question": "改正前の返礼品提供を理由に、ふるさと納税の指定を拒めるか？",
+  "questionEasy": "昔のお礼品のやり方だけで、ふるさと納税の対象から外せる？",
+  "answer": "拒めない（不指定は違法）",
+  "answerEasy": "外せない（違法）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89423": {
+  "question": "刑事事件関係書類か否かは、民事提出の弊害を個別に判断するか？",
+  "questionEasy": "捜査の書類を出さなくてよいか、害を個別に見て決める？",
+  "answer": "個別に判断しない（当然該当）",
+  "answerEasy": "個別には見ず、一律に扱う",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89339": {
+  "question": "株式譲渡の所得課税で、少数株主かは譲渡人で判断するか？",
+  "questionEasy": "株を売った人の支配力で、株の値段の評価方法を決める？",
+  "answer": "はい（譲渡人で判断する）",
+  "answerEasy": "はい。株を売った人で判断する",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89286": {
+  "question": "司法書士は依頼者以外の買主に直ちに注意義務を負うか？",
+  "questionEasy": "司法書士は、頼んでいない買主に直ちに注意する義務がある？",
+  "answer": "直ちには負わない。事情次第",
+  "answerEasy": "すぐにあるとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "89109": {
+  "question": "覚せい剤譲渡未遂で受け取った代金全額は薬物犯罪収益か？",
+  "questionEasy": "覚せい剤を渡せなくても、代金全額が違法な収益？",
+  "answer": "当たる（代金全額が対象）",
+  "answerEasy": "代金全額が違法な収益になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88979": {
+  "question": "補助金の決裁に関与した企業局次長は賠償責任を負うか？",
+  "questionEasy": "補助金を決める書類に関わった次長は賠償を負う？",
+  "answer": "負わない（不法行為責任なし）",
+  "answerEasy": "賠償する責任はない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
