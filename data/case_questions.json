@@ -7796,5 +7796,85 @@
   "answerEasy": "賠償する責任はない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "88903": {
+  "question": "給付した広域連合は、給付翌日からの遅延損害金を請求できるか？",
+  "questionEasy": "給付した団体は、給付翌日から遅れた分の賠償金を請求できる？",
+  "answer": "請求できる（給付日の翌日から）",
+  "answerEasy": "請求できる（給付の翌日から）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88812": {
+  "question": "河川法の許可による水利権は、他人の排水を禁止できるか？",
+  "questionEasy": "川の水を使う許可があれば、他人の排水を禁止できる？",
+  "answer": "できない（必要な限度の使用権のみ）",
+  "answerEasy": "禁止まではできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88646": {
+  "question": "引渡しの方法が見当たらない子の間接強制は許されるか？",
+  "questionEasy": "子が強く拒み、引渡しの手段もない時、金銭で迫れる？",
+  "answer": "許されない（権利の濫用）",
+  "answerEasy": "お金で迫ることは許されない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88381": {
+  "question": "東京都議会議員の定数配分は公職選挙法に違反するか？",
+  "questionEasy": "東京都議会の議員の数の割り振りは法律違反？",
+  "answer": "違反しない（適法）",
+  "answerEasy": "法律違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88273": {
+  "question": "被相続人名義口座の共同相続株式の持分は差押え可能か？",
+  "questionEasy": "亡くなった人名義の口座の、共同相続した株の持分は差押えできる？",
+  "answer": "できる（債務者名義の記録がなくても）",
+  "answerEasy": "できる（本人名義の記録がなくても）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88274": {
+  "question": "性別変更に生殖腺がない状態を求める規定は憲法違反か？",
+  "questionEasy": "性別変更に生殖腺がない状態を求めるのは憲法違反？",
+  "answer": "現時点では違反とはいえない",
+  "answerEasy": "今は憲法違反とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88201": {
+  "question": "衆院小選挙区の区割りは投票価値の平等に反する状態か？",
+  "questionEasy": "衆院選の選挙区割りで、一票の価値の差は憲法に反する状態？",
+  "answer": "反する状態ではない",
+  "answerEasy": "憲法違反の状態ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88202": {
+  "question": "平成29年衆院選の小選挙区割りは投票価値の平等に反したか？",
+  "questionEasy": "衆院選の小選挙区で一票の重さの差は憲法に反した？",
+  "answer": "反する状態ではなかった",
+  "answerEasy": "憲法に反しない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88103": {
+  "question": "適正対価によらない市有地売却に議会の議決があったといえるか？",
+  "questionEasy": "適正な値段でない土地売却に、議会の承認はあった？",
+  "answer": "あったといえる",
+  "answerEasy": "議会の承認はあった",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88076": {
+  "question": "保護室の被告人に弁護人の面会申出を告げず拒むのは違法か？",
+  "questionEasy": "保護室の被告人に弁護人の面会希望を伝えず断るのは違法？",
+  "answer": "特段の事情がなければ違法",
+  "answerEasy": "特別な事情がなければ違法",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
