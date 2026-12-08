@@ -7876,5 +7876,85 @@
   "answerEasy": "特別な事情がなければ違法",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "88055": {
+  "question": "原告を揶揄する裁判官のSNS投稿は、品位を辱める行状か？",
+  "questionEasy": "裁判官が訴えた人をからかうSNS投稿は、品位を欠く行為？",
+  "answer": "当たる（戒告とした）",
+  "answerEasy": "品位を欠く行為にあたる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "88040": {
+  "question": "虚偽記載の賠償で、値下がり以外の損害額を裁判所が相当額で認定できるか？",
+  "questionEasy": "株の賠償訴訟で、減らす損害額を裁判所がおおよそ決めてよい？",
+  "answer": "できる（民訴法248条を類推適用）",
+  "answerEasy": "できる。裁判所が相当な額を決める",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87998": {
+  "question": "法定納期限後も源泉所得税の原因行為の錯誤無効を主張できるか？",
+  "questionEasy": "給与の源泉徴収で、期限後も思い違いによる無効を主張できる？",
+  "answer": "主張できる",
+  "answerEasy": "期限が過ぎても主張できる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87485": {
+  "question": "免責を受けた債権の抵当権は、債務者に対しても時効消滅するか？",
+  "questionEasy": "返済を免除された借金の担保権は時効で消える？",
+  "answer": "する（20年で時効消滅）",
+  "answerEasy": "20年たてば消える",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87396": {
+  "question": "内閣官房報償費の政策推進費の繰入記録は不開示情報か？",
+  "questionEasy": "官房報償費の政策推進費への繰入記録は隠せる？",
+  "answer": "当たらない（開示すべき）",
+  "answerEasy": "隠せない。公開すべき",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87349": {
+  "question": "監護態勢の悪化で、確定した子の返還命令を変更できるか？",
+  "questionEasy": "子を外国へ戻す確定命令は、事情が変われば変えられる？",
+  "answer": "できる（返還命令を変更）",
+  "answerEasy": "変えられる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87339": {
+  "question": "異議のない債権でも、存否を調べ再生計画を不認可にできるか？",
+  "questionEasy": "異議のない借金でも、実在を調べて計画を却下できる？",
+  "answer": "できる（存否も考慮可）",
+  "answerEasy": "できる。実在も調べられる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87314": {
+  "question": "長崎の爆心地7.5〜12kmにいた人は被爆者に当たるか？",
+  "questionEasy": "長崎原爆の爆心地から7.5〜12km離れた人は被爆者？",
+  "answer": "当たらない（認められない）",
+  "answerEasy": "被爆者とは認められない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87288": {
+  "question": "4年監護の母への、親権者の父の子の引渡し請求は権利濫用か？",
+  "questionEasy": "4年育てた母に、親権のある父が子の引渡しを求めるのは不当？",
+  "answer": "権利の濫用にあたる",
+  "answerEasy": "父の求めは認められない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87091": {
+  "question": "参議院選挙区の最大較差3.08倍の定数配分は違憲か？",
+  "questionEasy": "参院選で一票の重みが最大3.08倍違うのは憲法違反？",
+  "answer": "違憲ではない",
+  "answerEasy": "憲法違反とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
