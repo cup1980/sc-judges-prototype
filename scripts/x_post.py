@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-x_post.py（v1）
+x_post.py（v2）
 
-最高裁ウォッチの内容を X に自動で投稿する（1日1件が既定）。
+最高裁ウォッチの内容を X に投稿する（1日1件が既定）。
+  通常      : X API で投稿（DRY_RUN=0）、または下書きだけ作る（DRY_RUN=1）
+  PLAN_DAYS : 何日分かの予約用下書きを x_out/plan.json に作る（x.com の予約投稿に手作業／ブラウザで登録する用）
+  RECORD_PLAN=x_out/plan.json : 予約を登録し終えた計画を data/x_posts.json に記録する
 
 投稿の種類（点数の高いものから選ぶ）:
   new      新着の判決。判決日から NEW_DAYS 日以内で、問いと答えがあるもの。大法廷・反対意見ありを優先
@@ -29,6 +32,9 @@ x_post.py（v1）
   PREVIEW_DAYS  何日前から予告するか（既定3）
   TODAY         今日の日付の上書き（yyyy-mm-dd。試験用）
   HASHTAGS      末尾に付けるハッシュタグ（既定なし。例 "#最高裁"）
+  PLAN_DAYS     予約用下書きを作る日数（例 7）。TODAY から1日1件
+  POST_TIME     予約する時刻（既定 21:00）
+  RECORD_PLAN   予約し終えた plan.json のパス。記録だけして終わる
   X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET
                 投稿に使う鍵（DRY_RUN=0 のとき必須。未設定なら何もせず終了）
 
@@ -68,6 +74,8 @@ NEW_DAYS = int(env("NEW_DAYS", "7"))
 PREVIEW_DAYS = int(env("PREVIEW_DAYS", "3"))
 HASHTAGS = env("HASHTAGS")
 TODAY = dt.date.fromisoformat(env("TODAY")) if env("TODAY") else dt.datetime.now(JST).date()
+PLAN_DAYS = int(env("PLAN_DAYS", "0"))
+POST_TIME = env("POST_TIME", "21:00")
 
 LABEL = {"new": "最高裁 判決", "preview": "判決予告", "preview_oral": "弁論予告", "split": "割れた判決"}
 WEEK = "月火水木金土日"
@@ -215,11 +223,12 @@ def vote_phrase(f):
 
 # ---------------------------------------------------------------- 候補
 
-def build_candidates(cases, hearings, log):
+def build_candidates(cases, hearings, log, today=None):
+    today = today or TODAY
     posted_keys = {k for p in log["posts"] for k in [p["key"], *p.get("siblings", [])]}
     posted_q = {norm(p.get("q")) for p in log["posts"] if p.get("q")}
     cur = current_judges()
-    rnd = random.Random(TODAY.isoformat())  # 同じ日なら同じ順（再実行しても変わらない）
+    rnd = random.Random(today.isoformat())  # 同じ日なら同じ順（再実行しても変わらない）
     cands = []
 
     def add(c):
@@ -244,7 +253,7 @@ def build_candidates(cases, hearings, log):
             f["q"], f["a"] = hearing_result[cid]["rq"], hearing_result[cid]["ra"]
         if f["review"] or not f["date"]:
             continue
-        age = (TODAY - f["date"]).days
+        age = (today - f["date"]).days
         if "new" in KINDS and 0 <= age <= NEW_DAYS:
             score = 100 + 20 * (f["div"] == "大法廷") + 10 * bool(f["dissenters"]) - age
             add({"key": f"case:{cid}", "kind": "new", "score": score, "f": f})
@@ -258,7 +267,7 @@ def build_candidates(cases, hearings, log):
             d = ymd_to_date(h.get("d"))
             if not d or h.get("kind") not in ("判決", "弁論") or not h.get("q"):
                 continue
-            ahead = (d - TODAY).days
+            ahead = (d - today).days
             if not (1 <= ahead <= PREVIEW_DAYS):
                 continue
             lower = re.sub(r"^(二審|原審|控訴審)(では|は|が)?[、，]?", "", h.get("lower") or "")
@@ -539,6 +548,37 @@ def render(kind, f, path):
     img.save(path, "PNG", optimize=True)
 
 
+def card_spec(kind, f):
+    """画像の中身（ブラウザ側で同じ見た目の画像を描くための材料）。render() と同じ内容。"""
+    accent = COLORS[kind]
+    if kind == "preview":
+        label = LABEL["preview"] if f["hkind"] == "判決" else LABEL["preview_oral"]
+        meta = f"{f['date'].year}年{md_w(f['date'])} {f['time']}　{f['div']}"
+    elif kind == "new":
+        label, meta = LABEL["new"], f"{f['date'].year}年{md(f['date'])}　{f['div']}"
+    else:
+        label, meta = LABEL["split"], f"{f['date_disp']}　{f['div']}"
+    spec = {
+        "label": label, "meta": meta, "accent": accent,
+        "q": phrases(f["q"]), "a": phrases(f["a"]) if f["a"] else [],
+        "aLabel": "二審の判断" if kind == "preview" else "最高裁の答え",
+        "aColor": COLORS["ink"] if kind == "preview" else accent,
+        "when": "", "panel": [], "vote": "", "voteColor": COLORS["sub"],
+    }
+    dn = len(f["dissenters"])
+    if kind == "preview":
+        spec["when"] = (f"最高裁の答えは {md_w(f['date'])} {f['time']} の判決で" if f["hkind"] == "判決"
+                        else f"最高裁で弁論 {md_w(f['date'])} {f['time']}")
+    elif f["panel"]:
+        spec["panel"] = [p["dissent"] for p in sorted(f["panel"], key=lambda p: p["dissent"])]
+        spec["vote"] = f"裁判官{len(f['panel'])}人中 反対{dn}人" + (
+            "：" + "、".join(f["dissenters"][:3]) + (f"ほか{dn - 3}人" if dn > 3 else "") if dn else "")
+        spec["voteColor"] = COLORS["dis"] if dn else COLORS["sub"]
+    elif dn:
+        spec["vote"] = f"反対{dn}人：" + "、".join(f["dissenters"][:3]) + (f"ほか{dn - 3}人" if dn > 3 else "")
+    return spec
+
+
 # ---------------------------------------------------------------- X API
 
 def x_session():
@@ -579,7 +619,61 @@ def summary(md_text):
             fp.write(md_text + "\n")
 
 
+def plan():
+    """PLAN_DAYS 日分の予約用の下書きを作る（1日1件）。x_out/plan.json と画像を出力する。
+    日ごとに「その日を今日とみなして」ネタを選ぶので、予告は開廷の1〜3日前に入る。"""
+    log = load_json(LOG, {"posts": []})
+    cases = load_cases()
+    hearings = load_json(HEARINGS, {}).get("items", [])
+    sim = {"posts": list(log["posts"])}  # 計画の中でも同じネタを二度出さない
+    os.makedirs(OUT_DIR, exist_ok=True)
+    items = []
+    for i in range(PLAN_DAYS):
+        day = TODAY + dt.timedelta(days=i)
+        cands = build_candidates(cases, hearings, sim, day)
+        if not cands:
+            continue
+        c = cands[0]
+        kind, f = c["kind"], c["f"]
+        text = compose(kind, f)
+        img = os.path.join(OUT_DIR, f"{day.isoformat()}_{kind}.png")
+        render(kind, f, img)
+        items.append({
+            "date": day.isoformat(), "time": POST_TIME, "key": c["key"], "kind": kind,
+            "text": text, "image": img, "alt": alt_text(kind, f), "q": f["q"], "siblings": c["siblings"],
+            "card": card_spec(kind, f),
+        })
+        sim["posts"].append({"key": c["key"], "q": f["q"], "siblings": c["siblings"]})
+        print(f"\n===== {day} {POST_TIME} {c['key']} ({kind}, {weighted_len(text)}/{LIMIT}) =====\n{text}")
+    with open(os.path.join(OUT_DIR, "plan.json"), "w", encoding="utf-8") as fp:
+        json.dump(items, fp, ensure_ascii=False, indent=1)
+    print(f"\n[x_post] {len(items)}日分の予約用下書きを {OUT_DIR}/plan.json に出力")
+
+
+def record(plan_path):
+    """予約を登録し終えた計画を data/x_posts.json に記録する（以後のネタ選びで除外される）。"""
+    log = load_json(LOG, {"posts": []})
+    done = {p["key"] for p in log["posts"]}
+    n = 0
+    for it in load_json(plan_path, []):
+        if it["key"] in done:
+            continue
+        log["posts"].append({
+            "key": it["key"], "kind": it["kind"], "date": it["date"],
+            "scheduledFor": f"{it['date']}T{it['time']}:00+09:00", "via": "x.com予約",
+            "q": it["q"], "siblings": it.get("siblings", []),
+        })
+        n += 1
+    with open(LOG, "w", encoding="utf-8") as fp:
+        json.dump(log, fp, ensure_ascii=False, indent=1)
+    print(f"[x_post] {n}件を {LOG} に記録")
+
+
 def main():
+    if env("RECORD_PLAN"):
+        return record(env("RECORD_PLAN"))
+    if PLAN_DAYS:
+        return plan()
     log = load_json(LOG, {"posts": []})
     cases = load_cases()
     hearings = load_json(HEARINGS, {}).get("items", [])
