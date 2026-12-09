@@ -117,7 +117,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
 | 解説（`/guide`）を足す・直す | `src/guides.json`（1本＝1要素。一覧・トップ・サイトマップ・静的HTMLに自動で載る。章（`sections`）が3つ以上あると目次が自動で付く＝広い画面は左に固定、スマホは本文の上。一覧の検索も本文・表まで自動で対象になる）。`"draft": true` を付けると下書き＝URLを直接開いたときだけ表示し、一覧・トップ・あわせて読む・サイトマップには出さず noindex。公開するときは `draft` を消す | push |
-| 判例の通称を足す（「Winny事件」など） | `src/case_aliases.json` の `cases` に `"判例ID": {"name": "Winny事件", "aka": ["ウィニー事件"]}`。判例ページの h1・title・説明文・JSON-LD（alternateName）・パンくず・一覧のカード・サイト内検索（通称に当たった判例を先頭に）に入り、index対象になる。Xの投稿にも `#通称` のタグが付く（括弧の補足は外す。「・」「」」を含む通称は付けない） | push |
+| 判例の通称を足す（「Winny事件」など） | `src/case_aliases.json` の `cases` に `"判例ID": {"name": "Winny事件", "aka": ["ウィニー事件"]}`。判例ページの h1・title・説明文・JSON-LD（alternateName）・パンくず・一覧のカード・サイト内検索（通称に当たった判例を先頭に）に入り、index対象になる。一覧の見出しが事件名のときは「事件名（通称）」になる（App の `nameWithAlias`、静的HTMLは `scripts/case-alias.mjs`）。Xの投稿にも `#通称` のタグが付く（括弧の補足は外す。「・」「」」を含む通称は付けない） | push |
 | 診断の設問を足す・直す | `src/quiz.json`（反対意見が付いた判例のIDを使う。`majority` は最高裁の結論が `yes` と `no` のどちらか） | push |
 | 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
 | 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |

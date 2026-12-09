@@ -92,6 +92,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.29: 一覧の見出しが事件名のときは「事件名（通称）」にする（nameWithAlias。静的HTMLは scripts/case-alias.mjs）。
 //   v1.0.28: お知らせを独立したページ（/news。NewsPage）に。ホームは最新3件と「すべて見る」。日付が先のお知らせはその日まで出さない（予約掲載。visibleNews）。
 //            「事件をふり返る」に堀越事件・世田谷事件と東電旧経営陣の強制起訴を公開。
 //   v1.0.27: 上部の検索欄を「検索」ボタン／Enter で検索ページ（/search?q=）へ移る方式に変更。検索ページは裁判官・テーマ・判例・解説をまとめて表示（SearchPage）。
@@ -133,7 +134,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.28";
+const APP_VERSION = "v1.0.29";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -143,6 +144,8 @@ const visibleNews = (list) => (Array.isArray(list) ? list : []).filter(n => n &&
 const GUIDES = GUIDES_RAW.filter(g => !g.draft);
 // 判例の通称。{ name: "Winny事件", aka: ["ウィニー事件"] }。無ければ null
 const caseAlias = (id) => (CASE_ALIASES.cases || {})[String(id)] || null;
+// 一覧の見出し用。事件名に通称を添える（「著作権法違反幇助被告事件（Winny事件）」）。scripts/case-alias.mjs と同じ
+const nameWithAlias = (name, id) => { const a = caseAlias(id); if (!a) return name || ""; return name ? `${name}（${a.name}）` : a.name; };
 // 通称の検索用の文字（全角半角・大文字小文字・空白をそろえる）
 const normKey = (t) => String(t || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase();
 const ALIAS_KEYS = new Map(Object.entries(CASE_ALIASES.cases || {}).map(([id, a]) => [id, normKey([a.name, ...(a.aka || [])].join("|"))]));
@@ -1687,7 +1690,7 @@ function JudgeCaseList({ judge, appData, openCase, filter: filterIn, setFilter: 
                 {c ? `${c.date}・${c.div}` : ""}{x.v[1] > 0 ? `・${voteText(x.v)}` : ""}
               </div>
               <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>
-                {c ? (c.q || c.name) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
+                {c ? (c.q || nameWithAlias(c.name, x.id)) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
               </div>
             </div>
             <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: st.bg, color: st.text, border: `1px solid ${st.border}`, whiteSpace: "nowrap" }}>{x.conc ? `${st.label}に同調` : st.label}</span>
@@ -1837,7 +1840,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
                       {c ? c.date : ""}<span style={{ marginLeft: 6, fontWeight: 700, color: "#334155" }}>{voteText(x.v)}</span>
                     </div>
                     <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>
-                      {c ? (c.q || c.name) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span>
+                      {c ? (c.q || nameWithAlias(c.name, x.id)) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span>
                     </div>
                   </td>
                   {showRows.map(j => {
@@ -2686,7 +2689,7 @@ function JudgeDetail({ judge, onBack, onOpinionClick, appData, openCase, topicFi
                 <div key={o.id} onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
                   style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 14px", marginBottom: 8, cursor: "pointer" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 4 }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>{c ? c.name : `判例 ${o.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", lineHeight: 1.45 }}>{c ? nameWithAlias(c.name, o.id) : `判例 ${o.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
                     <span style={{ fontSize: 11, background: st.bg, color: st.text, border: `1px solid ${st.border}`, padding: "2px 8px", borderRadius: 6, whiteSpace: "nowrap", height: "fit-content" }}>{o.type}</span>
                   </div>
                   <div style={{ fontSize: 11, color: "#64748b" }}>{c ? `${c.date} ・ ${c.div}${c.tags && c.tags.length ? " ・ " + c.tags[0] : ""}` : ""}</div>
@@ -3518,11 +3521,11 @@ function CaseCard({ c, onClick, lower, topic }) {
     <div onClick={activate}
       style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", cursor: "pointer" }}>
       {topic && <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>テーマ「{topic}」の判例</div>}
-      {caseAlias(c.id) && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#334155", marginBottom: 3 }}>{caseAlias(c.id).name}</div>}
+      {c.q && caseAlias(c.id) && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#334155", marginBottom: 3 }}>{caseAlias(c.id).name}</div>}
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
         <a href={buildPath("case", c.id)} onClick={spaClick(activate)}
           style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.45, textDecoration: "none" }}>
-          {c.q || c.name || "（事件名なし）"}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
+          {c.q || nameWithAlias(c.name, c.id) || "（事件名なし）"}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
         </a>
       </div>
       {c.q && c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginBottom: 6 }}>→ {c.a}</div>}
@@ -4396,7 +4399,7 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
           const activate = () => openCase && openCase(c.id);
           return (
             <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "9px 0", cursor: "pointer", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.55 }}>{c.q || c.name}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.55 }}>{c.q || nameWithAlias(c.name, c.id)}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
               {c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>}
               <div style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>{c.date}　{c.div}　{c.kind}{c.outcome ? `・${c.outcome}` : ""}　{c.no}</div>
             </div>
@@ -4495,7 +4498,7 @@ function CaseRankRow({ r, i, big }) {
   // 割れ方（反対意見がある判決だけ）。build_ranking.py が dn・pn を付ける
   const split = r.dn ? (r.pn > r.dn ? `${r.pn - r.dn}対${r.dn}` : `反対意見 ${r.dn}人`) : "";
   // 票数は「答え」に対するものなので、結果（破棄自判など）の横ではなく答えの横に置く
-  const meta = [r.q && r.name, r.date, r.div, r.outcome, !(big && r.a) && split].filter(Boolean).join("・");
+  const meta = [r.q && nameWithAlias(r.name, r.id), r.date, r.div, r.outcome, !(big && r.a) && split].filter(Boolean).join("・");
   // ランキングページでは、答え（無ければ要約の最初の1文）を1行添える
   const gist = big && (r.a ? `最高裁の答え：${r.a}${split ? `（${split}）` : ""}${r.al ? `　あわせて：${r.al}` : ""}` : r.s);
   return (
@@ -4503,7 +4506,7 @@ function CaseRankRow({ r, i, big }) {
       style={{ display: "flex", gap: 12, padding: big ? "11px 0" : "7px 0", borderTop: i ? "1px solid #e2e8f0" : "none", textDecoration: "none", color: "#0f172a" }}>
       <RankNo i={i} />
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: big ? 14 : 13, fontWeight: 700, lineHeight: 1.55 }}>{r.q || r.name}</span>
+        <span style={{ display: "block", fontSize: big ? 14 : 13, fontWeight: 700, lineHeight: 1.55 }}>{r.q || nameWithAlias(r.name, r.id)}</span>
         {gist && <span style={{ display: "block", fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: 3 }}>{gist}</span>}
         <span style={{ display: "block", fontSize: 11, color: "#64748b", marginTop: 2 }}>{meta}</span>
       </span>
@@ -6080,7 +6083,7 @@ export default function App() {
                             <div style={{ display: "flex", gap: 6, marginBottom: 4 }}>
                               <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: st.bg, color: st.text }}>{o.type}</span>
                             </div>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>{c ? c.name : `判例 ${o.id}`}</div>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>{c ? nameWithAlias(c.name, o.id) : `判例 ${o.id}`}</div>
                             <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>{c ? c.date : ""} — 詳細を読む →</div>
                           </div>
                         );

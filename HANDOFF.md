@@ -183,3 +183,5 @@ UI/UX の見直し（類似サイト比較のうえ、画像の案で確認し�
 6. 12/9 「事件をふり返る」第2弾・第3弾を下書きで追加（`furikaeri-horikoshi-setagaya`・`furikaeri-toden-kyosei-kiso`。`draft: true`）。ユーザー確認後に draft を外し、`editorial.json` の 82801・82802・93864 に `article` を付け、お知らせを更新する。尊属殺重罰規定違憲判決は下級審（宇都宮地裁・東京高裁）の判決日と内容を出典で確認できなかったため保留。
 7. v1.0.28：お知らせを独立ページ `/news`（`NewsPage`、静的HTMLは prerender-guides-seo、サイトマップ掲載）に。ホームは最新3件＋「すべて見る」、フッターにリンク。日付が先のお知らせは当日まで出さない予約掲載（`visibleNews`。App・prerender-home・prerender-guides・gen-sitemap で同じ判定）。堀越・世田谷事件と東電旧経営陣の強制起訴を公開（6 の下書きを解除し、`editorial.json` の 82801・82802・93864 に `article`）。
 8. 12/9 ユーザーの指示で、記事の公開日とお知らせの日付を変更：Winny事件 12/4、堀越・世田谷事件と東電旧経営陣の強制起訴 12/8（`guides.json` の published/updated、`editorial.json` の updated、`news.json`）。サイト内検索のお知らせは載せない。
+9. v1.0.29：一覧の見出しが事件名のとき「事件名（通称）」に（例：著作権法違反幇助被告事件（Winny事件））。問いが見出しのカードは通称を上の行に出す。注目の個別意見（notable_opinions.json）は編集済みの事件名なので対象外。
+   - 要対応：notable_opinions.json の terada-saikon・okabe-saikon は事件名・要約が「再婚禁止期間訴訟」だが、URLと事件番号（平成26(オ)1023・85546）は夫婦同氏（夫婦別姓2015）の判決。寺田補足・岡部意見は夫婦同氏の判決のもの。

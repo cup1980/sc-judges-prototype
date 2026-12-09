@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
+import { nameWithAlias } from "./case-alias.mjs"; // 一覧の見出しを「事件名（通称）」に
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -90,7 +91,7 @@ function blockHtml(b) {
     const list = pickGuideCases(b.query, b.limit);
     if (!list.length) return "";
     return `<p>実例：${esc(b.title)}</p><ul>` + list.map(c =>
-      `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>` +
+      `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || nameWithAlias(c.name, c.id))}</a>` +
       `${c.a ? ` → ${esc(c.a)}` : ""}（${esc(c.date)}・${esc(c.div)}${c.outcome ? `・${esc(c.outcome)}` : ""}・${esc(c.no)}）</li>`).join("") + `</ul>`;
   }
   return "";
@@ -175,7 +176,7 @@ for (const g of guidesAll) {
       const split = c.dn ? (c.pn > c.dn ? `${c.pn - c.dn}対${c.dn}` : `反対意見 ${c.dn}人`) : "";
       // 票数は「答え」に対するものなので答えの横に置く
       const gist = c.a ? `最高裁の答え：${c.a}${split ? `（${split}）` : ""}${c.al ? `　あわせて：${c.al}` : ""}` : c.s;
-      return `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome, !c.a && split].filter(Boolean).map(esc).join("・")}）` +
+      return `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || nameWithAlias(c.name, c.id))}</a>（${[c.q && nameWithAlias(c.name, c.id), c.date, c.div, c.outcome, !c.a && split].filter(Boolean).map(esc).join("・")}）` +
         (gist ? `<br>${esc(gist)}` : "") + `</li>`;
     }).join("") + `</ol>` : "") +
     (judges.length ? `<h2>裁判官</h2><ol>` + judges.map(j =>

@@ -14,6 +14,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { nameWithAlias } from "./case-alias.mjs"; // 一覧の見出しを「事件名（通称）」に
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -138,7 +139,7 @@ const scheduleHtml = (upcoming.length || decided.length)
 const latest = caseIndex.filter((c) => ixIds.has(String(c.id)) && c.sd).sort((a, b) => b.sd - a.sd).slice(0, 10);
 const latestHtml = latest.length
   ? `<h2>新着の判例</h2><ul>` + latest.map((c) =>
-      `<li><a href="${caseUrl(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div, c.outcome].filter(Boolean).map(esc).join("・")}）</li>`).join("") +
+      `<li><a href="${caseUrl(c.id)}">${esc(c.q || nameWithAlias(c.name, c.id))}</a>（${[c.q && nameWithAlias(c.name, c.id), c.date, c.div, c.outcome].filter(Boolean).map(esc).join("・")}）</li>`).join("") +
     `</ul><p><a href="${SITE_URL}/cases">判例を探す</a></p>`
   : "";
 
@@ -146,7 +147,7 @@ const latestHtml = latest.length
 const rankCases = (ranking.cases || []).slice(0, 5);
 const rankHtml = rankCases.length
   ? `<h2>よく見られている判例</h2><ol>` + rankCases.map((c) =>
-      `<li><a href="${caseUrl(c.id)}">${esc(c.q || c.name)}</a>（${[c.q && c.name, c.date, c.div].filter(Boolean).map(esc).join("・")}）</li>`).join("") +
+      `<li><a href="${caseUrl(c.id)}">${esc(c.q || nameWithAlias(c.name, c.id))}</a>（${[c.q && nameWithAlias(c.name, c.id), c.date, c.div].filter(Boolean).map(esc).join("・")}）</li>`).join("") +
     `</ol><p><a href="${SITE_URL}/ranking">ランキングをすべて見る</a></p>`
   : "";
 

@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
 import { loadFacts, warekiOf, retirementOf } from "./judge-facts.mjs";
+import { nameWithAlias } from "./case-alias.mjs"; // 一覧の見出しを「事件名（通称）」に
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -68,7 +69,7 @@ function writeList(slug, { title, desc, label, bodyHtml }) {
 
 const F = loadFacts();
 const judgeLink = (j) => `<a href="${SITE_URL}/judge/${encodeURIComponent(j.judgeId)}">${esc(j.name)}</a>`;
-const caseLink = (c) => `<a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || c.name)}</a>`;
+const caseLink = (c) => `<a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || nameWithAlias(c.name, c.id))}</a>`;
 const bgsOf = (j) => (Array.isArray(j.backgrounds) && j.backgrounds.length ? j.backgrounds : [j.background]).filter(Boolean).join("・");
 const active = F.judges.filter((j) => j.isActive).sort((a, b) => String(a.appointedSort).localeCompare(String(b.appointedSort)));
 const retired = F.judges.filter((j) => !j.isActive).sort((a, b) => String(b.appointedSort).localeCompare(String(a.appointedSort)));

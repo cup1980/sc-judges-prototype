@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
+import { nameWithAlias } from "./case-alias.mjs"; // 一覧の見出しを「事件名（通称）」に
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -151,7 +152,7 @@ for (const t of topics) {
 
   // 本文に事件名・日付・一行要約まで入れる。クローラはここを読む。
   const listHtml = cases.map(c =>
-    `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.name || "（事件名なし）")}</a>` +
+    `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(nameWithAlias(c.name, c.id) || "（事件名なし）")}</a>` +
     ` — ${esc(c.date || "")}${c.div ? ` ${esc(c.div)}` : ""}${c.outcome ? `／${esc(c.outcome)}` : ""}` +
     `${c.gist ? `<br>${esc(c.gist)}` : ""}</li>`
   ).join("");

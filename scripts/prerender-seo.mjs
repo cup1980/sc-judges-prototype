@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
 import { loadFacts, normJ, warekiOf } from "./judge-facts.mjs";
+import { nameWithAlias } from "./case-alias.mjs"; // 一覧の見出しを「事件名（通称）」に
 
 const SITE_URL = (process.env.SITE_URL || "https://sc-judges-prototype.vercel.app").replace(/\/+$/, "");
 const SITE_NAME = "最高裁ウォッチ";
@@ -84,7 +85,7 @@ const POS_LABEL = { m: "多数意見", h: "補足意見", i: "意見", d: "反�
 const voteText = (v) => (v && v[1] > 0 ? `${v[0]}対${v[1]}` : "全員一致");
 const F = loadFacts();
 const judges = F.judges;
-const caseTitle = (c) => (c && (c.q || c.name)) || "";
+const caseTitle = (c) => (c && (c.q || nameWithAlias(c.name, c.id))) || "";
 const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "—");
 const nameLink = (j, label) => j ? `<a href="${SITE_URL}/judge/${encodeURIComponent(j.judgeId)}">${esc(label || j.name)}</a>` : esc(label);
 const OPS_MAX = 30; // 本文に載せる個別意見の上限（新しい順）
@@ -190,7 +191,7 @@ for (const j of judges) {
       .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
     if (jcs.length) {
       h += `<h2>判断が分かれた判例での立場</h2><p>反対意見が付いた判例${jcs.length}件で、この裁判官がどちらの側に立ったかの一覧です（新しい順）。</p><ul>` +
-        jcs.map((x) => `<li>${x.meta ? `${esc(x.meta.date)}・` : ""}<a href="${SITE_URL}/case/${encodeURIComponent(x.id)}">${esc(x.meta ? (x.meta.q || x.meta.name) : x.id)}</a>（${voteText(x.v)}）：${POS_LABEL[x.pos]}</li>`).join("") +
+        jcs.map((x) => `<li>${x.meta ? `${esc(x.meta.date)}・` : ""}<a href="${SITE_URL}/case/${encodeURIComponent(x.id)}">${esc(x.meta ? (x.meta.q || nameWithAlias(x.meta.name, x.id)) : x.id)}</a>（${voteText(x.v)}）：${POS_LABEL[x.pos]}</li>`).join("") +
         `</ul>`;
     }
   }
