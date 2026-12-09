@@ -1,4 +1,5 @@
-// gen-indexable.mjs (v2)
+// gen-indexable.mjs (v3)
+// v3: 通称（src/case_aliases.json。Winny事件など）がある判例も index 対象に。下書きの解説（draft: true）の実例は数えない。
 // v2: 運営者の原稿（src/editorial.json）で扱う判例・出典の判決も index 対象に（理由は guide として数える）。
 // 検索エンジンに登録させる判例（index対象）を決め、dist/app-data/cases_index.json の各行に ix:1 を付ける。
 // vite build の直後（gen-sitemap より前）に実行する。Node 18+。
@@ -11,6 +12,7 @@
 //   5. ランキングに入っている             … ranking.json（実際に読まれているページ）
 //   6. 判決日が直近1年以内                … 新しい判例は検索されやすい
 //   7. 解説（/guide）の実例で紹介している  … src/guides.json の cases ブロック（ids 指定）
+//   8. 通称がある                        … src/case_aliases.json（「〇〇事件」で検索されるため）
 // 当てはまらない判例は、これまでどおり noindex（App側）・サイトマップ対象外・静的HTMLなし。
 //
 // ix を使う場所:
@@ -40,6 +42,7 @@ const lowerIds = new Set(Object.keys(readJSON(path.join(APPDATA, "lower_courts.j
 // 解説（src/guides.json）の「実例」で紹介している判例
 const guideIds = new Set();
 for (const g of readJSON("src/guides.json", [])) {
+  if (g.draft) continue;
   for (const sec of (g.sections || [])) for (const b of (sec.blocks || [])) {
     if (b.t === "cases" && b.query && Array.isArray(b.query.ids)) for (const id of b.query.ids) guideIds.add(String(id));
   }
@@ -50,12 +53,13 @@ for (const g of readJSON("src/guides.json", [])) {
   for (const id of Object.keys(ed.cases || {})) guideIds.add(String(id));
   for (const m of JSON.stringify(ed).matchAll(/hanrei-pdf-(\d+)\.pdf/g)) guideIds.add(m[1]);
 }
+const aliasIds = new Set(Object.keys(readJSON("src/case_aliases.json", {}).cases || {}));
 const rankIds = new Set(((readJSON(path.join(APPDATA, "ranking.json"), {}).cases) || []).map((c) => String(c.id)));
 
 const d = new Date(Date.now() - 365 * 864e5);
 const recentFrom = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 
-const count = { opi: 0, q: 0, topic: 0, lower: 0, rank: 0, recent: 0, guide: 0 };
+const count = { opi: 0, q: 0, topic: 0, lower: 0, rank: 0, recent: 0, guide: 0, alias: 0 };
 let ix = 0;
 for (const c of cases) {
   const id = String(c.id);
@@ -67,6 +71,7 @@ for (const c of cases) {
     rank: rankIds.has(id),
     recent: (c.sd || 0) >= recentFrom,
     guide: guideIds.has(id),
+    alias: aliasIds.has(id),
   };
   if (Object.values(why).some(Boolean)) {
     c.ix = 1; ix++;

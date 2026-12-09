@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// prerender-cases-seo.mjs (v3)
+// prerender-cases-seo.mjs (v4)
+// v4: 通称（src/case_aliases.json。Winny事件など）を title・h1・説明文・JSON-LD（alternateName）・パンくずに入れる。
 // v3: 「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）も出力。
 // v2: 運営者の「ここがポイント」と読み物への導線（src/editorial.json）を出力。
 // index対象の判例（cases_index の ix。gen-indexable.mjs が付ける）だけを静的HTML化し dist/case/{id}/index.html を出力する。
@@ -25,6 +26,8 @@ import { withCrumbs } from "./breadcrumb.mjs";
 
 // 運営者の原稿（src/editorial.json）：判例冒頭の「ここがポイント」と読み物への導線。App.jsx と同じ内容を出す
 const EDITORIAL = (() => { try { return JSON.parse(readFileSync("src/editorial.json", "utf8")); } catch { return {}; } })();
+// 判例の通称。{ "81846": { name: "Winny事件", aka: ["ウィニー事件"] } }。App.jsx の caseAlias と同じ
+const ALIASES = (() => { try { return JSON.parse(readFileSync("src/case_aliases.json", "utf8")).cases || {}; } catch { return {}; } })();
 const GUIDES_ALL = (() => { try { return JSON.parse(readFileSync("src/guides.json", "utf8")); } catch { return []; } })();
 function editorialHtml(id) {
   const ed = (EDITORIAL.cases || {})[String(id)];
@@ -48,7 +51,7 @@ function editorialHtml(id) {
       ((r.related || []).length ? `<p>あわせて読む：${r.related.map((id) => `<a href="${siteUrl}/case/${id}">判例 ${id}</a>`).join("／")}</p>` : "") +
       ((r.sources || []).length ? `<p>出典：${r.sources.map((x) => `<a href="${e(x.href)}">${e(x.label)}</a>`).join("／")}</p>` : "");
   }
-  const art = ed.article && GUIDES_ALL.find((g) => g.slug === ed.article);
+  const art = ed.article && GUIDES_ALL.find((g) => g.slug === ed.article && !g.draft);
   if (art) h += `<p>読み物：<a href="${siteUrl}/guide/${art.slug}">${e(art.title)}</a></p>`;
   return h;
 }
@@ -122,10 +125,12 @@ const bodyInject = (rec, c, pdf, detail) => {
     `<li>${esc(l.role || "")}：${esc(l.court || "")} ${esc(l.date || "")}${l.outcome ? `（${esc(l.outcome)}）` : ""}` +
     `${l.claim ? `<br>訴え：${esc(l.claim)}` : ""}${l.ruling ? `<br>判断：${esc(l.ruling)}` : ""}</li>`).join("");
 
+  const al = ALIASES[String(c.id)];
   return `
   <article>
-    <h1>${esc(rec.question || rec.caseName || c.name)}</h1>
-    ${rec.question ? `<p>${esc(rec.caseName || c.name)}</p>` : ""}
+    <h1>${al ? `${esc(al.name)}${rec.question ? "<br>" : ""}` : ""}${al && !rec.question ? "" : esc(rec.question || rec.caseName || c.name)}</h1>
+    ${rec.question || al ? `<p>${esc(rec.caseName || c.name)}</p>` : ""}
+    ${al && (al.aka || []).length ? `<p>別名：${(al.aka || []).map(esc).join("、")}</p>` : ""}
     ${rec.question && rec.answer ? `<h2>最高裁の答え</h2><p>${esc(rec.answer)}${rec.also ? `<br>あわせて：${esc(rec.also)}` : ""}</p>` : ""}
     ${editorialHtml(c.id)}
     <p>${esc(rec.court || "")} ${esc(rec.division || "")}／${esc(rec.date || c.date || "")}／${esc(rec.caseNumber || c.no || "")}／${esc(rec.outcome || c.outcome || "")}</p>
@@ -147,7 +152,11 @@ const buildHtml = (rec, c) => {
   const pdf = `${meta.pdfBase}${id}.pdf`;
   const detail = `${meta.detailBase}${id}/detail2/index.html`;
   // 問い形式タイトルがあればそれを主見出しにする（事件名は「損害賠償請求事件」等の重複が多く区別できないため）
-  const title = rec.question
+  const al = ALIASES[String(id)];
+  // 通称があれば先頭に（「Winny事件｜問い｜最高裁ウォッチ」）。App.jsx の title と同じ形
+  const title = al
+    ? `${al.name}｜${clip(rec.question || rec.caseName || c.name, Math.max(12, 32 - al.name.length))}｜${SITE_NAME}`
+    : rec.question
     ? `${clip(rec.question, 32)}｜${SITE_NAME}`
     : `${clip(rec.caseName || c.name)}｜判例｜${SITE_NAME}`;
 
@@ -157,15 +166,19 @@ const buildHtml = (rec, c) => {
   const heads = opinions.map((o) => o.headline).filter(Boolean).slice(0, 2);
   const base = rec.summary || rec.legalPoint || rec.caseName || c.name || "";
   const headPart = heads.join("／");
-  const desc = heads.length
-    ? clip(`${clip(base, Math.max(30, 108 - headPart.length))}／${headPart}`, 110)
-    : clip(base, 110);
+  // 通称があれば「Winny事件（平成23年12月19日 最高裁第三小法廷決定）。」を先頭に置く
+  const pre = al ? `${al.name}（${rec.date || c.date || ""} 最高裁${rec.division || ""}${rec.judgeKind || ""}）。` : "";
+  const room = 110 - pre.length;
+  const desc = pre + (heads.length
+    ? clip(`${clip(base, Math.max(30, room - 2 - headPart.length))}／${headPart}`, room)
+    : clip(base, room));
 
   const jsonld = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: rec.question || rec.caseName || c.name,
     ...(rec.question ? { alternativeHeadline: rec.caseName || c.name } : {}),
+    ...(al ? { name: al.name, alternateName: [al.name, ...(al.aka || [])] } : {}),
     description: desc,
     datePublished: isoFromSd(c.sd),
     url,
@@ -187,7 +200,7 @@ const buildHtml = (rec, c) => {
   html = html.replace(/<title>[\s\S]*?<\/title>/i, "");                 // 既存titleを除去
   html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, "");   // 既存descriptionを除去（重複防止）
   html = html.replace(/<\/head>/i, `  ${headInject({ title, desc, url,
-    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["判例を探す", `${SITE_URL}/cases`], [rec.question || rec.caseName || c.name, url]]) })}\n</head>`);
+    jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["判例を探す", `${SITE_URL}/cases`], [(al && al.name) || rec.question || rec.caseName || c.name, url]]) })}\n</head>`);
   html = html.replace(ROOT_RE, `$1${bodyInject(rec, c, pdf, detail)}$2`);
   return html;
 };

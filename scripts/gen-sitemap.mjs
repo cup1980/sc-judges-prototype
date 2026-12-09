@@ -59,7 +59,8 @@ for (const p of ["/", "/opinions", "/judges", "/cases", "/matrix", "/origins", "
   mainUrls.push(urlTag(`${SITE_URL}${p}`, LIST_LASTMOD[p] || null, p === "/" ? "1.0" : "0.8"));
 }
 // 解説は src/guides.json から（記事を足せば自動で載る）。更新日は各記事の updated
-const GUIDES = JSON.parse(fs.readFileSync("src/guides.json", "utf8"));
+// 下書き（draft: true）は載せない
+const GUIDES = JSON.parse(fs.readFileSync("src/guides.json", "utf8")).filter(g => !g.draft);
 let ranking = {};
 try { ranking = readJSON(path.join(APPDATA, "ranking.json")); } catch { ranking = {}; }
 mainUrls.push(urlTag(`${SITE_URL}/ranking`, ranking.generated || null, "0.6"));

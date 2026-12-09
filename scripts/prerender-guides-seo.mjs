@@ -1,4 +1,5 @@
-// prerender-guides-seo.mjs (v4)
+// prerender-guides-seo.mjs (v5)
+// v5: ブロック courts（審級ごとの判断）に対応。下書き（draft: true）は一覧に載せず、ページは noindex。
 // v4: 憲法の条文の枠に「原文どおりの表記」の注記。
 // v3: 読み物の署名をやめ「公開日（更新日）」表示に。JSON-LD の author も外した。
 // v2: 読み物（kind:"article"）の署名・リード・ブロック law / timeline / refs / note見出しに対応。
@@ -26,7 +27,8 @@ const esc = (s) => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-const guides = readJSON("src/guides.json");
+const guidesAll = readJSON("src/guides.json");
+const guides = guidesAll.filter(g => !g.draft); // 一覧に載せるもの（下書きを除く）
 const idxPath = path.join(DIST, "app-data", "cases_index.json");
 const idxRaw = fs.existsSync(idxPath) ? readJSON(idxPath) : [];
 const casesIndex = Array.isArray(idxRaw) ? idxRaw : (idxRaw.cases || []);
@@ -79,6 +81,10 @@ function blockHtml(b) {
       b.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
   }
   if (b.t === "flow") return `<ol>${b.steps.map(s => `<li><strong>${esc(s.label)}　${esc(s.title)}</strong> ${esc(s.text)}</li>`).join("")}</ol>`;
+  if (b.t === "courts") return `<ol>${b.items.map((x, i) => `<li><strong>${esc(x.court)}　${esc(x.date)}${x.judge ? "　" + esc(x.judge) : ""}：${esc(x.result)}</strong>` +
+    (x.text ? `<br>${esc(x.text)}` : "") + (x.source ? `<br>${esc(x.source)}` : "") +
+    (x.href ? ` <a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.linkLabel || "判例ページを見る")}</a>` : "") +
+    (i < b.items.length - 1 && b.arrows && b.arrows[i] ? `<br>↓ ${esc(b.arrows[i])}` : "") + `</li>`).join("")}</ol>`;
   if (b.t === "links") return `<p>${b.items.map(x => `<a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a>`).join(" ／ ")}</p>`;
   if (b.t === "cases") {
     const list = pickGuideCases(b.query, b.limit);
@@ -107,13 +113,13 @@ function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
   ].join("\n    ");
 }
 
-function render({ title, desc, canonical, jsonld, type, bodyHtml }) {
+function render({ title, desc, canonical, jsonld, type, bodyHtml, noindex }) {
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
   // 雛形（トップ用）の description / canonical / OGP が残っていれば外してから入れ直す
   html = html.replace(/\s*<meta name="description"[^>]*>/gi, "").replace(/\s*<link rel="canonical"[^>]*>/gi, "")
     .replace(/\s*<meta property="og:[^>]*>/gi, "").replace(/\s*<meta name="twitter:[^>]*>/gi, "");
-  html = html.replace(/<\/head>/i, `    ${headMeta({ title, desc, canonical, jsonld, type })}\n  </head>`);
+  html = html.replace(/<\/head>/i, `    ${headMeta({ title, desc, canonical, jsonld, type })}${noindex ? '\n    <meta name="robots" content="noindex,follow">' : ""}\n  </head>`);
   const seo = `<div data-seo-prerender>${bodyHtml}</div>`;
   if (/<div id="root">\s*<\/div>/i.test(html)) html = html.replace(/<div id="root">\s*<\/div>/i, `<div id="root">${seo}</div>`);
   else html = html.replace(/(<div id="root"[^>]*>)/i, `$1${seo}`);
@@ -138,7 +144,7 @@ function writePage(segments, html) {
       [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", canonical]]) }));
 }
 
-for (const g of guides) {
+for (const g of guidesAll) {
   const canonical = `${SITE_URL}/guide/${g.slug}`;
   const title = `${g.title}｜${SITE_NAME}`;
   const sections = g.sections.map(sec =>
@@ -151,7 +157,7 @@ for (const g of guides) {
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
     inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), ...(g.published ? { datePublished: g.published } : {}),
     publisher: { "@type": "Organization", name: SITE_NAME } };
-  writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml,
+  writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml, noindex: !!g.draft,
     jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", `${SITE_URL}/guide`], [g.title.split(" — ")[0], canonical]]) }));
 }
 // ランキング（/ranking）。build_ranking.py が作る ranking.json から

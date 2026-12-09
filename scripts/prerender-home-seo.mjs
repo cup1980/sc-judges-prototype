@@ -39,7 +39,7 @@ const topics = topicsData.topics || [];
 const notable = readJSON(NOTABLE, []);
 
 // 解説の一覧は src/guides.json から（記事を足せば自動で載る）
-const GUIDES = JSON.parse(fs.readFileSync("src/guides.json", "utf8")).map(g => [g.slug, g.title.split(" — ")[0], g.desc]);
+const GUIDES = JSON.parse(fs.readFileSync("src/guides.json", "utf8")).filter(g => !g.draft).map(g => [g.slug, g.title.split(" — ")[0], g.desc]);
 
 const title = `${SITE_NAME}｜最高裁判所の裁判官・判例データベース`;
 const desc = clip(

@@ -89,7 +89,7 @@ flowchart LR
 |---|---|---|
 | 1 | 注目記事のリンク検証（不一致ならビルド失敗） | `check-notable-links.mjs` |
 | 2 | アプリ本体のビルド | `vite build` |
-| 2-2 | 検索エンジンに登録させる判例（index対象）に印を付ける。個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例のどれかに当てはまる判例。それ以外は noindex・サイトマップ対象外 | `gen-indexable.mjs` |
+| 2-2 | 検索エンジンに登録させる判例（index対象）に印を付ける。個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例・通称のどれかに当てはまる判例。それ以外は noindex・サイトマップ対象外 | `gen-indexable.mjs` |
 | 3 | サイトマップ・robots.txt。更新日（lastmod）は `data/lastmod.json`（実際に中身が変わった日） | `gen-sitemap.mjs` |
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・割れた判決） | `gen-home.mjs` |
@@ -116,7 +116,8 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | テーマを足す・調整する | `data/topics_keywords.json` | `build-topics` を実行 |
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
-| 解説（`/guide`）を足す・直す | `src/guides.json`（1本＝1要素。一覧・トップ・サイトマップ・静的HTMLに自動で載る。章（`sections`）が3つ以上あると目次が自動で付く＝広い画面は左に固定、スマホは本文の上。一覧の検索も本文・表まで自動で対象になる） | push |
+| 解説（`/guide`）を足す・直す | `src/guides.json`（1本＝1要素。一覧・トップ・サイトマップ・静的HTMLに自動で載る。章（`sections`）が3つ以上あると目次が自動で付く＝広い画面は左に固定、スマホは本文の上。一覧の検索も本文・表まで自動で対象になる）。`"draft": true` を付けると下書き＝URLを直接開いたときだけ表示し、一覧・トップ・あわせて読む・サイトマップには出さず noindex。公開するときは `draft` を消す | push |
+| 判例の通称を足す（「Winny事件」など） | `src/case_aliases.json` の `cases` に `"判例ID": {"name": "Winny事件", "aka": ["ウィニー事件"]}`。判例ページの h1・title・説明文・JSON-LD（alternateName）・パンくず・一覧のカード・サイト内検索（通称に当たった判例を先頭に）に入り、index対象になる。Xの投稿にも `#通称` のタグが付く（括弧の補足は外す。「・」「」」を含む通称は付けない） | push |
 | 診断の設問を足す・直す | `src/quiz.json`（反対意見が付いた判例のIDを使う。`majority` は最高裁の結論が `yes` と `no` のどちらか） | push |
 | 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
 | 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |
@@ -135,7 +136,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | 判決・弁論の予告 | 開廷期日の1〜3日前で問いがあるもの | 中 |
 | 割れた判決 | 反対意見がある過去の判例（約380件・2026-12時点）。現職裁判官の反対を優先 | 定番 |
 
-- 文面の末尾に判例ページ（予告はトップ）へのリンクと「#最高裁＋事件ごとのタグ」を付ける。事件ごとのタグは `data/x_tags.json`（例 `{"case:94179": ["#持続化給付金"]}`）。画像1枚（1200×675）を付ける。
+- 文面の末尾に判例ページ（予告はトップ）へのリンクと「#最高裁＋事件ごとのタグ」を付ける。事件ごとのタグは `data/x_tags.json`（例 `{"case:94179": ["#持続化給付金"]}`）と、判例の通称（`src/case_aliases.json`）。画像1枚（1200×675）を付ける。
 - APIで投稿する場合は URL 付きが1件 $0.20（無しは $0.015）になるため、`LINK=0` でリンクを外せる。
 - 同じ判例・同じ問い・同じ日の同種事件は二度出さない。記録は `data/x_posts.json`。
 - 定時実行は Variables `X_POST_ENABLED=1` を入れるまで下書きだけ。下書きは実行結果の Summary と Artifacts `x-drafts` で見られる。
@@ -318,7 +319,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `public/news.json` | トップの「お知らせ」（手で編集） |
 | `public/privacy.html` | プライバシーポリシー |
 | `src/notable_opinions.json` | 注目の個別意見（編集記事） |
-| `src/guides.json` | 解説の本文（手で編集）。本文は `blocks`（`p` 文章／`table` 表／`flow` 流れ図／`list` 箇条書き／`note` 補足／`cases` 実例の判例／`timeline` 時系列（`href` で判例ページへリンク）／`branch` 小法廷→大法廷の分かれ道の図／`numbers` 大きな数字／`details` 開閉できる補足／`refs` 出典）で書く。`cases` は判例ID（`ids`）か条件（`sym` 事件番号の符号・`div` 法廷・`outcome` 結果）で指定し、条件の場合は新しい判例に自動で入れ替わる |
+| `src/guides.json` | 解説の本文（手で編集）。本文は `blocks`（`p` 文章／`table` 表／`flow` 流れ図／`list` 箇条書き／`note` 補足／`cases` 実例の判例／`timeline` 時系列（`href` で判例ページへリンク）／`branch` 小法廷→大法廷の分かれ道の図／`numbers` 大きな数字／`details` 開閉できる補足／`refs` 出典／`courts` 審級ごとの判断＝地裁→高裁→最高裁の縦並び。`items: [{court, date, judge, result, text, source, href}]`・`arrows: ["控訴", "上告"]`。グループ「事件をふり返る」で使う）で書く。`cases` は判例ID（`ids`）か条件（`sym` 事件番号の符号・`div` 法廷・`outcome` 結果）で指定し、条件の場合は新しい判例に自動で入れ替わる |
 | `src/quiz.json` | 診断（`/shindan`）の設問。背景・問い・選択肢・最高裁の結論がどちらか（手で編集） |
 | `src/affiliate.json` | アフィリエイト（A8.net）の枠の設定（手で編集。書き方は「2-5」） |
 

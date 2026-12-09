@@ -7956,5 +7956,14 @@
   "answerEasy": "憲法違反とはいえない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "81846": {
+  "question": "Winnyを公開した開発者に、利用者の著作権侵害の幇助犯は成立するか？",
+  "questionEasy": "Winnyを作って公開した人は、利用者の違法配信を手助けした罪になる？",
+  "answer": "成立しない（幇助の故意を欠く）",
+  "answerEasy": "罪にならない（無罪が確定）",
+  "confident": true,
+  "model": "hand",
+  "fixed": "2026-12-09 手で作成（決定文と照合。問いが未生成だったため。事件をふり返る「Winny事件」）"
  }
 }

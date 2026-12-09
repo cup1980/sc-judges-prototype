@@ -1,5 +1,6 @@
 import NOTABLE_OPINIONS from "./notable_opinions.json";
-import GUIDES from "./guides.json";
+import GUIDES_RAW from "./guides.json";
+import CASE_ALIASES from "./case_aliases.json"; // 判例の通称（Winny事件など）。判例ページの見出し・title・サイト内検索に使う
 import EDITORIAL from "./editorial.json"; // 運営者が書いた裁判官の紹介文・判例の「ここがポイント」
 import SITE_INFO from "./site_pages.json";
 import AFFILIATE from "./affiliate.json"; // アフィリエイト（A8.net）の枠の設定。AffiliateSlot が読む
@@ -91,6 +92,8 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.25: 判例の通称（src/case_aliases.json）を判例ページの見出し・title・説明文・一覧・サイト内検索に反映。通称のある判例は index 対象。
+//            解説・読み物に「事件をふり返る」の部品 courts（審級ごとの判断）と下書き（draft: true＝一覧・サイトマップに出さず noindex）を追加。
 //   v1.0.24: アフィリエイト（A8.net）の枠 AffiliateSlot を追加。設定は src/affiliate.json だけ（enabled=false の間は何も出さない）。
 //            置き場所は解説・読み物の本文の後（guide-end）と判例ページの末尾（case-end）。「PR」表記・rel="sponsored"・外部リンクの印は部品が付ける。
 //            クリックで dataLayer に affiliate_click（枠と広告のID）を送る。プライバシーポリシーにA8.netを追記。
@@ -125,7 +128,15 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.24";
+const APP_VERSION = "v1.0.25";
+
+// 解説・読み物。draft: true は下書き（URLを直接開いたときだけ表示。一覧・トップ・あわせて読む・サイトマップには出さず noindex）
+const GUIDES = GUIDES_RAW.filter(g => !g.draft);
+// 判例の通称。{ name: "Winny事件", aka: ["ウィニー事件"] }。無ければ null
+const caseAlias = (id) => (CASE_ALIASES.cases || {})[String(id)] || null;
+// 通称の検索用の文字（全角半角・大文字小文字・空白をそろえる）
+const normKey = (t) => String(t || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+const ALIAS_KEYS = new Map(Object.entries(CASE_ALIASES.cases || {}).map(([id, a]) => [id, normKey([a.name, ...(a.aka || [])].join("|"))]));
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -3486,6 +3497,7 @@ function CaseCard({ c, onClick, lower, topic }) {
     <div onClick={activate}
       style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", cursor: "pointer" }}>
       {topic && <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 4 }}>テーマ「{topic}」の判例</div>}
+      {caseAlias(c.id) && <div style={{ fontSize: 12.5, fontWeight: 700, color: "#334155", marginBottom: 3 }}>{caseAlias(c.id).name}</div>}
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
         <a href={buildPath("case", c.id)} onClick={spaClick(activate)}
           style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.45, textDecoration: "none" }}>
@@ -3517,6 +3529,7 @@ function CaseCard({ c, onClick, lower, topic }) {
 // 判例詳細（シャードから取得した本文を表示）
 function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJudge, pdfUrl, courtsUrl, openPage }) {
   const resolve = resolveJudge || resolveAppJudge;
+  const alias = caseAlias(id);
   // 解説の難易度。normal=一般向け（既定）/ easy=やさしい解説
   const [caseLevel, setCaseLevel] = useState("normal");
   // 広い画面は2段組（右に答えと裁判官の判断）。狭い画面は外枠を外して本文の幅を確保する
@@ -3545,14 +3558,23 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
         {data?.question ? (
           <>
             <h1 style={{ fontSize: narrow ? 20 : 24, fontWeight: 700, color: "white", lineHeight: 1.45, margin: "0 0 6px" }}>
+              {/* 通称（src/case_aliases.json）。検索は通称で来るため h1 に含める */}
+              {alias && <span style={{ display: "block", fontSize: narrow ? 14 : 15, color: "#e2e8f0", marginBottom: 4 }}>{alias.name}</span>}
               {caseLevel === "easy" && data.questionEasy ? data.questionEasy : data.question}
             </h1>
             <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 8 }}>{data.caseName}</div>
           </>
         ) : (
+          alias ? (
+            <>
+              <h1 style={{ fontSize: narrow ? 20 : 24, fontWeight: 700, color: "white", lineHeight: 1.45, margin: "0 0 6px" }}>{alias.name}</h1>
+              {data?.caseName && <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 8 }}>{data.caseName}</div>}
+            </>
+          ) : (
           <h1 style={{ fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.4, margin: "0 0 8px" }}>
             {data?.caseName || (loading ? "読み込み中…" : "判例")}
           </h1>
+          )
         )}
         {data && (
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
@@ -3614,7 +3636,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             {(() => {
               const ed = EDITORIAL.cases && EDITORIAL.cases[String(id)];
               if (!ed) return null;
-              const art = ed.article && GUIDES.find(g => g.slug === ed.article);
+              const art = ed.article && GUIDES.find(g => g.slug === ed.article); // GUIDES は下書きを含まない
               return (
                 <>
                   {ed.points && ed.points.length > 0 && (
@@ -4046,7 +4068,7 @@ function QuizPage({ judges, openCase, onJudgeId }) {
 }
 
 // 解説（/guide/<slug>）を固定ページとして登録する。本文は src/guides.json（手で編集）。
-for (const g of GUIDES) SITE_PAGES["guide-" + g.slug] = g;
+for (const g of GUIDES_RAW) SITE_PAGES["guide-" + g.slug] = g;
 
 // 解説の本文中に出す「実例」。cases_index から条件に合う判例を新しい順に選ぶ。
 // 条件: ids（判例IDを指定）/ sym（事件番号の符号）/ div（法廷）/ outcome（結果が一致）/ outcomePrefix（結果の先頭が一致）
@@ -4307,6 +4329,39 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
           <a key={i} href={x.href} onClick={e => { if (x.href.startsWith("/")) { e.preventDefault(); goPath(x.href); } }}
             style={{ color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{x.label}</a>
         ))}
+      </div>
+    );
+  }
+  // 審級ごとの判断（「事件をふり返る」用）。地裁→高裁→最高裁を縦に並べ、最後（最高裁）を濃い色にする。
+  // { items: [{ court, date, judge?, result, text, source?, href?, linkLabel? }], arrows: ["控訴", "上告"] }
+  if (b.t === "courts") {
+    const narrow = vw < 620;
+    return (
+      <div style={{ margin: "6px 0 16px" }}>
+        {b.items.map((x, i) => {
+          const last = i === b.items.length - 1;
+          return (
+            <Fragment key={i}>
+              {i > 0 && (
+                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0 6px 18px", color: "#475569", fontSize: 12.5, fontWeight: 700 }}>
+                  <span aria-hidden="true">↓</span><span>{b.arrows && b.arrows[i - 1]}</span>
+                </div>
+              )}
+              <div style={{ background: last ? "#0f172a" : "white", color: last ? "white" : "#0f172a", border: `1px solid ${last ? "#0f172a" : "#e2e8f0"}`, borderRadius: 10, padding: narrow ? "12px 14px" : "14px 18px" }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: last ? "#cbd5e1" : "#475569", lineHeight: 1.6 }}>{x.court}　{x.date}{x.judge ? `　${x.judge}` : ""}</div>
+                <div style={{ fontSize: narrow ? 17 : 19, fontWeight: 700, lineHeight: 1.5, marginTop: 2 }}>{x.result}</div>
+                {x.text && <div style={{ fontSize: 13.5, lineHeight: 1.9, marginTop: 6, color: last ? "#e2e8f0" : "#334155" }}>{x.text}</div>}
+                {(x.source || x.href) && (
+                  <div style={{ fontSize: 12, marginTop: 6, color: last ? "#cbd5e1" : "#475569" }}>
+                    {x.source}
+                    {x.href && <a href={x.href} onClick={e => { if (x.href.startsWith("/")) { e.preventDefault(); goPath(x.href); } }}
+                      style={{ marginLeft: x.source ? 10 : 0, color: last ? "white" : LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{x.linkLabel || "判例ページを見る"}</a>}
+                  </div>
+                )}
+              </div>
+            </Fragment>
+          );
+        })}
       </div>
     );
   }
@@ -4671,7 +4726,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
   // あわせて読む：同じグループ（同じシリーズを先に）から最大6本。足りなければ他のグループで4本まで埋める
   const guides = (() => {
     if (!pg || !id.startsWith("guide-")) return [];
-    const all = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id);
+    const all = Object.keys(SITE_PAGES).filter(k => k.startsWith("guide-") && k !== id && !SITE_PAGES[k].draft);
     const same = all.filter(k => SITE_PAGES[k].group && SITE_PAGES[k].group === pg.group);
     same.sort((a, b2) => (SITE_PAGES[b2].series === pg.series) - (SITE_PAGES[a].series === pg.series));
     const pick = same.slice(0, 6);
@@ -4688,6 +4743,11 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
           <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
             <span onClick={() => openPage("guide")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide"))} style={{ color: LINK_COLOR, cursor: "pointer", textDecoration: "underline" }}>基礎から知る</span>
             {pg.group ? `　/　${pg.group}` : ""}{pg.series ? `（${pg.series}）` : ""}
+          </div>
+        )}
+        {pg.draft && (
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: "#334155", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 10px", marginBottom: 10 }}>
+            下書き（公開前の確認用）　一覧・検索エンジンには出していません
           </div>
         )}
         <h1 style={{ fontSize: 20, margin: pg.kind === "article" ? "0 0 6px" : "0 0 16px", lineHeight: 1.5 }}>{pg.title}</h1>
@@ -4889,11 +4949,15 @@ export default function App() {
         `${sj.previousPost ? `前職は${sj.previousPost}。` : ""}${tenure ? tenure + "。" : ""}経歴・関与した判例・個別意見をまとめています。`);
     } else if (selectedCase) {
       const d = selectedCase.data;
-      title = (d && d.question)
+      const al = caseAlias(selectedCase.id);
+      // 通称があれば先頭に（「Winny事件｜問い｜最高裁ウォッチ」）。prerender-cases-seo.mjs と同じ形
+      title = al
+        ? `${al.name}｜${clipTitle((d && (d.question || d.caseName)) || "判例", Math.max(12, QUESTION_TITLE_MAX - al.name.length))}${SITE_SUFFIX}`
+        : (d && d.question)
         ? clipTitle(d.question, QUESTION_TITLE_MAX) + SITE_SUFFIX
         : detailTitle((d && d.caseName) || "判例", "判例");
       desc = d
-        ? clipDesc(`${d.caseName}（${d.date || ""}${d.division ? "・最高裁判所 " + d.division : ""}）の要旨・判決結果・個別意見。`)
+        ? clipDesc(`${al ? al.name + "（" + d.caseName + "）" : d.caseName}（${d.date || ""}${d.division ? "・最高裁判所 " + d.division : ""}）の要旨・判決結果・個別意見。`)
         : "最高裁判所の判例の要旨・判決結果・個別意見。";
     } else if (tab === "opinions") { title = "注目の個別意見" + SITE_SUFFIX; desc = LIST_DESC.opinions; }
     else if (tab === "judges") { title = "裁判官一覧" + SITE_SUFFIX; desc = LIST_DESC.judges; }
@@ -4916,9 +4980,11 @@ export default function App() {
     // ix が無い環境（開発時）は従来どおり opi>0 で判定する。
     const thin = selectedCase && appData.casesById && appData.casesById.size > 0 && (() => {
       const m = appData.casesById.get(String(selectedCase.id));
-      return m ? !(m.ix || m.opi > 0) : false;
+      return m ? !(m.ix || m.opi > 0 || caseAlias(m.id)) : false;
     })();
-    setMetaRobots(thin || judgeNoindex ? "noindex,follow" : null);
+    // 解説・読み物の下書き（guides.json の draft: true）は検索エンジンに出さない
+    const draftPage = !!(sitePage && SITE_PAGES[sitePage] && SITE_PAGES[sitePage].draft);
+    setMetaRobots(thin || judgeNoindex || draftPage ? "noindex,follow" : null);
   }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded, activeTopic, topicsData]);
   const [caseField, setCaseField] = useState("全て");
   const [caseDiv, setCaseDiv] = useState("全て");
@@ -5148,6 +5214,8 @@ export default function App() {
   const CASE_PAGE = 30;
   const filteredCases = useMemo(() => {
     const qq = query.trim().toLowerCase();
+    const aq = normKey(query);
+    const aliasHit = (c) => aq.length >= 2 && (ALIAS_KEYS.get(String(c.id)) || "").includes(aq);
     const cnKey = caseNoKey(query);
     let arr = appData.casesIndex.filter(c => {
       if (caseField !== "全て" && c.field !== caseField) return false;
@@ -5156,13 +5224,15 @@ export default function App() {
       if (caseLowerOnly && !(lowerMap && lowerMap[c.id])) return false;
       if (qq) {
         const hay = `${c.name || ""} ${c.no || ""} ${c.q || ""} ${c.qe || ""}`.toLowerCase();
-        if (!hay.includes(qq) && !(cnKey && caseNoMatches(c.no, cnKey)) && !topicCaseMap.has(String(c.id))) return false;
+        if (!hay.includes(qq) && !(cnKey && caseNoMatches(c.no, cnKey)) && !topicCaseMap.has(String(c.id)) && !aliasHit(c)) return false;
       }
       return true;
     });
     if (caseSortAsc) arr = arr.slice().reverse(); // casesIndexは新しい順 → 逆順で古い順
     // テーマに当たった判例を先に（それぞれの中は日付順のまま）
     if (qq && topicCaseMap.size) arr = [...arr.filter(c => topicCaseMap.has(String(c.id))), ...arr.filter(c => !topicCaseMap.has(String(c.id)))];
+    // 通称に当たった判例（「Winny事件」など）をさらに先頭へ
+    if (aq.length >= 2) arr = [...arr.filter(aliasHit), ...arr.filter(c => !aliasHit(c))];
     return arr;
   }, [appData.casesIndex, query, caseField, caseDiv, caseOpiOnly, caseLowerOnly, lowerMap, caseSortAsc, topicCaseMap]);
   const topicMatchCount = useMemo(() => (query.trim() ? filteredCases.filter(c => topicCaseMap.has(String(c.id))).length : 0), [filteredCases, topicCaseMap, query]);
@@ -5400,7 +5470,8 @@ export default function App() {
   const crumbs = (() => {
     if (tab === "cases" && selectedCase) {
       const from = caseFromTopic.current && topicsData && (topicsData.topics || []).find(t => t.slug === caseFromTopic.current);
-      const name = selectedCase.data ? (selectedCase.data.caseName || "判例") : (selectedCase.loading ? "読み込み中…" : "判例");
+      const al = caseAlias(selectedCase.id);
+      const name = al ? al.name : selectedCase.data ? (selectedCase.data.caseName || "判例") : (selectedCase.loading ? "読み込み中…" : "判例");
       return [crumbHome, { label: "判例", href: "/cases", onClick: () => changeTab("cases") },
         ...(from ? [{ label: from.label, href: buildPath("topic", from.slug), onClick: () => goTopic(from.slug) }] : []),
         { label: name }];

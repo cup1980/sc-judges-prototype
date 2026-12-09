@@ -323,6 +323,13 @@ def tags_for(key):
     """ハッシュタグ。基本タグ（BASE_TAG）＋ data/x_tags.json にある事件ごとのタグ（象徴的な事件名など）＋ HASHTAGS。"""
     tags = [BASE_TAG] if BASE_TAG else []
     tags += load_json(TAGS, {}).get(key or "", [])
+    # 判例の通称（src/case_aliases.json）もタグにする。括弧の補足は外し、「・」「」」などを含む通称はタグが途切れるので使わない
+    if (key or "").startswith("case:"):
+        al = (load_json("src/case_aliases.json", {}).get("cases") or {}).get(key[5:])
+        if al:
+            name = re.sub(r"（[^）]*）", "", al.get("name") or "")
+            if name and re.fullmatch(r"[0-9A-Za-zぁ-んァ-ヶー一-龥々]+", name):
+                tags.append("#" + name)
     tags += HASHTAGS.split()
     out = []
     for t in tags:
