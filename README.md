@@ -331,7 +331,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `main.jsx` / `index.css` | 起動部分 |
 | `notable_opinions.json` | 注目の個別意見 |
 
-URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判例ID>`、`/opinion/<id>`、`/topics/<slug>`、`/guide/<名前>`、`/about` など。
+URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判例ID>`、`/opinion/<id>`、`/topics/<slug>`、`/guide/<名前>`、`/about` など。サイト内検索は `/search?q=…`（上部の検索欄で「検索」かEnter。裁判官・テーマ・判例・解説をまとめて表示。noindex）。
 
 ---
 

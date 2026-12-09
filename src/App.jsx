@@ -92,6 +92,8 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.27: 上部の検索欄を「検索」ボタン／Enter で検索ページ（/search?q=）へ移る方式に変更。検索ページは裁判官・テーマ・判例・解説をまとめて表示（SearchPage）。
+//            一覧の絞り込み語（query）は各一覧の検索欄と URL だけで持ち、別の一覧へ移るときは消す。裁判官一覧にも検索欄を追加。
 //   v1.0.26: 詳細ページを開いた後に上部の検索欄へ入力しても結果に切り替わらなかった不具合を修正（onHeaderSearch）。読み物「Winny事件」を公開。
 //   v1.0.25: 判例の通称（src/case_aliases.json）を判例ページの見出し・title・説明文・一覧・サイト内検索に反映。通称のある判例は index 対象。
 //            解説・読み物に「事件をふり返る」の部品 courts（審級ごとの判断）と下書き（draft: true＝一覧・サイトマップに出さず noindex）を追加。
@@ -129,7 +131,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.26";
+const APP_VERSION = "v1.0.27";
 
 // 解説・読み物。draft: true は下書き（URLを直接開いたときだけ表示。一覧・トップ・あわせて読む・サイトマップには出さず noindex）
 const GUIDES = GUIDES_RAW.filter(g => !g.draft);
@@ -3490,6 +3492,18 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
   );
 }
 
+// 一覧のページ内の検索欄（入力した時点で絞り込む）。判例を探す・裁判官一覧・注目の個別意見で共通
+function ListFilter({ value, onChange, placeholder, label }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, background: "white", border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 12px", height: 42, marginBottom: 12 }}>
+      {SEARCH_ICON(18, "#64748b")}
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label}
+        style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontSize: 14, color: "#0f172a", fontFamily: "inherit", height: "100%" }} />
+      {value && <button type="button" onClick={() => onChange("")} aria-label="絞り込みの語を消す" style={{ border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: 14, padding: "2px 4px" }}>✕</button>}
+    </div>
+  );
+}
+
 // 判例の一覧の1件。見出しはURL付きリンク（新しいタブで開く・リンクのコピーができる）。カードのほかの部分を押しても開く
 function CaseCard({ c, onClick, lower, topic }) {
   const os = OUTCOME_STYLE[outcomeKindOf(c.outcome)] || OUTCOME_STYLE["その他"];
@@ -3779,7 +3793,7 @@ function parseLoc() {
   if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "guide" && seg[1]) return { kind: "page", id: "guide-" + decodeURIComponent(seg[1]) };
   if (seg[0] === "guide") return { kind: "page", id: "guide" };
-  if (["about", "privacy", "contact", "shindan", "ranking"].includes(seg[0])) return { kind: "page", id: seg[0] };
+  if (["about", "privacy", "contact", "shindan", "ranking", "search"].includes(seg[0])) return { kind: "page", id: seg[0] };
   if (seg[0] === "topics" && seg[1]) return { kind: "topic", slug: decodeURIComponent(seg[1]) };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "home" };
 }
@@ -4522,6 +4536,123 @@ function PopularCases({ card, label, head }) {
 }
 
 // ランキング（/ranking）。判例・裁判官をタブで切り替える（?type=judges）
+// サイト内検索の結果ページ（/search?q=）。上部の検索欄で「検索」を押すか Enter で来る（2026-12-09〜。以前は入力のたびに一覧を絞り込んでいた）。
+// 裁判官・テーマ・判例・解説を1ページにまとめ、多いものは各一覧（判例を探す・裁判官一覧）へ送る。
+// 複数の語は空白で区切ると「すべてを含む」。判例は 通称 → テーマ → 事件名・事件番号・問い の順に並べる
+const SEARCH_CASE_MAX = 20;
+const SEARCH_JUDGE_MAX = 24;
+function SearchPage({ term, casesIndex, topicsData, judges, loaded, lowerMap, onSearch, openCase, openJudge, openPage, goTopic, moreCases, moreJudges }) {
+  const [text, setText] = useState(term);
+  useEffect(() => { setText(term); }, [term]);
+  const t = String(term || "").trim();
+  const res = useMemo(() => {
+    if (!t) return null;
+    const words = normText(t).split(/\s+/).map(normKey).filter(Boolean);
+    const all = (k) => words.every(w => k.includes(w));
+    const whole = normKey(t);
+    const js = (judges || []).filter(j => all(normKey([j.name, j.reading, ...(j.backgrounds || [j.background])].filter(Boolean).join("|"))));
+    const tps = ((topicsData && topicsData.topics) || []).filter(tp => {
+      const ws = [tp.label, ...String(tp.label || "").split("・"), ...(tp.aliases || [])];
+      return ws.some(w => { const k = normKey(w); return k.length >= 2 && (k.includes(whole) || whole.includes(k)); });
+    });
+    const topicOf = new Map();
+    for (const tp of tps) for (const c of (tp.cases || [])) if (!topicOf.has(String(c.id))) topicOf.set(String(c.id), tp.label);
+    const cnKey = caseNoKey(t);
+    const al = [], tc = [], other = [];
+    for (const c of (casesIndex || [])) {
+      const id = String(c.id);
+      if (whole.length >= 2 && all(ALIAS_KEYS.get(id) || "")) { al.push(c); continue; }
+      if (topicOf.has(id)) { tc.push(c); continue; }
+      if (all(normKey(`${c.name || ""}|${c.no || ""}|${c.q || ""}|${c.qe || ""}`)) || (cnKey && caseNoMatches(c.no, cnKey))) other.push(c);
+    }
+    const gterms = normText(t).split(/\s+/).filter(Boolean);
+    const gs = GUIDE_SEARCH.filter(x => gterms.every(w => x.head.includes(w) || x.bodyN.includes(w))).map(x => x.g);
+    return { js, tps, topicOf, cs: [...al, ...tc, ...other], gs };
+  }, [t, casesIndex, topicsData, judges]);
+  const card = { background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "18px 20px", marginBottom: 14 };
+  const h2 = { fontSize: 15, margin: "0 0 10px", paddingLeft: 10, borderLeft: "3px solid #0f172a", display: "flex", alignItems: "baseline", gap: 8 };
+  const cnt = { fontSize: 12.5, fontWeight: 400, color: "#475569" };
+  const moreLink = { display: "inline-block", marginTop: 10, fontSize: 13, fontWeight: 700, color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer", background: "none", border: "none", padding: 0, fontFamily: "inherit" };
+  const empty = res && !res.js.length && !res.tps.length && !res.cs.length && !res.gs.length;
+  return (
+    <div>
+      <div style={card}>
+        <h1 style={{ fontSize: 20, margin: "0 0 12px", lineHeight: 1.5 }}>{t ? `「${t}」の検索結果` : "サイト内検索"}</h1>
+        <form role="search" onSubmit={e => { e.preventDefault(); onSearch(text); e.currentTarget.querySelector("input").blur(); }}>
+          <div style={{ display: "flex", alignItems: "stretch", border: "2px solid #0f172a", borderRadius: 6, overflow: "hidden", background: "white" }}>
+            <span aria-hidden="true" style={{ display: "flex", alignItems: "center", padding: "0 4px 0 12px", color: "#64748b" }}>{SEARCH_ICON(18, "#64748b")}</span>
+            <input type="search" value={text} onChange={e => setText(e.target.value)} placeholder="裁判官名・事件名・通称・事件番号・テーマ" aria-label="サイト内を検索" enterKeyHint="search"
+              style={{ flex: 1, minWidth: 0, fontSize: 15, padding: "11px 8px", border: "none", outline: "none", fontFamily: "inherit", color: "#0f172a", background: "transparent" }} />
+            <button type="submit" style={{ flex: "0 0 auto", border: "none", background: "#0f172a", color: "white", fontSize: 14, fontWeight: 700, padding: "0 18px", cursor: "pointer", fontFamily: "inherit" }}>検索</button>
+          </div>
+        </form>
+        {res && loaded && (
+          <div style={{ fontSize: 13, color: "#334155", marginTop: 8 }} aria-live="polite">
+            {empty ? "見つかりませんでした。言葉を短くするか、別の言い方で探してください。"
+              : [res.js.length && `裁判官 ${res.js.length}人`, res.tps.length && `テーマ ${res.tps.length}件`, res.cs.length && `判例 ${res.cs.length.toLocaleString()}件`, res.gs.length && `解説・読み物 ${res.gs.length}本`].filter(Boolean).join("・")}
+          </div>
+        )}
+        {res && !loaded && <div style={{ fontSize: 13, color: "#475569", marginTop: 8 }}>判例データを読み込んでいます…</div>}
+        {!t && <div style={{ fontSize: 13, color: "#475569", marginTop: 8 }}>裁判官の名前、事件の通称（例：Winny事件）、事件名、事件番号、テーマ（例：夫婦別姓）で探せます。</div>}
+      </div>
+
+      {res && res.js.length > 0 && (
+        <section style={card}>
+          <h2 style={h2}>裁判官<span style={cnt}>{res.js.length}人</span></h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8 }}>
+            {res.js.slice(0, SEARCH_JUDGE_MAX).map(j => (
+              <a key={j.id} href={buildPath("judge", j.id)} onClick={spaClick(() => openJudge(j))}
+                style={{ display: "block", border: "1px solid #e2e8f0", borderRadius: 6, padding: "9px 12px", textDecoration: "none", color: "#0f172a" }}>
+                <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>{j.name}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+                <span style={{ display: "block", fontSize: 12, color: "#475569", marginTop: 2 }}>{[j.status === "active" ? "現職" : "退任", j.background && j.background !== "—" ? `${j.background}出身` : "", j.appointed ? `${j.appointed}就任` : ""].filter(Boolean).join("・")}</span>
+              </a>
+            ))}
+          </div>
+          {res.js.length > SEARCH_JUDGE_MAX && <button type="button" onClick={() => moreJudges(t)} style={moreLink}>裁判官一覧ですべて見る（{res.js.length}人）</button>}
+        </section>
+      )}
+
+      {res && res.tps.length > 0 && (
+        <section style={card}>
+          <h2 style={h2}>テーマ<span style={cnt}>{res.tps.length}件</span></h2>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {res.tps.map(tp => (
+              <a key={tp.slug} href={buildPath("topic", tp.slug)} onClick={spaClick(() => goTopic(tp.slug))}
+                style={{ fontSize: 13.5, fontWeight: 700, padding: "8px 14px", borderRadius: 999, border: "1px solid #e2e8f0", background: "#f8fafc", color: "#0f172a", textDecoration: "none" }}>{tp.label}の判例（{tp.count || (tp.cases || []).length}件）▶</a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {res && res.cs.length > 0 && (
+        <section style={card}>
+          <h2 style={h2}>判例<span style={cnt}>{res.cs.length.toLocaleString()}件{res.cs.length > SEARCH_CASE_MAX ? `（上位${SEARCH_CASE_MAX}件を表示）` : ""}</span></h2>
+          <div style={{ display: "grid", gap: 10 }}>
+            {res.cs.slice(0, SEARCH_CASE_MAX).map(c => (
+              <CaseCard key={c.id} c={c} onClick={openCase} lower={lowerMap && lowerMap[c.id]} topic={res.topicOf.get(String(c.id)) || null} />
+            ))}
+          </div>
+          {res.cs.length > SEARCH_CASE_MAX && <button type="button" onClick={() => moreCases(t)} style={moreLink}>判例を探すですべて見る（{res.cs.length.toLocaleString()}件・分野や法廷で絞り込めます）</button>}
+        </section>
+      )}
+
+      {res && res.gs.length > 0 && (
+        <section style={card}>
+          <h2 style={h2}>解説・読み物<span style={cnt}>{res.gs.length}本</span></h2>
+          {res.gs.map((g, i) => (
+            <a key={g.slug} href={`/guide/${g.slug}`} onClick={spaClick(() => openPage("guide-" + g.slug))}
+              style={{ display: "block", padding: "10px 2px", borderTop: i ? "1px solid #e2e8f0" : "none", textDecoration: "none", color: "#0f172a" }}>
+              {g.group && <span style={{ display: "block", fontSize: 11.5, color: "#475569" }}>{g.group}</span>}
+              <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, lineHeight: 1.55 }}>{g.title.split(" — ")[0]}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+              <span style={{ display: "block", fontSize: 12.5, color: "#475569", lineHeight: 1.7, marginTop: 2 }}>{g.desc}</span>
+            </a>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
+
 function RankingPage() {
   const data = useRanking();
   const [type, setType] = useState(() => (new URLSearchParams(window.location.search).get("type") === "judges" ? "judges" : "cases"));
@@ -4906,7 +5037,9 @@ export default function App() {
   };
   const replaceUrl = (path) => { if (!isApplyingUrl.current) window.history.replaceState({}, "", path); };
   const judgeListScrollY = useRef(0); // 裁判官詳細を開く前の一覧位置を記憶
-  const [query, setQuery] = useState(""); // 全体横断検索（裁判官名・事件名・事件番号）
+  const [query, setQuery] = useState(""); // 一覧（判例を探す・裁判官一覧など）の絞り込み語。各一覧のページ内の検索欄と URL の ?q= で使う
+  const [headerText, setHeaderText] = useState(""); // 上部の検索欄に入力中の文字。「検索」か Enter で /search へ
+  const [searchTerm, setSearchTerm] = useState(""); // 検索ページ（/search?q=）の語
 
   // ---- v24: app-data（パイプライン実データ）----
   const [appData, setAppData] = useState({ loaded: false, error: null, meta: null, judges: [], judgeIndex: {}, casesIndex: [], casesById: new Map() });
@@ -4919,6 +5052,9 @@ export default function App() {
     if (sitePage === "shindan") {
       title = "あなたの考えに近い裁判官は？" + SITE_SUFFIX;
       desc = "最高裁で意見が分かれた実際の事件について、あなたならどう判断するかを答えると、同じ結論だった現職の裁判官と、事件ごとの結果が分かります。";
+    } else if (sitePage === "search") {
+      title = (searchTerm ? `「${clipTitle(searchTerm)}」の検索結果` : "サイト内検索") + SITE_SUFFIX;
+      desc = "最高裁ウォッチのサイト内検索。裁判官・判例・テーマ・解説をまとめて探せます。";
     } else if (sitePage === "ranking") {
       title = "よく見られている判例・裁判官" + SITE_SUFFIX;
       desc = "最高裁ウォッチで直近30日によく読まれている最高裁の判例と裁判官のランキング。いま関心を集めている判決や裁判官がひと目で分かります。毎日更新しています。";
@@ -4984,7 +5120,8 @@ export default function App() {
       return m ? !(m.ix || m.opi > 0 || caseAlias(m.id)) : false;
     })();
     // 解説・読み物の下書き（guides.json の draft: true）は検索エンジンに出さない
-    const draftPage = !!(sitePage && SITE_PAGES[sitePage] && SITE_PAGES[sitePage].draft);
+    // 検索結果のページ（/search）も検索エンジンに出さない
+    const draftPage = sitePage === "search" || !!(sitePage && SITE_PAGES[sitePage] && SITE_PAGES[sitePage].draft);
     setMetaRobots(thin || judgeNoindex || draftPage ? "noindex,follow" : null);
   }, [tab, selectedJudge, selectedCase, selectedOpinion, sitePage, appData.loaded, activeTopic, topicsData]);
   const [caseField, setCaseField] = useState("全て");
@@ -5121,6 +5258,7 @@ export default function App() {
       setSelectedOpinion(null);
       if (loc.kind === "page") {
         setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
+        if (loc.id === "search") { const sq = new URLSearchParams(window.location.search).get("q") || ""; setSearchTerm(sq); setHeaderText(sq); }
         setSitePage(loc.id); setTab("__page");
       }
       else if (loc.kind === "case") { openCase(loc.id); }
@@ -5398,8 +5536,9 @@ export default function App() {
     setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
     setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
     setActiveTopic(null); caseFromTopic.current = null;
-    // ホームへ戻るときは検索語を消す。残っていると「ホームで検索語あり→判例検索へ」の処理で /cases?q=… に戻されてしまう
-    if (key === "home") setQuery("");
+    // ホームへ戻るときと、別の一覧へ移るときは絞り込み語を消す（一覧ごとの検索欄の語なので持ち越さない）。
+    // 同じ一覧の詳細→一覧（パンくずの「判例」など）は残す
+    if (key === "home" || key !== tab) setQuery("");
     pushUrl(buildPath("tab", key));
     const headerH = titleHeaderRef.current ? titleHeaderRef.current.getBoundingClientRect().height : 0;
     const wasPastHeader = window.pageYOffset >= headerH - 1;
@@ -5454,7 +5593,7 @@ export default function App() {
   const isHomeView = tab === "home" && !sitePage && !ownH1;
   const readingView = (tab === "judges" && !!selectedJudge) || (tab === "opinions" && !!selectedOpinion)
     // 解説記事（guide-…）は目次との2段組みなので対象外
-    || (tab === "__page" && !!sitePage && sitePage !== "shindan" && sitePage !== "ranking" && !sitePage.startsWith("guide-"));
+    || (tab === "__page" && !!sitePage && sitePage !== "shindan" && sitePage !== "ranking" && sitePage !== "search" && !sitePage.startsWith("guide-"));
   const pageHeading = (isHomeView || ownH1) ? null : (() => {
     if (tab === "__page" && sitePage === "shindan") return "判決くらべ";
     if (tab === "topics") {
@@ -5486,26 +5625,37 @@ export default function App() {
     return null;
   })();
   const subItems = (!crumbs && !(tab === "judges" && pendingJudgeId) && curGroup && SUB_NAV[curGroup]) || null;
-  // 上部の検索欄に入力したら、詳細ページ（判例・裁判官・個別意見・解説など）を開いていても一覧の検索結果へ戻す。
-  // 以前は詳細を開いたまま検索語だけが変わり、2回目以降の検索が効かないように見えていた（2026-12-09）。
-  // 裁判官・個別意見の一覧にいるときはその一覧で絞り込み、それ以外は「判例を探す」へ
-  const onHeaderSearch = (v) => {
-    setQuery(v);
-    if (!v.trim()) return;
-    const inDetail = !!(selectedCase || selectedJudge || selectedOpinion || pendingJudgeId || sitePage);
-    const listTab = ["cases", "judges", "opinions"].includes(tab);
-    if (inDetail || !listTab) changeTab(listTab && !sitePage ? tab : "cases");
+  // 上部の検索欄：「検索」か Enter で検索ページ（/search?q=）へ移る（2026-12-09〜）。
+  // 以前は入力のたびに一覧を絞り込んでいたが、詳細ページを開いた後に結果へ切り替わらないなどの不具合が出たため
+  const goSearch = (raw) => {
+    const t = String(raw || "").trim();
+    if (!t) return;
+    setHeaderText(t); setSearchTerm(t); setSearchOpen(false); setMenuOpen(false);
+    pushUrl(`/search?q=${encodeURIComponent(t)}`);
+    setSelectedJudge(null); setSelectedCase(null); setSelectedOpinion(null);
+    setPendingJudgeId(null); setPendingJudgeTopic(null); setJudgeTopicFilter(null);
+    setActiveTopic(null); caseFromTopic.current = null;
+    setSitePage("search"); setTab("__page");
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
   };
+  // 検索ページ以外へ移ったら上部の検索欄を空に戻す（戻るで検索ページへ来たときは applyLoc が語を入れ直す）
+  useEffect(() => { if (sitePage !== "search") setHeaderText(""); }, [sitePage, tab]);
+  // 検索結果から各一覧へ（絞り込み語を引き継ぐ）
+  const searchMoreCases = (t) => { changeTab("cases"); setQuery(t); };
+  const searchMoreJudges = (t) => { changeTab("judges"); setJudgeStatus("全て"); setQuery(t); };
   const barIconBtn = { width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", color: "#fff", cursor: "pointer", fontFamily: "inherit", borderRadius: 6, padding: 0 };
   const searchBox = (w) => (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "0 10px", width: w, maxWidth: "100%", flex: w === "100%" ? "1 1 auto" : "0 1 auto", minWidth: 0, height: 36, boxSizing: "border-box" }}>
+    <form role="search" onSubmit={(e) => { e.preventDefault(); goSearch(headerText); const el = e.currentTarget.querySelector("input"); if (el) el.blur(); }}
+      style={{ display: "flex", alignItems: "center", gap: 8, background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "0 4px 0 10px", width: w, maxWidth: "100%", flex: w === "100%" ? "1 1 auto" : "0 1 auto", minWidth: 0, height: 36, boxSizing: "border-box", margin: 0 }}>
       {SEARCH_ICON(16)}
-      <input value={query} onChange={(e) => onHeaderSearch(e.target.value)} placeholder="裁判官名・事件名・事件番号" aria-label="サイト内検索"
+      <input type="search" enterKeyHint="search" value={headerText} onChange={(e) => setHeaderText(e.target.value)} placeholder="裁判官名・事件名・通称" aria-label="サイト内検索"
+        autoFocus={w === "100%"}
         style={{ flex: 1, minWidth: 0, background: "transparent", color: "#fff", border: "none", outline: "none", fontSize: 13, fontFamily: "inherit", padding: 0, height: "100%" }} />
-      {query && (
-        <button onClick={() => setQuery("")} aria-label="検索クリア" style={{ background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 14, padding: "2px 4px" }}>✕</button>
+      {headerText && (
+        <button type="button" onClick={() => setHeaderText("")} aria-label="入力を消す" style={{ background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 14, padding: "2px 4px" }}>✕</button>
       )}
-    </div>
+      <button type="submit" style={{ flex: "0 0 auto", height: 28, padding: "0 12px", border: "none", borderRadius: 6, background: "#fff", color: INK, fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>検索</button>
+    </form>
   );
 
   return (
@@ -5529,12 +5679,12 @@ export default function App() {
           )}
           {!compactTabs ? searchBox(280) : (
             <>
-              <button type="button" aria-label="検索" aria-expanded={searchOpen || !!query} onClick={() => { setSearchOpen(v => !v); setMenuOpen(false); }} style={barIconBtn}>{SEARCH_ICON(20, "#cbd5e1")}</button>
+              <button type="button" aria-label="検索" aria-expanded={searchOpen} onClick={() => { setSearchOpen(v => !v); setMenuOpen(false); }} style={barIconBtn}>{SEARCH_ICON(20, "#cbd5e1")}</button>
               <button type="button" aria-label="メニュー" aria-expanded={menuOpen} onClick={() => { setMenuOpen(v => !v); setSearchOpen(false); }} style={{ ...barIconBtn, fontSize: 20 }}>{menuOpen ? "✕" : "☰"}</button>
             </>
           )}
         </div>
-        {compactTabs && (searchOpen || query) && (
+        {compactTabs && searchOpen && (
           <div style={{ padding: "0 12px 10px" }}>{searchBox("100%")}</div>
         )}
         {compactTabs && menuOpen && (
@@ -5613,6 +5763,7 @@ export default function App() {
               <OpinionDetail opinion={selectedOpinion} onClose={() => { const y = opinionListScrollY.current; setSelectedOpinion(null); replaceUrl(listUrl()); requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })); }} onJudgeClick={(jd) => { setSelectedOpinion(null); openJudge(jd); }} />
             ) : (
               <>
+                <ListFilter value={query} onChange={setQuery} placeholder="事件名・裁判官名などで絞り込み" label="注目の個別意見を絞り込む" />
                 {/* フィルター */}
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8, letterSpacing: 1 }}>意見種別で絞り込む</div>
@@ -5725,6 +5876,7 @@ export default function App() {
         )}
         {tab === "judges" && !selectedJudge && !pendingJudgeId && (
           <div>
+            <ListFilter value={query} onChange={setQuery} placeholder="氏名・よみ・出身で絞り込み（例：弁護士）" label="裁判官を絞り込む" />
             {/* フィルター + ソート */}
             <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -5944,13 +6096,8 @@ export default function App() {
               </div>
             ) : (
               <>
-                {/* ページ内の検索欄（上部バーの検索欄と同じ語を使う） */}
-                <div style={{ display: "flex", alignItems: "center", gap: 8, background: "white", border: "1px solid #cbd5e1", borderRadius: 8, padding: "0 12px", height: 42, marginBottom: 12 }}>
-                  {SEARCH_ICON(18, "#64748b")}
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="事件名・事件番号・テーマ（例：夫婦別姓、一票の格差）" aria-label="判例を検索"
-                    style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontSize: 14, color: "#0f172a", fontFamily: "inherit", height: "100%" }} />
-                  {query && <button type="button" onClick={() => setQuery("")} aria-label="検索語を消す" style={{ border: "none", background: "transparent", color: "#64748b", cursor: "pointer", fontSize: 14, padding: "2px 4px" }}>✕</button>}
-                </div>
+                {/* ページ内の検索欄（入力した時点で一覧を絞り込む。上部バーの検索欄は検索ページへ移る） */}
+                <ListFilter value={query} onChange={setQuery} placeholder="事件名・通称・事件番号・テーマ（例：夫婦別姓、一票の格差）" label="判例を絞り込む" />
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {["全て", "刑事", "民事", "行政"].map(f => (
@@ -6103,7 +6250,11 @@ export default function App() {
           <GuideIndex openPage={openPage} />
         )}
         {tab === "__page" && sitePage === "ranking" && <RankingPage />}
-        {tab === "__page" && sitePage && sitePage !== "shindan" && sitePage !== "guide" && sitePage !== "ranking" && (
+        {tab === "__page" && sitePage === "search" && (
+          <SearchPage term={searchTerm} casesIndex={appData.casesIndex} topicsData={topicsData} judges={liveJudges} loaded={appData.loaded} lowerMap={lowerMap}
+            onSearch={goSearch} openCase={openCase} openJudge={openJudge} openPage={openPage} goTopic={goTopic} moreCases={searchMoreCases} moreJudges={searchMoreJudges} />
+        )}
+        {tab === "__page" && sitePage && sitePage !== "shindan" && sitePage !== "guide" && sitePage !== "ranking" && sitePage !== "search" && (
           <StaticPage id={sitePage} openPage={openPage} casesIndex={appData.casesIndex} openCase={openCase} changeTab={changeTab} vw={vw} />
         )}
 
