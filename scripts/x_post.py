@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-x_post.py（v2）
+x_post.py（v3）
 
 最高裁ウォッチの内容を X に投稿する（1日1件が既定）。
   通常      : X API で投稿（DRY_RUN=0）、または下書きだけ作る（DRY_RUN=1）
@@ -13,8 +13,8 @@ x_post.py（v2）
   preview  判決・弁論の予告。開廷期日の 1〜PREVIEW_DAYS 日前。問いがあるもの
   split    割れた判決。反対意見がある過去の判例。現職裁判官が関わったものを優先。ネタがない日の定番
 
-文面にリンクは入れない（X API の投稿は1件 $0.015、URL付きは $0.20。リンクはプロフィールに置く）。
-ハッシュタグも既定では付けない。画像（1200x675）を1枚と代替テキストを付ける。
+文面の末尾に判例ページへのリンクとハッシュタグ（#最高裁＋事件ごとのタグ）を付ける。画像（1200x675）を1枚付ける。
+X API で投稿する場合は URL 付きが1件 $0.20（無しは $0.015）になるため、LINK=0 で外せる。
 
 入力: public/app-data/cases/*.json   判例（問い・答え・個別意見・裁判体）
       public/app-data/hearings.json  開廷期日（予告と、判決が出たものの問い・答え）
@@ -31,7 +31,10 @@ x_post.py（v2）
   NEW_DAYS      新着とみなす日数（既定7）
   PREVIEW_DAYS  何日前から予告するか（既定3）
   TODAY         今日の日付の上書き（yyyy-mm-dd。試験用）
-  HASHTAGS      末尾に付けるハッシュタグ（既定なし。例 "#最高裁"）
+  HASHTAGS      末尾に足すハッシュタグ（既定なし）
+  BASE_TAG      全投稿に付ける基本タグ（既定 "#最高裁"。空で無し）
+  LINK          1（既定）で判例ページ（予告はトップ）へのリンクを付ける。API 投稿では URL 付きが $0.20
+  （事件ごとのタグ）data/x_tags.json に {"case:94179": ["#持続化給付金"]} の形で書く
   PLAN_DAYS     予約用下書きを作る日数（例 7）。TODAY から1日1件
   POST_TIME     予約する時刻（既定 21:00）
   RECORD_PLAN   予約し終えた plan.json のパス。記録だけして終わる
@@ -73,6 +76,9 @@ KINDS = {k.strip() for k in env("KINDS", "new,preview,split").split(",") if k.st
 NEW_DAYS = int(env("NEW_DAYS", "7"))
 PREVIEW_DAYS = int(env("PREVIEW_DAYS", "3"))
 HASHTAGS = env("HASHTAGS")
+BASE_TAG = env("BASE_TAG", "#最高裁")
+LINK = env("LINK", "1") != "0"  # API 投稿では URL 付きが $0.20 になる点に注意
+TAGS = "data/x_tags.json"
 TODAY = dt.date.fromisoformat(env("TODAY")) if env("TODAY") else dt.datetime.now(JST).date()
 PLAN_DAYS = int(env("PLAN_DAYS", "0"))
 POST_TIME = env("POST_TIME", "21:00")
@@ -128,10 +134,16 @@ def names_of(op):
 LIMIT = 280  # 半角換算。日本語は1字=2
 
 
+URL_RE = re.compile(r"https?://\S+")
+
+
 def weighted_len(text):
-    """X の文字数（twitter-text v3 の重み）。日本語・全角は2、半角英数字・改行は1。"""
+    """X の文字数（twitter-text v3 の重み）。日本語・全角は2、半角英数字・改行は1。URLは長さによらず23。"""
     n = 0
-    for ch in unicodedata.normalize("NFC", text):
+    text = unicodedata.normalize("NFC", text)
+    n += 23 * len(URL_RE.findall(text))
+    text = URL_RE.sub("", text)
+    for ch in text:
         cp = ord(ch)
         if cp <= 4351 or 8192 <= cp <= 8205 or 8208 <= cp <= 8223 or 8242 <= cp <= 8247:
             n += 1
@@ -302,9 +314,33 @@ def build_candidates(cases, hearings, log, today=None):
 
 # ---------------------------------------------------------------- 文面
 
-def compose(kind, f):
-    """文面を作る。長いときは、削ってよい行から順に落とし、最後は問いを詰める。"""
-    tail = f"\n\n{HASHTAGS}" if HASHTAGS else ""
+def link_for(f):
+    """投稿に付けるリンク。判例はその判例のページ、予告はトップ（開廷期日の欄がある）。"""
+    return f"https://{SITE_HOST}/case/{f['id']}" if f.get("id") else f"https://{SITE_HOST}/"
+
+
+def tags_for(key):
+    """ハッシュタグ。基本タグ（BASE_TAG）＋ data/x_tags.json にある事件ごとのタグ（象徴的な事件名など）＋ HASHTAGS。"""
+    tags = [BASE_TAG] if BASE_TAG else []
+    tags += load_json(TAGS, {}).get(key or "", [])
+    tags += HASHTAGS.split()
+    out = []
+    for t in tags:
+        t = t if t.startswith("#") else "#" + t
+        if t not in out:
+            out.append(t)
+    return " ".join(out)
+
+
+def compose(kind, f, key=None):
+    """文面を作る。長いときは、削ってよい行から順に落とし、最後は問いを詰める。
+    末尾にリンク（LINK=1 のとき）とハッシュタグを付ける。"""
+    tail = ""
+    if LINK:
+        tail += "\n\n" + link_for(f)
+    tags = tags_for(key)
+    if tags:
+        tail += ("\n" if LINK else "\n\n") + tags
 
     if kind == "new":
         head = f"【{LABEL['new']}】{md(f['date'])} {f['div']}"
@@ -635,7 +671,7 @@ def plan():
             continue
         c = cands[0]
         kind, f = c["kind"], c["f"]
-        text = compose(kind, f)
+        text = compose(kind, f, c["key"])
         img = os.path.join(OUT_DIR, f"{day.isoformat()}_{kind}.png")
         render(kind, f, img)
         items.append({
@@ -705,7 +741,7 @@ def main():
 
     for i, c in enumerate(chosen, 1):
         kind, f = c["kind"], c["f"]
-        text = compose(kind, f)
+        text = compose(kind, f, c["key"])
         img = os.path.join(OUT_DIR, f"{i:02d}_{kind}.png")
         render(kind, f, img)
         alt = alt_text(kind, f)
