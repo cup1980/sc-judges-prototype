@@ -1,0 +1,91 @@
+name: verify-summaries
+
+# 判例ページの要約・問い・個別意見の要約を、判決の原文と照らし合わせて点検する（scripts/verify_summaries.py）。
+# 結果は data/verify_summaries.json に保存するだけで、サイトの表示は変えない（[skip ci]）。
+#
+#   mode=preview … 対象の件数だけ確認（AI不要・無料）
+#   mode=direct  … その場で点検（Sonnet 5.5。優先分の約200件で十数分）
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview / direct"
+        required: true
+        type: choice
+        default: "preview"
+        options: ["preview", "direct"]
+      scope:
+        description: "priority（通称・ランキング・原稿で扱う判例）/ only（ONLYで指定）"
+        required: true
+        type: choice
+        default: "priority"
+        options: ["priority", "only"]
+      only:
+        description: "scope=only のときの判例ID（カンマ区切り）"
+        required: false
+        default: ""
+      limit:
+        description: "最大件数（0=すべて）"
+        required: false
+        default: "0"
+      redo:
+        description: "true なら点検済みも点検し直す"
+        required: false
+        type: choice
+        default: "false"
+        options: ["false", "true"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-summaries
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: ${{ inputs.mode == 'direct' }}
+        run: pip install anthropic
+
+      - name: Verify summaries
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          SCOPE: ${{ inputs.scope }}
+          ONLY: ${{ inputs.only }}
+          LIMIT: ${{ inputs.limit }}
+          REDO: ${{ inputs.redo == 'true' && '1' || '' }}
+        run: python scripts/verify_summaries.py
+
+      - name: Upload result as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-summaries
+          path: data/verify_summaries.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit & push if changed
+        if: ${{ inputs.mode == 'direct' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          cp data/verify_summaries.json /tmp/verify_summaries.json
+          for i in $(seq 1 5); do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/verify_summaries.json data/verify_summaries.json
+            git add data/verify_summaries.json
+            if git diff --staged --quiet; then echo "変更なし。"; exit 0; fi
+            git commit -q -m "chore: verify summaries [skip ci]"
+            git push -q origin HEAD:main && exit 0
+            echo "retry $i/5..."; sleep 10
+          done
+          exit 1
