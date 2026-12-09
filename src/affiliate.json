@@ -1,0 +1,24 @@
+{
+  "_使い方": "アフィリエイト（A8.net）の枠。enabled を true にすると表示する。slots は置き場所ごとの出し分け（キー＝解説のgroup／判例のfield、合わなければ *、null なら出さない）。ads の href と pixel は A8 のリンクコードのURLをそのまま貼る。詳しくは README「2-5」「4」",
+  "enabled": false,
+  "slots": {
+    "guide-end": {
+      "憲法の条文を読む": "sample",
+      "判例を読む": "sample",
+      "*": "sample"
+    },
+    "case-end": {
+      "*": "sample"
+    }
+  },
+  "ads": {
+    "sample": {
+      "lead": "この判例を学ぶなら",
+      "text": "（広告主名）の講座を見る",
+      "note": "",
+      "href": "",
+      "pixel": "",
+      "img": ""
+    }
+  }
+}

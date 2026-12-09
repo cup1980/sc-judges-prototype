@@ -2,6 +2,7 @@ import NOTABLE_OPINIONS from "./notable_opinions.json";
 import GUIDES from "./guides.json";
 import EDITORIAL from "./editorial.json"; // 運営者が書いた裁判官の紹介文・判例の「ここがポイント」
 import SITE_INFO from "./site_pages.json";
+import AFFILIATE from "./affiliate.json"; // アフィリエイト（A8.net）の枠の設定。AffiliateSlot が読む
 import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 
 // =====================
@@ -90,6 +91,9 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.24: アフィリエイト（A8.net）の枠 AffiliateSlot を追加。設定は src/affiliate.json だけ（enabled=false の間は何も出さない）。
+//            置き場所は解説・読み物の本文の後（guide-end）と判例ページの末尾（case-end）。「PR」表記・rel="sponsored"・外部リンクの印は部品が付ける。
+//            クリックで dataLayer に affiliate_click（枠と広告のID）を送る。プライバシーポリシーにA8.netを追記。
 //   v1.0.15: 解説の一覧の検索欄を検索らしい見た目に（虫めがね・濃い枠・検索ボタン・件数の案内）。
 //   v1.0.14: 解説の一覧（/guide）に検索を追加。タイトル・説明・本文・表まで対象。複数語はすべて含むものだけ。本文で当たったものは該当箇所を抜き出して表示。
 //   v1.0.13: 解説・読み物の表で、長い列は折り返す（横スクロールを解消）。1列目の「見出し：中身」を2行に分ける。ページ末の「あわせて読む」を、同じグループの最大6本のリンク一覧に整理。
@@ -121,7 +125,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.23";
+const APP_VERSION = "v1.0.24";
 
 // =====================
 // 広告・運営の設定（Vercelの環境変数で上書き可。未設定なら広告は一切表示されません）
@@ -152,6 +156,44 @@ function AdSlot({ slot, style }) {
         data-ad-format="auto"
         data-full-width-responsive="true" />
     </div>
+  );
+}
+
+// アフィリエイト（A8.net）の枠。中身は src/affiliate.json だけで管理する（README「2-5」「4」）
+//   slot  … "guide-end"（解説・読み物の本文の後）/ "case-end"（判例ページの末尾）
+//   group … 出し分けのキー（解説＝group、判例＝field）。設定に無ければ "*"。値が null の枠は出さない
+//   enabled が false、または広告の href が空なら何も描かない（レイアウトに影響なし）
+function pickAffiliate(slot, group) {
+  if (!AFFILIATE || AFFILIATE.enabled !== true) return null;
+  const rules = (AFFILIATE.slots || {})[slot];
+  if (!rules) return null;
+  const key = group && Object.prototype.hasOwnProperty.call(rules, group) ? group : "*";
+  const adId = rules[key];
+  const ad = adId ? (AFFILIATE.ads || {})[adId] : null;
+  return ad && ad.href ? { ...ad, id: adId } : null;
+}
+function AffiliateSlot({ slot, group }) {
+  const ad = pickAffiliate(slot, group);
+  if (!ad) return null;
+  // どの枠が押されたかを計測（GTM 側で affiliate_click をGA4のイベントに送る。A8の管理画面では置き場所が分からないため）
+  const onClick = () => {
+    try { (window.dataLayer = window.dataLayer || []).push({ event: "affiliate_click", affiliate_slot: slot, affiliate_ad: ad.id }); } catch (e) { /* noop */ }
+  };
+  return (
+    <aside aria-label="広告" style={{ position: "relative", marginTop: 20, background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: "#475569", border: "1px solid #cbd5e1", borderRadius: 4, padding: "0 6px", lineHeight: 1.7 }}>PR</span>
+        {ad.lead && <span style={{ fontSize: 12.5, color: "#475569" }}>{ad.lead}</span>}
+      </div>
+      <a href={ad.href} target="_blank" rel="sponsored nofollow noopener" onClick={onClick}
+        style={{ display: "inline-block", color: LINK_COLOR, fontSize: 14.5, fontWeight: 700, lineHeight: 1.7, textDecoration: "underline", textUnderlineOffset: 3 }}>
+        {ad.img && <img src={ad.img} alt={ad.text || ""} loading="lazy" style={{ display: "block", maxWidth: "100%", height: "auto", border: 0, marginBottom: 6 }} />}
+        {ad.text}<ExtIcon />
+      </a>
+      {ad.note && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, lineHeight: 1.7 }}>{ad.note}</div>}
+      {/* A8 の表示回数の計測用（1px）。URLは改変しない */}
+      {ad.pixel && <img src={ad.pixel} width="1" height="1" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: 1, height: 1, border: 0 }} />}
+    </aside>
   );
 }
 
@@ -3685,6 +3727,9 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
               {/* どの部分がAIの作成かを具体的に書く（2026-12-05 外部レビュー15） */}
               このページの問い・答え・要約・判決のポイント・個別意見の要約は、判決全文をもとにAI（Claude）が作成しています。正確な内容は判決全文でご確認ください。
             </div>
+
+            {/* アフィリエイトの枠（src/affiliate.json の case-end。分野 field で出し分け）。AI作成の注記が枠の説明に見えないよう注記の後に置く */}
+            <AffiliateSlot slot="case-end" group={data && data.field} />
               </>
             );
             return wide ? (
@@ -4686,6 +4731,8 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
       {pg.updated && <div style={{ marginTop: 10, fontSize: 11.5, color: "#64748b", lineHeight: 1.7 }}>{pg.kind === "article"
         ? "判決文などをもとに運営者がまとめた読み物です。正確な内容は判決の原文で確認してください。個別の事件についての法律相談に代わるものではありません。"
         : `内容の確認：${pg.updated.replace(/-/g, ".")}　制度の概要を一般向けにまとめたもので、個別の事件についての法律相談に代わるものではありません。`}</div>}
+      {/* アフィリエイトの枠（src/affiliate.json の guide-end。group で出し分け）。解説・読み物だけ（一覧・about・privacy には出さない） */}
+      {id.startsWith("guide-") && <AffiliateSlot slot="guide-end" group={pg.group} />}
       {guides.length > 0 && (
         <nav aria-label="あわせて読む" style={{ marginTop: 22 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>あわせて読む</div>

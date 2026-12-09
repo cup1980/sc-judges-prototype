@@ -123,6 +123,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | 答えとは別の重要な判断を添える | `data/case_questions.json` の該当判例に `"also": "…"`（例：95548「警備員の欠格規定そのものは違憲と判断」）。答えの下に「あわせて：…」と出て、票数が答えに対するものだと分かる | `MODE=merge python scripts/case_questions.py` → push |
 | AIの答えを手で直す | `data/case_questions.json` の `answer` / `answerEasy` を直し、`"fixed"` に日付と理由 | 同上。ランキングは `python scripts/build_ranking.py enrich` |
 | Xに出したくない判例がある | `data/x_posts.json` の `posts` に `{"key": "case:判例ID"}` を1行足す（投稿済み扱いになる） | push |
+| アフィリエイトのリンクを足す・替える | `src/affiliate.json`。A8のリンクコードから、`<a href="…">` のURLを `href`、1pxの `<img src="…0.gif?a8mat=…">` のURLを `pixel` にそのまま貼る（バナーは画像のURLを `img`）。`lead` は枠の小見出し、`text` はリンクの文言、`note` は補足1行。置き場所は `slots`（`guide-end`＝解説・読み物の本文の後、`case-end`＝判例ページの末尾）で、キーは解説の `group`／判例の `field`（刑事・民事・行政）、合わなければ `*`、`null` ならその枠を出さない。`enabled` を `false` にすると全部止まる | push |
 
 ### 2-6. 毎日（自動）：X への投稿
 
@@ -319,6 +320,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `src/notable_opinions.json` | 注目の個別意見（編集記事） |
 | `src/guides.json` | 解説の本文（手で編集）。本文は `blocks`（`p` 文章／`table` 表／`flow` 流れ図／`list` 箇条書き／`note` 補足／`cases` 実例の判例／`timeline` 時系列（`href` で判例ページへリンク）／`branch` 小法廷→大法廷の分かれ道の図／`numbers` 大きな数字／`details` 開閉できる補足／`refs` 出典）で書く。`cases` は判例ID（`ids`）か条件（`sym` 事件番号の符号・`div` 法廷・`outcome` 結果）で指定し、条件の場合は新しい判例に自動で入れ替わる |
 | `src/quiz.json` | 診断（`/shindan`）の設問。背景・問い・選択肢・最高裁の結論がどちらか（手で編集） |
+| `src/affiliate.json` | アフィリエイト（A8.net）の枠の設定（手で編集。書き方は「2-5」） |
 
 ### 3-4. 画面（`src/`）
 
@@ -341,6 +343,7 @@ URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判�
 | GitHub Variables | `X_POST_ENABLED` | `1` で `x-post` の定時実行が投稿する（それ以外は下書きだけ） |
 | Vercel 環境変数 | `SITE_URL` | サイトマップ・静的HTMLの正規URL（未設定だと vercel.app になる） |
 | Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告 |
+| リポジトリ | `src/affiliate.json` | アフィリエイト（A8.net）の枠。書き方は「2-5」。枠には「PR」表記と `rel="sponsored"` が自動で付く。クリックで GTM の `dataLayer` に `affiliate_click`（`affiliate_slot`＝枠、`affiliate_ad`＝広告のID）を送るので、GA4 で枠ごとのクリック数を見るには GTM にこのイベントのタグを足す |
 | Vercel 環境変数 | `VITE_SITE_OPERATOR`、`VITE_GTM_ID` | 運営者表示・計測（問い合わせ先はGoogleフォーム固定：`CONTACT_FORM_LINK`。メールアドレスは掲載しない） |
 
 AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで変更可）
