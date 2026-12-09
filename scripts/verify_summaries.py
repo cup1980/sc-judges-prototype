@@ -130,6 +130,7 @@ SYSTEM = """あなたは判決文の校閲者です。最高裁判所の判例�
 - 言い回し・分かりやすさ・文体の好み、要約で省いた点
 - やさしい版（Easy）が専門用語をかみ砕いたために生じる程度の不正確さ（意味が逆になる・事実が変わる場合は指摘する）
 - 原文の省略部分（「中略」）にあるかもしれない事項を、見えないことだけを理由に誤りとすること
+- 「参考（公式の記載・点検対象外）」の欄（事件名・日付・法廷・結果）
 
 出力は次のJSONだけ（前後に文章を付けない）:
 {"verdict": "ok" または "problems",
@@ -144,8 +145,9 @@ def build_prompt(rec, text):
     def add(label, v):
         if v:
             parts.append(f"[{label}]\n{v}")
-    add("caseName（事件名）", rec.get("caseName"))
-    add("meta（日付・法廷・結果）", f"{rec.get('date', '')}　{rec.get('division', '')}　{rec.get('judgeKind', '')}　結果:{rec.get('outcome', '')}")
+    # 事件名と日付などは裁判所の公式の記載なので点検しない（併合事件では本文と事件名が食い違って見えることがある）
+    add("参考（公式の記載・点検対象外）", f"{rec.get('caseName', '')}　{rec.get('date', '')}　{rec.get('division', '')}"
+        f"　{rec.get('judgeKind', '')}　結果:{rec.get('outcome', '')}")
     add("question（問い）", rec.get("question"))
     add("answer（最高裁の答え）", rec.get("answer"))
     add("questionEasy", rec.get("questionEasy"))
@@ -195,6 +197,8 @@ def check_one(client, hid, rec, text):
         except retryable:
             time.sleep(20 * (i + 1))
         except json.JSONDecodeError as e:
+            if i < 3:  # 出力のJSONが崩れることがまれにあるので、もう一度だけ頼む
+                continue
             return hid, {"error": f"parse: {str(e)[:80]}"}
         except Exception as e:
             return hid, {"error": f"{type(e).__name__}: {str(e)[:100]}"}

@@ -352,7 +352,7 @@ def submit(client):
     # RESUMMARIZE=1 を指定すると、要約済みでも全部やり直す。
     force = os.environ.get("RESUMMARIZE", "").lower() in ("1", "true", "yes")
     if force:
-        stale = list(done.keys())
+        stale = [k for k, v in done.items() if not v.get("edited")]  # 手で直した要約（edited）は残す
     else:
         stale = [k for k, v in done.items()
                  if not v.get("error") and not v.get("summaryEasy")]
@@ -511,7 +511,7 @@ def direct(client):
     # 見出しの取りこぼしを直すと、直前の意見の本文（これまで次の意見まで含んでいた）が
     # 短くなる。古い要約は別の意見の内容が混ざっているので作り直す。
     stale = [k for k, v in bodies.items()
-             if k in done and not done[k].get("error")
+             if k in done and not done[k].get("error") and not done[k].get("edited")
              and done[k].get("bodyLength") != v["bodyLength"]]
     if len(stale) > 50:
         log(f"本文が変わった意見が{len(stale)}件あります。多すぎるため自動では作り直しません"

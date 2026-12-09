@@ -77,6 +77,16 @@ def group_key(op):
     return (bl, op.get("opinionType")) if bl else None
 
 
+def pick(cands, op):
+    """同じ裁判官の要約が複数あるとき、本文の長さ（matchBodyLength）が合うものを選ぶ。無ければ通常の1件。"""
+    if not cands:
+        return None
+    for c in cands:
+        if c.get("matchBodyLength") and c["matchBodyLength"] == op.get("bodyLength"):
+            return c
+    return next((c for c in cands if not c.get("matchBodyLength")), cands[0])
+
+
 def norm(s):
     return re.sub(r"\s+", "", s or "").translate(ITAIJI)
 
@@ -94,7 +104,9 @@ def main():
         hid = v.get("hanreiId") or key.split(":")[0]
         # 同じ裁判官が本来の意見と「追加意見」を両方書くことがあるため、追加か否かも鍵に含める
         add = key.endswith(":追加") or is_additional(v.get("opinionType"))
-        by_case.setdefault(hid, {})[(norm(v.get("judge")), add)] = v
+        # 同じ裁判官が同じ判例で別々の意見を書いた場合（判示ごとに別の反対意見など）は、
+        # 2本目以降を「判例ID:氏名@本文の長さ」のキーで持ち、matchBodyLength で本文の長さと突き合わせる。
+        by_case.setdefault(hid, {}).setdefault((norm(v.get("judge")), add), []).append(v)
     print(f"要約: {len(src)}件 / 判例 {len(by_case)}件")
 
     shards = sorted(glob.glob(os.path.join(SHARD_DIR, "*.json")))
@@ -117,7 +129,7 @@ def main():
                 missing += len(ops)
                 continue
             for op in ops:
-                s = pool.get((norm(op.get("judge")), is_additional(op.get("opinionType"))))
+                s = pick(pool.get((norm(op.get("judge")), is_additional(op.get("opinionType")))), op)
                 if not s:
                     # 以前の実行で別の意見の要約が付いていたら外す（取り違えの残骸を残さない）
                     for f in TEXT_FIELDS:

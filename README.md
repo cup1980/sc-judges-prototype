@@ -193,6 +193,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `fill-outcome.yml` | 結果が空の判例（一部破棄・免訴・原判決変更など）の結果を、判決PDFの主文から補う（`fill_outcome.py` の MODE=pdf）。dry_run=false で保存し、サイト用データも作り直す |
 | `patch-notext-summary.yml` | 本文が取れないPDFの要約を「抽出不可」に確定 |
 | `check-review.yml` / `check-summary.yml` | 要チェック件数・要約の状態を表示するだけ |
+| `verify-summaries.yml` | 判例ページの要約・問い・個別意見の要約を判決の原文と照らし合わせて点検（`verify_summaries.py`・Sonnet 5.5）。`scope=priority` は通称のある判例・ランキング・原稿で扱う判例。結果は `data/verify_summaries.json` に保存するだけで表示は変えない。直すかは人が見て決める（下の 8-2） |
 | `count-topics.yml` | テーマのキーワードのヒット数を調べるだけ |
 | `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）を裁判所サイトで探し、判例ページの「下級審の判決」を更新 |
 | `judge-lower-courts.yml` | 裁判官出身の現職判事が最高裁に来る前に担当した下級審の判決を探し、裁判官ページの「経歴」に添える（毎月4日・手動実行も可。`only` に judgeId） |
@@ -216,7 +217,8 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `resummarize.py` | 4 | 判決要約の作り直し（多数意見の冒頭と結論部分を渡す）。元の要約は `summary_backup.json` に退避 | `opinions_summary.json` |
 | `build_text_index.py` | — | 判決本文のインデックス | `text_index.jsonl.gz` |
 | `opinion_summaries.py` | 5 | 個別意見の本文切り出しと要約 | `opinion_bodies.json`、`opinion_summaries.json` |
-| `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合 | `app-data/cases/*.json` |
+| `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合（同じ裁判官の2本目の意見は `@本文の長さ` のキーで突き合わせる） | `app-data/cases/*.json` |
+| `verify_summaries.py` | — | 要約を判決の原文と照らし合わせて点検（MODE=preview / direct、SCOPE=priority / only） | `verify_summaries.json` |
 | `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映（個別意見のある判例と、2022年以降の個別意見のない判例。`NO_OPINION_SINCE`。上告理由に当たらないとだけ述べる決定は除く） | `case_questions.json`、`app-data` |
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
 | `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す／サイト用データ | `lower_courts_check.json`、`app-data/lower_courts.json` |
@@ -367,7 +369,8 @@ AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで
 6. **バッチの `custom_id` に日本語は使えない**（英数字・ハイフン・アンダースコアのみ）。
 7. **Actions の無料枠は月2,000分。** 日次は未処理0件なら約1分。全件処理は 500〜1,000件ずつに分ける。
 8. **判決要約（第4段）は、判決文の一部だけをAIに渡して作っている。** 2026-11-16 以前の要約は抜粋（最大1,800字）が材料で、事案を取り違えたものがあった。日次更新は多数意見の冒頭と結論部分を渡す方式（`rich_gist`）に変更済み。過去分は `resummarize` で作り直す。本文を保持していない判例（主に2000年より前）は作り直せない。
-8-2. **AIの出力は全件を人が確認しているわけではない。** 誤りを見つけたら `case_questions.json` などの該当レコードを直すか消して再生成する。判決要約を手で直したら `opinions_summary.json` の該当レコードに `"summaryEdited": "日付 理由"` を入れる（作り直しの対象から外れる）。
+8-2. **AIの出力は全件を人が確認しているわけではない。** 誤りを見つけたら `case_questions.json` などの該当レコードを直すか消して再生成する。判決要約を手で直したら `opinions_summary.json` の該当レコードに `"summaryEdited": "日付 理由"` を入れる（作り直しの対象から外れる）。個別意見の要約を手で直したら `opinion_summaries.json` の該当レコードに `"edited": "日付 理由"` を入れる（`RESUMMARIZE` や本文の長さの変化でも作り直さない）。よく読まれる判例は `verify-summaries` で原文と照合できる（2026-12-09 に優先分195件を点検し、指摘84件のうち事実の誤りを訂正。事件名は公式の記載なので点検対象外）。
+8-4. **同じ裁判官が同じ判例で別々の個別意見を書くことがある**（判示ごとの反対意見、単独の補足意見と連名の補足意見など）。個別意見の要約は「判例ID:氏名」で1件しか持てないため、2本目は「判例ID:氏名@本文の長さ」のキーで足し、`matchBodyLength` に判例データ側の本文の長さを入れる（`merge_opinion_summaries.py` が長さの合う方を使う）。例：52269 の河合裁判官ら（判示三３と三４）、福田裁判官。
 8-3. **判決くらべ（`src/quiz.json`）は、反対意見を書いた裁判官を少数側として数える。** 違憲としつつ結論には賛成した「意見」のように、問いへの答えが結論と分かれる裁判官がいる設問は、`minority`（問いに少数側の答えをした裁判官の氏名）・`minorityLabel`・`also`（もう一つの争点の内訳）・`note` を書く（例：夫婦の名字、一票の格差）。
 9. **`package-lock.json` は `package.json` と一致していない**（`npm ci` は失敗する。Vercel は `npm install` で動いている）。
 
