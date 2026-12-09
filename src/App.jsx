@@ -92,6 +92,8 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.28: お知らせを独立したページ（/news。NewsPage）に。ホームは最新3件と「すべて見る」。日付が先のお知らせはその日まで出さない（予約掲載。visibleNews）。
+//            「事件をふり返る」に堀越事件・世田谷事件と東電旧経営陣の強制起訴を公開。
 //   v1.0.27: 上部の検索欄を「検索」ボタン／Enter で検索ページ（/search?q=）へ移る方式に変更。検索ページは裁判官・テーマ・判例・解説をまとめて表示（SearchPage）。
 //            一覧の絞り込み語（query）は各一覧の検索欄と URL だけで持ち、別の一覧へ移るときは消す。裁判官一覧にも検索欄を追加。
 //   v1.0.26: 詳細ページを開いた後に上部の検索欄へ入力しても結果に切り替わらなかった不具合を修正（onHeaderSearch）。読み物「Winny事件」を公開。
@@ -131,7 +133,11 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.27";
+const APP_VERSION = "v1.0.28";
+
+// お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
+const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const visibleNews = (list) => (Array.isArray(list) ? list : []).filter(n => n && n.date && n.text && String(n.date) <= todayJst());
 
 // 解説・読み物。draft: true は下書き（URLを直接開いたときだけ表示。一覧・トップ・あわせて読む・サイトマップには出さず noindex）
 const GUIDES = GUIDES_RAW.filter(g => !g.draft);
@@ -3050,7 +3056,7 @@ const splitLabel = (c) => {
 function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinions, onReview }) {
   const [list, setList] = useState(null);
   const [news, setNews] = useState([]);
-  const [newsShown, setNewsShown] = useState(3);
+  const newsShown = 3; // ホームに出す件数。残りはお知らせのページ（/news）で
   const [hearings, setHearings] = useState([]);
   const [revealed, setRevealed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -3072,7 +3078,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
       if (!alive) return;
       setList(h && Array.isArray(h.cases) ? h.cases : []);
       setHearings(hr && Array.isArray(hr.items) ? hr.items : []);
-      setNews(Array.isArray(nw) ? nw.filter(n => n && n.date && n.text) : []);
+      setNews(visibleNews(nw));
       setReady(true);
     });
     return () => { alive = false; };
@@ -3459,11 +3465,11 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
               <span style={{ color: "#334155" }}><NewsText text={n.text} /></span>
             </div>
           ))}
-          {news.length > newsShown && (
-            <button type="button" onClick={() => setNewsShown(v => v + 5)}
-              style={{ marginTop: 8, width: "100%", fontSize: 12.5, padding: "7px 0", borderRadius: 6, border: "1px solid #e2e8f0", background: "#f8fafc", color: "#334155", cursor: "pointer", fontFamily: "inherit" }}>
-              もっと見る（残り{news.length - newsShown}件）
-            </button>
+          {news.length > newsShown && openPage && (
+            <a href="/news" onClick={spaClick(() => openPage("news"))}
+              style={{ display: "block", textAlign: "center", marginTop: 8, fontSize: 12.5, padding: "7px 0", borderRadius: 6, border: "1px solid #e2e8f0", background: "#f8fafc", color: "#334155", textDecoration: "none" }}>
+              お知らせをすべて見る（{news.length}件）
+            </a>
           )}
         </div>
       )}
@@ -3793,7 +3799,7 @@ function parseLoc() {
   if (seg[0] === "opinion" && seg[1]) return { kind: "opinion", id: decodeURIComponent(seg[1]) };
   if (seg[0] === "guide" && seg[1]) return { kind: "page", id: "guide-" + decodeURIComponent(seg[1]) };
   if (seg[0] === "guide") return { kind: "page", id: "guide" };
-  if (["about", "privacy", "contact", "shindan", "ranking", "search"].includes(seg[0])) return { kind: "page", id: seg[0] };
+  if (["about", "privacy", "contact", "shindan", "ranking", "search", "news"].includes(seg[0])) return { kind: "page", id: seg[0] };
   if (seg[0] === "topics" && seg[1]) return { kind: "topic", slug: decodeURIComponent(seg[1]) };
   return { kind: "tab", tab: PATH_TAB[seg[0]] || "home" };
 }
@@ -4536,6 +4542,45 @@ function PopularCases({ card, label, head }) {
 }
 
 // ランキング（/ranking）。判例・裁判官をタブで切り替える（?type=judges）
+// お知らせの一覧（/news）。public/news.json の全件を月ごとに並べる。予約掲載（日付が先のもの）は出さない
+function NewsPage() {
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    const pre = (typeof window !== "undefined" && window.__homePre) || {};
+    Promise.resolve(pre.news || fetch("/news.json").then(r => (r.ok ? r.json() : [])))
+      .then(nw => { if (alive) setItems(visibleNews(nw)); })
+      .catch(() => { if (alive) setItems([]); });
+    return () => { alive = false; };
+  }, []);
+  const months = [];
+  for (const n of items || []) {
+    const m = String(n.date).slice(0, 7);
+    let g = months.find(x => x.m === m);
+    if (!g) months.push(g = { m, items: [] });
+    g.items.push(n);
+  }
+  const ym = (m) => `${+m.slice(0, 4)}年${+m.slice(5, 7)}月`;
+  return (
+    <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: "24px 22px" }}>
+      <h1 style={{ fontSize: 20, margin: "0 0 6px", lineHeight: 1.5 }}>お知らせ</h1>
+      <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "#475569", margin: "0 0 16px" }}>新しい解説・読み物や機能の追加など、サイトの更新をお知らせします。</p>
+      {items === null && <div style={{ fontSize: 13, color: "#475569" }}>読み込んでいます…</div>}
+      {months.map(g => (
+        <section key={g.m} style={{ marginBottom: 18 }}>
+          <h2 style={{ fontSize: 15, margin: "0 0 6px", paddingLeft: 10, borderLeft: "3px solid #0f172a" }}>{ym(g.m)}</h2>
+          {g.items.map((n, i) => (
+            <div key={i} style={{ display: "flex", gap: 14, padding: "10px 2px", fontSize: 14, lineHeight: 1.85, borderTop: i ? "1px solid #e2e8f0" : "none" }}>
+              <span style={{ flexShrink: 0, color: "#475569", minWidth: "4.5em" }}>{+String(n.date).slice(5, 7)}月{+String(n.date).slice(8, 10)}日</span>
+              <span style={{ color: "#0f172a" }}><NewsText text={n.text} /></span>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
 // サイト内検索の結果ページ（/search?q=）。上部の検索欄で「検索」を押すか Enter で来る（2026-12-09〜。以前は入力のたびに一覧を絞り込んでいた）。
 // 裁判官・テーマ・判例・解説を1ページにまとめ、多いものは各一覧（判例を探す・裁判官一覧）へ送る。
 // 複数の語は空白で区切ると「すべてを含む」。判例は 通称 → テーマ → 事件名・事件番号・問い の順に並べる
@@ -5052,6 +5097,9 @@ export default function App() {
     if (sitePage === "shindan") {
       title = "あなたの考えに近い裁判官は？" + SITE_SUFFIX;
       desc = "最高裁で意見が分かれた実際の事件について、あなたならどう判断するかを答えると、同じ結論だった現職の裁判官と、事件ごとの結果が分かります。";
+    } else if (sitePage === "news") {
+      title = "お知らせ" + SITE_SUFFIX;
+      desc = "最高裁ウォッチの更新のお知らせ。新しい解説・読み物、機能の追加、データの更新などをまとめています。";
     } else if (sitePage === "search") {
       title = (searchTerm ? `「${clipTitle(searchTerm)}」の検索結果` : "サイト内検索") + SITE_SUFFIX;
       desc = "最高裁ウォッチのサイト内検索。裁判官・判例・テーマ・解説をまとめて探せます。";
@@ -6250,11 +6298,12 @@ export default function App() {
           <GuideIndex openPage={openPage} />
         )}
         {tab === "__page" && sitePage === "ranking" && <RankingPage />}
+        {tab === "__page" && sitePage === "news" && <NewsPage />}
         {tab === "__page" && sitePage === "search" && (
           <SearchPage term={searchTerm} casesIndex={appData.casesIndex} topicsData={topicsData} judges={liveJudges} loaded={appData.loaded} lowerMap={lowerMap}
             onSearch={goSearch} openCase={openCase} openJudge={openJudge} openPage={openPage} goTopic={goTopic} moreCases={searchMoreCases} moreJudges={searchMoreJudges} />
         )}
-        {tab === "__page" && sitePage && sitePage !== "shindan" && sitePage !== "guide" && sitePage !== "ranking" && sitePage !== "search" && (
+        {tab === "__page" && sitePage && sitePage !== "shindan" && sitePage !== "guide" && sitePage !== "ranking" && sitePage !== "search" && sitePage !== "news" && (
           <StaticPage id={sitePage} openPage={openPage} casesIndex={appData.casesIndex} openCase={openCase} changeTab={changeTab} vw={vw} />
         )}
 
@@ -6265,7 +6314,7 @@ export default function App() {
           <nav aria-label="フッター" style={{ display: "flex", flexDirection: "column", gap: 8, color: "#475569" }}>
             {[
               [["guide", "基礎から知る（解説一覧）"], ["guide-saibansho-5shurui", "日本の裁判所は5種類"], ["guide-saikosai", "最高裁判所のしくみ"], ["guide-kokumin-shinsa", "国民審査とは"], ["guide-kobetsu-iken", "個別意見の読み方"], ["shindan", "あなたの考えに近い裁判官は？"], ["ranking", "よく見られている判例・裁判官"]],
-              [["about", "このサイトについて"], ["privacy", "プライバシーポリシー"]],
+              [["news", "お知らせ"], ["about", "このサイトについて"], ["privacy", "プライバシーポリシー"]],
             ].map((links, gi) => (
               <ul key={gi} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "2px 18px" }}>
                 {links.map(([id, label]) => (

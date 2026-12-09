@@ -185,6 +185,19 @@ for (const g of guidesAll) {
     jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" },
       [[SITE_NAME, `${SITE_URL}/`], ["よく見られている判例・裁判官", canonical]]) }));
 }
+// お知らせ（/news）。public/news.json の掲載済み分（日付が先の予約分は出さない）
+{
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const nw = (fs.existsSync("public/news.json") ? readJSON("public/news.json") : []).filter((n) => n && n.date && n.text && String(n.date) <= today);
+  const linkify = (t) => esc(t).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, (_, label, href) => `<a href="${SITE_URL}${href}">${label}</a>`);
+  const canonical = `${SITE_URL}/news`;
+  const title = `お知らせ｜${SITE_NAME}`;
+  const desc = "最高裁ウォッチの更新のお知らせ。新しい解説・読み物、機能の追加、データの更新などをまとめています。";
+  const bodyHtml = `<h1>お知らせ</h1><ul>` + nw.map((n) => `<li>${esc(n.date)}　${linkify(n.text)}</li>`).join("") + `</ul>`;
+  writePage(["news"], render({ title, desc, canonical, bodyHtml,
+    jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" },
+      [[SITE_NAME, `${SITE_URL}/`], ["お知らせ", canonical]]) }));
+}
 // サイト情報（/about /privacy /contact）。本文は src/site_pages.json（App と共用）
 {
   const OPERATOR = process.env.VITE_SITE_OPERATOR || "ゆうさく";

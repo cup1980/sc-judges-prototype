@@ -112,7 +112,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 
 | やりたいこと | 編集するもの | その後 |
 |---|---|---|
-| お知らせを足す | `public/news.json` の先頭に1行。本文中に `[見出し](/guide/…)` と書くと、その部分がリンクになる（トップには3件、残りは「もっと見る」） | push |
+| お知らせを足す | `public/news.json` の先頭に1行。本文中に `[見出し](/guide/…)` と書くと、その部分がリンクになる。トップには最新3件、全件はお知らせのページ（`/news`）。日付を先の日にすると、その日（日本時間）になるまで表示しない（予約掲載） | push |
 | テーマを足す・調整する | `data/topics_keywords.json` | `build-topics` を実行 |
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |

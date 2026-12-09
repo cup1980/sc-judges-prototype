@@ -78,7 +78,9 @@ const homeCases = home.cases || [];
 const caseIndex = readJSON(path.join(APPDATA, "cases_index.json"), []);
 const ranking = readJSON(path.join(APPDATA, "ranking.json"), {});
 const hearings = (readJSON(path.join(APPDATA, "hearings.json"), {}).items) || [];
-const news = readJSON(path.join(DIST, "news.json"), []);
+// 日付が今日（日本時間）より先のお知らせは出さない（予約掲載。App.jsx の visibleNews と同じ）
+const todayJst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+const news = readJSON(path.join(DIST, "news.json"), []).filter((n) => n && n.date && n.text && String(n.date) <= todayJst);
 
 // App.jsx の jstToday / splitLabel と同じ計算（画面と同じ1件・同じ表記になるように）
 const jstNow = new Date(Date.now() + 9 * 3600 * 1000);

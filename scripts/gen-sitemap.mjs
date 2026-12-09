@@ -66,6 +66,13 @@ try { ranking = readJSON(path.join(APPDATA, "ranking.json")); } catch { ranking 
 mainUrls.push(urlTag(`${SITE_URL}/ranking`, ranking.generated || null, "0.6"));
 mainUrls.push(urlTag(`${SITE_URL}/guide`, maxDate(GUIDES.map(g => g.updated)), "0.6"));
 for (const g of GUIDES) mainUrls.push(urlTag(`${SITE_URL}/guide/${g.slug}`, g.updated || null, "0.6"));
+// お知らせ（/news）。更新日は掲載済みのお知らせの最新日（日付が先の予約分は数えない）
+{
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let nw = [];
+  try { nw = JSON.parse(fs.readFileSync("public/news.json", "utf8")); } catch { nw = []; }
+  mainUrls.push(urlTag(`${SITE_URL}/news`, maxDate(nw.map((n) => n && n.date).filter((d) => d && d <= today)), "0.5"));
+}
 for (const p of ["/about", "/privacy", "/contact", "/shindan"]) {
   mainUrls.push(urlTag(`${SITE_URL}${p}`, null, "0.6"));
 }
