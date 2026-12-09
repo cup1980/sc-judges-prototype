@@ -92,6 +92,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.26: 詳細ページを開いた後に上部の検索欄へ入力しても結果に切り替わらなかった不具合を修正（onHeaderSearch）。読み物「Winny事件」を公開。
 //   v1.0.25: 判例の通称（src/case_aliases.json）を判例ページの見出し・title・説明文・一覧・サイト内検索に反映。通称のある判例は index 対象。
 //            解説・読み物に「事件をふり返る」の部品 courts（審級ごとの判断）と下書き（draft: true＝一覧・サイトマップに出さず noindex）を追加。
 //   v1.0.24: アフィリエイト（A8.net）の枠 AffiliateSlot を追加。設定は src/affiliate.json だけ（enabled=false の間は何も出さない）。
@@ -128,7 +129,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.25";
+const APP_VERSION = "v1.0.26";
 
 // 解説・読み物。draft: true は下書き（URLを直接開いたときだけ表示。一覧・トップ・あわせて読む・サイトマップには出さず noindex）
 const GUIDES = GUIDES_RAW.filter(g => !g.draft);
@@ -5485,11 +5486,21 @@ export default function App() {
     return null;
   })();
   const subItems = (!crumbs && !(tab === "judges" && pendingJudgeId) && curGroup && SUB_NAV[curGroup]) || null;
+  // 上部の検索欄に入力したら、詳細ページ（判例・裁判官・個別意見・解説など）を開いていても一覧の検索結果へ戻す。
+  // 以前は詳細を開いたまま検索語だけが変わり、2回目以降の検索が効かないように見えていた（2026-12-09）。
+  // 裁判官・個別意見の一覧にいるときはその一覧で絞り込み、それ以外は「判例を探す」へ
+  const onHeaderSearch = (v) => {
+    setQuery(v);
+    if (!v.trim()) return;
+    const inDetail = !!(selectedCase || selectedJudge || selectedOpinion || pendingJudgeId || sitePage);
+    const listTab = ["cases", "judges", "opinions"].includes(tab);
+    if (inDetail || !listTab) changeTab(listTab && !sitePage ? tab : "cases");
+  };
   const barIconBtn = { width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", color: "#fff", cursor: "pointer", fontFamily: "inherit", borderRadius: 6, padding: 0 };
   const searchBox = (w) => (
     <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#1e293b", border: "1px solid #334155", borderRadius: 6, padding: "0 10px", width: w, maxWidth: "100%", flex: w === "100%" ? "1 1 auto" : "0 1 auto", minWidth: 0, height: 36, boxSizing: "border-box" }}>
       {SEARCH_ICON(16)}
-      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="裁判官名・事件名・事件番号" aria-label="サイト内検索"
+      <input value={query} onChange={(e) => onHeaderSearch(e.target.value)} placeholder="裁判官名・事件名・事件番号" aria-label="サイト内検索"
         style={{ flex: 1, minWidth: 0, background: "transparent", color: "#fff", border: "none", outline: "none", fontSize: 13, fontFamily: "inherit", padding: 0, height: "100%" }} />
       {query && (
         <button onClick={() => setQuery("")} aria-label="検索クリア" style={{ background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 14, padding: "2px 4px" }}>✕</button>
