@@ -5,6 +5,7 @@ on:
   workflow_dispatch:        # 画面から手動実行（まずはこれで動作確認）
   schedule:
     - cron: "0 18 1 * *"    # 毎月1日 18:00(UTC)=月初 3:00(JST) に自動更新
+    - cron: "0 18 * * 4"    # 毎週木曜 18:00(UTC)=金曜 3:00(JST)。略歴が就任の1行だけの現職がいるときだけ取り直す
 
 permissions:
   contents: write
@@ -16,15 +17,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 週次の実行は、略歴が未掲載（就任の1行だけ）の現職がいるときだけ続ける。
+      # 新任判事は裁判所サイトに略歴が後から載るため、月1回だと最大1か月そのままになる
+      - name: Check if weekly refresh is needed
+        id: need
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 18 * * 4" ]; then
+            n=$(python3 -c "import json; print(sum(1 for j in json.load(open('data/judges.json')) if j.get('status')=='現職' and len(j.get('career') or [])<=1))")
+            echo "略歴が1行以下の現職: ${n}名"
+            if [ "$n" = "0" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
       - name: Set up Python
+        if: steps.need.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
+        if: steps.need.outputs.run == 'true'
         run: pip install requests beautifulsoup4
 
       - name: Build judges.json
+        if: steps.need.outputs.run == 'true'
         run: |
           mkdir -p data
           # 前回の data/judges.json と見比べて、一覧から外れた現職（＝退官）を
@@ -35,11 +51,13 @@ jobs:
       # サイトが読むのは public/app-data/judges.json。ここを更新しないと、
       # 退官した裁判官が「現職」のまま表示され続ける（判例シャードには触れない）
       - name: Reflect to app-data (judges only)
+        if: steps.need.outputs.run == 'true'
         env:
           JUDGES_ONLY: "1"
         run: python scripts/build_app_data.py
 
       - name: Commit & push if changed
+        if: steps.need.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
