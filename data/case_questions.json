@@ -7965,5 +7965,85 @@
   "confident": true,
   "model": "hand",
   "fixed": "2026-12-09 手で作成（決定文と照合。問いが未生成だったため。事件をふり返る「Winny事件」）"
+ },
+ "87094": {
+  "question": "参議院選挙区の議員定数配分規定は、当時、違憲状態だったか？",
+  "questionEasy": "参院選の一票の重みの差は、憲法に反する状態だった？",
+  "answer": "違憲状態とはいえない",
+  "answerEasy": "憲法に反する状態ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87074": {
+  "question": "不正関与者への求償額から退職手当の返納額を当然に引けるか？",
+  "questionEasy": "不正をした職員への請求額から退職金の返納分を当然に引ける？",
+  "answer": "当然には引けない",
+  "answerEasy": "当然には引けない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "87073": {
+  "question": "破産で物上保証人が一部弁済後、超過配当分も債権者に配当？",
+  "questionEasy": "担保を出した人が一部返済後も、債権者が多く配当を受ける？",
+  "answer": "はい（その債権に配当すべき）",
+  "answerEasy": "はい。元の債権者に配当する",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "86600": {
+  "question": "GPS端末を秘かに付ける捜査は令状なしでできるか？",
+  "questionEasy": "車に秘密でGPSを付ける捜査は裁判官の許可なしでできる？",
+  "answer": "できない（令状が必要）",
+  "answerEasy": "できない。許可が必要",
+  "confident": false,
+  "model": "claude-sonnet-5-5"
+ },
+ "86587": {
+  "question": "置き忘れ封筒の現金を被告人が盗んだと断定できるか？",
+  "questionEasy": "忘れ物の封筒の現金を盗んだと言い切れる？",
+  "answer": "断定できない（疑いが残る）",
+  "answerEasy": "言い切れない（疑いが残る）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "86543": {
+  "question": "登録から5年後でも、周知商標を理由に権利濫用と主張できるか？",
+  "questionEasy": "先に有名だった商標なら、登録5年後も権利乱用と反論できる？",
+  "answer": "主張できる",
+  "answerEasy": "反論できる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "86354": {
+  "question": "共同相続された預貯金債権は遺産分割の対象になるか？",
+  "questionEasy": "亡くなった人の預貯金は遺産分割の対象になる？",
+  "answer": "なる（当然には分割されない）",
+  "answerEasy": "なる。自動では分かれない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "86314": {
+  "question": "航空機騒音の将来分の損害賠償を、前もって訴えられるか？",
+  "questionEasy": "これから起きる騒音被害の賠償を、先に裁判で求められる？",
+  "answer": "できない（訴えは不適法）",
+  "answerEasy": "先には求められない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "86315": {
+  "question": "厚木基地の自衛隊機の運航を差し止められるか？",
+  "questionEasy": "厚木基地の自衛隊機の飛行をやめさせられる？",
+  "answer": "差止めは認められない",
+  "answerEasy": "飛行をやめさせられない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "86307": {
+  "question": "更新3年限度の有期契約は、満了時に当然無期契約になるか？",
+  "questionEasy": "3年まで更新の契約は、3年後に自動で期限なしになる？",
+  "answer": "当然にはならない",
+  "answerEasy": "自動ではならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
