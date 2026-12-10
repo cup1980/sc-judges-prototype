@@ -92,7 +92,7 @@ function blockHtml(b) {
     if (!list.length) return "";
     return `<p>実例：${esc(b.title)}</p><ul>` + list.map(c =>
       `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || nameWithAlias(c.name, c.id))}</a>` +
-      `${c.a ? ` → ${esc(c.a)}` : ""}（${esc(c.date)}・${esc(c.div)}${c.outcome ? `・${esc(c.outcome)}` : ""}・${esc(c.no)}）</li>`).join("") + `</ul>`;
+      `${c.a ? ` → ${esc(c.a)}` : ""}${c.a && c.al ? `。あわせて：${esc(c.al)}` : ""}（${esc(c.date)}・${esc(c.div)}${c.outcome ? `・${esc(c.outcome)}` : ""}・${esc(c.no)}）</li>`).join("") + `</ul>`;
   }
   return "";
 }

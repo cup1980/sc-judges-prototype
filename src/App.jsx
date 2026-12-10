@@ -92,6 +92,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.32: 解説・読み物の「実例」に、答えとは別の判断（also）を「あわせて：」として表示。憲法25条のページに旭川市国保の判例を追加。
 //   v1.0.30: 注目の個別意見の誤りを訂正（事件の取り違え2件・意見の中身1件・事件名1件・原文にない引用3件）。ビルド時の照合を強化（check-notable-links.mjs）。
 //   v1.0.29: 一覧の見出しが事件名のときは「事件名（通称）」にする（nameWithAlias。静的HTMLは scripts/case-alias.mjs）。
 //   v1.0.28: お知らせを独立したページ（/news。NewsPage）に。ホームは最新3件と「すべて見る」。日付が先のお知らせはその日まで出さない（予約掲載。visibleNews）。
@@ -135,7 +136,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.31";
+const APP_VERSION = "v1.0.32";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -4402,6 +4403,7 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
             <div key={c.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "9px 0", cursor: "pointer", borderTop: i ? "1px solid #e2e8f0" : "none" }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.55 }}>{c.q || nameWithAlias(c.name, c.id)}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
               {c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginTop: 2 }}>→ {c.a}</div>}
+              {c.a && c.al && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6 }}>あわせて：{c.al}</div>}
               <div style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>{c.date}　{c.div}　{c.kind}{c.outcome ? `・${c.outcome}` : ""}　{c.no}</div>
             </div>
           );
