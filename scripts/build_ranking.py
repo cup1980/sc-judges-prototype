@@ -135,11 +135,14 @@ def judge_row(jid, j):
 
 
 def enrich_existing():
-    """GA4を読まずに、今の ranking.json の判例に答え・要約・割れ方を付け直す（python build_ranking.py enrich）"""
+    """GA4を読まずに、今の ranking.json の判例に問い・答え・要約・割れ方を付け直す（python build_ranking.py enrich）"""
     data = json.load(open(OUT, encoding="utf-8"))
+    case_index = {c["id"]: c for c in json.load(open(CASES_INDEX, encoding="utf-8"))}
     for c in data.get("cases") or []:
         for k in ("a", "al", "s", "dn", "pn"):
             c.pop(k, None)
+        if c["id"] in case_index:
+            c["q"] = case_index[c["id"]].get("q")
         c.update(case_extra(c["id"]))
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
