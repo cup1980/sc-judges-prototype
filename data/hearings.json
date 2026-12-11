@@ -131,7 +131,7 @@
   "note": "先着順",
   "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_06_2433.pdf",
   "firstSeen": "2026-11-19",
-  "lastSeen": "2026-12-10"
+  "lastSeen": "2026-12-11"
  },
  "2026-12-18|令和7(受)351": {
   "id": "2026-12-18|令和7(受)351",
@@ -150,6 +150,25 @@
   "note": "先着順",
   "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_07_351.pdf",
   "firstSeen": "2026-11-28",
-  "lastSeen": "2026-12-10"
+  "lastSeen": "2026-12-11"
+ },
+ "2026-12-21|令和8(行ツ)192": {
+  "id": "2026-12-21|令和8(行ツ)192",
+  "date": "2026-12-21",
+  "time": "11:00",
+  "dateText": "令和8年12月21日 午前11時00分",
+  "caseNumberText": "令和8年(行ツ)第192号",
+  "caseKeys": [
+   "令和8(行ツ)192"
+  ],
+  "caseName": "選挙人名簿不登録異議申出棄却決定取消",
+  "lowerCourts": "第一審 高松地裁 令和7年(行ウ) 第10号",
+  "kind": "判決",
+  "division": "第二小法廷",
+  "presiding": "岡村和美",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_192.pdf",
+  "firstSeen": "2026-12-11",
+  "lastSeen": "2026-12-11"
  }
 }

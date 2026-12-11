@@ -27,6 +27,9 @@
   "model": "claude-sonnet-5-5",
   "chars": 498
  },
+ "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_192.pdf": {
+  "error": "parse: JSON抽出失敗: {\"question\":\"仮釈放中の人に選挙権を認めない規定は憲法違反か？\",\"questionEasy\":\"仮釈放中の人が投票できない決ま"
+ },
  "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_62.pdf": {
   "error": "gone: HTTP 404"
  }

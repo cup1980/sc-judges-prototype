@@ -8050,5 +8050,80 @@
   "answerEasy": "自動ではならない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "86198": {
+  "question": "弁護士会は23条照会の報告を受ける法的利益を持つか？",
+  "questionEasy": "弁護士会は問い合わせの回答を受ける法的利益がある？",
+  "answer": "持たない（法的に保護されない）",
+  "answerEasy": "法的に守られる利益はない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "86107": {
+  "question": "匿名組合で出資者に無断の利益相反は善管注意義務違反か？",
+  "questionEasy": "出資者に黙って利益が衝突する行為をすると義務違反？",
+  "answer": "承諾がなければ違反する",
+  "answerEasy": "出資者が認めない限り違反",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "85999": {
+  "error": "parse: JSON抽出失敗: "
+ },
+ "85989": {
+  "question": "公正な公開買付け後の株式取得価格は、買付価格と同額が相当か？",
+  "questionEasy": "公正な株式買付け後の買取り価格は、買付価格と同じ？",
+  "answer": "原則、同額とするのが相当",
+  "answerEasy": "原則、同じ金額でよい",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "85725": {
+  "question": "議案を否決した株主総会決議の取消しを求める訴えは適法か？",
+  "questionEasy": "議案を否決した株主総会の決定を取り消す裁判は起こせる？",
+  "answer": "適法ではない（不適法）",
+  "answerEasy": "裁判を起こすことはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "85714": {
+  "question": "認知症の人の妻や長男は、監督義務者に準ずる者か？",
+  "questionEasy": "認知症の人の妻や長男は、事故の責任を負う監督役か？",
+  "answer": "当たらない",
+  "answerEasy": "監督役とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "85663": {
+  "question": "期間後でも却下確定前に手数料を納付すれば抗告状は有効か？",
+  "questionEasy": "期限後でも却下が確定する前に手数料を払えば抗告は有効？",
+  "answer": "有効になる（当初に遡る）",
+  "answerEasy": "最初から有効になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "85122": {
+  "question": "公判前整理手続後の新主張の被告人質問は当然制限できるか？",
+  "questionEasy": "裁判前の整理で言わなかった主張は、法廷で当然止められる？",
+  "answer": "当然には制限できない",
+  "answerEasy": "当然には止められない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84936": {
+  "question": "裁判員裁判の区分審理制度は憲法37条1項に違反するか？",
+  "questionEasy": "事件を分けて順に審理する裁判員裁判は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84839": {
+  "question": "計画性のない1人の強盗殺人で、死刑を選ぶ根拠は十分か？",
+  "questionEasy": "計画せず1人を殺した事件で、死刑にする理由は十分？",
+  "answer": "十分とはいえない",
+  "answerEasy": "理由が足りない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
