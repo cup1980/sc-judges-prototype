@@ -34689,5 +34689,19 @@
   "stance": "過去意見の引用のみ",
   "substantive": false,
   "model": "claude-sonnet-5-5"
+ },
+ "54290:真野毅@54": {
+  "hanreiId": "54290",
+  "judge": "真野毅",
+  "judgeId": "ret_真野毅",
+  "opinionType": "反対意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「弁護人三宅正太郎の上告趣意第一、二点に関する」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「弁護人三宅正太郎の上告趣意第一、二点に関する」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 54,
+  "matchBodyLength": 54
  }
 }
