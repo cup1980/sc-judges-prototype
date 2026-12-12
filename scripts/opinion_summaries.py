@@ -361,6 +361,14 @@ def submit(client):
         log(f"やさしい版が無いレコード {len(stale)}件を作り直します")
         for k in stale:
             done.pop(k, None)
+    # 本文の切り出しが変わった意見（見出しの取りこぼしを直したあとなど）も作り直す。手で直した要約（edited）は残す。
+    changed = [k for k, v in bodies.items()
+               if k in done and not done[k].get("error") and not done[k].get("edited")
+               and done[k].get("bodyLength") != v["bodyLength"]]
+    if changed:
+        log(f"本文の長さが変わったレコード {len(changed)}件を作り直します")
+        for k in changed:
+            done.pop(k, None)
 
     todo = []
     for key, v in bodies.items():
