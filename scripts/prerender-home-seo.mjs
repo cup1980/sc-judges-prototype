@@ -1,4 +1,5 @@
-// prerender-home-seo.mjs (v2)
+// prerender-home-seo.mjs (v3)
+// v3: 今週の3本（home.json の features）を先頭に
 // v2: 今日の問い・新着の割れた判決・これからの最高裁・新着の判例・ランキング上位・お知らせも静的HTMLに入れる
 // トップページ（/）に、サイトの趣旨・テーマ解説・注目の個別意見への静的リンクを
 // 初回HTMLとして埋め込む。SPAはそのままハイドレートして引き継ぐ。
@@ -95,6 +96,16 @@ const caseUrl = (id) => `${SITE_URL}/case/${encodeURIComponent(id)}`;
 const sdDisp = (sd) => { const t = String(sd); return `${t.slice(0, 4)}年${+t.slice(4, 6)}月${+t.slice(6, 8)}日`; };
 const ixIds = new Set(caseIndex.filter((c) => c.ix || (c.opi || 0) > 0).map((c) => String(c.id)));
 
+// 今週の3本（home.json の features。v3・v1.0.38）。画面と同じ3本を、人数・見出し・補足・記事へのリンクで出す
+const featHtml = (() => {
+  const f = home && home.features;
+  if (!f || !Array.isArray(f.items) || !f.items.length) return "";
+  return `<h2>今週の3本</h2><ul>` + f.items.map((it) =>
+    `<li><strong>${esc(it.slot)}</strong>（${esc([it.kicker, it.year].filter(Boolean).join("・"))}）<br>` +
+    (it.figure ? it.figure.map((fg) => `${esc(fg.label)}：${fg.n}人（${fg.total}人中）`).join("／") + "<br>" : "") +
+    `<a href="${SITE_URL}${esc(it.href)}">${esc(it.title)}</a><br>${esc(it.sub || "")}</li>`).join("") + `</ul>`;
+})();
+
 const todayQ = (() => {
   if (!homeCases.length) return null;
   const pool = [...homeCases].sort((a, b) => Number(a.id) - Number(b.id));
@@ -162,7 +173,7 @@ const bodyHtml =
   `<p>最高裁ウォッチは、最高裁判所の裁判官ごとの経歴、個別意見（反対意見・補足意見・意見）、判決結果を調べられる、個人運営の非公式データベースです。` +
   `裁判所の公開情報をもとに、事件名だけでは分からない判例の中身を、一般の方にも読める形で整理しています。</p>` +
   `<p>判例は争点ごとに束ね、運営者による解説記事を付けています。個別意見には一つずつ要約を付け、専門用語を避けた「やさしい」表示にも切り替えられます。</p>` +
-  todayHtml + splitHtml + scheduleHtml + latestHtml + rankHtml +
+  featHtml + scheduleHtml + todayHtml + splitHtml + latestHtml + rankHtml +
   (topics.length ? `<h2>テーマ別に読む</h2><ul>${topicsHtml}</ul>` : "") +
   `<h2>基礎から知る</h2><ul>${guidesHtml}</ul>` +
   (notable.length ? `<h2>注目の個別意見</h2><ul>${notableHtml}</ul>` : "") +

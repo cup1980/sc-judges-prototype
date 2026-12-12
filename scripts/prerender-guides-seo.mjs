@@ -63,6 +63,8 @@ function articleDates(g) {
   return `${pub} 公開${upd ? `（${upd} 更新）` : ""}`;
 }
 
+// 問いごとの答えと人数（gen-home.mjs が dist/app-data/issues.json に書き出す）
+const ISSUES = (() => { const p = path.join(DIST, "app-data", "issues.json"); return fs.existsSync(p) ? readJSON(p) : {}; })();
 function blockHtml(b) {
   if (b.t === "p") return `<p>${esc(b.text)}</p>`;
   if (b.t === "note") return (b.title ? `<h3>${esc(b.title)}</h3>` : "") + `<p>${esc(b.text)}</p>`;
@@ -86,6 +88,16 @@ function blockHtml(b) {
     (x.text ? `<br>${esc(x.text)}` : "") + (x.source ? `<br>${esc(x.source)}` : "") +
     (x.href ? ` <a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.linkLabel || "判例ページを見る")}</a>` : "") +
     (i < b.items.length - 1 && b.arrows && b.arrows[i] ? `<br>↓ ${esc(b.arrows[i])}` : "") + `</li>`).join("")}</ol>`;
+  // v1.0.38：votes（判例の「問いごとの答えと人数」）・viewpoints（裁判官の視点：氏名→意見の種類→立場→要約→原文）
+  if (b.t === "votes") {
+    const rec = ISSUES[String(b.caseId)];
+    if (!rec) return "";
+    return `<ul>` + rec.issues.map((it) => `<li>${esc(it.q)} → ${esc(it.a)}（${esc((it.split || []).length === 1 ? `${it.split[0].label} ${it.split[0].n}人（全員）` : (it.split || []).map((x) => `${x.label} ${x.n}人`).join("／"))}）</li>`).join("") + `</ul>`;
+  }
+  if (b.t === "viewpoints") return (b.note ? `<p>${esc(b.note)}</p>` : "") + b.items.map((x) =>
+    `<h3>${esc(x.names.join("・"))}裁判官（${esc(x.type)}／${esc(x.stance)}）</h3><p>${esc(x.text)}</p>` +
+    (x.href ? `<p><a href="${esc(x.href)}">${esc(x.linkLabel || "原文で読む")}</a></p>` : "")).join("") +
+    (b.foot ? `<p>${esc(b.foot)}${b.footHref ? ` <a href="${SITE_URL}${esc(b.footHref)}">${esc(b.footLabel || "")}</a>` : ""}</p>` : "");
   if (b.t === "links") return `<p>${b.items.map(x => `<a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a>`).join(" ／ ")}</p>`;
   if (b.t === "cases") {
     const list = pickGuideCases(b.query, b.limit);
@@ -139,12 +151,26 @@ function writePage(segments, html) {
   const title = `基礎から知る（解説一覧）｜${SITE_NAME}`;
   const desc = "最高裁と下級裁判所の違い、事件番号の読み方、棄却・破棄の意味、憲法の条文と判例など、最高裁の判例を読むときの疑問を実際の判例を例に基礎から解説します。";
   const bodyHtml = `<h1>基礎から知る</h1><ul>` + guides.map(g =>
-    `<li><a href="${SITE_URL}/guide/${g.slug}">${esc(g.title.split(" — ")[0])}</a> — ${esc(g.desc)}</li>`).join("") + `</ul>`;
+    `<li><a href="${SITE_URL}/guide/${g.slug}">${esc(g.title.split(" — ")[0])}</a> — ${g.hook ? `${esc(g.hook.head)}${g.hook.sub ? esc(g.hook.sub) : ""}` : esc(g.desc)}</li>`).join("") + `</ul>`;
   writePage(["guide"], render({ title, desc, canonical, bodyHtml,
     jsonld: withCrumbs({ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: canonical, description: desc, inLanguage: "ja" },
       [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", canonical]]) }));
 }
 
+// 記事末尾の「次に読む」（guides.json の next。無ければ related の最初の解説）
+const bySlug = new Map(guidesAll.map((x) => [x.slug, x]));
+function nextOf(g) {
+  if (g.next && bySlug.get(g.next.slug) && !bySlug.get(g.next.slug).draft) return { g: bySlug.get(g.next.slug), reason: g.next.reason };
+  const r = (g.related || []).find((x) => x.page && x.page.startsWith("guide-") && bySlug.get(x.page.slice(6)) && !bySlug.get(x.page.slice(6)).draft);
+  if (!r) return null;
+  const t = bySlug.get(r.page.slice(6));
+  return { g: t, reason: (t.hook && t.hook.head) || "" };
+}
+function nextHtml(g) {
+  const n = nextOf(g);
+  if (!n) return "";
+  return `<h2>次に読む</h2><p>${n.reason ? esc(n.reason) + "：" : ""}<a href="${SITE_URL}/guide/${n.g.slug}">${esc(n.g.title)}</a></p>`;
+}
 for (const g of guidesAll) {
   const canonical = `${SITE_URL}/guide/${g.slug}`;
   const title = `${g.title}｜${SITE_NAME}`;
@@ -154,7 +180,7 @@ for (const g of guidesAll) {
   const bodyHtml = `<p><a href="${SITE_URL}/guide">基礎から知る</a>${g.group ? ` / ${esc(g.group)}` : ""}${g.series ? `（${esc(g.series)}）` : ""}</p><h1>${esc(g.title)}</h1>` +
     (isArticle ? `<p>${esc([g.meta, articleDates(g)].filter(Boolean).join("　"))}</p>` : "") +
     (g.lead ? `<p>${esc(g.lead)}</p>` : "") +
-    (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections;
+    (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections + nextHtml(g);
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
     inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), ...(g.published ? { datePublished: g.published } : {}),
     publisher: { "@type": "Organization", name: SITE_NAME } };

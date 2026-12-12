@@ -112,9 +112,12 @@ def prevpost_tag(p):
     return None
 
 def appointed_of(j):
-    """就任日の表示文字列とソート用数値。"""
+    """就任日の表示文字列とソート用数値（最高裁判事として就任した日）。
+    v1.0.38：略歴の「最高裁判所判事」「最高裁判所長官」のうち最初のもの。以前は最後のもの（長官就任）を使っており、
+    今崎裁判官の就任日が長官就任の令和6年8月16日になっていた（判事就任は令和4年6月24日）。
+    直接長官に任命された人は長官就任の日になる。"""
     if j.get("career"):
-        for c in reversed(j["career"]):
+        for c in j["career"]:
             e = c.get("event", "") or ""
             if "最高裁判所判事" in e or "最高裁判所長官" in e:
                 sd, _ = parse_date(c.get("date"))
@@ -125,6 +128,16 @@ def appointed_of(j):
         y, m, d = (ap.split("/") + ["1", "1"])[:3]
         return f"{int(y)}年{int(m)}月", int(y) * 10000 + int(m) * 100 + int(d)
     return ap, 0
+
+def chief_of(j):
+    """長官に就任した日（表示文字列・数値）。略歴で確認できる人だけ。無ければ (None, 0)。"""
+    for c in j.get("career") or []:
+        e = c.get("event", "") or ""
+        if "最高裁判所長官" in e:
+            sd, _ = parse_date(c.get("date"))
+            if sd:
+                return c.get("date"), sd
+    return None, 0
 
 def enrich_judge(j):
     if j.get("career"):
@@ -151,6 +164,12 @@ def enrich_judge(j):
     j["background"] = primary
     j["appointedDisp"] = disp
     j["appointedSort"] = srt
+    cdisp, csrt = chief_of(j)
+    if csrt:
+        j["chiefDisp"] = cdisp   # 長官就任（判事から昇任した人は appointedDisp と別の日）
+        j["chiefSort"] = csrt
+    else:
+        j.pop("chiefDisp", None); j.pop("chiefSort", None)
     j["birthYear"] = (j.get("birth") or {}).get("seireki") if j.get("birth") else None
     j["isActive"] = (j.get("status") == "現職")
     return j

@@ -93,8 +93,10 @@
       "行政官"
     ],
     "background": "裁判官",
-    "appointedDisp": "令和6年8月16日",
-    "appointedSort": 20240816,
+    "appointedDisp": "令和4年6月24日",
+    "appointedSort": 20220624,
+    "chiefDisp": "令和6年8月16日",
+    "chiefSort": 20240816,
     "birthYear": 1957,
     "isActive": true
   },

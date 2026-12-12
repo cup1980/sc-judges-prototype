@@ -1,4 +1,4 @@
-// gen-home.mjs (v1)
+// gen-home.mjs (v2)
 // トップページ用の軽いデータ dist/app-data/home.json を生成する。
 // vite build の後（dist/app-data が存在する状態）で実行する想定。Node 18+。
 //
@@ -15,6 +15,8 @@
 //     div=法廷, f=分野, o=結果, opi=個別意見の数,
 //     dn=反対意見を書いた裁判官の人数, pn=裁判体の人数（不明は0）,
 //     hl=反対意見（無ければ最初の個別意見）の見出し, al=答えとは別の重要な判断（任意）
+//   features: { updated, items: [...] } … トップの「今週の3本」（src/features.json に人数図の人数を付けたもの。v2）
+// 別に dist/app-data/issues.json（問いごとの答えと人数を持つ判例だけ）も書き出す（v2）
 // ※ 問いが1件も無い場合も空の一覧を出力する（表示側はその場合ブロックを出さない）。
 
 import fs from "node:fs";
@@ -65,7 +67,50 @@ for (const f of shardFiles) {
 }
 
 out.sort((x, y) => y.sd - x.sd || Number(y.id) - Number(x.id));
+
+// ---- v2（v1.0.38）：「問いごとの答えと人数」を持つ判例の一覧（issues.json）と、トップの「今週の3本」（features） ----
+// issues.json … 解説・読み物の部品 votes（{t:"votes", caseId}）とトップの人数図が使う。判例シャードを読ませないための抜き出し
+const issues = {};
+for (const f of shardFiles) {
+  const shard = readJSON(path.join(casesDir, f));
+  for (const id of Object.keys(shard)) {
+    const c = shard[id];
+    if (!Array.isArray(c.issues) || !c.issues.length) continue;
+    issues[id] = { t: c.caseName || "", dt: c.date || "", div: c.division || "", pn: Array.isArray(c.panel) ? c.panel.length : 0, issues: c.issues };
+  }
+}
+fs.writeFileSync(path.join(APPDATA, "issues.json"), JSON.stringify(issues));
+// features … src/features.json に、人数（figure）を判例データから付けたもの。side が見つからなければビルドを止める
+const FEAT = readJSON(path.join("src", "features.json"));
+const ids = new Set();
+const features = { updated: FEAT.updated, items: (FEAT.items || []).map((it, i) => {
+  const o = { ...it };
+  if (it.caseId) {
+    if (ids.has(it.caseId)) throw new Error(`[home] features: 同じ事件（${it.caseId}）が2本入っています`);
+    ids.add(it.caseId);
+  }
+  if (it.figure) {
+    const rec = issues[it.caseId];
+    if (!rec) throw new Error(`[home] features[${i}]: 判例 ${it.caseId} に「問いごとの答えと人数」がありません`);
+    o.figure = it.figure.map((fg) => {
+      const iss = rec.issues[fg.issue];
+      const side = iss && (iss.split || []).find((x) => x.label === fg.side);
+      if (!side) throw new Error(`[home] features[${i}]: 判例 ${it.caseId} の問い${fg.issue + 1} に「${fg.side}」の立場がありません`);
+      const total = (iss.split || []).reduce((a, x) => a + (x.n || 0), 0);
+      return { label: fg.label, n: side.n, total, names: side.names || [] };
+    });
+    // 図の2つの側で名前が違う人（夫婦別姓なら、違憲としたが受理は命じない1人）
+    if (o.figure.length === 2) {
+      const [a, b] = o.figure;
+      o.diff = a.names.filter((n) => !b.names.includes(n));
+    }
+    o.date = rec.dt; o.div = rec.div;
+  }
+  return o;
+}) };
+if (features.items.length !== 3) console.warn(`[home] features: ${features.items.length}本（3本の想定）`);
+
 const file = path.join(APPDATA, "home.json");
-fs.writeFileSync(file, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), cases: out }));
+fs.writeFileSync(file, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), cases: out, features }));
 const split = out.filter((c) => c.dn > 0).length;
 console.log(`[home] questions=${out.length} split=${split} withPanel=${out.filter((c) => c.pn > 0).length} size=${(fs.statSync(file).size / 1024).toFixed(1)}KB`);

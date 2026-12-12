@@ -99,6 +99,8 @@ for (const j of judges) {
   const bg = [j.background, ...(j.backgrounds || [])].find((b) => b && b !== "—") || ""; // 「—」（不明）は出身なし扱い
   const bgs = (Array.isArray(j.backgrounds) && j.backgrounds.length ? j.backgrounds : [bg]).filter((b) => b && b !== "—");
   const appointed = j.appointedDisp || "";
+  // 判事から長官に昇任した人（v1.0.38）：判事就任と長官就任を分けて書く
+  const chiefLater = j.chiefDisp && j.chiefSort && j.chiefSort !== j.appointedSort;
   const active = j.isActive ? "現職" : "退任";
   const role = j.role || "判事";
   const canonical = `${SITE_URL}/judge/${encodeURIComponent(id)}`;
@@ -124,7 +126,9 @@ for (const j of judges) {
 
   // 概要（データから組み立てる文章）
   const lead = [];
-  lead.push(`${name}${j.reading ? `（${j.reading}）` : ""}は、${appointed ? `${appointed}に` : ""}最高裁判所${role}に就任した${bgs.length ? bgs.join("・") + "出身の" : ""}裁判官です。`);
+  lead.push(chiefLater
+    ? `${name}${j.reading ? `（${j.reading}）` : ""}は、${appointed}に最高裁判所判事に就任し、${j.chiefDisp}に長官に就任した${bgs.length ? bgs.join("・") + "出身の" : ""}裁判官です。`
+    : `${name}${j.reading ? `（${j.reading}）` : ""}は、${appointed ? `${appointed}に` : ""}最高裁判所${role}に就任した${bgs.length ? bgs.join("・") + "出身の" : ""}裁判官です。`);
   if (j.isActive) {
     if (j.division && j.division !== "None") lead.push(`現在は${j.division}に所属しています。`);
     if (fx.retirement) lead.push(`最高裁の裁判官は70歳で定年となるため、${fx.retirement.disp}に退官する予定です。`);
@@ -139,7 +143,7 @@ for (const j of judges) {
     lead.push(`当サイトに掲載している判例の中には、この裁判官の個別意見は見つかっていません。`);
   }
   let h = `<article><h1>${esc(name)}</h1>` +
-    `<p>最高裁判所${esc(role)}（${esc(active)}）${bgs.length ? `・${esc(bgs.join("・"))}出身` : ""}${appointed ? `・${esc(appointed)}就任` : ""}</p>` +
+    `<p>最高裁判所${esc(role)}（${esc(active)}）${bgs.length ? `・${esc(bgs.join("・"))}出身` : ""}${chiefLater ? `・最高裁判事就任 ${esc(appointed)}・長官就任 ${esc(j.chiefDisp)}` : appointed ? `・${esc(appointed)}就任` : ""}</p>` +
     (() => {
       // 運営者が書いた紹介文（src/editorial.json）
       const ed = (EDITORIAL.judges || {})[id];

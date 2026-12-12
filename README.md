@@ -323,8 +323,9 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `public/news.json` | トップの「お知らせ」（手で編集） |
 | `public/privacy.html` | プライバシーポリシー |
 | `src/notable_opinions.json` | 注目の個別意見（編集記事） |
-| `src/guides.json` | 解説の本文（手で編集）。本文は `blocks`（`p` 文章／`table` 表／`flow` 流れ図／`list` 箇条書き／`note` 補足／`cases` 実例の判例／`timeline` 時系列（`href` で判例ページへリンク）／`branch` 小法廷→大法廷の分かれ道の図／`numbers` 大きな数字／`details` 開閉できる補足／`refs` 出典／`courts` 審級ごとの判断＝地裁→高裁→最高裁の縦並び。`items: [{court, date, judge, result, text, source, href}]`・`arrows: ["控訴", "上告"]`。グループ「事件をふり返る」で使う）で書く。`cases` は判例ID（`ids`）か条件（`sym` 事件番号の符号・`div` 法廷・`outcome` 結果）で指定し、条件の場合は新しい判例に自動で入れ替わる |
+| `src/guides.json` | 解説の本文（手で編集）。v1.0.38：`hook`（`{head, sub}`。一覧・トップで事件名の下に出す疑問の1文）、`next`（`{slug, reason}`。記事末尾の「次に読む」。無ければ `related` の最初の解説）、部品 `votes`（`{t:"votes", caseId}`。判例の人数図）・`viewpoints`（裁判官の視点。`items: [{names, type, stance, text, href, linkLabel}]`。原文の頁が分からないときは全文PDFにして、そう書く）。本文は `blocks`（`p` 文章／`table` 表／`flow` 流れ図／`list` 箇条書き／`note` 補足／`cases` 実例の判例／`timeline` 時系列（`href` で判例ページへリンク）／`branch` 小法廷→大法廷の分かれ道の図／`numbers` 大きな数字／`details` 開閉できる補足／`refs` 出典／`courts` 審級ごとの判断＝地裁→高裁→最高裁の縦並び。`items: [{court, date, judge, result, text, source, href}]`・`arrows: ["控訴", "上告"]`。グループ「事件をふり返る」で使う）で書く。`cases` は判例ID（`ids`）か条件（`sym` 事件番号の符号・`div` 法廷・`outcome` 結果）で指定し、条件の場合は新しい判例に自動で入れ替わる |
 | `src/quiz.json` | 診断（`/shindan`）の設問。背景・問い・選択肢・最高裁の結論がどちらか（手で編集） |
+| `src/features.json` | トップの「今週の3本」（手で編集。v1.0.38）。`items` の1本目は人数図付きで大きく、2・3本目は短い行で出す。`figure` は判例の「問いごとの答えと人数」（`case_questions.json` の `issues`）の何番目の問い（`issue`）のどの立場（`side`）かを書くだけで、人数はビルド（`gen-home.mjs`）が判例データから付ける（見つからなければビルドを止める）。過去の裁判は `year` に裁判の年を書く。`updated` から8日を過ぎると見出しが「おすすめの3本」に変わるので、週に1度入れ替える。3本は別々の事件から |
 | `src/affiliate.json` | アフィリエイト（A8.net）の枠の設定（手で編集。書き方は「2-5」） |
 
 ### 3-4. 画面（`src/`）
