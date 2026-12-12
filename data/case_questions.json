@@ -8068,7 +8068,7 @@
   "model": "claude-sonnet-5-5"
  },
  "85999": {
-  "error": "parse: JSON抽出失敗: "
+  "error": "parse: JSON抽出失敗: {\"question\":\"完全親会社が同じ他社の債権で、再生中の会社と相殺できるか？\",\"questionEasy\":\"再生中の会社との貸し"
  },
  "85989": {
   "question": "公正な公開買付け後の株式取得価格は、買付価格と同額が相当か？",
@@ -8123,6 +8123,78 @@
   "questionEasy": "計画せず1人を殺した事件で、死刑にする理由は十分？",
   "answer": "十分とはいえない",
   "answerEasy": "理由が足りない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84840": {
+  "question": "殺人の前科を過度に重視して死刑を選んでよいか？",
+  "questionEasy": "過去の殺人の前科を重く見て死刑にしてよいか？",
+  "answer": "過度な重視は相当でない",
+  "answerEasy": "前科を重く見すぎてはいけない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84765": {
+  "question": "東京都議会の議員定数の配分は公職選挙法に違反するか？",
+  "questionEasy": "都議会の議員の数の割り振りは選挙の法律に反する？",
+  "answer": "違反しない（適法）",
+  "answerEasy": "法律に反しない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84705": {
+  "question": "共同企業体の1社だけ排除命令が確定すると他社も賠償義務を負うか？",
+  "questionEasy": "共同受注の1社だけ命令確定。他社も賠償金を払う？",
+  "answer": "負わない（全員の確定が必要）",
+  "answerEasy": "払わない（全社の確定が必要）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84647": {
+  "question": "2013年参院選の定数配分規定は憲法に違反するか？",
+  "questionEasy": "2013年参院選の議員数の割り振りは憲法違反？",
+  "answer": "違憲状態だが違憲とはいえない",
+  "answerEasy": "かなり不平等だが憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84648": {
+  "question": "2013年参院選の議員定数配分規定は違憲か？",
+  "questionEasy": "2013年参院選の一票の格差は憲法違反？",
+  "answer": "違反しない（違憲状態にとどまる）",
+  "answerEasy": "憲法違反とまではいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84582": {
+  "question": "無限連鎖講の配当金の返還を、不法原因給付を理由に拒めるか？",
+  "questionEasy": "破産した会社の配当金返還を、違法な取引を理由に拒める？",
+  "answer": "破産管財人には拒めない",
+  "answerEasy": "返さなければならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84577": {
+  "question": "妊娠中の軽易業務への転換に伴う降格は、均等法違反か？",
+  "questionEasy": "妊娠中に軽い仕事へ移る際の降格は、法律違反？",
+  "answer": "特段の事情がなければ違反",
+  "answerEasy": "特別な事情がなければ違反",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84488": {
+  "question": "賃料確認訴訟の確定判決は、後の増額の主張を妨げるか？",
+  "questionEasy": "前の裁判の判決は、その後の家賃値上げの主張を妨げる？",
+  "answer": "妨げない（既判力は請求時点の額だけ）",
+  "answerEasy": "妨げない（判断は請求時点の家賃だけ）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84341": {
+  "question": "約定額を超えて返済した分は、将来の返済に充当されるか？",
+  "questionEasy": "毎月の決まった額より多く払った分は、先の支払に回る？",
+  "answer": "原則されない（支払時の残債務に充当）",
+  "answerEasy": "原則、今ある残りの借金に充てる",
   "confident": true,
   "model": "claude-sonnet-5-5"
  }
