@@ -18,6 +18,9 @@ PDFを取りに行かないのでXserverへの負荷も、AIの利用料もか�
 環境変数:
   IDS      判例IDをカンマ区切りで指定すると、その判例だけを取り直す（空なら上の既定の対象）
   DRY_RUN  1 なら書き換えずに件数と例を表示するだけ
+  KEEP_OLD 1 なら、取り直しで出てこなかった既存の個別意見（裁判官＋種別）を残す。
+           結語で予告されたが本文が見つからない意見（bodyLength 0）を古い版が持っていることがあるため。
+           2026-12-12 見出し「次の通りである」等への対応（第3段 v10）で58件を取り直したときに使用。
 その後:
   python scripts/fix_judge_names.py で欠字（渡恵理子→渡辺恵理子 など）を直し、
   build_app_data.py → merge_opinion_summaries.py → MODE=merge case_questions.py で app-data を作り直す。
@@ -34,12 +37,13 @@ import scraper_stage3_full as s3  # noqa: E402
 
 DETAIL = "data/opinions_detail.json"
 TEXT = "data/text_index.jsonl.gz"
-HEAD_RE = re.compile(r"裁判官\S{2,24}?の(補足意見|反対意見|意見)は[、，]?次のとおりである")
+HEAD_RE = re.compile(r"裁判官\S{2,24}?の(補足意見|反対意見|意見)は[、，]?(?:次|つぎ|左)の(?:とおり|通り|ごとく|如く)")
 
 
 def main():
     ids = {x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()}
     dry = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")
+    keep_old = os.environ.get("KEEP_OLD", "").lower() in ("1", "true", "yes")
     detail = json.load(open(DETAIL, encoding="utf-8"))
     by_id = {r["hanreiId"]: r for r in detail}
     jmap, _ = s3.load_judges()
@@ -64,6 +68,11 @@ def main():
         s3.link_ids(res["concurrences"], jmap)
         ops += len(res["individualOpinions"])
         changed.append(hid)
+        if keep_old:
+            have = {(s3.norm_name(o.get("judge")), o.get("opinionType")) for o in res["individualOpinions"]}
+            kept = [o for o in (rec.get("individualOpinions") or [])
+                    if (s3.norm_name(o.get("judge")), o.get("opinionType")) not in have]
+            res["individualOpinions"] = res["individualOpinions"] + kept
         if not dry:
             rec["individualOpinions"] = res["individualOpinions"]
             rec["concurrences"] = res["concurrences"]
