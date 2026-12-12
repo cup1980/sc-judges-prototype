@@ -5,6 +5,7 @@ import EDITORIAL from "./editorial.json"; // 運営者が書いた裁判官の�
 import SITE_INFO from "./site_pages.json";
 import AFFILIATE from "./affiliate.json"; // アフィリエイト（A8.net）の枠の設定。AffiliateSlot が読む
 import { useState, useRef, useEffect, useMemo, Fragment } from "react";
+import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTitle } from "./related.js"; // 判例ページの関連の枠とタグ行（静的HTMLと共用）
 
 // =====================
 // 最高裁ウォッチ 本体（src/App.jsx に上書き）。表示版は APP_VERSION（ファイル名の vNN とは別管理）。
@@ -92,6 +93,9 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v1.0.9: v1.0.8 でサイト全体が表示されなくなった不具合を修正（LINK_COLOR を定義前に参照していた）。
 //   v1.0.10: 読み物「同性どうしで結婚できないのは違憲か。国は賠償すべきか。」（guides.json の yomu-doseikon-daihotei）を追加。記事の表に cards 指定（スマホ幅で1行1カード表示）を追加。
 //   v1.0.11: 解説「大法廷と小法廷の違い」に図解を追加＝小法廷→大法廷の分かれ道の図（ブロック branch）、人数の数字（numbers）、開閉できる補足（details）、相続分の判例の時系列（timeline の href で判例ページへリンク）。
+//   v1.0.35: 判例ページの横の導線。末尾に「この判例に関連するページ」（解説・読み物／同じテーマ（無ければ分類タグ）の判例／個別意見を書いた裁判官のほかの個別意見／同じ日に出た判決）、
+//            上部にタグ行（テーマ・分野・法廷の一覧へ）。中身は src/related.js（静的HTMLと共用）。線のアイコン（Icon。Lucide の図形）を日付などの行と見出しに追加。
+//            「争点の条文と裁判官の読み分け」の「あわせて読む」を判例IDではなく見出しで表示。
 //   v1.0.32: 解説・読み物の「実例」に、答えとは別の判断（also）を「あわせて：」として表示。憲法25条のページに旭川市国保の判例を追加。
 //   v1.0.30: 注目の個別意見の誤りを訂正（事件の取り違え2件・意見の中身1件・事件名1件・原文にない引用3件）。ビルド時の照合を強化（check-notable-links.mjs）。
 //   v1.0.29: 一覧の見出しが事件名のときは「事件名（通称）」にする（nameWithAlias。静的HTMLは scripts/case-alias.mjs）。
@@ -136,7 +140,7 @@ import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.34";
+const APP_VERSION = "v1.0.35";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -261,6 +265,42 @@ const OUTCOME_STYLE = {
   "その他": { bg: "#f8fafc", text: "#475569", border: "#cbd5e1", icon: "", label: "主文" },
 };
 const getOutcomeStyle = (k) => OUTCOME_STYLE[k] || OUTCOME_STYLE["棄却"];
+
+// ===== 線のアイコン（v1.0.34）=====
+// 図形は Lucide（https://lucide.dev、ISC License, Copyright (c) Lucide Icons and Contributors）から必要な分だけ写したもの。
+// ライブラリは入れない。色は付けず、まわりの文字色（currentColor）か color で1色にする（色は意見の種類だけに使うルール）。
+const ICON_PATHS = {
+  calendar: '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+  calendarDays: '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  landmark: '<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
+  fileText: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+  tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  scale: '<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',
+  message: '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+  quote: '<path d="M14 14a2 2 0 0 0 2-2V8h-2"/><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M8 14a2 2 0 0 0 2-2V8H8"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  book: '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+  lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  scroll: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  trendingUp: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+  link: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+};
+function Icon({ name, size = 15, color, style }) {
+  const d = ICON_PATHS[name];
+  if (!d) return null;
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true" focusable="false" style={{ display: "inline-block", flexShrink: 0, verticalAlign: "-0.15em", ...(color ? { color } : {}), ...style }}
+      dangerouslySetInnerHTML={{ __html: d }} />
+  );
+}
+const ICON_GRAY = "#64748b"; // 見出しの横のアイコン
+// 見出しの中身（アイコン＋文字）。h2 の display を変えずに並べる
+const HeadIcon = ({ name }) => <Icon name={name} size={16} color={ICON_GRAY} style={{ marginRight: 7, verticalAlign: "-0.17em" }} />;
 
 const JUDGES = [
   { id: "miura",    name: "三浦 守",    background: "検察官", court: "—",          appointed: "2018年2月",  color: "#475569", status: "retired", termEnd: "2026年10月", endReason: "定年退官", birthYear: null, education: [], career: [] },
@@ -635,7 +675,7 @@ function OpinionDetail({ opinion, onClose, onJudgeClick }) {
   );
 }
 
-function Section({ title, color, textColor, children, highlight }) {
+function Section({ title, color, textColor, children, highlight, icon }) {
   return (
     <div style={{
       marginBottom: 14,
@@ -645,7 +685,7 @@ function Section({ title, color, textColor, children, highlight }) {
       border: highlight ? `1px solid ${textColor}40` : "none",
     }}>
       <h2 style={{ ...CS.head, margin: "0 0 6px" }}>
-        {title}
+        {icon && <HeadIcon name={icon} />}{title}
       </h2>
       <div style={CS.body}>{children}</div>
     </div>
@@ -1491,7 +1531,7 @@ function IssueVotes({ issues, total }) {
   if (!Array.isArray(issues) || !issues.length) return null;
   return (
     <div style={{ marginBottom: 20, padding: "14px 18px 6px", borderRadius: 10, background: "white", border: "1.5px solid #0f172a" }}>
-      <h2 style={{ ...CS.head, margin: "0 0 2px" }}>問いごとの答えと人数</h2>
+      <h2 style={{ ...CS.head, margin: "0 0 2px" }}><HeadIcon name="scale" />問いごとの答えと人数</h2>
       <div style={{ ...CS.note, marginBottom: 4 }}>同じ事件でも、問いによって意見の分かれ方が違います。</div>
       {issues.map((it, i) => {
         const split = it.split || [];
@@ -1559,7 +1599,7 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
     const others = list.filter(e => e.pos === "m");
     return (
       <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
-        <h2 style={{ ...CS.head, margin: "0 0 8px" }}>個別意見を書いた裁判官</h2>
+        <h2 style={{ ...CS.head, margin: "0 0 8px" }}><HeadIcon name="users" />個別意見を書いた裁判官</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{writers.map(chip)}</div>
         {others.length > 0 && (
           <div style={{ ...CS.note, marginTop: 10 }}>
@@ -1575,7 +1615,7 @@ function VoteBreakdown({ data, resolve, onOpenJudge }) {
   return (
     <div style={{ marginBottom: 16, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-        <h2 style={{ ...CS.head, margin: 0 }}>裁判官の判断<span style={{ fontSize: 12, fontWeight: 400, color: "#64748b", marginLeft: 6 }}>（事件の結論について）</span></h2>
+        <h2 style={{ ...CS.head, margin: 0 }}><HeadIcon name="users" />裁判官の判断<span style={{ fontSize: 12, fontWeight: 400, color: "#64748b", marginLeft: 6 }}>（事件の結論について）</span></h2>
         <span style={{ fontSize: 14, fontWeight: 700, color: dis.length ? TYPE_COLOR.dis.text : "#334155" }}>
           {dis.length ? `${maj.length}対${dis.length}で判断が分かれた` : `${list.length}人全員が同じ結論`}
         </span>
@@ -1923,7 +1963,7 @@ function LowerCourts({ id }) {
   if (!items || items.length === 0) return null;
   return (
     <div style={{ marginTop: 20 }}>
-      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8, letterSpacing: 1 }}>この事件の下級審の判決</div>
+      <h2 style={{ ...CS.head, margin: "0 0 8px" }}><HeadIcon name="layers" />この事件の下級審の判決</h2>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {items.map((it, i) => (
           <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "12px 14px", borderRadius: 10, border: "1px solid #e2e8f0", background: "#f8fafc" }}>
@@ -2002,7 +2042,7 @@ function XReaction({ id }) {
   const H = 96;
   return (
     <div style={{ marginTop: 20 }}>
-      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8, letterSpacing: 1 }}>X（旧Twitter）での反応</div>
+      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8, letterSpacing: 1 }}><Icon name="trendingUp" size={14} style={{ marginRight: 5 }} />X（旧Twitter）での反応</div>
       <div style={{ padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "#f8fafc" }}>
         <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.7 }}>
           判決当日の投稿は<b style={{ color: "#0f172a" }}>{fmtN(dayN)}件</b>
@@ -3553,7 +3593,73 @@ function CaseCard({ c, onClick, lower, topic }) {
 }
 
 // 判例詳細（シャードから取得した本文を表示）
-function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJudge, pdfUrl, courtsUrl, openPage }) {
+// ===== 判例ページの上部のタグ行と、末尾の関連の枠（v1.0.34）=====
+const META_ITEM = { display: "inline-flex", alignItems: "center", gap: 5 };
+const TAG_CHIP = { display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 11px", borderRadius: 999, background: TAG_GRAY.bg, border: `1px solid ${TAG_GRAY.border}`, color: TAG_GRAY.text, fontSize: 12.5, fontWeight: 700, textDecoration: "none", lineHeight: 1.5 };
+// テーマ・分野・法廷を押すと、その一覧が開く（ニュースサイトの「トピック」と同じ役割）
+function CaseTags({ id, data, relCtx, guideCount }) {
+  const topics = caseTopicsFor(id, relCtx);
+  const self = relCtx && relCtx.byId.get(String(id));
+  const field = (self && self.field) || data.field;
+  const div = (self && self.div) || data.division;
+  const chips = [];
+  for (const tp of topics) chips.push({ href: `/topics/${tp.slug}`, icon: "tag", label: `テーマ：${tp.label}` });
+  if (field && ["刑事", "民事", "行政"].includes(field)) chips.push({ href: `/cases?field=${encodeURIComponent(field)}`, icon: "scale", label: `${field}の判例` });
+  if (div) chips.push({ href: `/cases?div=${encodeURIComponent(div)}`, icon: "landmark", label: `${div}の判例` });
+  if (!chips.length) return null;
+  const toRelated = (e) => {
+    e.preventDefault();
+    const el = document.getElementById("related");
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - stickyOffset() - 12, behavior: "smooth" });
+  };
+  return (
+    <nav aria-label="この判例のテーマ・分野・法廷" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
+      {chips.map(c => (
+        <a key={c.href} href={c.href} onClick={spaClick(() => goPath(c.href))} style={TAG_CHIP}><Icon name={c.icon} size={14} />{c.label}</a>
+      ))}
+      {guideCount > 0 && <a href="#related" onClick={toRelated} style={TAG_CHIP}><Icon name="book" size={14} />解説・読み物 {guideCount}本</a>}
+    </nav>
+  );
+}
+function RelatedPages({ groups, narrow }) {
+  if (!groups || !groups.length) return null;
+  const go = (href) => spaClick(() => goPath(href));
+  return (
+    <section id="related" aria-labelledby="related-head" style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid #e2e8f0" }}>
+      <h2 id="related-head" style={{ ...CS.head, margin: 0 }}><HeadIcon name="link" />この判例に関連するページ</h2>
+      {/* 広い画面は2段。枠ごとの高さが違うので、格子ではなく段組（上から詰める）にして隙間を作らない */}
+      <div style={narrow ? undefined : { columnCount: 2, columnGap: 36 }}>
+        {groups.map(g => (
+          <div key={g.key} style={{ minWidth: 0, paddingTop: 16, paddingBottom: 6, breakInside: "avoid" }}>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: LABEL_COLOR, margin: "0 0 6px", lineHeight: 1.5 }}><Icon name={g.icon} size={14} style={{ marginRight: 6 }} />{g.title}</h3>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {g.items.map(it => {
+                const ts = it.type && OPINION_TYPE_STYLE[it.type];
+                return (
+                  <li key={it.href} style={{ borderTop: "1px solid #e2e8f0" }}>
+                    <a href={it.href} onClick={go(it.href)} style={{ display: "block", padding: "9px 2px", textDecoration: "none", color: "#0f172a" }}>
+                      {it.kicker && <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#64748b", lineHeight: 1.5 }}>{it.kicker}</span>}
+                      <span style={{ display: "block", fontSize: 14, fontWeight: 700, lineHeight: 1.6 }}>{it.title}<span className="go-mark" style={{ fontSize: 9, marginLeft: 6 }}>▶</span></span>
+                      {(it.sub || ts) && (
+                        <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 2, fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>
+                          {ts && <span style={{ fontSize: 11, fontWeight: 700, padding: "0 6px", borderRadius: 4, background: ts.bg, color: ts.text, border: `1px solid ${ts.border}` }}>{it.type}</span>}
+                          {it.sub}
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            {g.more && <a href={g.more.href} onClick={go(g.more.href)} style={{ display: "inline-block", marginTop: 4, fontSize: 12.5, color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{g.more.label}</a>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJudge, pdfUrl, courtsUrl, openPage, relCtx }) {
   const resolve = resolveJudge || resolveAppJudge;
   const alias = caseAlias(id);
   // 解説の難易度。normal=一般向け（既定）/ easy=やさしい解説
@@ -3603,10 +3709,16 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
           )
         )}
         {data && (
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            {data.date}　最高裁判所 {data.division}　{data.judgeKind}
-            {data.caseNumber ? `　事件番号: ${data.caseNumber}` : ""}
-            {openPage && data.caseNumber && <span onClick={() => openPage("guide-jiken-bango")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-jiken-bango"))} title="事件番号の読み方" style={{ marginLeft: 6, cursor: "pointer", textDecoration: "underline", color: "#cbd5e1" }}>読み方</span>}
+          // 日付・法廷・判決/決定・事件番号。項目ごとにアイコンを付けて区切る（v1.0.34）
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 16px", fontSize: 12.5, color: "#94a3b8", lineHeight: 1.6 }}>
+            {data.date && <span style={META_ITEM}><Icon name="calendar" size={14} />{data.date}</span>}
+            {data.division && <span style={META_ITEM}><Icon name="landmark" size={14} />最高裁判所 {data.division}</span>}
+            {data.judgeKind && <span style={META_ITEM}><Icon name="fileText" size={14} />{data.judgeKind}</span>}
+            {data.caseNumber && (
+              <span style={META_ITEM}><Icon name="hash" size={14} />事件番号 {data.caseNumber}
+                {openPage && <span onClick={() => openPage("guide-jiken-bango")} role="button" tabIndex={0} onKeyDown={keyActivate(() => openPage("guide-jiken-bango"))} title="事件番号の読み方" style={{ marginLeft: 4, cursor: "pointer", textDecoration: "underline", color: "#cbd5e1" }}>読み方</span>}
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -3667,16 +3779,16 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                 <>
                   {ed.points && ed.points.length > 0 && (
                     <div style={{ marginBottom: 14, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
-                      <h2 style={{ ...CS.head, margin: "0 0 6px" }}>ここがポイント</h2>
+                      <h2 style={{ ...CS.head, margin: "0 0 6px" }}><HeadIcon name="lightbulb" />ここがポイント</h2>
                       {ed.points.map((t, i) => <p key={i} style={{ ...CS.body, margin: "0 0 6px" }}>{t}</p>)}
                       <EditorialSources sources={ed.sources} />
                     </div>
                   )}
-                  {ed.reading && <CaseReading r={ed.reading} />}
+                  {ed.reading && <CaseReading r={ed.reading} titleOf={relCtx ? (x) => { const c = relCtx.byId.get(String(x)); return c ? relCaseTitle(c, relCtx) : null; } : null} />}
                   {art && (
                     <a href={`/guide/${art.slug}`} onClick={e => { e.preventDefault(); openPage && openPage("guide-" + art.slug); }}
                       style={{ display: "block", marginBottom: 14, padding: "12px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "#f8fafc", textDecoration: "none", color: "#0f172a" }}>
-                      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#64748b" }}>読み物{art.series ? `（${art.series}）` : ""}</span>
+                      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#64748b" }}><Icon name="book" size={14} style={{ marginRight: 5 }} />読み物{art.series ? `（${art.series}）` : ""}</span>
                       <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, lineHeight: 1.6 }}>{art.title}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
                     </a>
                   )}
@@ -3717,14 +3829,14 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
                         </div>
                       )}
                       {isEasy
-                        ? <Section title="やさしい解説" color="#f8fafc" textColor="#334155">{data.summaryEasy}</Section>
-                        : <Section title="ひとことで言うと" color="#f8fafc" textColor="#334155">{data.summary}</Section>}
+                        ? <Section icon="message" title="やさしい解説" color="#f8fafc" textColor="#334155">{data.summaryEasy}</Section>
+                        : <Section icon="message" title="ひとことで言うと" color="#f8fafc" textColor="#334155">{data.summary}</Section>}
                     </div>
                   );
                 })()}
                 {/* 判決のポイント（legalPoint=争点と判断の核心）。一般向け・やさしいで変わらない専門的な補足 */}
-                {data.legalPoint && <Section title="判決のポイント" color="#f8fafc" textColor="#334155">{data.legalPoint}</Section>}
-                {data.dissent && !(data.individualOpinions || []).some(o => o.summary || o.summaryEasy) && <Section title="個別意見の要約" color="#f8fafc" textColor="#334155" highlight>{data.dissent}</Section>}
+                {data.legalPoint && <Section icon="target" title="判決のポイント" color="#f8fafc" textColor="#334155">{data.legalPoint}</Section>}
+                {data.dissent && !(data.individualOpinions || []).some(o => o.summary || o.summaryEasy) && <Section icon="quote" title="個別意見の要約" color="#f8fafc" textColor="#334155" highlight>{data.dissent}</Section>}
               </>
             )}
 
@@ -3732,7 +3844,7 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             {(data.individualOpinions || []).length > 0 && (
               <div style={{ marginTop: 16, marginBottom: 8 }}>
                 <h2 style={{ ...CS.head, margin: "0 0 8px" }}>
-                  個別意見の要約
+                  <HeadIcon name="quote" />個別意見の要約
                   {data.individualOpinions.some(o => o.summary || o.summaryEasy) && <span style={{ fontSize: 12, fontWeight: 400, color: "#64748b", marginLeft: 6 }}>（名前を押すと開きます）</span>}
                 </h2>
                 <OpinionList
@@ -3780,12 +3892,20 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             <AffiliateSlot slot="case-end" group={data && data.field} />
               </>
             );
+            // 上部のタグ行と、末尾の「この判例に関連するページ」（src/related.js。静的HTMLと同じ中身）
+            const related = relatedFor(id, data, relCtx);
+            const tagsEl = <CaseTags id={id} data={data} relCtx={relCtx} guideCount={(related.find(g => g.key === "guides") || { items: [] }).items.length} />;
+            const relatedEl = <RelatedPages groups={related} narrow={narrow} />;
             return wide ? (
-              <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 330px", gap: 24, alignItems: "start" }}>
-                <div style={{ minWidth: 0 }}>{outcomeEl}{mainBlocks}</div>
-                <aside ref={sideRef} aria-label="最高裁の答えと裁判官の判断" style={side.sticky ? { position: "sticky", top: side.top } : undefined}>{issuesEl}{sideBlocks}</aside>
-              </div>
-            ) : <>{issuesEl}{outcomeEl}{sideBlocks}{mainBlocks}</>;
+              <>
+                {tagsEl}
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 330px", gap: 24, alignItems: "start" }}>
+                  <div style={{ minWidth: 0 }}>{outcomeEl}{mainBlocks}</div>
+                  <aside ref={sideRef} aria-label="最高裁の答えと裁判官の判断" style={side.sticky ? { position: "sticky", top: side.top } : undefined}>{issuesEl}{sideBlocks}</aside>
+                </div>
+                {relatedEl}
+              </>
+            ) : <>{tagsEl}{issuesEl}{outcomeEl}{sideBlocks}{mainBlocks}{relatedEl}</>;
           })()
         )}
       </div>
@@ -4147,14 +4267,14 @@ function EditorialSources({ sources, openCase }) {
 }
 
 // 判例ページの「争点の条文と裁判官の読み分け」（運営者の原稿。src/editorial.json の cases[id].reading）
-function CaseReading({ r }) {
+function CaseReading({ r, titleOf }) {
   const lk = { color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 };
   const go = (href) => (e) => { e.preventDefault(); goPath(href); };
   const p = { ...CS.body, margin: "0 0 8px" };
   const narrow = typeof window !== "undefined" && window.innerWidth < 640;
   return (
     <div style={{ marginBottom: 14, padding: "14px 16px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white" }}>
-      <h2 style={{ ...CS.head, margin: "0 0 6px" }}>{r.title || "争点の条文と裁判官の読み分け"}</h2>
+      <h2 style={{ ...CS.head, margin: "0 0 6px" }}><HeadIcon name="scroll" />{r.title || "争点の条文と裁判官の読み分け"}</h2>
       <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8, marginBottom: 8 }}>
         争点の条文：{r.articleLabel}
         {r.articles && r.articles.length > 0 && <>（{r.articles.map((a, i) => <span key={a.slug}>{i > 0 && "・"}<a href={`/guide/${a.slug}`} onClick={go(`/guide/${a.slug}`)} style={lk}>{a.label}の解説</a></span>)}）</>}
@@ -4185,7 +4305,7 @@ function CaseReading({ r }) {
       {(r.after || []).map((t, i) => <p key={i} style={p}>{t}</p>)}
       {r.point && <p style={{ ...p, background: "#f8fafc", borderLeft: "3px solid #94a3b8", borderRadius: "0 6px 6px 0", padding: "8px 12px" }}><b style={{ color: "#0f172a" }}>読みどころ</b>：{r.point}</p>}
       {r.related && r.related.length > 0 && (
-        <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8 }}>あわせて読む：{r.related.map((id, i) => <span key={id}>{i > 0 && "／"}<a href={`/case/${id}`} onClick={go(`/case/${id}`)} style={lk}>判例 {id}</a></span>)}</div>
+        <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.8 }}>あわせて読む：{r.related.map((id, i) => <span key={id}>{i > 0 && "／"}<a href={`/case/${id}`} onClick={go(`/case/${id}`)} style={lk}>{(titleOf && titleOf(id)) || `判例 ${id}`}</a></span>)}</div>
       )}
       <EditorialSources sources={r.sources} />
     </div>
@@ -5225,6 +5345,14 @@ export default function App() {
 
   const pdfUrl = (id) => `${(appData.meta && appData.meta.pdfBase) || "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-"}${id}.pdf`;
   const courtsUrl = (id) => `${(appData.meta && appData.meta.detailBase) || "https://www.courts.go.jp/hanrei/"}${id}/detail2/index.html`;
+  // 判例ページの関連の枠とタグ行の材料（src/related.js）。判例一覧・テーマ・解説・注目の個別意見・裁判官ごとの個別意見から作る
+  const relCtx = useMemo(() => {
+    if (!appData.loaded) return null;
+    return buildRelatedContext({
+      casesIndex: appData.casesIndex, topics: topicsData, guides: GUIDES, editorial: EDITORIAL, notable: NOTABLE_OPINIONS,
+      aliases: CASE_ALIASES.cases || {}, judgeIndex: appData.judgeIndex, judges: appData.judges,
+    });
+  }, [appData.loaded, appData.casesIndex, appData.judgeIndex, appData.judges, topicsData]);
 
   // トピック（テーマ別に束ねた判例）
   useEffect(() => {
@@ -6143,6 +6271,7 @@ export default function App() {
                 pdfUrl={pdfUrl}
                 courtsUrl={courtsUrl}
                 openPage={openPage}
+                relCtx={relCtx}
               />
             ) : !appData.loaded ? (
               <div style={{ background: "white", borderRadius: 10, padding: "40px 24px", textAlign: "center", color: "#64748b", fontSize: 13, border: "1px solid #e2e8f0" }}>

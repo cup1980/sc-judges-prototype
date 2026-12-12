@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // prerender-cases-seo.mjs (v4)
 // v4: 通称（src/case_aliases.json。Winny事件など）を title・h1・説明文・JSON-LD（alternateName）・パンくずに入れる。
+// v4: 「この判例に関連するページ」（src/related.js。テーマ・解説・裁判官ごとの個別意見・同じ日の判決）と、テーマへのリンクを出力。
 // v3: 「争点の条文と裁判官の読み分け」（editorial.json の cases[id].reading）も出力。
 // v2: 運営者の「ここがポイント」と読み物への導線（src/editorial.json）を出力。
 // index対象の判例（cases_index の ix。gen-indexable.mjs が付ける）だけを静的HTML化し dist/case/{id}/index.html を出力する。
@@ -23,6 +24,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
+import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTitle } from "../src/related.js"; // 関連の枠とタグ行（App.jsx と同じ中身）
 
 // 運営者の原稿（src/editorial.json）：判例冒頭の「ここがポイント」と読み物への導線。App.jsx と同じ内容を出す
 const EDITORIAL = (() => { try { return JSON.parse(readFileSync("src/editorial.json", "utf8")); } catch { return {}; } })();
@@ -48,7 +50,7 @@ function editorialHtml(id) {
       (r.table ? `<table><thead><tr>${r.table.head.map((x) => `<th>${e(x)}</th>`).join("")}</tr></thead><tbody>${r.table.rows.map((row) => `<tr>${row.map((c) => `<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "") +
       (r.after || []).map((t) => `<p>${e(t)}</p>`).join("") +
       (r.point ? `<p>読みどころ：${e(r.point)}</p>` : "") +
-      ((r.related || []).length ? `<p>あわせて読む：${r.related.map((id) => `<a href="${siteUrl}/case/${id}">判例 ${id}</a>`).join("／")}</p>` : "") +
+      ((r.related || []).length ? `<p>あわせて読む：${r.related.map((id) => `<a href="${siteUrl}/case/${id}">${e((REL.byId.get(String(id)) && relCaseTitle(REL.byId.get(String(id)), REL)) || `判例 ${id}`)}</a>`).join("／")}</p>` : "") +
       ((r.sources || []).length ? `<p>出典：${r.sources.map((x) => `<a href="${e(x.href)}">${e(x.label)}</a>`).join("／")}</p>` : "");
   }
   const art = ed.article && GUIDES_ALL.find((g) => g.slug === ed.article && !g.draft);
@@ -84,6 +86,32 @@ const loadShard = (n) => (shardCache[n] ??= JSON.parse(readFileSync(join(APP, "c
 // 下級審（地裁・高裁）の判決要約。判例IDごとの配列
 let lower = {};
 try { lower = JSON.parse(readFileSync(join(APP, "lower_courts.json"), "utf8")); } catch { lower = {}; }
+
+// 関連の枠（v4）：テーマ・解説・注目の個別意見・裁判官ごとの個別意見・同じ日の判決。App.jsx の RelatedPages と同じ
+const readOr = (path, dflt) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return dflt; } };
+const REL = buildRelatedContext({
+  casesIndex: index,
+  topics: readOr(join(APP, "topics.json"), { topics: [] }),
+  guides: GUIDES_ALL,
+  editorial: EDITORIAL,
+  notable: readOr("src/notable_opinions.json", []),
+  aliases: ALIASES,
+  judgeIndex: readOr(join(APP, "judge_index.json"), {}),
+  judges: readOr(join(APP, "judges.json"), []),
+});
+const relatedHtml = (id, rec) => {
+  const groups = relatedFor(id, rec, REL);
+  if (!groups.length) return "";
+  return `<h2>この判例に関連するページ</h2>` + groups.map((g) =>
+    `<h3>${esc(g.title)}</h3><ul>` +
+    g.items.map((it) => `<li><a href="${SITE_URL}${esc(it.href)}">${esc(it.title)}</a>${it.sub || it.type ? `（${esc([it.type, it.sub].filter(Boolean).join("・"))}）` : ""}</li>`).join("") +
+    `</ul>` + (g.more ? `<p><a href="${SITE_URL}${esc(g.more.href)}">${esc(g.more.label)}</a></p>` : "")
+  ).join("");
+};
+const tagsHtml = (id) => {
+  const tps = caseTopicsFor(id, REL);
+  return tps.length ? `<p>テーマ：${tps.map((t) => `<a href="${SITE_URL}/topics/${esc(t.slug)}">${esc(t.label)}</a>`).join("／")}</p>` : "";
+};
 
 // ---- 対象: index対象（gen-indexable.mjs が付ける ix）。ix が無ければ従来どおり個別意見あり ----
 const hasIx = index.some((c) => c.ix);
@@ -133,6 +161,7 @@ const bodyInject = (rec, c, pdf, detail) => {
     ${al && (al.aka || []).length ? `<p>別名：${(al.aka || []).map(esc).join("、")}</p>` : ""}
     ${rec.question && rec.answer ? `<h2>最高裁の答え</h2><p>${esc(rec.answer)}${rec.also ? `<br>あわせて：${esc(rec.also)}` : ""}</p>` : ""}
     ${editorialHtml(c.id)}
+    ${tagsHtml(c.id)}
     <p>${esc(rec.court || "")} ${esc(rec.division || "")}／${esc(rec.date || c.date || "")}／${esc(rec.caseNumber || c.no || "")}／${esc(rec.outcome || c.outcome || "")}</p>
     ${rec.summary ? `<h2>ひとことで言うと</h2><p>${esc(rec.summary)}</p>` : ""}
     ${rec.summaryEasy ? `<h2>やさしい解説</h2><p>${esc(rec.summaryEasy)}</p>` : ""}
@@ -143,6 +172,7 @@ const bodyInject = (rec, c, pdf, detail) => {
     ${panel ? `<p>裁判体：${panel}</p>` : ""}
     <p><a href="${esc(pdf)}">判決全文（PDF）</a> ／ <a href="${esc(detail)}">裁判所の判例ページ</a></p>
     <p>要約・判決のポイントはAIによる要約・編集です。正確な内容は判決全文をご確認ください。</p>
+    ${relatedHtml(c.id, rec)}
   </article>`;
 };
 

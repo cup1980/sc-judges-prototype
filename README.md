@@ -263,7 +263,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `prerender-seo.mjs` | 裁判官（判断の記録・個別意見の見出し・同席の多い裁判官・定年予定日）・注目記事の静的HTML | `judge/`、`opinion/` |
 | `prerender-lists-seo.mjs` | 一覧系タブの静的HTML（トップの重複を防ぐ）。`prerender-home-seo.mjs` より前に実行 | `judges/`、`cases/`、`matrix/`、`timeline/`、`shindan/` |
 | `judge-facts.mjs` | 上の2つが共有する裁判官の集計（和暦・定年日・個別意見・同席） | — |
-| `prerender-cases-seo.mjs` | 個別意見のある判例の静的HTML | `case/` |
+| `prerender-cases-seo.mjs` | index対象の判例の静的HTML。末尾に「この判例に関連するページ」（`src/related.js`。画面と同じ中身） | `case/` |
 | `prerender-topics-seo.mjs` | テーマ別の静的HTML | `topics/` |
 | `prerender-guides-seo.mjs` | 解説（`/guide`、`/guide/<名前>`）の静的HTML | `guide/` |
 | `prerender-home-seo.mjs` | トップの静的HTML | `index.html` |
@@ -332,6 +332,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | ファイル | 用途 |
 |---|---|
 | `App.jsx` | アプリ本体。表示版は冒頭の `APP_VERSION`（変更履歴も冒頭コメント） |
+| `related.js` | 判例ページの「この判例に関連するページ」とタグ行の中身を決める（画面と `prerender-cases-seo.mjs` で共用。React を使わない素のJS）。①この判例を扱う解説・読み物（`guides.json` の `cases` ブロックと本文中の `/case/ID`、`editorial.json` の `article`、注目の個別意見）②同じテーマの判例（`topics.json`。テーマに入っていない判例は分類タグ＝`cases_index` の `tags` で、通称か問いがある判例だけ）③個別意見を書いた裁判官のほかの個別意見（反対意見→意見→補足意見を書いた人の順に最大3人・各2件）④同じ日に出た判決（事件名が同じもの・問いか通称があるもの）。候補は通称か問いがある判例を先にし、同じ判例・同じ見出しは1回だけ出す。件数は冒頭の定数 |
 | `main.jsx` / `index.css` | 起動部分 |
 | `notable_opinions.json` | 注目の個別意見 |
 
