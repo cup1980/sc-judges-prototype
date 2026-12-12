@@ -33561,5 +33561,83 @@
   "stance": "多数意見を補強",
   "substantive": true,
   "model": "claude-sonnet-5-5"
+ },
+ "51016:江里口清雄": {
+  "hanreiId": "51016",
+  "judge": "江里口清雄",
+  "judgeId": "ret_江里口清雄",
+  "opinionType": "補足意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「私は、裁判官岸盛一、同天野武一の各補足意見に同調する。」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「私は、裁判官岸盛一、同天野武一の各補足意見に同調する。」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 51
+ },
+ "51053:江里口清雄": {
+  "hanreiId": "51053",
+  "judge": "江里口清雄",
+  "judgeId": "ret_江里口清雄",
+  "opinionType": "補足意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「私は、裁判官岸盛一、同天野武一の各補足意見に同調する。」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「私は、裁判官岸盛一、同天野武一の各補足意見に同調する。」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 51
+ },
+ "53302:本山亨": {
+  "hanreiId": "53302",
+  "judge": "本山亨",
+  "judgeId": "ret_本山亨",
+  "opinionType": "反対意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「わたくしは、上告理由第三点について、中村裁判官の反対意見に同調する。」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「わたくしは、上告理由第三点について、中村裁判官の反対意見に同調する。」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 56
+ },
+ "53316:団藤重光": {
+  "hanreiId": "53316",
+  "judge": "團藤重光",
+  "judgeId": null,
+  "opinionType": "反対意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「わたくしは、中村裁判官の反対意見に同調する。」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「わたくしは、中村裁判官の反対意見に同調する。」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 45
+ },
+ "54290:井上登": {
+  "hanreiId": "54290",
+  "judge": "井上登",
+  "judgeId": "ret_井上登",
+  "opinionType": "反対意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「弁護人三宅正太郎の上告趣意第一、二点に関する」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「弁護人三宅正太郎の上告趣意第一、二点に関する」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 54
+ },
+ "54290:岩松三郎": {
+  "hanreiId": "54290",
+  "judge": "岩松三郎",
+  "judgeId": "ret_岩松三郎",
+  "opinionType": "反対意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「弁護人三宅正太郎の上告趣意第一、二点に関する」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「弁護人三宅正太郎の上告趣意第一、二点に関する」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 54
  }
 }
