@@ -28,9 +28,9 @@ on:
         required: false
         default: "0"
       min_body:
-        description: "これ未満の意見は要約せず「引用のみ」と記録（既定200字）"
+        description: "これ未満の意見は要約せず本文をそのまま記録（既定60字）"
         required: false
-        default: "200"
+        default: "60"
       dry_run:
         description: "fixnames用。true なら書き換えず対象の確認だけ行う"
         required: false

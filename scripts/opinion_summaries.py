@@ -58,7 +58,9 @@ MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
 def response_text(msg):
     """応答の text ブロックだけを連結する（先頭が text 以外のブロックでも落ちないように）。"""
     return "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
-MIN_BODY = int(os.environ.get("MIN_BODY", "200"))
+# 2026-12-12: 200字未満を一律「過去の自分の意見の引用」としていたが、他の裁判官の意見への同調や
+# 短いが本件固有の論述もあり誤りが出たため、60字未満だけに絞り、その場合も本文をそのまま載せる。
+MIN_BODY = int(os.environ.get("MIN_BODY", "60"))
 MAX_BODY = 20000          # 極端に長い意見はこの文字数で切る（コスト保険）
 
 # ── 意見見出しの検出 ─────────────────────────────────────────────
@@ -122,8 +124,28 @@ PROMPT = """次は最高裁判決に付された個別意見の全文です。�
   "headlineEasy": "同じ核心を、法律用語を使わず20字以内で。例「同じ違反でも罰が重くなりすぎるのはおかしい」",
   "summaryEasy": "150〜250字。中学生にも分かる言葉で。法律用語は避けるか、使うなら一言添える（例「上告（＝最高裁に不服を申し立てること）」）。何が問題で、この裁判官がどう考えたかを、身近な言葉で説明する。事実は変えない。",
   "stance": "多数意見との関係。次のいずれか1つ: 結論に反対 / 結論は同じだが理由が異なる / 多数意見を補強 / 運用や立法への注文 / 過去意見の引用のみ",
-  "substantive": true または false（本件固有の論述があれば true、過去の自分の意見を引用するだけなら false）
-}}"""
+  "substantive": true または false（本件固有の論述があれば true、他の意見や過去の判決の引用・同調だけなら false）
+}}
+
+注意: 意見が他の裁判官の意見への同調や引用、過去の判決での意見の引用だけで成り立っている場合は、誰の（どの判決の）どの意見を引用・同調しているのかを書いてください。自分の過去の意見なのか他の裁判官の意見なのかを取り違えないこと。その場合の stance は、引用・同調した意見と多数意見との関係で選びます（例：反対意見に同調しているなら「結論に反対」）。自分の過去の意見の引用だけのときは「過去意見の引用のみ」。"""
+
+
+def short_record(v):
+    """本文がごく短い意見（MIN_BODY 未満）。AIに投げず、見出しを除いた本文をそのまま載せる。"""
+    body = re.sub(r"\s*-\s*\d+\s*-\s*", "", v.get("body") or "")
+    body = re.sub(r"\s+", "", body)
+    body = re.sub(r"^裁判官.{0,80}?意見は[、，]?(?:次|つぎ|左)の(?:とおり|通り|ごとく|如く)(?:である|てある)?[。．]", "", body)
+    quote = f"意見の全文は「{body}」です。" if body else "本件固有の論述はほとんどありません。"
+    return dict(
+        {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")},
+        headline="短い意見",
+        summary=quote,
+        headlineEasy="短い意見",
+        summaryEasy=quote,
+        stance="",
+        substantive=False,
+        bodyLength=v["bodyLength"],
+    )
 
 
 def log(*a):
@@ -376,16 +398,7 @@ def submit(client):
             continue
         if v["bodyLength"] < MIN_BODY:
             # 短すぎるものはAIに投げず、その旨を記録して終わり
-            done[key] = dict(
-                {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")},
-                headline="過去の意見の引用",
-                summary="本件固有の論述はなく、過去の判決で述べた自身の意見を引用するにとどまります。",
-                headlineEasy="前に述べた意見のくり返し",
-                summaryEasy="この事件について新しく述べたことはなく、以前の裁判で自分が書いた意見を引用しているだけです。",
-                stance="過去意見の引用のみ",
-                substantive=False,
-                bodyLength=v["bodyLength"],
-            )
+            done[key] = short_record(v)
             continue
         todo.append((key, v))
 
@@ -536,16 +549,7 @@ def direct(client):
             continue
         if v["bodyLength"] < MIN_BODY:
             # 短すぎるものはAIに投げず、その旨を記録して終わり（submit と同じ扱い）
-            done[key] = dict(
-                {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")},
-                headline="過去の意見の引用",
-                summary="本件固有の論述はなく、過去の判決で述べた自身の意見を引用するにとどまります。",
-                headlineEasy="前に述べた意見のくり返し",
-                summaryEasy="この事件について新しく述べたことはなく、以前の裁判で自分が書いた意見を引用しているだけです。",
-                stance="過去意見の引用のみ",
-                substantive=False,
-                bodyLength=v["bodyLength"],
-            )
+            done[key] = short_record(v)
             continue
         todo.append((key, v))
 
