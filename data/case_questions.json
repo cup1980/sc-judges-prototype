@@ -8068,7 +8068,12 @@
   "model": "claude-sonnet-5-5"
  },
  "85999": {
-  "error": "parse: JSON抽出失敗: {\"question\":\"完全親会社が同じ他社の債権で、再生中の会社と相殺できるか？\",\"questionEasy\":\"再生中の会社との貸し"
+  "question": "再生債務者への債務を、親会社が同じ別会社の債権で相殺できるか？",
+  "questionEasy": "再建中の会社への借金を、親が同じ別会社の貸金と相殺できる？",
+  "answer": "できない（合意があっても）",
+  "answerEasy": "合意があってもできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  },
  "85989": {
   "question": "公正な公開買付け後の株式取得価格は、買付価格と同額が相当か？",
@@ -8195,6 +8200,78 @@
   "questionEasy": "毎月の決まった額より多く払った分は、先の支払に回る？",
   "answer": "原則されない（支払時の残債務に充当）",
   "answerEasy": "原則、今ある残りの借金に充てる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84337": {
+  "question": "DNAで血縁がないと判明した場合、嫡出推定は及ばなくなるか？",
+  "questionEasy": "血縁がないとDNAで分かれば、夫の子とみなされなくなる？",
+  "answer": "ならない（訴えで争えない）",
+  "answerEasy": "ならない。夫の子のまま",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84344": {
+  "question": "嫡出推定を受ける子の父子関係を、DNA検査結果で訴えて争えるか？",
+  "questionEasy": "結婚中に生まれた子の父子関係を、DNA検査で否定できる？",
+  "answer": "不存在確認の訴えでは争えない",
+  "answerEasy": "その訴えでは争えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "84091": {
+  "question": "暴力団員と告げずゴルフ場利用を申し込むのは欺く行為か？",
+  "questionEasy": "暴力団員と言わずゴルフ場を申し込むのは、だます行為？",
+  "answer": "当たらない（詐欺とならない）",
+  "answerEasy": "だます行為にはならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83810": {
+  "question": "性別変更した夫の妻が婚姻中に懐胎した子は、嫡出推定されるか？",
+  "questionEasy": "戸籍上男性に変えた夫の妻の子は、夫の子と推定される？",
+  "answer": "推定される（嫡出推定が及ぶ）",
+  "answerEasy": "夫の子と推定される",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83744": {
+  "question": "2012年衆院選の小選挙区の区割りは憲法違反か？",
+  "questionEasy": "2012年衆院選の選挙区の分け方は憲法違反？",
+  "answer": "違反しない（是正期間内）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83587": {
+  "question": "出生届に嫡出子か否かの記載を求める規定は憲法違反か？",
+  "questionEasy": "出生届に親が結婚しているか書かせるのは憲法違反？",
+  "answer": "違反しない",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83403": {
+  "question": "固定資産の登録価格は、時価超過の場合だけ違法か？",
+  "questionEasy": "土地の税の評価額は、時価より高い時だけ違法？",
+  "answer": "いいえ。評価基準の価格超過も違法",
+  "answerEasy": "いいえ。決まった評価方法の額超えも違法",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83206": {
+  "question": "国の統計調査の調査票は、裁判で提出を拒めるか？",
+  "questionEasy": "国の統計調査の回答用紙は、裁判で出さなくてよいか？",
+  "answer": "拒める（公務に著しい支障のおそれ）",
+  "answerEasy": "出さなくてよい",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83190": {
+  "question": "嘔吐物の誤嚥による窒息は、傷害保険の外来の事故にあたるか？",
+  "questionEasy": "吐いた物をのどに詰まらせた死亡は、傷害保険の対象事故か？",
+  "answer": "あたる（外来の事故に該当）",
+  "answerEasy": "対象となる事故にあたる",
   "confident": true,
   "model": "claude-sonnet-5-5"
  }
