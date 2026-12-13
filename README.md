@@ -94,7 +94,7 @@ flowchart LR
 | 2-2 | 検索エンジンに登録させる判例（index対象）に印を付ける。個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例・通称のどれかに当てはまる判例。それ以外は noindex・サイトマップ対象外 | `gen-indexable.mjs` |
 | 3 | サイトマップ・robots.txt。更新日（lastmod）は `data/lastmod.json`（実際に中身が変わった日） | `gen-sitemap.mjs` |
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
-| 5 | トップ用データ `home.json`（今日の問い・割れた判決） | `gen-home.mjs` |
+| 5 | トップ用データ `home.json`（今日の問い・最近の判決・今週の3本・テーマ名と件数） | `gen-home.mjs` |
 | 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |
 | 5-3 | 現職裁判官の関与判例と立場 `judge_cases.json`（判例ページの図・裁判官ページの関与判例・判断の早見表） | `gen-judge-cases.mjs` |
 | 6 | 静的HTML化（裁判官・注目記事／一覧系タブ／判例／テーマ／トップ） | `prerender-*.mjs` |

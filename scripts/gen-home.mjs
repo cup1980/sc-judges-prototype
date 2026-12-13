@@ -1,4 +1,4 @@
-// gen-home.mjs (v2)
+// gen-home.mjs (v3)
 // トップページ用の軽いデータ dist/app-data/home.json を生成する。
 // vite build の後（dist/app-data が存在する状態）で実行する想定。Node 18+。
 //
@@ -16,6 +16,7 @@
 //     dn=反対意見を書いた裁判官の人数, pn=裁判体の人数（不明は0）,
 //     hl=反対意見（無ければ最初の個別意見）の見出し, al=答えとは別の重要な判断（任意）
 //   features: { updated, items: [...] } … トップの「今週の3本」（src/features.json に人数図の人数を付けたもの。v2）
+//   topics: [{ slug, label, n }] … トップの「テーマから探す」（topics.json から名前と件数だけ。v3）
 // 別に dist/app-data/issues.json（問いごとの答えと人数を持つ判例だけ）も書き出す（v2）
 // ※ 問いが1件も無い場合も空の一覧を出力する（表示側はその場合ブロックを出さない）。
 
@@ -110,7 +111,12 @@ const features = { updated: FEAT.updated, items: (FEAT.items || []).map((it, i) 
 }) };
 if (features.items.length !== 3) console.warn(`[home] features: ${features.items.length}本（3本の想定）`);
 
+// topics … トップの「テーマから探す」（v3・v1.0.39）。topics.json の並び（件数の多い順）のまま、名前と件数だけ
+const topicsFile = path.join(APPDATA, "topics.json");
+const TOPICS = fs.existsSync(topicsFile) ? readJSON(topicsFile) : null;
+const topics = ((TOPICS && TOPICS.topics) || []).map((t) => ({ slug: t.slug, label: t.label, n: t.count || (t.cases || []).length }));
+
 const file = path.join(APPDATA, "home.json");
-fs.writeFileSync(file, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), cases: out, features }));
+fs.writeFileSync(file, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), cases: out, features, topics }));
 const split = out.filter((c) => c.dn > 0).length;
 console.log(`[home] questions=${out.length} split=${split} withPanel=${out.filter((c) => c.pn > 0).length} size=${(fs.statSync(file).size / 1024).toFixed(1)}KB`);
