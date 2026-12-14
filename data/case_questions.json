@@ -8274,5 +8274,85 @@
   "answerEasy": "対象となる事故にあたる",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "83191": {
+  "question": "時効待ちの債務整理で、弁護士にリスクの説明義務はあるか？",
+  "questionEasy": "借金の時効を待つ方針なら、弁護士は危険を説明すべき？",
+  "answer": "ある（不利益やリスクを説明すべき）",
+  "answerEasy": "説明する義務がある",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83198": {
+  "question": "覚せい剤と疑いつつ受取役を引き受けたら輸入の共謀になるか？",
+  "questionEasy": "覚せい剤かもと思い荷物を受け取る役をしたら密輸の仲間か？",
+  "answer": "特段の事情がなければ成立する",
+  "answerEasy": "特別な事情がなければ仲間になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83174": {
+  "question": "前所有者が承諾した看板の撤去請求は権利の濫用か？",
+  "questionEasy": "前の持ち主が認めた看板の撤去要求は、行き過ぎ？",
+  "answer": "当たる（撤去請求は認められない）",
+  "answerEasy": "行き過ぎで、外させられない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83087": {
+  "question": "欠損金の繰越控除を一部遮断する条例は地方税法違反か？",
+  "questionEasy": "赤字を翌年以降の利益から引く仕組みを一部止める条例は違法？",
+  "answer": "違反し、違法・無効",
+  "answerEasy": "法律に反し、無効になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "83008": {
+  "question": "ありふれた手口の前科から、同一犯人と推認できるか？",
+  "questionEasy": "よくある手口の前科だけで、同じ犯人と決めてよい？",
+  "answer": "できない（許されない）",
+  "answerEasy": "決めてはいけない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82846": {
+  "question": "共有者が得た賃料の持分超過分を将来分まで請求できるか？",
+  "questionEasy": "共有物の賃料の自分の取り分を、将来分も先に請求できる？",
+  "answer": "できない（訴えは不適法）",
+  "answerEasy": "先には請求できない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82847": {
+  "question": "虚偽記載と相当因果関係のない株価下落分は減額されるか？",
+  "questionEasy": "うその記載と関係ない株価下落分は、賠償から引く？",
+  "answer": "減額すべきである",
+  "answerEasy": "その分は差し引く",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82820": {
+  "question": "元本確定前に債権を譲り受けた人は、根保証人に請求できるか？",
+  "questionEasy": "継続保証の期限前に債権を譲り受けた人は、保証人に請求できる？",
+  "answer": "できる（別段の合意がない限り）",
+  "answerEasy": "特別な取り決めがなければできる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82945": {
+  "question": "家族5人を殺害した被告人は、死刑にするほかないか？",
+  "questionEasy": "家族5人を殺した人は、死刑にするしかない？",
+  "answer": "いいえ（極刑と断定できない）",
+  "answerEasy": "死刑しかないとは言えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82756": {
+  "question": "協調融資の幹事行に、借主の重大情報の提供義務はあるか？",
+  "questionEasy": "共同融資の幹事銀行に、借り手の重要情報を伝える義務はある？",
+  "answer": "負う（信義則上の注意義務）",
+  "answerEasy": "伝える義務がある",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
