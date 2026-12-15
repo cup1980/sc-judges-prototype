@@ -731077,5 +731077,61 @@
     ],
     "hasActiveJudge": true,
     "pdfTextLength": 3632
+  },
+  {
+    "hanreiId": "97635",
+    "detailType": "2",
+    "caseNumber": "令和6(受)2433",
+    "caseName": "求償金請求事件",
+    "date": "令和8年12月15日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": null,
+    "genshinCourt": "大阪高等裁判所",
+    "genshinCaseNumber": "令和5(ネ)1555",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97635.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97635/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 790,
+        "judgeId": "hayashi_m"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5138
   }
 ]

@@ -8354,5 +8354,85 @@
   "answerEasy": "伝える義務がある",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "97635": {
+  "question": "自賠責の支払を受けた保険会社の代位請求権は、その分消えるか？",
+  "questionEasy": "保険会社が自賠責から受け取った分、加害者への請求は減る？",
+  "answer": "受領額の限度で消滅する",
+  "answerEasy": "受け取った分だけ減る",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82727": {
+  "question": "審査請求後の収用裁決取消訴訟に、3か月の期限は適用されるか？",
+  "questionEasy": "不服申立て後の土地の収用裁決の訴えは、3か月の期限がある？",
+  "answer": "適用されない（一般規定による）",
+  "answerEasy": "3か月の期限は適用されない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82647": {
+  "question": "弁護士による債務整理開始通知の送付は破産法上の支払停止に当たるか？",
+  "questionEasy": "弁護士が借金整理を始めると債権者に知らせることは支払停止か？",
+  "answer": "当たる（支払停止に該当する）",
+  "answerEasy": "支払停止にあたる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82628": {
+  "question": "新設会社に債務が移らない債権者は新設分割を取り消せるか？",
+  "questionEasy": "会社分割で債務が移らない債権者は、分割を取り消せる？",
+  "answer": "取り消せる（詐害行為取消権）",
+  "answerEasy": "取り消すことができる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82533": {
+  "question": "リボ契約の過払金は、後の担保付き借入に充当できるか？",
+  "questionEasy": "前の借入で払い過ぎたお金を、次の借金の返済に回せる？",
+  "answer": "原則として充当できない",
+  "answerEasy": "原則、回せない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82472": {
+  "question": "普通預金の将来の入金分も差し押さえられるか？",
+  "questionEasy": "銀行口座に今後入るお金まで差し押さえられる？",
+  "answer": "できない（特定を欠く）",
+  "answerEasy": "今後の入金分は押さえられない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82565": {
+  "question": "児童ポルノ事件の憲法違反等の主張は上告理由になるか？",
+  "questionEasy": "児童ポルノ事件の憲法違反の主張は上告の理由になる？",
+  "answer": "ならない（実質は法令違反等）",
+  "answerEasy": "ならない（中身は単なる不服）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82286": {
+  "question": "人傷保険を払った保険会社は、被害者の賠償請求権を全て得るか？",
+  "questionEasy": "事故の保険金を払った保険会社は、賠償請求権を全て得る？",
+  "answer": "いいえ。裁判基準額の超過分のみ",
+  "answerEasy": "全部ではなく、本来の損害を超える分だけ",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82285": {
+  "question": "無委託保証人は破産開始後の弁済で得た求償権で相殺できるか？",
+  "questionEasy": "頼まれず保証した人は、破産後に払った分を債務と差し引ける？",
+  "answer": "できない（相殺は許されない）",
+  "answerEasy": "差し引くことはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82227": {
+  "question": "事情変更で救済命令の取消しを求める利益は消えるか？",
+  "questionEasy": "事情が変わると、労働委員会の命令を争えなくなる？",
+  "answer": "一部を除き消えない",
+  "answerEasy": "多くは今も争える",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }

@@ -1033365,5 +1033365,72 @@
       ]
     },
     "model": "claude-sonnet-5-5"
+  },
+  {
+    "hanreiId": "97635",
+    "detailType": "2",
+    "caseNumber": "令和6(受)2433",
+    "caseName": "求償金請求事件",
+    "date": "令和8年12月15日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": null,
+    "genshinCourt": "大阪高等裁判所",
+    "genshinCaseNumber": "令和5(ネ)1555",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97635.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97635/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 790,
+        "judgeId": "hayashi_m"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "林道晴",
+        "presiding": true,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "平木正洋",
+        "presiding": false,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 5138,
+    "aiSummary": {
+      "summary": "人身傷害保険の保険会社が、交通事故の被害者に保険金を支払って取得した加害者への損害賠償請求権を行使した事案である。保険会社は後に、自賠責保険の保険会社から被害者の人身損害をてん補する自賠法16条1項の損害賠償額として120万円を受領していた。最高裁は、この受領により代位取得した損害賠償請求権も120万円の限度で消滅するとし、保険会社の請求を925万8042円とこれに対する年5分の遅延損害金の限度で認め、原判決を変更した。",
+      "summaryEasy": "交通事故の被害者に保険金を支払った保険会社が、加害者に対して、被害者に代わって損害賠償を求めた裁判です。この保険会社は、その後に自賠責保険からも120万円を受け取っていました。最高裁は、同じ損害を埋め合わせるための請求権は、一方で支払を受ければ他方もその分だけなくなると述べました。そのため、加害者に請求できる額から120万円を差し引くべきだとして、原審が認めた額を減らし、925万8042円と年5分の遅延損害金の支払を命じました。",
+      "legalPoint": "保険者が請求権代位で取得した損害賠償請求権と直接請求権は、同一の損害のてん補を目的とするため、一方が弁済を受けて消滅すれば他方もその限度で消滅する。保険者が被保険者に先立って直接請求権の支払を受けても、保険法25条2項の優先劣後関係に反するかどうかにかかわらず弁済の効力は否定されず、損害賠償請求権は受領額の限度で消滅するとした。",
+      "dissent": "",
+      "tags": [
+        "損害賠償・交通",
+        "倒産・債権"
+      ]
+    },
+    "model": "claude-sonnet-5-5"
   }
 ]
