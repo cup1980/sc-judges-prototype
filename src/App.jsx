@@ -99,6 +99,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.41: 「事件をふり返る」に光市母子殺害・東電OL殺人・DNA鑑定と父子関係を公開（画面の変更なし）。
 //   v1.0.40: 「事件をふり返る」に満員電車の痴漢事件を公開（画面の変更なし）。
 //   v1.0.39: トップの上段を組み替え（画面案04を参考。区画は消さずに並べ替え）。PCは左に最近の最高裁（新着・意見が割れた判決・個別意見つきのタブ）・今週の3本・テーマから探す、
 //            右に閲覧ランキング（判例・裁判官のタブ、5位→10位）・直近の予定・過去の今日の判決・次の定年退官。見出しを左の縦線つきにそろえた。
@@ -150,7 +151,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.40";
+const APP_VERSION = "v1.0.41";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
