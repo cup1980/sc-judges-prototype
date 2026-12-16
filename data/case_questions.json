@@ -8434,5 +8434,85 @@
   "answerEasy": "多くは今も争える",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "82215": {
+  "question": "非公開会社で行使条件に反した新株予約権行使の株式発行は無効か？",
+  "questionEasy": "株を買う権利を条件違反で使って出した株は無効か？",
+  "answer": "重要な条件に反すれば無効原因あり",
+  "answerEasy": "大事な条件に反すれば無効",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82205": {
+  "question": "住民訴訟中の賠償請求権放棄の議決は、違法となることがあるか？",
+  "questionEasy": "裁判中の賠償請求の放棄を議会が決めても、無効になる？",
+  "answer": "不合理なら違法・無効になる",
+  "answerEasy": "不合理なら無効になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82206": {
+  "question": "住民訴訟中に議会が市の返還請求権を放棄する議決は適法か？",
+  "questionEasy": "裁判中に議会が市の返金請求権を放棄するのは許される？",
+  "answer": "適法で、放棄は有効",
+  "answerEasy": "許される（有効）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82172": {
+  "question": "高齢者の生活保護の老齢加算廃止は違法か？",
+  "questionEasy": "高齢者への生活保護の上乗せ廃止は違法？",
+  "answer": "違法とは限らない（審理やり直し）",
+  "answerEasy": "違法とは限らない。審理やり直し",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82128": {
+  "question": "時効完成後に登記された抵当権は、占有継続で消えるか？",
+  "questionEasy": "時効後に付いた抵当権は、使い続けると消える？",
+  "answer": "消える（特段の事情がなければ）",
+  "answerEasy": "特別な事情がなければ消える",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82096": {
+  "question": "月給の基本給に180時間までの残業代は含まれるか？",
+  "questionEasy": "月給41万円に、180時間までの残業代は入っている？",
+  "answer": "原則含まれない",
+  "answerEasy": "ふつうは入っていない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82063": {
+  "question": "公正な手続を経た株式移転の比率は原則公正か？",
+  "questionEasy": "正当な手続を経た株の交換割合は、原則公正か？",
+  "answer": "特段の事情がなければ公正",
+  "answerEasy": "特別な事情がなければ公正",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82008": {
+  "question": "人身傷害保険の代位は、過失相殺前の損害額を超える分だけか？",
+  "questionEasy": "保険会社が加害者に請求できるのは、損害の全額を超えた分だけ？",
+  "answer": "はい（超える部分に限る）",
+  "answerEasy": "はい。全額を超えた分だけ",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81989": {
+  "question": "欠陥部品の事故を予見できながらリコールしなかった担当者は有罪か？",
+  "questionEasy": "部品の欠陥で事故が起きると分かって放置した担当者は罪になる？",
+  "answer": "成立する（有罪）",
+  "answerEasy": "罪になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81984": {
+  "question": "共有物分割の競売に、無剰余取消しの規定は準用されるか？",
+  "questionEasy": "共有物を分ける競売に、買受額不足での取消規定は使える？",
+  "answer": "準用される（民事執行法63条）",
+  "answerEasy": "使える",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
