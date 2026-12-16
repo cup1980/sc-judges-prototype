@@ -8544,5 +8544,85 @@
    }
   ],
   "issuesChecked": "2026-12-16 判決原文で人数を確認"
+ },
+ "81957": {
+  "question": "ダイエット記事に元歌手の写真を無断掲載するのは違法か？",
+  "questionEasy": "ダイエット記事に昔の歌手の写真を無断で使うのは違法？",
+  "answer": "違法とはいえない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81881": {
+  "question": "会社が損金経理した保険料を、保険金の所得から控除できるか？",
+  "questionEasy": "会社が経費にした保険料は、保険金の所得から引ける？",
+  "answer": "できない（本人が負担した分のみ控除可）",
+  "answerEasy": "引けない。自分で払った分だけ",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81833": {
+  "question": "再生手続開始後の手形取立金を、銀行は弁済に充当できるか？",
+  "questionEasy": "再建手続の後、銀行は手形の取立金を返済に充てられる？",
+  "answer": "充当できる",
+  "answerEasy": "返済に充てられる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81834": {
+  "question": "選挙管理委員の月額報酬制は地方自治法に違反するか？",
+  "questionEasy": "選挙管理委員に月額で報酬を払うのは違法？",
+  "answer": "違反しない（違法・無効とはいえない）",
+  "answerEasy": "違法とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81994": {
+  "question": "内縁の夫と共謀し7人死亡の事件で、死刑しかないか？",
+  "questionEasy": "事実婚の夫と組み7人を死なせた。死刑しかない？",
+  "answer": "極刑とは断定できない",
+  "answerEasy": "死刑しかないとは言えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81974": {
+  "question": "賃料を別会社口座に振り込ませる助言は、強制執行妨害の幇助か？",
+  "questionEasy": "差押えを逃れるため賃料の振込先を偽装する助言は罪になる？",
+  "answer": "当たる（幇助が成立する）",
+  "answerEasy": "罪になる（手助けにあたる）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81779": {
+  "question": "代位弁済で得た共益債権は、再生手続によらず行使できるか？",
+  "questionEasy": "保証人が肩代わり返済で得た債権は、再生手続の外で請求できる？",
+  "answer": "できる",
+  "answerEasy": "手続の外で請求できる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81775": {
+  "question": "代位弁済した人は、破産手続によらず給料債権を請求できるか？",
+  "questionEasy": "破産会社の給料を立て替えた人は、破産手続外で請求できる？",
+  "answer": "できる（手続によらず行使可）",
+  "answerEasy": "手続の外で請求できる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81771": {
+  "question": "土地信託で受託者の費用補償請求を排除する合意はあったか？",
+  "questionEasy": "信託銀行が受益者に費用を求めない約束はあった？",
+  "answer": "排除する合意は成立していない",
+  "answerEasy": "そのような約束はなかった",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81729": {
+  "question": "損失補償の対象が弁済済みでも、支出差止めを求められるか？",
+  "questionEasy": "会社の借金が返済済みでも、市の支出を止める訴えはできる？",
+  "answer": "求められない（訴えは不適法）",
+  "answerEasy": "できない（訴えは受け付けられない）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
