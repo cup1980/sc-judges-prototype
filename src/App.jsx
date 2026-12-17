@@ -99,6 +99,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.45: 解説・読み物の日付をタイトル下の独立した1行に（読み物は「公開：」「更新：」、制度の解説は「内容の確認：」を上部に移した）。
 //   v1.0.44: 「事件をふり返る」にNHK受信料訴訟・尊属殺重罰規定違憲判決・名張毒ぶどう酒事件を公開（画面の変更なし）。
 //   v1.0.43: 判例ページの「個別意見の要約」に出ていた要約作成時のメモ（「本文に示されていない」「判例情報と食い違う」等）を、判決本文に沿って書き直した（約180件。画面の変更なし。HANDOFF の21章）。
 //   v1.0.42: 解説・読み物35本（公開前に照合した4本を除く全部）を判決の原文・公的資料と照合し、19本の誤りと古くなった記述を直した（画面の変更なし。一覧は HANDOFF の20章）。
@@ -154,7 +155,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.44";
+const APP_VERSION = "v1.0.45";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -4454,14 +4455,16 @@ function pickGuideCases(casesIndex, query, limit) {
   return out;
 }
 
-// 読み物の日付表示。「2026年11月25日 公開」、更新していれば「（2026年12月1日 更新）」を添える。
-// guides.json の published（公開日）と updated（最終更新日）から。scripts/prerender-guides-seo.mjs にも同じ処理がある。
+// 解説・読み物の日付の行（タイトルの下に1行で出す）。scripts/prerender-guides-seo.mjs にも同じ処理がある。
+// 読み物（kind: "article"）は「公開：2026年11月25日」、更新していれば「　更新：2026年12月1日」を添える（guides.json の published と updated）。
+// 制度の解説は公開日を持たないので「内容の確認：2026年12月17日」（updated）。
 const jpDate = (iso) => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ""; };
-function articleDates(pg) {
+function guideDates(pg) {
+  if (pg.kind !== "article") return pg.updated ? `内容の確認：${jpDate(pg.updated)}` : "";
   const pub = jpDate(pg.published || pg.updated);
   if (!pub) return "";
   const upd = pg.updated && pg.published && pg.updated > pg.published ? jpDate(pg.updated) : "";
-  return `${pub} 公開${upd ? `（${upd} 更新）` : ""}`;
+  return `公開：${pub}${upd ? `　更新：${upd}` : ""}`;
 }
 
 // 運営者の原稿の出典リンク。判決PDF（hanrei-pdf-<id>）なら当サイトの判例ページへのリンクも添える
@@ -5310,6 +5313,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
     for (const k of all) { if (pick.length >= 4) break; if (!pick.includes(k)) pick.push(k); }
     return pick;
   })();
+  const dateLine = id.startsWith("guide-") ? guideDates(pg) : ""; // タイトル下の日付の行（公開・更新／内容の確認）
   const tocSide = hasToc && vw >= GUIDE_TOC_SIDE_VW;
   return (
     <div style={tocSide ? { display: "grid", gridTemplateColumns: "180px minmax(0, 1fr)", gap: 24, alignItems: "start" } : undefined}>
@@ -5327,12 +5331,11 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
             下書き（公開前の確認用）　一覧・検索エンジンには出していません
           </div>
         )}
-        <h1 style={{ fontSize: vw < 640 ? 22 : 26, margin: pg.kind === "article" ? "0 0 6px" : "0 0 16px", lineHeight: 1.45 }}>{pg.title}</h1>
-        {pg.kind === "article" && (
-          <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7, marginBottom: 16 }}>
-            {[pg.meta, articleDates(pg)].filter(Boolean).join("　")}
-          </div>
+        <h1 style={{ fontSize: vw < 640 ? 22 : 26, margin: (pg.kind === "article" && pg.meta) || dateLine ? "0 0 6px" : "0 0 16px", lineHeight: 1.45 }}>{pg.title}</h1>
+        {pg.kind === "article" && pg.meta && (
+          <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.7, marginBottom: dateLine ? 2 : 16 }}>{pg.meta}</div>
         )}
+        {dateLine && <div style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.7, marginBottom: 16 }}>{dateLine}</div>}
         {pg.lead && <p style={{ fontSize: 16.5, lineHeight: 1.85, color: "#0f172a", margin: "0 0 18px" }}>{pg.lead}</p>}
         {pg.points && pg.points.length > 0 && (
           <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 16px", marginBottom: 20 }}>
@@ -5389,7 +5392,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
       )}
       {pg.updated && <div style={{ marginTop: 10, fontSize: 11.5, color: "#64748b", lineHeight: 1.7 }}>{pg.kind === "article"
         ? "判決文などをもとに運営者がまとめた読み物です。正確な内容は判決の原文で確認してください。個別の事件についての法律相談に代わるものではありません。"
-        : `内容の確認：${pg.updated.replace(/-/g, ".")}　制度の概要を一般向けにまとめたもので、個別の事件についての法律相談に代わるものではありません。`}</div>}
+        : "制度の概要を一般向けにまとめたもので、個別の事件についての法律相談に代わるものではありません。"}</div>}
       {/* アフィリエイトの枠（src/affiliate.json の guide-end。group で出し分け）。解説・読み物だけ（一覧・about・privacy には出さない） */}
       {id.startsWith("guide-") && <AffiliateSlot slot="guide-end" group={pg.group} />}
       {guides.length > 0 && (

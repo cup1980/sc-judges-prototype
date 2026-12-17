@@ -54,13 +54,14 @@ function pickGuideCases(query, limit) {
   return out;
 }
 
-// 読み物の日付表示（App.jsx の articleDates と同じ）。更新していれば更新日も添える
+// 解説・読み物の日付の行（App.jsx の guideDates と同じ）。読み物は公開日と更新日、制度の解説は内容の確認日
 const jpDate = (iso) => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ""; };
-function articleDates(g) {
+function guideDates(g) {
+  if (g.kind !== "article") return g.updated ? `内容の確認：${jpDate(g.updated)}` : "";
   const pub = jpDate(g.published || g.updated);
   if (!pub) return "";
   const upd = g.updated && g.published && g.updated > g.published ? jpDate(g.updated) : "";
-  return `${pub} 公開${upd ? `（${upd} 更新）` : ""}`;
+  return `公開：${pub}${upd ? `　更新：${upd}` : ""}`;
 }
 
 // 問いごとの答えと人数（gen-home.mjs が dist/app-data/issues.json に書き出す）
@@ -178,7 +179,8 @@ for (const g of guidesAll) {
     `<h2>${esc(sec.h)}</h2>` + (sec.blocks || []).map(blockHtml).join("") + (sec.p || []).map(t => `<p>${esc(t)}</p>`).join("")).join("");
   const isArticle = g.kind === "article";
   const bodyHtml = `<p><a href="${SITE_URL}/guide">基礎から知る</a>${g.group ? ` / ${esc(g.group)}` : ""}${g.series ? `（${esc(g.series)}）` : ""}</p><h1>${esc(g.title)}</h1>` +
-    (isArticle ? `<p>${esc([g.meta, articleDates(g)].filter(Boolean).join("　"))}</p>` : "") +
+    (isArticle && g.meta ? `<p>${esc(g.meta)}</p>` : "") +
+    (guideDates(g) ? `<p>${esc(guideDates(g))}</p>` : "") +
     (g.lead ? `<p>${esc(g.lead)}</p>` : "") +
     (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections + nextHtml(g);
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
