@@ -244,7 +244,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `commit_with_rebuild.sh` | opinion-pages・fill-outcome のコミット用。最新の main に戻してから JSON を合わせ直し、app-data を作り直してコミットする（app-data の衝突を避ける） |
 | `opinion_pages.py` | 判決PDFで「裁判官○○の反対意見は、次のとおりである」の頁を探す。出力 `data/opinion_pages.json`（`build_app_data.py` が個別意見に `page` を付ける。氏名の異体字はそろえて突き合わせる） |
 | `fill_outcome.py` | 結果が空の判例について、主文から結果の種類と主文の各項を補う。出力 `data/outcome_fill.json`（`build_app_data.py` が結果の空の判例にだけ使い、主文の各項は判例ページの冒頭に出す）。MODE=text は本文インデックスから、MODE=pdf はPDFから |
-| `clean_summaries.py` | 判決要約から、AIが材料について書いた文（「提供された本文には…」「判決文には書かれていません」など）を取り除く。第4段・作り直しの取り込み時にも自動で通す。消した文は `data/clean_summaries_log.json` |
+| `clean_summaries.py` | 判決要約から、AIが材料について書いた文（「提供された本文には…」「判決文には書かれていません」など）を取り除く。v2（12/17）で、内部のデータとの照合（「判例情報の『個別意見：なし』と食い違う」）や「原文での確認が必要」「本文抜粋からは読み取れない」も対象に。第4段・作り直しの取り込み時にも自動で通す。消した文は `data/clean_summaries_log.json`。**個別意見があること自体を書いた文まで消えることがあるので、`dissent` が空になった判例はログを見て事実だけ戻す** |
 | `reset_cases.py` | 指定した判例を未抽出に戻す（`daily-update` の `reextract_ids` から使う） |
 | `reset_stage3.py` | 第3段で失敗した分を未処理に戻す |
 | `reset_needsreview.py` | 要チェックの分を未処理に戻す |
