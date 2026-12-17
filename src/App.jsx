@@ -99,6 +99,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.44: 「事件をふり返る」にNHK受信料訴訟・尊属殺重罰規定違憲判決・名張毒ぶどう酒事件を公開（画面の変更なし）。
 //   v1.0.43: 判例ページの「個別意見の要約」に出ていた要約作成時のメモ（「本文に示されていない」「判例情報と食い違う」等）を、判決本文に沿って書き直した（約180件。画面の変更なし。HANDOFF の21章）。
 //   v1.0.42: 解説・読み物35本（公開前に照合した4本を除く全部）を判決の原文・公的資料と照合し、19本の誤りと古くなった記述を直した（画面の変更なし。一覧は HANDOFF の20章）。
 //   v1.0.41: 「事件をふり返る」に光市母子殺害・東電OL殺人・DNA鑑定と父子関係を公開（画面の変更なし）。
@@ -153,7 +154,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.43";
+const APP_VERSION = "v1.0.44";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
