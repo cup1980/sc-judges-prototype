@@ -8624,5 +8624,53 @@
   "answerEasy": "できない（訴えは受け付けられない）",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "81690": {
+  "question": "弁護士会の綱紀委員会の議事録は内部利用文書にあたるか？",
+  "questionEasy": "弁護士会の内部の委員会の議事録は、裁判で出さなくてよい？",
+  "answer": "あたる（提出義務なし）",
+  "answerEasy": "出さなくてよい",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81691": {
+  "question": "弁論終結後の譲受人に、区分所有法の競売判決で競売できるか？",
+  "questionEasy": "マンション所有者への競売判決後に買った人に競売できる？",
+  "answer": "できない（申立て不可）",
+  "answerEasy": "買った人には競売できない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81657": {
+  "question": "土地建物の損益通算廃止を年初に遡って適用するのは憲法違反か？",
+  "questionEasy": "土地売却の損失を相殺できなくする改正を年初に遡らせるのは憲法違反？",
+  "answer": "違反しない（趣旨に反しない）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81634": {
+  "question": "店舗に順位を付けた預金差押えは債権の特定を満たすか？",
+  "questionEasy": "店に順番をつけた預金差押えは対象が明確？",
+  "answer": "満たさない（不適法）",
+  "answerEasy": "対象が明確とは言えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81515": {
+  "question": "被害者供述を全面的に信用した強姦の有罪判断は不合理か？",
+  "questionEasy": "強姦事件で被害者の話を全面的に信じたのは不合理？",
+  "answer": "経験則に照らし不合理である",
+  "answerEasy": "不合理で、有罪とは言えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81507": {
+  "question": "テレビでの弁護士への懲戒請求の呼び掛けは不法行為か？",
+  "questionEasy": "テレビで弁護士の処分を求めるよう呼び掛けたのは違法？",
+  "answer": "不法行為とはならない",
+  "answerEasy": "違法とまではいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
