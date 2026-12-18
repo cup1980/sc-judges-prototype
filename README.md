@@ -98,6 +98,7 @@ flowchart LR
 | 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |
 | 5-3 | 現職裁判官の関与判例と立場 `judge_cases.json`（判例ページの図・裁判官ページの関与判例・判断の早見表） | `gen-judge-cases.mjs` |
 | 6 | 静的HTML化（裁判官・注目記事／一覧系タブ／判例／テーマ／トップ） | `prerender-*.mjs` |
+| 7 | AdSense の広告コードを、解説・裁判官・テーマ・一覧など（279ページ）だけに残す。判例ページ・noindex のページ・静的HTMLの無いURL（`app-shell.html`）からは外す。必ず最後に実行 | `limit-ads.mjs` |
 
 デプロイ後、ワークフロー `indexnow` が更新したページを Bing などに通知する（`scripts/indexnow.mjs`。Google は IndexNow 非対応のためサイトマップのみ）。
 
@@ -349,7 +350,7 @@ URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判�
 | GitHub Secrets | `X_API_KEY`、`X_API_SECRET`、`X_ACCESS_TOKEN`、`X_ACCESS_TOKEN_SECRET` | X への投稿（`x-post`）。アプリの権限は Read and write |
 | GitHub Variables | `X_POST_ENABLED` | `1` で `x-post` の定時実行が投稿する（それ以外は下書きだけ） |
 | Vercel 環境変数 | `SITE_URL` | サイトマップ・静的HTMLの正規URL（未設定だと vercel.app になる） |
-| Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告 |
+| Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告。判例ページと検索ページには出さない（静的HTMLは `limit-ads.mjs` の `keepAds`、画面は `App.jsx` の `adsAllowed`。出す範囲を変えるときは両方直す） |
 | リポジトリ | `src/affiliate.json` | アフィリエイト（A8.net）の枠。書き方は「2-5」。枠には「PR」表記と `rel="sponsored"` が自動で付く。クリックで GTM の `dataLayer` に `affiliate_click`（`affiliate_slot`＝枠、`affiliate_ad`＝広告のID）を送るので、GA4 で枠ごとのクリック数を見るには GTM にこのイベントのタグを足す |
 | Vercel 環境変数 | `VITE_SITE_OPERATOR`、`VITE_GTM_ID` | 運営者表示・計測（問い合わせ先はGoogleフォーム固定：`CONTACT_FORM_LINK`。メールアドレスは掲載しない） |
 
@@ -385,5 +386,5 @@ AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで
 | 課題 | 内容 |
 |---|---|
 | 個別意見の見出しの書き方 | 第3段は見出しの文言で個別意見を見つける。新しい書き方（例：令和8年からの「共同意見」）や古い書き方（昭和期の「次の通りである」「左のとおりである」。2026-12-12 に対応）が出ると取りこぼし、直前の意見の本文に後ろの意見がつながる。「少数意見は」で始まる昭和20年代の見出しはまだ拾っていない（種別の扱いを決めてから）。大法廷判決は判決文の「なお、裁判官…の…意見がある。」とサイトの件数を見比べるとよい |
-| AdSense | 「有用性の低いコンテンツ」で不承認が続いている |
+| AdSense | 「有用性の低いコンテンツ」で不承認が続いている。2026-12-18 に広告コードを279ページに絞った（HANDOFF 25章）。再申請は2027年1月中旬以降の予定 |
 | 個別意見の抽出 | 第3段で `needsReview` が残っている判例がある |

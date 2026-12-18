@@ -99,6 +99,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.47: AdSense の広告コードを、解説・裁判官・テーマ・一覧などに絞った（scripts/limit-ads.mjs）。判例ページと検索ページでは広告枠も出さない（画面の見た目の変更なし）。
 //   v1.0.46: 「データで見る」に「2026年の最高裁 10大判決」を追加（画面の変更なし）。
 //   v1.0.45: 解説・読み物の日付をタイトル下の独立した1行に（読み物は「公開：」「更新：」、制度の解説は「内容の確認：」を上部に移した）。
 //   v1.0.44: 「事件をふり返る」にNHK受信料訴訟・尊属殺重罰規定違憲判決・名張毒ぶどう酒事件を公開（画面の変更なし）。
@@ -156,7 +157,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.46";
+const APP_VERSION = "v1.0.47";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -188,6 +189,13 @@ const SITE_OPERATOR = ENV.VITE_SITE_OPERATOR || "ゆうさく"; // 運営者表�
 function AdSlot({ slot, style }) {
   useEffect(() => {
     if (!ADS_ENABLED || !ADSENSE_CLIENT || !slot) return;
+    // 判例ページの静的HTMLには広告コードが無い（scripts/limit-ads.mjs）。そこから移ってきたときは、ここで読み込む
+    if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+      const s = document.createElement("script");
+      s.async = true; s.crossOrigin = "anonymous";
+      s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_CLIENT;
+      document.head.appendChild(s);
+    }
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* noop */ }
   }, [slot]);
   if (!ADS_ENABLED || !ADSENSE_CLIENT || !slot) return null;
@@ -6076,6 +6084,10 @@ export default function App() {
   }, [scrollTarget]);
 
   // h1の割り当て：本文側に固有のh1がある画面ではヘッダーにh1を置かない
+  // 広告枠を出すページか。判例ページと検索ページには出さない（scripts/limit-ads.mjs の keepAds と合わせる）
+  // 直接開いた直後は、判例が選ばれる前にトップとして一瞬描かれるため、URLでも判定する
+  const adsAllowed = !(tab === "cases" && selectedCase) && !(tab === "__page" && sitePage === "search")
+    && !(typeof window !== "undefined" && /^\/(case|search)(\/|$)/.test(window.location.pathname));
   const ownH1 = (tab === "cases" && selectedCase) || (tab === "judges" && selectedJudge) || (tab === "opinions" && selectedOpinion) || (tab === "topics" && activeTopic)
     || (tab === "__page" && sitePage && sitePage !== "shindan");
   const isHomeView = tab === "home" && !sitePage && !ownH1;
@@ -6757,7 +6769,7 @@ export default function App() {
           <StaticPage id={sitePage} openPage={openPage} casesIndex={appData.casesIndex} openCase={openCase} changeTab={changeTab} vw={vw} />
         )}
 
-        <AdSlot slot={ENV.VITE_ADSENSE_SLOT_BOTTOM || ""} />
+        {adsAllowed && <AdSlot slot={ENV.VITE_ADSENSE_SLOT_BOTTOM || ""} />}
 
         {/* フッター。文字サイズは FOOTER_TYPE の2段階だけを使う（見出し・リンク＞注記） */}
         <footer style={{ marginTop: 40, padding: "20px 0 16px", borderTop: "1px solid #e2e8f0", color: "#64748b" }}>
