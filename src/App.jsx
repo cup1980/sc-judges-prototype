@@ -99,6 +99,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.46: 「データで見る」に「2026年の最高裁 10大判決」を追加（画面の変更なし）。
 //   v1.0.45: 解説・読み物の日付をタイトル下の独立した1行に（読み物は「公開：」「更新：」、制度の解説は「内容の確認：」を上部に移した）。
 //   v1.0.44: 「事件をふり返る」にNHK受信料訴訟・尊属殺重罰規定違憲判決・名張毒ぶどう酒事件を公開（画面の変更なし）。
 //   v1.0.43: 判例ページの「個別意見の要約」に出ていた要約作成時のメモ（「本文に示されていない」「判例情報と食い違う」等）を、判決本文に沿って書き直した（約180件。画面の変更なし。HANDOFF の21章）。
@@ -155,7 +156,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.45";
+const APP_VERSION = "v1.0.46";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
