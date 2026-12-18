@@ -731133,5 +731133,112 @@
     ],
     "hasActiveJudge": true,
     "pdfTextLength": 5138
+  },
+  {
+    "hanreiId": "97650",
+    "detailType": "2",
+    "caseNumber": "令和8(あ)473",
+    "caseName": "組織的な犯罪の処罰及び犯罪収益の規制等に関する法律違反、詐欺、窃盗被告事件",
+    "date": "令和8年12月14日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "決定",
+    "outcome": "棄却",
+    "genshinCourt": "高松高等裁判所",
+    "genshinCaseNumber": "令和7(う)51",
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97650.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97650/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "岡村和美",
+        "presiding": true,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4979
+  },
+  {
+    "hanreiId": "97659",
+    "detailType": "2",
+    "caseNumber": "令和7(受)351",
+    "caseName": "損害賠償請求事件",
+    "date": "令和8年12月18日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和6(ネ)2955",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97659.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97659/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 1614,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "judge": "平木正洋",
+        "opinionType": "補足意見",
+        "bodyLength": 1836,
+        "judgeId": "hiraki"
+      },
+      {
+        "judge": "沖野真已",
+        "opinionType": "補足意見",
+        "bodyLength": 2240,
+        "judgeId": "okino"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "平木正洋",
+        "presiding": true,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 10010
   }
 ]

@@ -1033637,5 +1033637,131 @@
       ]
     },
     "model": "claude-sonnet-5-5"
+  },
+  {
+    "hanreiId": "97650",
+    "detailType": "2",
+    "caseNumber": "令和8(あ)473",
+    "caseName": "組織的な犯罪の処罰及び犯罪収益の規制等に関する法律違反、詐欺、窃盗被告事件",
+    "date": "令和8年12月14日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "決定",
+    "outcome": "棄却",
+    "genshinCourt": "高松高等裁判所",
+    "genshinCaseNumber": "令和7(う)51",
+    "field": "刑事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97650.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97650/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "岡村和美",
+        "presiding": true,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 4979,
+    "aiSummary": {
+      "summary": "中国籍の被告人が、指示役Dの依頼で特殊詐欺の被害金である現金を見知らぬ受け子らから受け取った事件で、詐欺・窃盗の共謀と犯罪収益等隠匿罪の成否が争われた。最高裁第二小法廷は、被告人が詐欺組織の一員とは言えず詐欺・窃盗の共謀は認められないとして無罪とした原判断を是認した。一方、犯罪収益と認識して現金を受け取った行為は隠匿罪の共同正犯に当たるとして有罪とした原判断も是認し、上告を棄却した。",
+      "summaryEasy": "この事件では、被告人がDの指示で、見知らぬ日本人から特殊詐欺などで得られた現金を受け取っていました。被告人は、その現金が何らかの組織的な犯罪の収益だとは気づいていましたが、詐欺や窃盗の具体的な内容までは知らされていませんでした。最高裁は、被告人はDとしかやり取りせず、詐欺組織の一員とは言えないので、詐欺と窃盗を一緒に行う意思の通じ合い（共謀）はなかったと判断しました。他方、犯罪収益だと知りながら管理を任される形で現金を受け取った行為は、犯罪収益の「隠匿」を共同で行ったものにあたるとして、有罪とした判断を支持し、検察官と弁護人の上告をいずれも退けました。",
+      "legalPoint": "現金が組織的犯罪の収益であるとの概括的認識にとどまり、詐欺組織との接点も指示役を介した場面に限られる場合は特殊詐欺等の共謀は認められない。一方、本犯者でない者に現金の管理等を委託する行為は組織的犯罪処罰法の「隠匿」に当たり、犯罪収益と認識して受領した被告人には隠匿罪の共同正犯が成立する。",
+      "dissent": "",
+      "tags": []
+    },
+    "model": "claude-sonnet-5-5"
+  },
+  {
+    "hanreiId": "97659",
+    "detailType": "2",
+    "caseNumber": "令和7(受)351",
+    "caseName": "損害賠償請求事件",
+    "date": "令和8年12月18日",
+    "court": "最高裁判所",
+    "division": "第三小法廷",
+    "judgeKind": "判決",
+    "outcome": "棄却",
+    "genshinCourt": "東京高等裁判所",
+    "genshinCaseNumber": "令和6(ネ)2955",
+    "field": "民事",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97659.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97659/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 1614,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "judge": "平木正洋",
+        "opinionType": "補足意見",
+        "bodyLength": 1836,
+        "judgeId": "hiraki"
+      },
+      {
+        "judge": "沖野真已",
+        "opinionType": "補足意見",
+        "bodyLength": 2240,
+        "judgeId": "okino"
+      }
+    ],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "平木正洋",
+        "presiding": true,
+        "judgeId": "hiraki"
+      },
+      {
+        "name": "林道晴",
+        "presiding": false,
+        "judgeId": "hayashi_m"
+      },
+      {
+        "name": "渡辺惠理子",
+        "presiding": false,
+        "judgeId": "watanabe"
+      },
+      {
+        "name": "石兼公博",
+        "presiding": false,
+        "judgeId": "ishikane"
+      },
+      {
+        "name": "沖野眞已",
+        "presiding": false,
+        "judgeId": "okino"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 10010,
+    "aiSummary": {
+      "summary": "交通事故の被害者が、休業損害や後遺障害逸失利益の賠償を求めた訴訟で、障害基礎年金・障害厚生年金の給付を損害額からどう差し引くかが争われた。最高裁第三小法廷は、被害者に過失がある場合や事故前からの疾患を考慮して減額する場合には、年金給付額のうち加害者の過失割合に相当する額、または減額されない部分の割合に相当する額だけを損害賠償額から控除すべきだと判断した。そのうえで、年金を先に差し引いてから過失相殺と素因減額を行った原審の判断を是認し、上告を棄却した。",
+      "summaryEasy": "交通事故でけがをして後遺障害が残った人が、加害者側に損害賠償を求めた裁判です。この人は障害年金も受け取っていたため、賠償額から年金をどう差し引くかが問題になりました。最高裁は、障害年金は損害全体に対して支払われるものと考えるのが合理的だと述べました。そのため、被害者にも過失がある場合や、事故前からの持病を考慮して賠償額を減らす場合には、年金のうち加害者が責任を負う割合に当たる分だけを差し引けばよいと判断しました。結論として、加害者側の上告は退けられました。",
+      "legalPoint": "障害基礎年金等の給付を損害賠償額から損益相殺的に調整する際、被害者の過失による過失相殺や事故前からの疾患をしんしゃくする素因減額がある場合に、控除の範囲をどう定めるかが争点である。最高裁は、年金給付は被害者の過失部分や減額対象部分を含む損害全体に対して支給されるとみるのが合理的であり、給付額のうち第三者の過失割合に相当する価額、または減額非対象部分の割合に相当する価額の限度で控除すべきだと判断した。",
+      "dissent": "",
+      "tags": [
+        "損害賠償・交通",
+        "社会保障"
+      ]
+    },
+    "model": "claude-sonnet-5-5"
   }
 ]

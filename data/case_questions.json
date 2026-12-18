@@ -8672,5 +8672,85 @@
   "answerEasy": "違法とまではいえない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "97659": {
+  "question": "過失がある事故で、障害年金は賠償額から一部だけ引かれるか？",
+  "questionEasy": "被害者にも落ち度があると、障害年金は一部だけ引く？",
+  "answer": "はい（加害者の過失割合分）",
+  "answerEasy": "はい。加害者の責任の割合分だけ",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "97650": {
+  "question": "犯罪収益と知って管理を任され受け取ると隠匿罪か？",
+  "questionEasy": "犯罪で得たお金と知って預かると、隠す罪になる？",
+  "answer": "当たる（隠匿罪の共同正犯）",
+  "answerEasy": "隠す罪になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81502": {
+  "question": "不正な指定取得だけで、介護報酬の返還義務を負うか？",
+  "questionEasy": "不正に指定を受けただけで、介護報酬は返すべき？",
+  "answer": "それだけでは負わない",
+  "answerEasy": "それだけでは返さなくてよい",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81503": {
+  "question": "自動継続条項があれば、複数の契約を一連の取引とみなせるか？",
+  "questionEasy": "契約が自動更新なら、別々の借入れも一つの取引？",
+  "answer": "条項だけでは足りない",
+  "answerEasy": "それだけでは言えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81351": {
+  "question": "卒業式の国歌斉唱時の起立命令は思想良心の自由を侵すか？",
+  "questionEasy": "国歌斉唱で立つよう命じるのは、心の自由の侵害？",
+  "answer": "侵すとはいえない（憲法違反でない）",
+  "answerEasy": "侵害とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81268": {
+  "question": "契約前の説明義務違反は、契約上の債務不履行になるか？",
+  "questionEasy": "契約前に説明しなかったことは、契約違反になる？",
+  "answer": "ならない（不法行為は別）",
+  "answerEasy": "契約違反にはならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81243": {
+  "question": "業務委託の修理担当者は労組法上の労働者に当たるか？",
+  "questionEasy": "業務委託契約の修理担当者も、労働組合法の労働者？",
+  "answer": "当たる（労働組合法上の労働者）",
+  "answerEasy": "労働組合法の労働者にあたる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81178": {
+  "question": "強制執行で給与を回収される場合も、支払者に源泉徴収義務はあるか？",
+  "questionEasy": "強制執行で賃金を払う会社も、源泉所得税を納める義務がある？",
+  "answer": "ある（源泉徴収義務を負う）",
+  "answerEasy": "ある（税を納める義務を負う）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81080": {
+  "question": "贈与税回避目的で香港に長期滞在した人に、国内の住所はあるか？",
+  "questionEasy": "贈与税を避けて香港に長く滞在。日本に住所はある？",
+  "answer": "ない（国内に住所なし）",
+  "answerEasy": "日本に住所はない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "81015": {
+  "question": "利用者が録画を指示する録画サービスで、業者が複製の主体か？",
+  "questionEasy": "業者が預かる機械で録画するサービス、複製をしたのは業者？",
+  "answer": "なる（管理下で放送を入力する場合）",
+  "answerEasy": "業者が複製した扱いになる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
