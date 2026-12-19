@@ -8752,5 +8752,85 @@
   "answerEasy": "業者が複製した扱いになる",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "80954": {
+  "question": "観賞・記念用の家系図は、事実証明に関する書類か？",
+  "questionEasy": "観賞用の家系図は、事実を証明する書類？",
+  "answer": "当たらない",
+  "answerEasy": "証明する書類ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80870": {
+  "question": "霧の中で見張りを怠り衝突させた船長への戒告は適法か？",
+  "questionEasy": "霧で見張りを怠り衝突した船長への戒告は適法？",
+  "answer": "適法である",
+  "answerEasy": "適法で、取り消されない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80801": {
+  "question": "便名を言い間違えた管制官に業務上過失傷害罪は成立するか？",
+  "questionEasy": "管制官の言い間違いでけが人が出たら罪になる？",
+  "answer": "成立する",
+  "answerEasy": "罪になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80782": {
+  "question": "公開買付け免除の「株券等」に買付対象外の株式は含まれるか？",
+  "questionEasy": "株を一般から買う手続の免除条件で、対象外の株も考える？",
+  "answer": "含まれない（買付対象のみ）",
+  "answerEasy": "対象外の株は考えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80772": {
+  "question": "詐害行為取消訴訟で被保全債権を替えると訴えの交換的変更か？",
+  "questionEasy": "財産逃しの取消訴訟で根拠の債権を替えると新しい訴え？",
+  "answer": "当たらない（攻撃防御方法の変更）",
+  "answerEasy": "新しい訴えにはならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80762": {
+  "question": "労災の休業給付は、損害の元本から差し引くべきか？",
+  "questionEasy": "労災の休業給付は、賠償の元の額から引くのか？",
+  "answer": "差し引く（遅延損害金からは不可）",
+  "answerEasy": "元の額から引く。遅延分は不可",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80749": {
+  "question": "定額郵便貯金債権が遺産に属するとの確認を求める訴えに、確認の利益はあるか？",
+  "questionEasy": "定額郵便貯金が遺産だと確認する裁判を起こす意味はある？",
+  "answer": "ある（争いがある限り認められる）",
+  "answerEasy": "ある（争いがあれば認められる）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80668": {
+  "question": "条例なしの臨時職員への一時金支給で、市長に過失はあるか？",
+  "questionEasy": "条例のない臨時職員への一時金、市長に落ち度はある？",
+  "answer": "過失なし（賠償責任なし）",
+  "answerEasy": "市長に落ち度はない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80667": {
+  "question": "念書で、転借人の地代不払いを銀行に通知する義務を負うか？",
+  "questionEasy": "念書により、地代の滞納を銀行へ知らせる義務はある？",
+  "answer": "負う（通知義務あり）",
+  "answerEasy": "知らせる義務がある",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80628": {
+  "question": "競売の入札を誤って無効とされた人は売却許可に抗告できるか？",
+  "questionEasy": "競売で入札を誤って無効にされた人は、不服を申し立てられる？",
+  "answer": "できる（執行抗告をする利益がある）",
+  "answerEasy": "不服を申し立てできる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
