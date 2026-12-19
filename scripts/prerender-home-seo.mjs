@@ -42,6 +42,7 @@ const notable = readJSON(NOTABLE, []);
 
 // 解説の一覧は src/guides.json から（記事を足せば自動で載る）
 const GUIDES = JSON.parse(fs.readFileSync("src/guides.json", "utf8")).filter(g => !g.draft).map(g => [g.slug, g.title.split(" — ")[0], g.desc]);
+const RELATED_SITES = JSON.parse(fs.readFileSync("src/related_sites.json", "utf8")); // 関連サイト（画面のフッターと共用）
 
 const title = `${SITE_NAME}｜最高裁判所の裁判官・判例データベース`;
 const desc = clip(
@@ -178,7 +179,8 @@ const bodyHtml =
   `<h2>基礎から知る</h2><ul>${guidesHtml}</ul>` +
   (notable.length ? `<h2>注目の個別意見</h2><ul>${notableHtml}</ul>` : "") +
   newsHtml +
-  `<p><a href="${SITE_URL}/about">このサイトについて</a></p></article>`;
+  `<p><a href="${SITE_URL}/about">このサイトについて</a></p>` +
+  `<p>関連サイト：${RELATED_SITES.map((s) => `<a href="${esc(s.url)}">${esc(s.name)}</a>（${esc(s.note)}）`).join("／")}</p></article>`;
 
 let html = fs.readFileSync(indexPath, "utf8");
 html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);

@@ -128,6 +128,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | AIの問い・答えを手で直す | `data/case_questions.json` の `question` / `answer` などを直し、`"fixed"` に日付と理由 | 同上。ランキングは `python scripts/build_ranking.py enrich`（問い・答えとも付け直す） |
 | Xに出したくない判例がある | `data/x_posts.json` の `posts` に `{"key": "case:判例ID"}` を1行足す（投稿済み扱いになる） | push |
 | アフィリエイトのリンクを足す・替える | `src/affiliate.json`。A8のリンクコードから、`<a href="…">` のURLを `href`、1pxの `<img src="…0.gif?a8mat=…">` のURLを `pixel` にそのまま貼る（バナーは画像のURLを `img`）。`lead` は枠の小見出し、`text` はリンクの文言、`note` は補足1行。置き場所は `slots`（`guide-end`＝解説・読み物の本文の後、`case-end`＝判例ページの末尾）で、キーは解説の `group`／判例の `field`（刑事・民事・行政）、合わなければ `*`、`null` ならその枠を出さない。`enabled` を `false` にすると全部止まる | push |
+| 関連サイトのリンクを足す・替える | `src/related_sites.json`（`name`・`url`・`note`）。全ページのフッターと、トップの静的HTMLに出る | push |
 
 ### 2-6. 毎日（自動）：X への投稿
 
