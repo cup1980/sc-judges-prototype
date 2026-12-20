@@ -8832,5 +8832,85 @@
   "answerEasy": "不服を申し立てできる",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "80460": {
+  "question": "持分ありの医療法人の出資は法人の財産全体を基に評価できるか？",
+  "questionEasy": "持分のある医療法人の出資は、法人の全財産で評価してよい？",
+  "answer": "特別の事情がなければ可能",
+  "answerEasy": "特別な事情がなければできる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80363": {
+  "question": "権利能力のない社団の不動産の名義人に執行文を求められるか？",
+  "questionEasy": "団体の借金で、名義人個人を相手に不動産を差し押さえられる？",
+  "answer": "求められない",
+  "answerEasy": "名義人相手にはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80312": {
+  "question": "倒壊のおそれがある建物の居住利益は賠償額から控除できるか？",
+  "questionEasy": "あぶない欠陥住宅に住んだ利益を、賠償から引けるか？",
+  "answer": "控除できない",
+  "answerEasy": "賠償額から引くことはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80271": {
+  "question": "固定資産の過大評価で、取消しなしに国家賠償を求められるか？",
+  "questionEasy": "固定資産の評価が高すぎた時、不服申立てなしで賠償請求できる？",
+  "answer": "求められる（法的義務違反の場合）",
+  "answerEasy": "できる（公務員の義務違反なら）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80092": {
+  "question": "医療法人で他の出資者の請求権が時効になると返還額は増えるか？",
+  "questionEasy": "出資した他の人の請求権が時効で消えると返還額は増える？",
+  "answer": "増えない",
+  "answerEasy": "増えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80086": {
+  "question": "ぶどう酒の飲み残しの新鑑定は、再審の無罪証拠に当たるか？",
+  "questionEasy": "ぶどう酒の飲み残しの新証拠は、無罪の決め手か？",
+  "answer": "まだ判断できない（審理やり直し）",
+  "answerEasy": "まだ決められず、調べ直し",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80053": {
+  "question": "市議会議員への日額1万円の費用弁償は違法か？",
+  "questionEasy": "市議員に会議出席で1日1万円払うのは違法？",
+  "answer": "違法・無効とは断定できない",
+  "answerEasy": "違法とまでは言えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80025": {
+  "question": "清算金返還で債権が消えた後の充当合意は有効か？",
+  "questionEasy": "返済済みの金を別の返還金に充てる後日の合意は有効？",
+  "answer": "有効（消滅後でも否定できない）",
+  "answerEasy": "有効。後からの合意でも認められる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80002": {
+  "question": "被害者を特定できない街頭募金詐欺は、包括一罪になるか？",
+  "questionEasy": "誰がいくら払ったか不明な募金詐欺は、一つの罪か？",
+  "answer": "なる（包括一罪）",
+  "answerEasy": "一つの罪になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "38701": {
+  "question": "物上保証人が一部債権を全額弁済すると、その債権は消滅扱いか？",
+  "questionEasy": "物上保証人が一部の借金を完済すると、破産ではその分は消える？",
+  "answer": "当たる（行使できない）",
+  "answerEasy": "その分は消え、請求できない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
