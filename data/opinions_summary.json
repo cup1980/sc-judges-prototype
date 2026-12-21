@@ -1033763,5 +1033763,55 @@
       ]
     },
     "model": "claude-sonnet-5-5"
+  },
+  {
+    "hanreiId": "97667",
+    "detailType": "2",
+    "caseNumber": "令和8(行ツ)192",
+    "caseName": "選挙人名簿不登録異議申出棄却決定取消請求事件",
+    "date": "令和8年12月21日",
+    "court": "最高裁判所",
+    "division": "第二小法廷",
+    "judgeKind": "判決",
+    "outcome": "破棄自判",
+    "genshinCourt": "高松地方裁判所",
+    "genshinCaseNumber": "令和7(行ウ)10",
+    "field": "行政",
+    "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-97667.pdf",
+    "detailUrl": "https://www.courts.go.jp/hanrei/97667/detail2/index.html",
+    "needsReview": false,
+    "unanimous": true,
+    "individualOpinions": [],
+    "concurrences": [],
+    "panel": [
+      {
+        "name": "岡村和美",
+        "presiding": true,
+        "judgeId": "Okamura"
+      },
+      {
+        "name": "尾島明",
+        "presiding": false,
+        "judgeId": "ojima"
+      },
+      {
+        "name": "高須順一",
+        "presiding": false,
+        "judgeId": "takasu"
+      }
+    ],
+    "hasActiveJudge": true,
+    "pdfTextLength": 1487,
+    "aiSummary": {
+      "summary": "禁錮刑以上の刑の執行を終わるまでの者の選挙権を制限する公職選挙法の規定は違憲だとして、選挙人名簿に登録されなかった男性が異議申出棄却決定の取消しを求めた訴訟で、最高裁は原判決を破棄し訴えを却下した。男性は訴え提起後に刑の執行を終え、選挙人名簿に登録されたため、訴えの利益が失われたと判断した。裁判官全員一致の意見である。",
+      "summaryEasy": "刑の執行中だった男性が、選挙人名簿に載せてもらえなかったため、「選挙権を制限する法律の規定は憲法に反する」と訴えた事件です。ところが男性は裁判の途中で刑の執行を終え、その後、選挙人名簿に登録されました。最高裁は、名簿がすでに修正された以上、この訴えで判断を求める意味（訴えの利益）はなくなったとして、原判決を破棄し、訴えを門前払いにあたる却下としました。男性は、名簿に登録されるべきだった日にさかのぼって登録される法律上の利益があると主張しましたが、確定判決があっても登録は遡らないとして退けられました。",
+      "legalPoint": "公職選挙法25条に基づく訴訟は選挙人名簿の脱漏または誤載の修正を目的とするため、名簿が既に修正されれば訴えの利益を失う。同法26条により確定判決に基づく登録も判決後の登録日となり遡及しないので、法定登録日に登録されていることへの法律上の利益があるとの主張は採用できない。",
+      "dissent": "",
+      "tags": [
+        "選挙",
+        "憲法・人権"
+      ]
+    },
+    "model": "claude-sonnet-5-5"
   }
 ]

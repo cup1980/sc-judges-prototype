@@ -8912,5 +8912,85 @@
   "answerEasy": "その分は消え、請求できない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "97667": {
+  "question": "選挙人名簿に後から登録されても訴えの利益は残るか？",
+  "questionEasy": "後から名簿に載ったら、載せろという裁判は続けられる？",
+  "answer": "残らない（失われる）",
+  "answerEasy": "裁判を続ける意味はなくなる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "38702": {
+  "question": "特約があれば、弁済の1年以上後に充当を指定できるか？",
+  "questionEasy": "受取から1年以上後に、返済の充て先を決められる？",
+  "answer": "許されない",
+  "answerEasy": "できない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "38383": {
+  "question": "名ばかり代表者への連帯保証の履行請求は権利濫用か？",
+  "questionEasy": "名ばかり社長に保証の支払いを求めるのは権利の濫用？",
+  "answer": "当たる（請求は許されない）",
+  "answerEasy": "濫用にあたり、請求できない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "38281": {
+  "question": "更新拒絶を事前に示した有期雇用の雇止めは有効か？",
+  "questionEasy": "更新しないと伝えた契約社員を、期間満了でやめさせてよい？",
+  "answer": "有効（雇用は終了）",
+  "answerEasy": "よい（契約は終了する）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80605": {
+  "question": "新証拠を理由に再審を認めた判断は正当か？",
+  "questionEasy": "新しい証拠で裁判のやり直しを認めたのは正しい？",
+  "answer": "正当（誤りは認められない）",
+  "answerEasy": "正しい（誤りはない）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "38244": {
+  "question": "防砂板破損による砂浜の陥没を管理者は予見できたか？",
+  "questionEasy": "砂浜に穴があくことを、管理者は事前に予想できたか？",
+  "answer": "予見できたといえる",
+  "answerEasy": "事前に予想できたといえる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "38118": {
+  "question": "タックス・ヘイブン対策税制は日星租税条約に違反するか？",
+  "questionEasy": "シンガポールの子会社の利益への合算課税は条約違反？",
+  "answer": "違反しない",
+  "answerEasy": "条約違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "38014": {
+  "question": "2007年の参院選の議員定数配分は憲法に違反していたか？",
+  "questionEasy": "2007年参院選の一票の格差は憲法違反だったか？",
+  "answer": "違憲とはいえない",
+  "answerEasy": "憲法違反とまではいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37903": {
+  "question": "回収を任された弁護士の債権譲受けは直ちに無効か？",
+  "questionEasy": "弁護士が回収を任された債権を譲り受けるのはすぐ無効？",
+  "answer": "直ちには無効とならない",
+  "answerEasy": "すぐには無効にならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37842": {
+  "question": "売主は偽装中古車の返金に登録移転との引換えを求められるか？",
+  "questionEasy": "売主は返金の際、名義の戻しとの引換えを求められる？",
+  "answer": "求められない（信義則上許されない）",
+  "answerEasy": "引換えを求めることはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
