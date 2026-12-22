@@ -8992,5 +8992,85 @@
   "answerEasy": "引換えを求めることはできない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "37834": {
+  "question": "月の残業上限を超えた場合、違反は週ごとに判断されるか？",
+  "questionEasy": "残業の月の上限超えは、週ごとに違反を判断する？",
+  "answer": "週単位で判断される",
+  "answerEasy": "週ごとに判断する",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37682": {
+  "question": "市街化区域の土地の基準どおりの評価額は適正と推認されるか？",
+  "questionEasy": "市街化区域の土地の税の評価額は、基準どおりなら適正？",
+  "answer": "特別の事情なければ推認される",
+  "answerEasy": "特別な事情がなければ適正とみなす",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37680": {
+  "question": "保険約款の「他の保険契約」に、保険の目的が異なる契約は含まれるか？",
+  "questionEasy": "別の物件を対象にした別会社の保険も、調整の対象になる？",
+  "answer": "含まれない",
+  "answerEasy": "調整の対象にならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37556": {
+  "question": "死体を隠された遺族は、20年後も賠償請求できるか？",
+  "questionEasy": "犯人に死体を隠された家族は、20年後も賠償を求められる？",
+  "answer": "特段の事情があればできる",
+  "answerEasy": "一定の条件を満たせば求められる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80586": {
+  "question": "事実誤認の主張は、刑事裁判の上告理由になるか？",
+  "questionEasy": "事実の認定が間違いという主張で、上告できるか？",
+  "answer": "当たらない（上告棄却）",
+  "answerEasy": "できない（上告は退けられた）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37536": {
+  "question": "出生届が出ていない子の住民票を作らないのは違法か？",
+  "questionEasy": "出生届が出ていない子の住民票がないのは違法？",
+  "answer": "違法とはいえない",
+  "answerEasy": "違法ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37481": {
+  "question": "護身用の催涙スプレーを隠して携帯する正当な理由はあったか？",
+  "questionEasy": "護身用の催涙スプレーを隠し持つ正当な理由はあった？",
+  "answer": "あった（正当な理由あり）",
+  "answerEasy": "あった（罪にならない）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37358": {
+  "question": "優良運転者なのに記載のない免許更新は、取消しを求められるか？",
+  "questionEasy": "優良運転者なのに記載のない免許更新を訴えられる？",
+  "answer": "求められる（訴えの利益あり）",
+  "answerEasy": "訴えて取り消しを求められる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80101": {
+  "question": "違憲と主張しても実質が事実誤認なら上告理由になるか？",
+  "questionEasy": "憲法違反と言っても中身が事実の誤り等なら上告できる？",
+  "answer": "上告理由にならない",
+  "answerEasy": "理由として認められない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37198": {
+  "question": "情報公開訴訟で、裁判所は不開示文書を非公開で見分できるか？",
+  "questionEasy": "情報公開の裁判で、裁判官だけが不開示文書を見られる？",
+  "answer": "許されない（明文の規定がない）",
+  "answerEasy": "できない（法律に定めがない）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
