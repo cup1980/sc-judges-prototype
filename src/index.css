@@ -1,3 +1,18 @@
+/* ===== 配色（v1.0.50）=====
+   背景・罫線・紺はここで一括して決める。App.jsx の style 属性からは var(--bg) のように呼ぶ。
+   意見の4色（多数・補足・意見・反対）は App.jsx の TYPE_COLOR。色のルールの説明もそちらにある。
+   --bg を変えるときは、読み込み中の背景（index.html の html { background }）も同じ値にする。 */
+:root {
+  --bg: #f2f0ec;          /* ページの背景。石のような、わずかに暖かい灰 */
+  --tag: #f4f2ef;         /* タグ・切り替えタブの地 */
+  --panel: #faf9f7;       /* カードの中の薄い面 */
+  --line: #e6e2dc;        /* 罫線（原則この1種類） */
+  --line-strong: #d0cbc4; /* 入力欄の枠・薄い下線 */
+  --sub: #5b6778;         /* 補足の文字。背景の上でも読める濃さ（対 --bg で 5:1） */
+  --navy: #14284b;        /* 紺の面（ヘッダー・特集の図・ボタン・選択中・見出しの縦線） */
+  --navy-2: #1d3560;      /* 紺の面の上に重ねる面 */
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -18,11 +33,22 @@ a { border-radius: 3px; }
   [style*="cursor: pointer"][style*="box-shadow"]:hover { filter: brightness(0.955); }
 }
 [style*="cursor: pointer"]:active, a:active { box-shadow: inset 0 0 0 999px rgba(100, 116, 139, 0.16); }
-[style*="cursor: pointer"]:focus-visible, a:focus-visible { outline: 2px solid #64748b; outline-offset: 1px; }
+[style*="cursor: pointer"]:focus-visible, a:focus-visible { outline: 2px solid var(--sub); outline-offset: 1px; }
 /* 押せる行の「▶」。マウスを乗せると少し右に動く */
-.go-mark { display: inline-block; color: #64748b; transition: transform 0.12s ease; }
+.go-mark { display: inline-block; color: var(--sub); transition: transform 0.12s ease; }
 [style*="cursor: pointer"]:hover .go-mark { transform: translateX(3px); }
 
 /* ホームの右列（広い画面の2段組）。区画どうしの間隔は列の gap で取る */
 .home-side > * { margin-bottom: 0 !important; margin-top: 0 !important; }
 .home-side .home-shindan { flex-direction: column; align-items: flex-start !important; gap: 12px !important; }
+
+/* トップの特集の人数図（1人＝丸1つ）。15人が横1列に入る幅なら1列、入らなければ5人ずつの段にする */
+.bench-row { container-type: inline-size; }
+.bench-row > div { display: grid; grid-template-columns: repeat(5, var(--dot)); gap: 5px; }
+@container (min-width: 268px) { .bench-row > div { grid-template-columns: repeat(15, var(--dot)); } }
+
+/* 上部バーの検索欄の例文。ブラウザ標準の灰色は紺の上で読みにくいので明るくする */
+[data-sticky-bar] input::placeholder { color: #a9b5ca; opacity: 1; }
+
+/* 「・」で区切った短い情報の行（日付・法廷・人数など）。「・」の後ろでだけ折り返し、「意見7人」の途中で切らない */
+.dot-wrap { word-break: keep-all; overflow-wrap: anywhere; }

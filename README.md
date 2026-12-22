@@ -92,6 +92,7 @@ flowchart LR
 | 1 | 注目記事のリンク検証（不一致ならビルド失敗） | `check-notable-links.mjs` |
 | 2 | アプリ本体のビルド | `vite build` |
 | 2-2 | 検索エンジンに登録させる判例（index対象）に印を付ける。個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例・通称のどれかに当てはまる判例。それ以外は noindex・サイトマップ対象外 | `gen-indexable.mjs` |
+| 2-3 | 判例ごとの人数（多数・補足意見・意見・反対意見）を数えて、一覧用のデータの各行に `vt` として付ける（一覧に出す人数の丸） | `gen-votes.mjs` |
 | 3 | サイトマップ・robots.txt。更新日（lastmod）は `data/lastmod.json`（実際に中身が変わった日） | `gen-sitemap.mjs` |
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・最近の判決・今週の3本・テーマ名と件数） | `gen-home.mjs` |
@@ -257,6 +258,8 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | ファイル | 用途 | 出力（`dist/`） |
 |---|---|---|
 | `check-notable-links.mjs` | 注目記事のリンク検証 | — |
+| `votes.mjs` | 判例1件の人数の数え方（`gen-votes.mjs`・`gen-home.mjs`・`vite.config.js` で共用）。裁判体の全員を「多数・補足意見・意見・反対意見」に分ける。他の裁判官の意見に同調した人は、同調した側に数える。裁判体のデータが無い判例（主に2000年より前）と、氏名が裁判体と合わない判例は数えない | — |
+| `gen-votes.mjs` | 上の数え方で `vt` を付ける。付けた件数と、付けられなかった判例IDをログに出す | `app-data/cases_index.json`・`topics.json`・`ranking.json` の各行 |
 | `gen-sitemap.mjs` | サイトマップ・robots.txt | `sitemap*.xml`、`robots.txt` |
 | `gen-copair.mjs` | 現職どうしの対立・同調の集計 | `app-data/copair.json` |
 | `gen-home.mjs` | トップ用データ | `app-data/home.json` |
@@ -305,7 +308,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 
 | ファイル | 中身 | 作るもの |
 |---|---|---|
-| `cases_index.json` | 判例一覧（検索・一覧用。問い `q` / 答え `a` / 別の判断 `al`、個別意見の本数 `opn`・人数 `opp` を含む） | `build_app_data.py`、`case_questions.py` |
+| `cases_index.json` | 判例一覧（検索・一覧用。問い `q` / 答え `a` / 別の判断 `al`、個別意見の本数 `opn`・人数 `opp` を含む。`vt`＝`[多数, 補足意見, 意見, 反対意見]` の人数はビルド時に付くので、リポジトリのファイルには無い） | `build_app_data.py`、`case_questions.py` |
 | `cases/0〜49.json` | 判例の本文データ（要約・個別意見・問い）。判例IDを50で割った余りで分割 | 同上＋`merge_opinion_summaries.py` |
 | `judges.json` | 裁判官一覧 | `build_app_data.py` |
 | `judge_index.json` | 裁判官ごとの個別意見の一覧。キーは名簿の表記（`nameNormalized`）にそろえる（斎藤／齋藤などの字体違い・「A同B」の連名も名簿に合わせる。合わない著者は入れずに警告） | `build_app_data.py` |
@@ -336,8 +339,11 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 |---|---|
 | `App.jsx` | アプリ本体。表示版は冒頭の `APP_VERSION`（変更履歴も冒頭コメント） |
 | `related.js` | 判例ページの「この判例に関連するページ」とタグ行の中身を決める（画面と `prerender-cases-seo.mjs` で共用。React を使わない素のJS）。①この判例を扱う解説・読み物（`guides.json` の `cases` ブロックと本文中の `/case/ID`、`editorial.json` の `article`、注目の個別意見）②同じテーマの判例（`topics.json`。テーマに入っていない判例は分類タグ＝`cases_index` の `tags` で、通称か問いがある判例だけ）③個別意見を書いた裁判官のほかの個別意見（反対意見→意見→補足意見を書いた人の順に最大3人・各2件）④同じ日に出た判決（事件名が同じもの・問いか通称があるもの）。候補は通称か問いがある判例を先にし、同じ判例・同じ見出しは1回だけ出す。件数は冒頭の定数 |
-| `main.jsx` / `index.css` | 起動部分 |
+| `main.jsx` | 起動部分 |
+| `index.css` | 配色の変数（`:root`）と、押せる場所の共通の見た目。背景 `--bg`・罫線 `--line`・補足の文字 `--sub`・紺 `--navy` などはここだけで決める（`--bg` を変えるときは `index.html` の `html { background }` も同じ値に）。意見の4色は `App.jsx` の `TYPE_COLOR` |
 | `notable_opinions.json` | 注目の個別意見 |
+
+解説の一覧（`/guide`）の人数の丸は、`editorial.json` の `article` で判例と結び付いている記事にだけ出る。`vite.config.js` がビルド時に数えて `__GUIDE_VOTES__` として埋め込む。
 
 URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判例ID>`、`/opinion/<id>`、`/topics/<slug>`、`/guide/<名前>`、`/about` など。サイト内検索は `/search?q=…`（上部の検索欄で「検索」かEnter。裁判官・テーマ・判例・解説をまとめて表示。noindex）。
 

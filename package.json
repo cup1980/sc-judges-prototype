@@ -1,11 +1,11 @@
 {
   "name": "sc-judges",
   "private": true,
-  "version": "1.0.49",
+  "version": "1.0.50",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-notable-links.mjs && vite build && node scripts/gen-indexable.mjs && node scripts/gen-thin-judges.mjs && node scripts/gen-sitemap.mjs && node scripts/gen-copair.mjs && node scripts/gen-home.mjs && node scripts/gen-report.mjs && node scripts/gen-judge-cases.mjs && node scripts/gen-quiz.mjs && node scripts/prerender-seo.mjs && node scripts/prerender-lists-seo.mjs && node scripts/prerender-cases-seo.mjs && node scripts/prerender-topics-seo.mjs && node scripts/prerender-guides-seo.mjs && node scripts/prerender-home-seo.mjs && node scripts/limit-ads.mjs",
+    "build": "node scripts/check-notable-links.mjs && vite build && node scripts/gen-indexable.mjs && node scripts/gen-votes.mjs && node scripts/gen-thin-judges.mjs && node scripts/gen-sitemap.mjs && node scripts/gen-copair.mjs && node scripts/gen-home.mjs && node scripts/gen-report.mjs && node scripts/gen-judge-cases.mjs && node scripts/gen-quiz.mjs && node scripts/prerender-seo.mjs && node scripts/prerender-lists-seo.mjs && node scripts/prerender-cases-seo.mjs && node scripts/prerender-topics-seo.mjs && node scripts/prerender-guides-seo.mjs && node scripts/prerender-home-seo.mjs && node scripts/limit-ads.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
