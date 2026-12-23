@@ -100,6 +100,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.53: 判例カードの日付の行が、折り返したときに「・」で始まらないようにした。「・」の後ろでだけ折り返す指定が Safari で効いていなかったので、共通部品 DotText にまとめて直した。
 //   v1.0.52: 横に流れるほかの表も、見出し行と左端の列を固定（対立関係・現職裁判官の判断の記録・在任タイムライン・出身分野の現職一覧・解説の表）。
 //            解説の表はスマホ幅で余白と折り返しを詰め、なるべく横に流さず収める。在任タイムラインの「今日」と「審査」の年の札が枠で切れて見えなかったのを修正。
 //   v1.0.51: 分野マトリクスの分野名の行と裁判官名の列を固定（スクロールしても見える）。早見表と共通の useStickyTable にまとめた。
@@ -166,7 +167,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.52";
+const APP_VERSION = "v1.0.53";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -304,6 +305,25 @@ const opinionBadge = (ts) => ({ background: ts.text, color: "white", border: `1p
 // 裁判体のデータが無い判例（主に2000年より前）には vt が無く、何も出さない（これまでの文字の表示のまま）。
 // 判例ページの IssueVotes は「問いへの立場」（合憲・違憲など）の丸で、色の意味が違う（ISSUE_COLORS）。
 const VOTE_KINDS = [["多数意見", TYPE_COLOR.maj], ["補足意見", TYPE_COLOR.con], ["意見", TYPE_COLOR.opi], ["反対意見", TYPE_COLOR.dis]];
+// 「・」で区切った短い情報の行（日付・法廷・人数など）。「・」の後ろでだけ折り返し、「補足意見3人」や日付の途中では切らない。
+// Safari は word-break: keep-all だと「・」の後ろでも折り返さず、途中の文字で折れる。折り返してよい位置に <wbr> を入れて、どのブラウザでも同じにする
+function DotText({ text, style }) {
+  const parts = String(text || "").split("・");
+  return (
+    <span className="dot-wrap" style={style}>
+      {parts.map((x, i) => {
+        const last = i === parts.length - 1, dot = last ? "" : "・";
+        // 1行に入りきらない長い語（事件名など）は、ふつうの日本語の折り返しにする。Safari は「・」だけを次の行に送ることがあるので、最後の1字とつなげておく
+        return (
+          <Fragment key={i}>
+            {x.length > 14 ? <span style={{ wordBreak: "normal" }}>{x.slice(0, -1)}<span style={{ whiteSpace: "nowrap" }}>{x.slice(-1)}{dot}</span></span> : x.replace(/ /g, "\u00a0") + dot}
+            {!last && <wbr />}
+          </Fragment>
+        );
+      })}
+    </span>
+  );
+}
 const votesText = (vt, from = 0) => VOTE_KINDS.map(([t], k) => (k >= from && vt[k] ? `${t}${vt[k]}人` : "")).filter(Boolean).join("・");
 // 割れ方。補足意見と意見は多数側に数える（splitLabel と同じ）
 const votesResult = (vt) => (vt[3] ? `${vt[0] + vt[1] + vt[2]}対${vt[3]}` : "全員一致");
@@ -338,7 +358,7 @@ function OpinionTicks({ list }) {
       <span aria-hidden="true" style={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
         {n.flatMap((m, k) => Array.from({ length: m }, (_, i) => <span key={`${k}-${i}`} style={{ width: 7, height: 7, borderRadius: 1.5, background: VOTE_KINDS[k][1].bar }} />))}
       </span>
-      <span className="dot-wrap" style={{ display: "block", fontSize: 11, color: "#475569", lineHeight: "16px", marginTop: 3 }}>{VOTE_KINDS.map(([t], k) => (n[k] ? `${t}${n[k]}本` : "")).filter(Boolean).join("・")}</span>
+      <DotText style={{ display: "block", fontSize: 11, color: "#475569", lineHeight: "16px", marginTop: 3 }} text={VOTE_KINDS.map(([t], k) => (n[k] ? `${t}${n[k]}本` : "")).filter(Boolean).join("・")} />
     </span>
   );
 }
@@ -1660,9 +1680,9 @@ function TenureMiniBar({ judge }) {
           <div style={{ position: "absolute", left: `${pct(apptT)}%`, top: 20, width: 18, height: 18, transform: "translateX(-50%)", borderRadius: 999, border: `2.5px solid ${REVIEW_ACCENT.main}`, background: REVIEW_ACCENT.bg, boxSizing: "border-box" }} />
         )}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--sub)" }}>
-        <span>最高裁判事に任命 {judge.appointed}{judge.chiefDisp && judge.chiefSort !== judge.appointedSort ? `　長官就任 ${judge.chiefDisp}` : ""}</span>
-        <span>{retireT ? `定年 ${retireDisp}（${remainDisp}）` : "定年 —"}</span>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 11, color: "var(--sub)" }}>
+        <span>最高裁判事に任命 <span style={{ whiteSpace: "nowrap" }}>{judge.appointed}</span>{judge.chiefDisp && judge.chiefSort !== judge.appointedSort && <>　<span style={{ whiteSpace: "nowrap" }}>長官就任 {judge.chiefDisp}</span></>}</span>
+        <span>{retireT ? <><span style={{ whiteSpace: "nowrap" }}>定年 {retireDisp}</span><wbr /><span style={{ whiteSpace: "nowrap" }}>（{remainDisp}）</span></> : "定年 —"}</span>
       </div>
     </div>
   );
@@ -3763,7 +3783,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
   const listRow = (c, more, i, badge) => (
     <a key={c.id} href={`/case/${c.id}`} onClick={spaClick(() => openCase(c.id))} style={{ display: "block", padding: "10px 0", borderTop: i ? "1px solid var(--line)" : "none", textDecoration: "none", color: "#0f172a" }}>
       <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.55 }}>{c.q}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
-      <span className="dot-wrap" style={{ display: "block", fontSize: 12.5, color: "var(--sub)", marginTop: 2 }}>{c.dt}・{c.div}{badge ? `・${badge}` : ""}{more ? `・ほか同種${more}件` : ""}</span>
+      <DotText style={{ display: "block", fontSize: 12.5, color: "var(--sub)", marginTop: 2 }} text={[c.dt, c.div, badge, more && `ほか同種${more}件`].filter(Boolean).join("・")} />
       {c.vt && <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5 }}><BenchDots vt={c.vt} cols={15} /><span style={{ fontSize: 12, fontWeight: 700, color: "#334155", lineHeight: 1 }}>{votesResult(c.vt)}</span></span>}
     </a>
   );
@@ -3777,7 +3797,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
       </span>
       <span style={{ minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.55 }}>{c.q}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
-        <span className="dot-wrap" style={{ display: "block", fontSize: 12.5, color: "var(--sub)", marginTop: 2 }}>{c.dt}・{c.div}{badge ? `・${badge}` : ""}{more ? `・ほか同種${more}件` : ""}</span>
+        <DotText style={{ display: "block", fontSize: 12.5, color: "var(--sub)", marginTop: 2 }} text={[c.dt, c.div, badge, more && `ほか同種${more}件`].filter(Boolean).join("・")} />
       </span>
     </a>
   );
@@ -3937,12 +3957,10 @@ function CaseCard({ c, onClick, lower, topic }) {
         </a>
       </div>
       {c.q && c.a && <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.6, marginBottom: 6 }}>→ {c.a}</div>}
-      <div style={{ fontSize: 12, color: "var(--sub)", marginBottom: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {c.q && c.name && <span style={{ color: "var(--sub)" }}>{c.name}</span>}
-        <span>{c.q && c.name ? "・" : ""}{c.date}</span>
-        <span>・{c.div}</span>
-        {c.field && <span>・{c.field}</span>}
-        {c.gc && <span>・原審 {c.gc}</span>}
+      {/* 日付・法廷・分野・原審は1つの文にして「・」の後ろでだけ折り返す（1つずつ分けると、折り返した行が「・」で始まる） */}
+      <div style={{ fontSize: 12, color: "var(--sub)", marginBottom: 8, display: "flex", gap: "6px 12px", flexWrap: "wrap" }}>
+        {c.q && c.name && <span>{c.name}</span>}
+        <DotText text={[c.date, c.div, c.field, c.gc && `原審 ${c.gc}`].filter(Boolean).join("・")} />
         {c.no && <span style={{ padding: "0 6px", borderRadius: 6, background: "var(--tag)", color: "#475569" }}>{c.no}</span>}
       </div>
       {c.gist && (
@@ -3953,7 +3971,7 @@ function CaseCard({ c, onClick, lower, topic }) {
         {/* 人数の丸と、意見の種類ごとの人数。裁判体のデータが無い判例は、これまでどおり本数と反対意見の有無 */}
         {c.vt ? (
           <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "3px 8px", padding: "2px", fontSize: 12, color: "#475569" }}>
-            <BenchDots vt={c.vt} cols={15} /><span className="dot-wrap">{votesText(c.vt, 1) || "全員一致"}</span>
+            <BenchDots vt={c.vt} cols={15} /><DotText text={votesText(c.vt, 1) || "全員一致"} />
           </span>
         ) : (<>
           {c.opi > 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: TAG_GRAY.bg, color: TAG_GRAY.text }}>{opiLabel(c)}</span>}
@@ -5088,12 +5106,12 @@ function CaseRankRow({ r, i, big }) {
       <span style={{ minWidth: 0 }}>
         <span style={{ display: "block", fontSize: big ? 14 : 13, fontWeight: 700, lineHeight: 1.55 }}>{r.q || nameWithAlias(r.name, r.id)}</span>
         {gist && <span style={{ display: "block", fontSize: 12.5, color: "#334155", lineHeight: 1.7, marginTop: 3 }}>{gist}</span>}
-        <span style={{ display: "block", fontSize: 11, color: "var(--sub)", marginTop: 2 }}>{meta}</span>
+        <DotText style={{ display: "block", fontSize: 11, color: "var(--sub)", marginTop: 2 }} text={meta} />
         {r.vt && (
           <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3px 8px", marginTop: 5 }}>
             <BenchDots vt={r.vt} cols={15} />
             {/* ランキングのページは答えの横に割れ方を書いているので、ここは意見の種類と人数 */}
-            <span className="dot-wrap" style={{ fontSize: 12, fontWeight: big ? 400 : 700, color: big ? "#475569" : "#334155", lineHeight: 1.3 }}>{big && r.a ? votesText(r.vt, 1) || "全員一致" : votesResult(r.vt)}</span>
+            <DotText style={{ fontSize: 12, fontWeight: big ? 400 : 700, color: big ? "#475569" : "#334155", lineHeight: 1.3 }} text={big && r.a ? votesText(r.vt, 1) || "全員一致" : votesResult(r.vt)} />
           </span>
         )}
       </span>
@@ -5108,7 +5126,7 @@ function JudgeRankRow({ r, i }) {
       <RankNo i={i} />
       <span style={{ minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 14, fontWeight: 700, lineHeight: 1.55 }}>{r.name}</span>
-        <span style={{ display: "block", fontSize: 11, color: "var(--sub)", marginTop: 2 }}>{meta}</span>
+        <DotText style={{ display: "block", fontSize: 11, color: "var(--sub)", marginTop: 2 }} text={meta} />
       </span>
     </a>
   );

@@ -50,5 +50,6 @@ a { border-radius: 3px; }
 /* 上部バーの検索欄の例文。ブラウザ標準の灰色は紺の上で読みにくいので明るくする */
 [data-sticky-bar] input::placeholder { color: #a9b5ca; opacity: 1; }
 
-/* 「・」で区切った短い情報の行（日付・法廷・人数など）。「・」の後ろでだけ折り返し、「意見7人」の途中で切らない */
+/* 「・」で区切った短い情報の行（日付・法廷・人数など）。「・」の後ろでだけ折り返し、「意見7人」の途中で切らない。
+   Safari ではこの指定だけだと「・」の後ろで折り返さないので、App.jsx の DotText（<wbr> 入り）を使う */
 .dot-wrap { word-break: keep-all; overflow-wrap: anywhere; }
