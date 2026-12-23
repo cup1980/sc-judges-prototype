@@ -100,6 +100,8 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.52: 横に流れるほかの表も、見出し行と左端の列を固定（対立関係・現職裁判官の判断の記録・在任タイムライン・出身分野の現職一覧・解説の表）。
+//            解説の表はスマホ幅で余白と折り返しを詰め、なるべく横に流さず収める。在任タイムラインの「今日」と「審査」の年の札が枠で切れて見えなかったのを修正。
 //   v1.0.51: 分野マトリクスの分野名の行と裁判官名の列を固定（スクロールしても見える）。早見表と共通の useStickyTable にまとめた。
 //   v1.0.50: 配色の見直し。背景を石のような暖かい灰に、紺を少し明るくした（色は index.css の変数にまとめた）。判例の一覧・ランキング・解説の一覧に人数の丸（1人＝丸1つ、色は意見の種類）、
 //                       裁判官一覧に個別意見の内訳（1本＝四角1つ）。意見の要約を載せるカードは意見の種類の色で薄く塗る。トップの「割れた判決」の人数は、反対意見に同調した裁判官も数える。
@@ -164,7 +166,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.51";
+const APP_VERSION = "v1.0.52";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -472,29 +474,43 @@ function useMinWidth(px) {
   return ok;
 }
 
-// 見出し行・左端の列を固定する表の共通処理（分野マトリクス・判断の早見表）。
+// 見出し行・左端の列を固定する表の共通処理（分野マトリクス・対立関係・判断の早見表・判断の記録・在任タイムライン・出身分野・判決くらべ・解説の表）。
 // 横幅に収まる → 枠を作らず、見出し行をサイト上部の固定バーの下に止める。
-// 収まらない（スマホ等） → 表を枠内スクロールにし、見出し行は枠の上端に止める。
+// 収まらない（スマホ等） → 表を枠内スクロールにし、左端の列を枠の左に止める。画面1枚に入らない高さの表は、枠の高さを画面の75%までにして見出し行も枠の上端に止める。
 // 使い方：wrapRef＝外枠、tableRef＝表、wrapStyle＝外枠のstyle、headTop＝見出し行の top。depKey＝表の大きさが変わるときに変わる値
+//   headCell・nameCell・cornerCell＝見出し行・左端の列・左上の角のセルに足す style（下を通る文字が透けないよう白で塗る）。
+//   <table> は borderCollapse: "separate"（STICKY_TABLE）にする。"collapse" だと固定したセルに罫線が付いてこない
+const STICKY_TABLE = { width: "100%", borderCollapse: "separate", borderSpacing: 0 };
 function useStickyTable(depKey) {
   const wrapRef = useRef(null), tableRef = useRef(null);
+  const screenRef = useRef({ w: 0, h: 0 });
   const [fits, setFits] = useState(true);
+  const [tall, setTall] = useState(false);
   const [barH, setBarH] = useState(0);
   useEffect(() => {
     const bar = document.querySelector("[data-sticky-bar]");
     const measure = () => {
-      const w = wrapRef.current, t = tableRef.current;
-      if (w && t) setFits(t.scrollWidth <= w.clientWidth + 1);
-      setBarH(bar ? bar.offsetHeight : 0);
+      const w = wrapRef.current, t = tableRef.current, bh = bar ? bar.offsetHeight : 0;
+      // スマホは住所欄の出入りで画面の高さが変わる。そのたびに枠の高さが変わらないよう、幅が変わったときだけ測り直す
+      if (screenRef.current.w !== window.innerWidth) screenRef.current = { w: window.innerWidth, h: window.innerHeight };
+      if (w && t) {
+        setFits(t.scrollWidth <= w.clientWidth + 1);
+        setTall(t.offsetHeight > screenRef.current.h - bh);
+      }
+      setBarH(bh);
     };
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    if (ro) { if (wrapRef.current) ro.observe(wrapRef.current); if (bar) ro.observe(bar); }
+    if (ro) [wrapRef.current, tableRef.current, bar].forEach((el) => { if (el) ro.observe(el); });
     window.addEventListener("resize", measure);
     return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", measure); };
   }, [depKey]);
-  const wrapStyle = fits ? { overflow: "visible" } : { overflow: "auto", maxHeight: "75vh", WebkitOverflowScrolling: "touch" };
-  return { wrapRef, tableRef, headTop: fits ? barH : 0, wrapStyle };
+  const wrapStyle = fits ? { overflow: "visible" } : { overflow: "auto", maxHeight: tall ? "75vh" : "none", WebkitOverflowScrolling: "touch" };
+  const headTop = fits ? Math.max(0, barH - 1) : 0; // 1px だけバーの下に入れる（表示倍率が125%などの画面で、境目に下の文字が細く透けるため）
+  const headCell = { position: "sticky", top: headTop, zIndex: 2, background: "white" };
+  const nameCell = fits ? {} : { position: "sticky", left: 0, zIndex: 1, background: "white" }; // 横に流れないときは固定も白塗りも要らない
+  const cornerCell = fits ? headCell : { ...headCell, left: 0, zIndex: 3 };
+  return { wrapRef, tableRef, fits, headTop, wrapStyle, headCell, nameCell, cornerCell };
 }
 
 // キーボード操作対応：EnterまたはSpaceでクリック相当を発火
@@ -836,6 +852,8 @@ function PairMatrix({ judges, onJudge, openCase }) {
   // 色スケール上限は実データの最大対立率に追随（下限5%）。データが育っても再調整不要
 
   const CELL = 30;
+  const NAME_W = 56; // 左端の姓の列。スマホで固定しても表が狭くならない幅
+  const { wrapRef, tableRef, wrapStyle, headCell, nameCell, cornerCell } = useStickyTable(`${data ? 1 : 0}-${(judges || []).length}`);
 
   useEffect(() => {
     let alive = true;
@@ -921,9 +939,10 @@ function PairMatrix({ judges, onJudge, openCase }) {
       )}
 
       <div style={{ background: "white", border: "1px solid var(--line)", borderRadius: 10, padding: 12 }}>
-        <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <div style={{ minWidth: 88 + roster.length * CELL }}>
-            <div style={{ display: "flex", marginLeft: 88 }}>
+        <div ref={wrapRef} style={wrapStyle}>
+          <div ref={tableRef} style={{ minWidth: NAME_W + roster.length * CELL }}>
+            <div style={{ ...headCell, display: "flex" }}>
+              <div style={{ ...cornerCell, width: NAME_W, flexShrink: 0 }} />
               {roster.map(c => (
                 <div key={c.id} style={{ width: CELL, fontSize: 10, color: "#475569", writingMode: "vertical-rl", textOrientation: "upright", height: 58, display: "flex", alignItems: "center", justifyContent: "center" }}>{surname(c.name)}</div>
               ))}
@@ -931,7 +950,7 @@ function PairMatrix({ judges, onJudge, openCase }) {
             {roster.map((r, ri) => (
               <div key={r.id} style={{ display: "flex", alignItems: "center" }}>
                 <div onClick={() => onJudge && onJudge(r)} role="button" tabIndex={0} onKeyDown={keyActivate(() => onJudge && onJudge(r))}
-                  style={{ width: 88, fontSize: 11, color: "#0f172a", textAlign: "right", paddingRight: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", cursor: onJudge ? "pointer" : "default" }}>
+                  style={{ ...nameCell, width: NAME_W, height: CELL, lineHeight: `${CELL}px`, flexShrink: 0, fontSize: 11, color: "#0f172a", textAlign: "right", paddingRight: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", cursor: onJudge ? "pointer" : "default" }}>
                   {surname(r.name)}
                 </div>
                 {roster.map((c, ci) => {
@@ -1289,6 +1308,8 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
       .sort((a, b) => a.apptT - b.apptT);
   }, [judges, nowT]);
 
+  const { wrapRef, tableRef, fits, wrapStyle, headCell, nameCell, cornerCell } = useStickyTable(rows.length);
+
   const { minT, maxT, ticks } = useMemo(() => {
     if (!rows.length) return { minT: nowT - 5, maxT: nowT + 5, ticks: [] };
     const min = Math.floor(Math.min(...rows.map((r) => r.apptT)));
@@ -1356,14 +1377,19 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
       </div>
 
       {/* タイムライン本体 */}
-      <div style={{ background: "white", border: "1px solid var(--line)", borderRadius: 10, padding: "28px 16px 10px" }}>
-        <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-        <div style={{ minWidth: 640 }}>
-        {/* 年目盛り */}
-        <div style={{ position: "relative", height: 16, marginLeft: NAME_W }}>
-          {ticks.map((y) => (
-            <span key={y} style={{ position: "absolute", left: `${pct(y)}%`, transform: "translateX(-50%)", fontSize: 10, color: "var(--sub)" }}>{y}</span>
-          ))}
+      <div style={{ background: "white", border: "1px solid var(--line)", borderRadius: 10, padding: "10px 16px" }}>
+        <div ref={wrapRef} style={wrapStyle}>
+        <div ref={tableRef} style={{ minWidth: 640 }}>
+        {/* 年目盛り（固定）。「今日」の札と、今日の線の続きもここに描く。年の数字は線の上に白地で重ねる */}
+        <div style={{ ...headCell, zIndex: 8, display: "flex", height: 38 }}>
+          <div style={{ ...cornerCell, width: NAME_W - 14, marginRight: 14, flexShrink: 0 }} />
+          <div style={{ position: "relative", flex: 1 }}>
+            <div style={{ position: "absolute", top: 16, bottom: 0, left: `${pct(nowT)}%`, width: 2, background: "#334155" }} />
+            <span style={{ position: "absolute", top: 2, left: `${pct(nowT)}%`, transform: "translateX(calc(-50% + 1px))", fontSize: 9, fontWeight: 700, lineHeight: 1.4, background: "#334155", color: "white", padding: "1px 6px", borderRadius: 6, whiteSpace: "nowrap" }}>今日</span>
+            {ticks.map((y) => (
+              <span key={y} style={{ position: "absolute", bottom: 3, left: `${pct(y)}%`, transform: "translateX(-50%)", fontSize: 10, lineHeight: 1.4, padding: "0 1px", background: "white", color: "var(--sub)" }}>{y}</span>
+            ))}
+          </div>
         </div>
 
         <div style={{ position: "relative" }}>
@@ -1373,13 +1399,9 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
               <div key={y} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(y)}%`, width: 1, background: "var(--tag)" }} />
             ))}
             {pastElections.map((e) => (
-              <div key={e.election} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(e.t)}%`, width: 1, borderLeft: `1px dashed ${REVIEW_ACCENT.border}` }}>
-                <span style={{ position: "absolute", bottom: -14, left: 0, transform: "translateX(-50%)", fontSize: 9, color: REVIEW_ACCENT.main, whiteSpace: "nowrap" }}>審査 {e.y}</span>
-              </div>
+              <div key={e.election} style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(e.t)}%`, width: 1, borderLeft: `1px dashed ${REVIEW_ACCENT.border}` }} />
             ))}
-            <div style={{ position: "absolute", top: -18, bottom: 0, left: `${pct(nowT)}%`, width: 2, background: "#334155", zIndex: 5 }}>
-              <span style={{ position: "absolute", top: -2, left: "50%", transform: "translate(-50%, -100%)", fontSize: 9, fontWeight: 700, background: "#334155", color: "white", padding: "1px 6px", borderRadius: 6, whiteSpace: "nowrap" }}>今日</span>
-            </div>
+            <div style={{ position: "absolute", top: 0, bottom: 0, left: `${pct(nowT)}%`, width: 2, background: "#334155", zIndex: 5 }} />
           </div>
 
           {/* 各裁判官の行 */}
@@ -1389,16 +1411,32 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
             const endP = pct(j.retireT || nowT);
             const servedP = pct(Math.min(nowT, j.retireT || nowT));
             const isHover = hover === j.id;
+            const dim = hover && !isHover ? 0.45 : 1;
+            const tipBox = { position: "absolute", zIndex: 20, background: "var(--navy)", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 6, boxShadow: "0 4px 12px rgba(0,0,0,0.25)" };
+            const tipOf = `${j.background}出身${j.court && j.court !== "—" ? `・${j.court}` : ""}`;
+            const tipFrom = `任命 ${j.appointed}${j.chiefDisp && j.chiefSort !== j.appointedSort ? `（長官 ${j.chiefDisp}）` : ""}`;
+            const tipTo = `定年 ${j.retireT ? `${j.retireDisp}（${j.remainDisp}）` : "—"}`;
+            const tipWait = !j.reviewed && <span style={{ color: "var(--line-strong)" }}>審査待ち</span>;
             const open = () => onJudge && onJudge(j);
             return (
-              <div key={j.id} style={{ display: "flex", alignItems: "center", height: 32, position: "relative", opacity: hover && !isHover ? 0.45 : 1, transition: "opacity .15s" }}
+              <div key={j.id} style={{ display: "flex", alignItems: "center", height: 32 }}
                 onMouseEnter={() => setHover(j.id)} onMouseLeave={() => setHover(null)}>
                 <div onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)}
-                  style={{ width: NAME_W, paddingRight: 8, textAlign: "right", fontSize: 12, fontWeight: j.court === "長官" ? 700 : 500, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0, cursor: onJudge ? "pointer" : "default" }}>
+                  style={{ ...nameCell, zIndex: 6, width: NAME_W, height: "100%", lineHeight: "32px", paddingRight: 8, textAlign: "right", fontSize: 12, fontWeight: j.court === "長官" ? 700 : 500, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0, cursor: onJudge ? "pointer" : "default" }}>
+                  <span style={{ opacity: dim, transition: "opacity .15s" }}>
                   {j.court === "長官" && <span style={{ fontSize: 8, background: "var(--navy)", color: "white", padding: "1px 4px", borderRadius: 6, marginRight: 4, verticalAlign: "middle" }}>長官</span>}
                   {j.name}
+                  </span>
                 </div>
-                <div style={{ position: "relative", flex: 1, height: "100%", cursor: "pointer" }}
+                {/* ツールチップ（横に流れる画面）。氏名の列のすぐ右に留め、横に流していても見える範囲に収める */}
+                {isHover && !fits && (
+                  <div style={{ position: "sticky", left: NAME_W + 4, zIndex: 20, width: 0, height: "100%", flexShrink: 0, pointerEvents: "none" }}>
+                    <div style={{ ...tipBox, padding: "6px 8px", left: 0, width: "min(240px, calc(100vw - 174px))", ...(idx < 4 ? { top: 30 } : { bottom: 30 }) }}>
+                      <b>{j.name}</b><br />{tipOf}<br />{tipFrom}<br />{tipTo}{tipWait && <br />}{tipWait}
+                    </div>
+                  </div>
+                )}
+                <div style={{ position: "relative", flex: 1, height: "100%", cursor: "pointer", opacity: dim, transition: "opacity .15s" }}
                   onClick={() => setHover(isHover ? null : j.id)}>
                   {/* 全任期（淡） */}
                   <div style={{ position: "absolute", left: `${startP}%`, width: `${Math.max(endP - startP, 0.5)}%`, top: 11, height: 10, borderRadius: 999, background: st.dot, opacity: isHover ? 0.34 : 0.18, transition: "opacity .15s", borderRight: j.retireT ? "none" : "2px dotted #94a3b8" }} />
@@ -1414,15 +1452,12 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
                   {!j.reviewed && (
                     <div title="国民審査 未実施" style={{ position: "absolute", left: `${startP}%`, top: 7, width: 18, height: 18, transform: "translateX(-50%)", borderRadius: 999, border: `2.5px solid ${REVIEW_ACCENT.main}`, background: REVIEW_ACCENT.bg, boxSizing: "border-box", zIndex: 2 }} />
                   )}
-                  {/* ツールチップ */}
-                  {isHover && (
-                    <div style={{ position: "absolute", zIndex: 20,
+                  {/* ツールチップ（横に流れない画面） */}
+                  {isHover && fits && (
+                    <div style={{ ...tipBox, whiteSpace: "nowrap",
                       ...(startP > 50 ? { right: `${Math.max(0, 100 - startP - 4)}%` } : { left: `${Math.min(startP, 55)}%` }),
-                      ...(idx < 2 ? { top: 30 } : { top: -44 }),
-                      background: "var(--navy)", color: "white", fontSize: 11, lineHeight: 1.6, padding: "6px 10px", borderRadius: 6, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
-                      <b>{j.name}</b>（{j.background}出身{j.court && j.court !== "—" ? `・${j.court}` : ""}）<br />
-                      任命 {j.appointed}{j.chiefDisp && j.chiefSort !== j.appointedSort ? `（長官 ${j.chiefDisp}）` : ""}／定年 {j.retireT ? `${j.retireDisp}（${j.remainDisp}）` : "—"}
-                      {!j.reviewed && <span style={{ color: "var(--line-strong)" }}>　審査待ち</span>}
+                      ...(idx < 2 ? { top: 30 } : { top: -44 }) }}>
+                      <b>{j.name}</b>（{tipOf}）<br />{tipFrom}／{tipTo}{tipWait && "　"}{tipWait}
                     </div>
                   )}
                 </div>
@@ -1430,10 +1465,19 @@ function TenureTimeline({ judges, onJudge, appData, openCase }) {
             );
           })}
         </div>
+        {/* 点線（国民審査があった総選挙）の札。狭い幅で隣と重ならないよう2行に分ける */}
+        <div style={{ display: "flex", height: 28 }}>
+          <div style={{ ...nameCell, width: NAME_W, flexShrink: 0 }} />
+          <div style={{ position: "relative", flex: 1 }}>
+            {pastElections.map((e) => (
+              <span key={e.election} style={{ position: "absolute", top: 3, left: `${pct(e.t)}%`, transform: "translateX(-50%)", fontSize: 9, lineHeight: 1.3, textAlign: "center", color: REVIEW_ACCENT.main, whiteSpace: "nowrap" }}>審査<br />{e.y}</span>
+            ))}
+          </div>
+        </div>
 
         </div>
         </div>
-        <p style={{ margin: "18px 0 6px", fontSize: 10, color: "var(--sub)", lineHeight: 1.8 }}>
+        <p style={{ margin: "10px 0 6px", fontSize: 10, color: "var(--sub)", lineHeight: 1.8 }}>
           バーは最高裁判事への任命から定年まで（長官に昇任した人は長官就任の位置に縦線）。濃色＝在任済み・淡色＝今後の任期。最高裁裁判官の定年は法律で全員満70歳と決まっています（裁判所法50条）。「◯年ごろ」表記は生まれ年からの目安です。
           {nextRetire && nextRetire.retireT && <>次の交代見込み：{nextRetire.name}（{nextRetire.retireDisp}）。</>}
           審査済みかどうかは「任命後に総選挙があったか」から自動判定しています。
@@ -1452,11 +1496,14 @@ function ReviewCompare({ rows, onJudge }) {
   const [allCols, setAllCols] = useState(false);
   const [open, setOpen] = useState(null);
   useEffect(() => { let alive = true; loadReport().then(d => { if (alive) setRep(d); }); return () => { alive = false; }; }, []);
-  if (!rep || !rep.judges || !rows || !rows.length) return null;
   const compact = !wideTable && !allCols;
+  const { wrapRef, tableRef, wrapStyle, headCell, nameCell, cornerCell } = useStickyTable(`${rep ? 1 : 0}-${compact ? 1 : 0}-${(rows || []).length}`);
+  if (!rep || !rep.judges || !rows || !rows.length) return null;
   const list = [...rows].sort((a, b) => (a.reviewed === b.reviewed ? a.apptT - b.apptT : a.reviewed ? 1 : -1));
   const th = { fontSize: 11.5, color: "var(--sub)", fontWeight: 600, padding: "6px 8px", textAlign: "right", borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
   const td = { fontSize: 13, color: "#0f172a", padding: "8px 8px", textAlign: "right", borderBottom: "1px solid var(--line)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
+  // スマホの全列表示では、固定した氏名の列が画面を占めすぎないよう幅を決め、入らない出身は次の行に送る
+  const nameW = wideTable ? {} : { width: 124, minWidth: 124, maxWidth: 124, whiteSpace: "normal" };
   return (
     <div style={{ background: "white", border: "1px solid var(--line)", borderRadius: 10, padding: "16px 18px", marginBottom: 20 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>現職裁判官の判断の記録</div>
@@ -1471,12 +1518,13 @@ function ReviewCompare({ rows, onJudge }) {
           </button>
         </div>
       )}
+      <div ref={wrapRef} style={wrapStyle}>
       {compact ? (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table key="compact" ref={tableRef} style={STICKY_TABLE}>
           <thead>
             <tr>
-              <th style={{ ...th, textAlign: "left" }}>裁判官</th>
-              <th style={th}>関与した<br />掲載判例</th><th style={th}>反対意見</th><th style={{ ...th, width: 20 }} aria-label="開く" />
+              <th style={{ ...th, ...cornerCell, textAlign: "left" }}>裁判官</th>
+              <th style={{ ...th, ...headCell }}>関与した<br />掲載判例</th><th style={{ ...th, ...headCell }}>反対意見</th><th style={{ ...th, ...headCell, width: 20 }} aria-label="開く" />
             </tr>
           </thead>
           <tbody>
@@ -1491,8 +1539,8 @@ function ReviewCompare({ rows, onJudge }) {
                   <tr onClick={has ? toggle : undefined} role={has ? "button" : undefined} tabIndex={has ? 0 : undefined} onKeyDown={has ? keyActivate(toggle) : undefined} aria-expanded={has ? isOpen : undefined} style={{ cursor: has ? "pointer" : "default" }}>
                     <td style={{ ...cell, textAlign: "left", whiteSpace: "normal" }}>
                       {!j.reviewed && <span title="次の国民審査を受ける" style={{ marginRight: 6, fontSize: 10, fontWeight: 700, color: REVIEW_ACCENT.main, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 4, padding: "0 4px", verticalAlign: 1 }}>審査</span>}
-                      <span style={{ fontWeight: 700 }}>{j.name}</span>
-                      <span style={{ fontSize: 11, color: "var(--sub)", marginLeft: 6 }}>{j.background}</span>
+                      <span style={{ fontWeight: 700, whiteSpace: "nowrap", marginRight: 6 }}>{j.name}</span>
+                      <span style={{ fontSize: 11, color: "var(--sub)", display: "inline-block" }}>{j.background}</span>
                     </td>
                     {has ? (<><td style={cell}>{m.n}</td><td style={cell}>{m.dis}</td></>) : <td style={{ ...cell, color: "var(--sub)", fontSize: 12 }} colSpan={2}>掲載なし</td>}
                     <td style={{ ...cell, color: "var(--sub)", fontSize: 11, paddingLeft: 0 }}>{has ? (isOpen ? "▲" : "▼") : ""}</td>
@@ -1516,12 +1564,11 @@ function ReviewCompare({ rows, onJudge }) {
           </tbody>
         </table>
       ) : (
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
+        <table key="all" ref={tableRef} style={{ ...STICKY_TABLE, minWidth: 520 }}>
           <thead>
             <tr>
-              <th style={{ ...th, textAlign: "left" }}>裁判官</th>
-              <th style={th}>関与</th><th style={th}>個別意見を書いた</th><th style={th}>反対意見</th><th style={th}>意見</th><th style={th}>補足意見</th>
+              <th style={{ ...th, ...cornerCell, textAlign: "left" }}>裁判官</th>
+              {["関与", "個別意見を書いた", "反対意見", "意見", "補足意見"].map(h => <th key={h} style={{ ...th, ...headCell }}>{h}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -1530,10 +1577,10 @@ function ReviewCompare({ rows, onJudge }) {
               const activate = () => onJudge && onJudge(j);
               return (
                 <tr key={j.id} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ cursor: onJudge ? "pointer" : "default" }}>
-                  <td style={{ ...td, textAlign: "left" }}>
+                  <td style={{ ...td, ...nameCell, textAlign: "left", ...nameW }}>
                     {!j.reviewed && <span title="次の国民審査を受ける" style={{ marginRight: 6, fontSize: 10, fontWeight: 700, color: REVIEW_ACCENT.main, background: REVIEW_ACCENT.bg, border: `1px solid ${REVIEW_ACCENT.border}`, borderRadius: 4, padding: "0 4px", verticalAlign: 1 }}>審査</span>}
-                    <span style={{ fontWeight: 700 }}>{j.name}</span>
-                    <span style={{ fontSize: 11, color: "var(--sub)", marginLeft: 6 }}>{j.background}</span>
+                    <span style={{ fontWeight: 700, whiteSpace: "nowrap", marginRight: 6 }}>{j.name}</span>
+                    <span style={{ fontSize: 11, color: "var(--sub)", display: "inline-block" }}>{j.background}</span>
                   </td>
                   {m && m.n > 0 ? (
                     <>
@@ -1549,8 +1596,8 @@ function ReviewCompare({ rows, onJudge }) {
             })}
           </tbody>
         </table>
-      </div>
       )}
+      </div>
       <div style={{ fontSize: 11, color: "var(--sub)", lineHeight: 1.7, marginTop: 8 }}>
         ※ 掲載されるのは最高裁の事件の一部です。就任からの期間が違うため、件数をそのまま比べることはできません。「個別意見を書いた」の割合は、関与した判例に対するものです（現職の平均 {pctText(rep.avg.op, rep.avg.n)}）。件数は判断の記録であり、裁判官の評価ではありません。
       </div>
@@ -2408,6 +2455,7 @@ function OriginDots({ pool, kind, meId, labelTop }) {
   const k = OP_KINDS.find((x) => x.key === kind) || OP_KINDS[0];
   const lab = { width: meId ? 92 : 72, flexShrink: 0, fontSize: 12, lineHeight: 1.4 };
   const inner = { position: "absolute", top: 0, bottom: 0, left: 7, right: 7 }; // 0本・右端の点がはみ出さないよう内側に置く
+  const wide = useMinWidth(640);
   return (
     <div>
       {ORIGIN_GROUPS.map((g) => {
@@ -2417,6 +2465,11 @@ function OriginDots({ pool, kind, meId, labelTop }) {
         ds.forEach((d) => { let l = 0; while (lanes[l] !== undefined && d.v - lanes[l] < 0.08) l++; lanes[l] = d.v; d.lane = Math.min(l, 6); });
         const m = medianOf(ds.map((d) => d.v));
         const top = ds.length && ds[ds.length - 1].v > 0 ? ds[ds.length - 1] : null;
+        // いちばん多い人の名前の位置。狭い画面で点が右寄りのときは、枠からはみ出したりほかの点を隠したりしないよう、点の下に右寄せで置く
+        const below = top && !wide && top.v >= 1.6;
+        const under = below ? Math.max(...ds.filter((d) => d.v >= Math.min(top.v, ORIGIN_X_MAX) - 1.9).map((d) => d.lane)) : 0;
+        const topPos = !top ? null : below ? { top: 18 + under * 7, transform: "translateX(calc(-100% + 6px))" }
+          : { top: 4 + top.lane * 7, transform: top.v >= 2.6 ? "translateX(calc(-100% - 9px))" : "translateX(9px)" };
         return (
           <div key={g} style={{ display: "flex", alignItems: "center", gap: 10, borderTop: "1px solid var(--tag)" }}>
             <div style={lab}>
@@ -2436,7 +2489,7 @@ function OriginDots({ pool, kind, meId, labelTop }) {
                 return <span key={d.r.id} title={`${d.r.name}　${k.label} ${d.r.n[kind]}本（在任${d.r.yrs.toFixed(1)}年）`} style={st} />;
               })}
               {labelTop && top && (
-                <span style={{ position: "absolute", top: 4 + top.lane * 7, left: originPct(top.v), transform: top.v >= 2.6 ? "translateX(calc(-100% - 9px))" : "translateX(9px)", fontSize: 11, color: "#334155", whiteSpace: "nowrap", background: "rgba(255,255,255,0.85)", padding: "0 2px" }}>{top.r.name} {fmtRate(top.v)}</span>
+                <span style={{ position: "absolute", ...topPos, left: originPct(top.v), fontSize: 11, color: "#334155", whiteSpace: "nowrap", background: "rgba(255,255,255,0.85)", padding: "0 2px" }}>{top.r.name} {fmtRate(top.v)}</span>
               )}
             </div></div>
           </div>
@@ -2536,7 +2589,7 @@ function JudgeOriginPosition({ judge, appData, onOrigins }) {
           {wide ? <div>{badge(k)}</div> : <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>{badge(k)}{sideEl(k)}</div>}
           <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
             {barRow(judge.name, k.r, true)}
-            {barRow(`${me.g}出身${grp.length}人の平均`, k.a, false)}
+            {barRow(wide ? `${me.g}出身${grp.length}人の平均` : "同じ出身の平均", k.a, false)}
           </div>
           {wide && <div style={{ textAlign: "right" }}>{sideEl(k)}</div>}
         </div>
@@ -2554,6 +2607,7 @@ function OriginsView({ appData, onJudge }) {
   const [kind, setKind] = useState("dis");
   const [eraKey, setEraKey] = useState("1990");
   const rows = useMemo(() => originRows(appData && appData.judges, appData && appData.judgeIndex), [appData]);
+  const t1 = useStickyTable(rows.length), t2 = useStickyTable(rows.length);
   if (!rows.length) return <div style={{ color: "var(--sub)", fontSize: 13 }}>読み込み中…</div>;
   const era = ORIGIN_ERAS.find((e) => e.key === eraKey);
   const pool = rows.filter((r) => r.from >= era.from);
@@ -2573,10 +2627,10 @@ function OriginsView({ appData, onJudge }) {
       </div>
       <div style={card}>
         <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: "0 0 10px" }}>出身分野ごとの{k.label}（{era.label}・{pool.length}人）</h2>
-        <div style={{ overflowX: "auto", marginBottom: 14 }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <div ref={t1.wrapRef} style={{ ...t1.wrapStyle, marginBottom: 14 }}>
+          <table ref={t1.tableRef} style={STICKY_TABLE}>
             <thead><tr>
-              <th style={{ ...th, textAlign: "left" }}>出身分野</th><th style={th}>人数</th><th style={{ ...th, whiteSpace: "normal" }}>1年あたり<br />分野全体</th><th style={{ ...th, whiteSpace: "normal" }}>1年あたり<br />中央値</th><th style={th}>0本の人</th>
+              <th style={{ ...th, ...t1.cornerCell, textAlign: "left" }}>出身分野</th><th style={{ ...th, ...t1.headCell }}>人数</th><th style={{ ...th, ...t1.headCell, whiteSpace: "normal" }}>1年あたり<br />分野全体</th><th style={{ ...th, ...t1.headCell, whiteSpace: "normal" }}>1年あたり<br />中央値</th><th style={{ ...th, ...t1.headCell }}>0本の人</th>
             </tr></thead>
             <tbody>
               {ORIGIN_GROUPS.map((g) => {
@@ -2585,7 +2639,7 @@ function OriginsView({ appData, onJudge }) {
                 const cnt = grp.reduce((s, r) => s + r.n[kind], 0);
                 return (
                   <tr key={g}>
-                    <td style={{ ...td, textAlign: "left", fontWeight: 700 }}>{g}</td>
+                    <td style={{ ...td, ...t1.nameCell, textAlign: "left", fontWeight: 700 }}>{g}</td>
                     <td style={td}>{grp.length}人</td>
                     <td style={td}>{fmtRate(yrs ? cnt / yrs : 0)}本</td>
                     <td style={td}>{fmtRate(medianOf(grp.map((r) => r.n[kind] / r.yrs)))}本</td>
@@ -2601,16 +2655,16 @@ function OriginsView({ appData, onJudge }) {
       <div style={card}>
         <h2 style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", margin: "0 0 4px" }}>現職{active.length}人</h2>
         <div style={{ fontSize: 12, color: "var(--sub)", marginBottom: 10 }}>在任が短く本数も少ないため、現職は1年あたりの本数ではなく本数そのものを載せています。</div>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 440 }}>
+        <div ref={t2.wrapRef} style={t2.wrapStyle}>
+          <table ref={t2.tableRef} style={{ ...STICKY_TABLE, minWidth: 440 }}>
             <thead><tr>
-              <th style={{ ...th, textAlign: "left" }}>氏名</th><th style={{ ...th, textAlign: "left" }}>出身分野</th><th style={th}>在任</th>
-              {OP_KINDS.map((x) => <th key={x.key} style={th}>{x.label}</th>)}
+              <th style={{ ...th, ...t2.cornerCell, textAlign: "left" }}>氏名</th><th style={{ ...th, ...t2.headCell, textAlign: "left" }}>出身分野</th><th style={{ ...th, ...t2.headCell }}>在任</th>
+              {OP_KINDS.map((x) => <th key={x.key} style={{ ...th, ...t2.headCell }}>{x.label}</th>)}
             </tr></thead>
             <tbody>
               {active.map((r) => (
                 <tr key={r.id}>
-                  <td style={{ ...td, textAlign: "left", fontWeight: 700 }}>
+                  <td style={{ ...td, ...t2.nameCell, textAlign: "left", fontWeight: 700 }}>
                     <a href={buildPath("judge", r.id)} onClick={spaClick(() => onJudge && onJudge(r.id))} style={{ color: "#0f172a", textDecoration: "none" }}>{r.name}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></a>
                   </td>
                   <td style={{ ...td, textAlign: "left" }}>{r.g}</td>
@@ -4376,6 +4430,7 @@ function QuizPage({ judges, openCase, onJudgeId }) {
     return () => { alive = false; };
   }, []);
   const top = () => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  const { wrapRef, tableRef, wrapStyle, headCell, nameCell, cornerCell } = useStickyTable(step); // 結果の「現職の裁判官との一致」の表
 
   const card = { background: "white", border: "1px solid var(--line)", borderRadius: 10, padding: "22px 24px", marginBottom: 14 };
   const note = { fontSize: 11.5, color: "var(--sub)", lineHeight: 1.8 };
@@ -4489,23 +4544,25 @@ function QuizPage({ judges, openCase, onJudgeId }) {
         <div style={card}>
           <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>現職の裁判官との一致</div>
           <div style={{ ...note, marginBottom: 10 }}>それぞれの裁判官が関与し、あなたが答えた設問のうち、同じ結論だった数です。裁判官によって関与した設問が違うため、順位ではなく目安として見てください。</div>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr><th style={{ ...th, textAlign: "left" }}>裁判官</th><th style={th}>同じ結論</th><th style={th}>関与した設問</th></tr></thead>
+          <div ref={wrapRef} style={wrapStyle}>
+          <table ref={tableRef} style={STICKY_TABLE}>
+            <thead><tr><th style={{ ...th, ...cornerCell, textAlign: "left" }}>裁判官</th><th style={{ ...th, ...headCell }}>同じ結論</th><th style={{ ...th, ...headCell }}>関与した設問</th></tr></thead>
             <tbody>
               {ranked.map(t => (
                 <tr key={t.id}>
-                  <td style={{ ...td, textAlign: "left" }}><button type="button" style={linkBtn} onClick={() => onJudgeId && onJudgeId(t.id)}>{nameOf(t.id)}</button></td>
+                  <td style={{ ...td, ...nameCell, textAlign: "left" }}><button type="button" style={linkBtn} onClick={() => onJudgeId && onJudgeId(t.id)}>{nameOf(t.id)}</button></td>
                   <td style={td}>{t.m}問</td><td style={td}>{t.n}問</td>
                 </tr>
               ))}
               {few.map(t => (
                 <tr key={t.id}>
-                  <td style={{ ...td, textAlign: "left", color: "var(--sub)" }}><button type="button" style={{ ...linkBtn, color: "var(--sub)", fontWeight: 400 }} onClick={() => onJudgeId && onJudgeId(t.id)}>{nameOf(t.id)}</button></td>
+                  <td style={{ ...td, ...nameCell, textAlign: "left", color: "var(--sub)" }}><button type="button" style={{ ...linkBtn, color: "var(--sub)", fontWeight: 400 }} onClick={() => onJudgeId && onJudgeId(t.id)}>{nameOf(t.id)}</button></td>
                   <td style={{ ...td, color: "var(--sub)" }}>{t.m}問</td><td style={{ ...td, color: "var(--sub)" }}>{t.n}問</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
           {few.length > 0 && <div style={{ ...note, marginTop: 8 }}>※ 灰色の裁判官は、関与した設問が{QUIZ_MIN_OVERLAP}問未満のため、いちばん近い裁判官の判定には含めていません（就任から日が浅いなど）。</div>}
         </div>
       )}
@@ -4699,6 +4756,31 @@ function GuideViewpoints({ b }) {
     </div>
   );
 }
+// 解説の表。見出し行を上に、横に流れるときは左端の列も固定する。
+// スマホ幅では余白を詰めて折り返しを増やし、なるべく横に流さずに収める（列の多い表・長文のセルは cards: true でカードにする）
+function GuideTable({ b, vw }) {
+  const { wrapRef, tableRef, wrapStyle, headCell, nameCell, cornerCell } = useStickyTable(`${vw}-${b.head.join("|")}-${b.rows.length}`);
+  const narrow = vw < 620;
+  const px = narrow ? 6 : 10;
+  // 折り返さないのは、中身が短い列（12字以下。スマホ幅は8字以下）だけ。長い列まで折り返さないと、表が本文の幅からはみ出して横スクロールになる
+  const shortCol = b.head.map((h, j) => Math.max(String(h).length, ...b.rows.map(r => String(r[j] ?? "").length)) <= (narrow ? 8 : 12));
+  // 1列目の「見出し：中身」は、見出しを太字、中身を次の行に分けて書く（例「補足意見を付けた3人：林道晴・…」）
+  const firstCell = c => {
+    const k = typeof c === "string" ? c.indexOf("：") : -1;
+    if (k < 1) return c;
+    return <><span style={{ display: "block" }}>{c.slice(0, k)}</span><span style={{ display: "block", fontWeight: 400, fontSize: 12.5, color: "#475569", marginTop: 2 }}>{c.slice(k + 1)}</span></>;
+  };
+  return (
+    <div ref={wrapRef} style={{ ...wrapStyle, margin: "4px 0 14px" }}>
+      <table ref={tableRef} style={STICKY_TABLE}>
+        <thead><tr>{b.head.map((h, i) => <th key={i} style={{ ...(i ? headCell : cornerCell), fontSize: 12, color: "var(--sub)", fontWeight: 600, textAlign: "left", padding: `7px ${px}px`, borderBottom: "1px solid var(--line-strong)", whiteSpace: shortCol[i] ? "nowrap" : "normal" }}>{h}</th>)}</tr></thead>
+        <tbody>{b.rows.map((r, i) => (
+          <tr key={i}>{r.map((c, j) => <td key={j} style={{ ...(j ? {} : nameCell), fontSize: 13.5, lineHeight: 1.75, color: "#0f172a", padding: `9px ${px}px`, borderBottom: "1px solid var(--line)", verticalAlign: "top", fontWeight: j === 0 ? 700 : 400, whiteSpace: shortCol[j] ? "nowrap" : "normal", minWidth: shortCol[j] ? undefined : narrow ? "5.8em" : "7em" }}>{j === 0 ? firstCell(c) : c}</td>)}</tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
 function GuideBlock({ b, casesIndex, openCase, vw }) {
   const para = { fontSize: 16, lineHeight: 1.85, color: "#334155", margin: "0 0 14px" };
   if (b.t === "votes") return <GuideVotes caseId={b.caseId} vw={vw} />;
@@ -4816,24 +4898,7 @@ function GuideBlock({ b, casesIndex, openCase, vw }) {
         ))}
       </div>
     );
-    // 折り返さないのは、中身が短い列（12字以下）だけ。長い列まで折り返さないと、表が本文の幅からはみ出して横スクロールになる
-    const shortCol = b.head.map((h, j) => Math.max(String(h).length, ...b.rows.map(r => String(r[j] ?? "").length)) <= 12);
-    // 1列目の「見出し：中身」は、見出しを太字、中身を次の行に分けて書く（例「補足意見を付けた3人：林道晴・…」）
-    const firstCell = c => {
-      const k = typeof c === "string" ? c.indexOf("：") : -1;
-      if (k < 1) return c;
-      return <><span style={{ display: "block" }}>{c.slice(0, k)}</span><span style={{ display: "block", fontWeight: 400, fontSize: 12.5, color: "#475569", marginTop: 2 }}>{c.slice(k + 1)}</span></>;
-    };
-    return (
-      <div style={{ overflowX: "auto", margin: "4px 0 14px" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", }}>
-          <thead><tr>{b.head.map((h, i) => <th key={i} style={{ fontSize: 12, color: "var(--sub)", fontWeight: 600, textAlign: "left", padding: "7px 10px", borderBottom: "1px solid var(--line-strong)", whiteSpace: shortCol[i] ? "nowrap" : "normal" }}>{h}</th>)}</tr></thead>
-          <tbody>{b.rows.map((r, i) => (
-            <tr key={i}>{r.map((c, j) => <td key={j} style={{ fontSize: 13.5, lineHeight: 1.75, color: "#0f172a", padding: "9px 10px", borderBottom: "1px solid var(--line)", verticalAlign: "top", fontWeight: j === 0 ? 700 : 400, whiteSpace: shortCol[j] ? "nowrap" : "normal", minWidth: shortCol[j] ? undefined : "7em" }}>{j === 0 ? firstCell(c) : c}</td>)}</tr>
-          ))}</tbody>
-        </table>
-      </div>
-    );
+    return <GuideTable b={b} vw={vw} />;
   }
   if (b.t === "flow") {
     const narrow = vw < 620;
@@ -5473,7 +5538,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
           <div key={i} id={hasToc ? "sec-" + i : undefined} style={{ marginBottom: 18, scrollMarginTop: tocOffset }}>
             <h2 style={{ fontSize: 18, margin: "0 0 10px", paddingLeft: 10, borderLeft: "3px solid var(--navy)", lineHeight: 1.5 }}>{sec.h}</h2>
             {(sec.blocks || []).map((b, j) => <GuideBlock key={j} b={b} casesIndex={casesIndex} openCase={openCase} vw={vw} />)}
-            {(sec.p || []).map((t, j) => <p key={j} style={{ fontSize: 16, lineHeight: 1.85, color: "#334155", margin: "0 0 12px" }}><NewsText text={t} /></p>)}
+            {(sec.p || []).map((t, j) => <p key={j} style={{ fontSize: 16, lineHeight: 1.85, color: "#334155", margin: "0 0 12px", overflowWrap: "anywhere" }}><NewsText text={t} /></p>)}
             {sec.svg && GUIDE_SVGS[sec.svg] && <div style={{ margin: "4px 0 8px", background: "white", border: "1px solid var(--line)", borderRadius: 6, padding: "8px 4px" }}>{GUIDE_SVGS[sec.svg]}</div>}
           </div>
         ))}
