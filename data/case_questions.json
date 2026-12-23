@@ -9072,5 +9072,85 @@
   "answerEasy": "できない（法律に定めがない）",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "37102": {
+  "question": "民事再生の申立てを理由とするリース契約の解除特約は有効か？",
+  "questionEasy": "民事再生の申立てでリース契約を解除できる特約は有効？",
+  "answer": "無効（解除は効力なし）",
+  "answerEasy": "無効で、解除はできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37045": {
+  "question": "部下の源泉所得税の納付遅れで、課長は県に賠償責任を負うか？",
+  "questionEasy": "部下の税金の納付遅れで、課長は県に弁償する義務がある？",
+  "answer": "負わない（重大な過失なし）",
+  "answerEasy": "弁償する義務はない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "37011": {
+  "question": "ズボン姿の女性の臀部を気付かれず撮影すると条例違反か？",
+  "questionEasy": "ズボン姿の女性のお尻を気付かれず撮ると条例違反？",
+  "answer": "違反する（卑わいな言動に当たる）",
+  "answerEasy": "違反になる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "36857": {
+  "question": "警察官が私費ノートに書いた取調べメモは証拠開示の対象か？",
+  "questionEasy": "警察官の私物ノートの取調べメモを弁護側に見せるべき？",
+  "answer": "対象になる（開示を認める）",
+  "answerEasy": "弁護側に見せるべきだ",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "36427": {
+  "question": "ヤミ金の被害者が受け取った貸付金は、損害額から差し引けるか？",
+  "questionEasy": "ヤミ金から受け取ったお金は、賠償額から引かれる？",
+  "answer": "差し引けない",
+  "answerEasy": "引くことはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "36309": {
+  "question": "審理終結後の訂正を理由に、特許無効の判断を争えるか？",
+  "questionEasy": "審理が終わった後に特許を直して、無効の判断を争える？",
+  "answer": "許されない（早期に主張すべき）",
+  "answerEasy": "できない（もっと早く主張すべき）",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "36288": {
+  "question": "刑務所長に弁護士会の人権調査での接見に応じる義務はあるか？",
+  "questionEasy": "刑務所は弁護士会の調査で受刑者との面会を認める義務がある？",
+  "answer": "義務はない",
+  "answerEasy": "認める義務はない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "36285": {
+  "question": "入会地を全員同意なく役員会決議で処分する慣習は有効か？",
+  "questionEasy": "住民共有の土地を、全員の同意なく役員会で処分する慣習は有効？",
+  "answer": "有効（特段の事情がない限り）",
+  "answerEasy": "特別な事情がなければ有効",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "36029": {
+  "question": "再審でも、刑の廃止や大赦があれば免訴にすべきか？",
+  "questionEasy": "再審でも、刑の廃止や大赦なら有罪無罪を判断せず終える？",
+  "answer": "免訴にすべき",
+  "answerEasy": "有罪無罪を決めず終える",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "35876": {
+  "question": "暴行現場にいた少年に、被害者を救護する法的義務はあったか？",
+  "questionEasy": "暴行を見ていた少年に、被害者を助ける義務はあった？",
+  "answer": "あったとはいえない（義務なし）",
+  "answerEasy": "助ける義務まではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
