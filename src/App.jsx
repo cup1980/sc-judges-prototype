@@ -100,6 +100,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.51: 分野マトリクスの分野名の行と裁判官名の列を固定（スクロールしても見える）。早見表と共通の useStickyTable にまとめた。
 //   v1.0.50: 配色の見直し。背景を石のような暖かい灰に、紺を少し明るくした（色は index.css の変数にまとめた）。判例の一覧・ランキング・解説の一覧に人数の丸（1人＝丸1つ、色は意見の種類）、
 //                       裁判官一覧に個別意見の内訳（1本＝四角1つ）。意見の要約を載せるカードは意見の種類の色で薄く塗る。トップの「割れた判決」の人数は、反対意見に同調した裁判官も数える。
 //                       裁判官ページの「在任期間」に出ていた余分な「0」を消した。
@@ -163,7 +164,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.50";
+const APP_VERSION = "v1.0.51";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -469,6 +470,31 @@ function useMinWidth(px) {
     return () => m.removeEventListener("change", f);
   }, [q]);
   return ok;
+}
+
+// 見出し行・左端の列を固定する表の共通処理（分野マトリクス・判断の早見表）。
+// 横幅に収まる → 枠を作らず、見出し行をサイト上部の固定バーの下に止める。
+// 収まらない（スマホ等） → 表を枠内スクロールにし、見出し行は枠の上端に止める。
+// 使い方：wrapRef＝外枠、tableRef＝表、wrapStyle＝外枠のstyle、headTop＝見出し行の top。depKey＝表の大きさが変わるときに変わる値
+function useStickyTable(depKey) {
+  const wrapRef = useRef(null), tableRef = useRef(null);
+  const [fits, setFits] = useState(true);
+  const [barH, setBarH] = useState(0);
+  useEffect(() => {
+    const bar = document.querySelector("[data-sticky-bar]");
+    const measure = () => {
+      const w = wrapRef.current, t = tableRef.current;
+      if (w && t) setFits(t.scrollWidth <= w.clientWidth + 1);
+      setBarH(bar ? bar.offsetHeight : 0);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro) { if (wrapRef.current) ro.observe(wrapRef.current); if (bar) ro.observe(bar); }
+    window.addEventListener("resize", measure);
+    return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", measure); };
+  }, [depKey]);
+  const wrapStyle = fits ? { overflow: "visible" } : { overflow: "auto", maxHeight: "75vh", WebkitOverflowScrolling: "touch" };
+  return { wrapRef, tableRef, headTop: fits ? barH : 0, wrapStyle };
 }
 
 // キーボード操作対応：EnterまたはSpaceでクリック相当を発火
@@ -998,8 +1024,12 @@ function DissentMatrix({ onJudge, appData, judges }) {
   const rows = rowsRaw.filter((r) => r.total > 0).sort((a, b) => b.total - a.total);
   const fieldTotals = topicTotals;
   const grand = rows.reduce((s, r) => s + r.total, 0);
+  const { wrapRef, tableRef, headTop, wrapStyle } = useStickyTable(`${rows.length}-${topics.length}`);
+  // 左端の列（裁判官名）を固定する
+  const nameCol = { position: "sticky", left: 0, zIndex: 1, background: "white" };
 
   const headBase = {
+    position: "sticky", top: headTop, zIndex: 3, gridRow: 1,
     display: "flex", alignItems: "flex-end", justifyContent: "center",
     padding: "4px 2px", fontSize: 11, whiteSpace: "nowrap",
     fontWeight: 600, borderRadius: 6, transition: "color 0.1s, background 0.1s",
@@ -1044,23 +1074,25 @@ function DissentMatrix({ onJudge, appData, judges }) {
       ) : (
         <div style={{
           background: "white", borderRadius: 10, padding: "18px 16px",
-          border: "1px solid var(--line)", overflowX: "auto",
+          border: "1px solid var(--line)",
         }}>
-          <div style={{
+          <div ref={wrapRef} style={wrapStyle}>
+          <div ref={tableRef} style={{
             display: "grid",
-            gridTemplateColumns: `92px repeat(${topics.length}, minmax(44px, 1fr)) 40px`,
-            gap: 3, alignItems: "stretch", minWidth: Math.max(520, 132 + topics.length * 48),
+            gridTemplateColumns: `108px repeat(${topics.length}, minmax(44px, 1fr)) 40px`,
+            gap: 3, alignItems: "stretch", minWidth: Math.max(520, 148 + topics.length * 48),
           }}>
-            {/* ヘッダー行 */}
-            <div />
+            {/* ヘッダー行（固定）。1枚の白い帯を下に敷き、列のすき間から数字が透けないようにする */}
+            <div style={{ position: "sticky", top: headTop, zIndex: 2, gridRow: 1, gridColumn: "1 / -1", background: "white", borderBottom: "1px solid var(--line)" }} />
+            <div style={{ ...nameCol, top: headTop, zIndex: 4, gridRow: 1, gridColumn: 1, borderBottom: "1px solid var(--line)" }} />
             {topics.map((t, ci) => (
               <div key={t} style={{
-                ...headBase,
+                ...headBase, gridColumn: ci + 2,
                 color: hover.col === ci ? "#0f172a" : "var(--sub)",
                 background: hover.col === ci ? "var(--tag)" : "transparent",
               }}>{TOPIC_SHORT[t] || t}</div>
             ))}
-            <div style={{ ...headBase, color: "var(--sub)" }}>計</div>
+            <div style={{ ...headBase, gridColumn: topics.length + 2, color: "var(--sub)" }}>計</div>
 
             {/* 判事行 */}
             {rows.map((r) => (
@@ -1071,11 +1103,12 @@ function DissentMatrix({ onJudge, appData, judges }) {
                 hover={hover}
                 setHover={setHover}
                 onJudge={onJudge}
+                nameCol={nameCol}
               />
             ))}
 
             {/* トピック計 */}
-            <div style={{ display: "flex", alignItems: "center", fontSize: 11, color: "var(--sub)", paddingTop: 6 }}>計</div>
+            <div style={{ ...nameCol, display: "flex", alignItems: "center", fontSize: 11, color: "var(--sub)", paddingTop: 6 }}>計</div>
             {topics.map((t) => (
               <div key={t} style={{
                 display: "flex", alignItems: "center", justifyContent: "center",
@@ -1086,6 +1119,7 @@ function DissentMatrix({ onJudge, appData, judges }) {
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 12, fontWeight: 700, color: "var(--sub)", paddingTop: 6,
             }}>{grand}</div>
+          </div>
           </div>
         </div>
       )}
@@ -1101,7 +1135,7 @@ function DissentMatrix({ onJudge, appData, judges }) {
   );
 }
 
-function RowFragment({ r, topics, hover, setHover, onJudge }) {
+function RowFragment({ r, topics, hover, setHover, onJudge, nameCol }) {
   const { judge, byTopic, total } = r;
   const goDetail = () => onJudge(judge, null);
   return (
@@ -1112,7 +1146,7 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
         tabIndex={0}
         onKeyDown={keyActivate(goDetail)}
         style={{
-          display: "flex", flexDirection: "column", justifyContent: "center",
+          ...nameCol, display: "flex", flexDirection: "column", justifyContent: "center",
           cursor: "pointer", paddingRight: 6,
         }}
       >
@@ -1120,7 +1154,7 @@ function RowFragment({ r, topics, hover, setHover, onJudge }) {
           fontSize: 13, fontWeight: 700,
           color: hover.row === judge.id ? "#475569" : "#0f172a",
         }}>{judge.name}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span></span>
-        <span style={{ fontSize: 10, color: "var(--sub)" }}>{judge.appointed}就任</span>
+        <span style={{ fontSize: 10, color: "var(--sub)", whiteSpace: "nowrap" }}>{judge.appointed}就任</span>
       </div>
       {topics.map((t, ci) => {
         const v = byTopic[t] || 0;
@@ -1909,9 +1943,6 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
   const [mode, setMode] = useState("all"); // all | active（現職が反対） | big（大法廷）
   const [cols, setCols] = useState("all"); // all（現職全員の列）| review（次の審査対象者の列だけ。スマホで横に流さず見られる。外部レビュー11）
   const [hover, setHover] = useState(null); // { r: 判例ID, c: 裁判官ID }（マウス操作の端末だけ）
-  const [fits, setFits] = useState(true);   // 表が横幅に収まるか（収まらない＝スマホ等では枠内スクロール）
-  const [barH, setBarH] = useState(0);      // サイト上部の固定バーの高さ（見出し行をその下に固定する）
-  const wrapRef = useRef(null), tableRef = useRef(null);
   const canHover = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(hover: hover)").matches;
   const byId = (appData && appData.casesById) || new Map();
   const all = useMemo(() => {
@@ -1921,19 +1952,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
       .map(([id, c]) => ({ id, ...c, meta: byId.get(id) }))
       .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
   }, [jc, byId]);
-  useEffect(() => {
-    const measure = () => {
-      const w = wrapRef.current, t = tableRef.current;
-      if (w && t) setFits(t.scrollWidth <= w.clientWidth + 1);
-      const bar = document.querySelector("[data-sticky-bar]");
-      setBarH(bar ? bar.offsetHeight : 0);
-    };
-    measure();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    if (ro) { if (wrapRef.current) ro.observe(wrapRef.current); const bar = document.querySelector("[data-sticky-bar]"); if (bar) ro.observe(bar); }
-    window.addEventListener("resize", measure);
-    return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", measure); };
-  }, [all.length, cols]);
+  const { wrapRef, tableRef, headTop, wrapStyle } = useStickyTable(`${all.length}-${cols}`);
   if (!all.length || !rows || !rows.length) return null;
   const MODES = [
     ["all", "すべて", () => true],
@@ -1955,7 +1974,6 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
     return hr && hc ? HL2 : (hr || hc) ? HL : "white";
   };
   const enter = (r, c) => canHover ? () => setHover({ r, c }) : undefined;
-  const headTop = fits ? barH : 0;
   const thBase = { position: "sticky", top: headTop, zIndex: 2, borderBottom: "1px solid var(--line)" };
   const disCount = (jid) => list.filter(x => x.p[jid] === "d").length;
   const inCount = (jid) => list.filter(x => x.p[jid]).length;
@@ -2009,7 +2027,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
       )}
       {showList.length > 0 && (
       <div ref={wrapRef} onMouseLeave={canHover ? () => setHover(null) : undefined}
-        style={fits ? { overflow: "visible" } : { overflow: "auto", maxHeight: "75vh", WebkitOverflowScrolling: "touch" }}>
+        style={wrapStyle}>
         <table ref={tableRef} style={{ borderCollapse: "separate", borderSpacing: 0, width: "100%" }}>
           <thead>
             <tr>
