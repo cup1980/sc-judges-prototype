@@ -35026,7 +35026,7 @@
       {
         "judge": "藤田八郎",
         "opinionType": "意見",
-        "bodyLength": 3774,
+        "bodyLength": 1622,
         "jointWith": [
           "奥野健一"
         ],
@@ -35035,17 +35035,36 @@
       {
         "judge": "奥野健一",
         "opinionType": "意見",
-        "bodyLength": 3774,
+        "bodyLength": 1622,
         "jointWith": [
           "藤田八郎"
         ],
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 1986,
+        "jointWith": [
+          "河村大助"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 1986,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_河村大助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 16037,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "50500",
@@ -35195,11 +35214,20 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-50506.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/50506/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 197,
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3179
+    "pdfTextLength": 3179,
+    "opinionsEdited": "2026-12-24 見出しは「上告論旨第一点についての少数意見」、結語は「意見」。原判決を破棄して差し戻すべきとするもので反対意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "50507",
@@ -37150,14 +37178,29 @@
       {
         "judge": "奥野健一",
         "opinionType": "補足意見",
-        "bodyLength": 4396,
+        "bodyLength": 1684,
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 2564,
+        "judgeId": "ret_河村大助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 9631,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "藤田八郎",
+        "withJudge": "奥野健一",
+        "opinionType": "補足意見",
+        "judgeId": "ret_藤田八郎",
+        "withJudgeId": "ret_奥野健一"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "50590",
@@ -39490,10 +39533,37 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/50686/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 835,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 453,
+        "jointWith": [
+          "石坂修一"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 453,
+        "jointWith": [
+          "池田克"
+        ],
+        "judgeId": "ret_石坂修一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3558
+    "pdfTextLength": 3558,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "50687",
@@ -50970,15 +51040,23 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "團藤重光",
+        "opinionType": "補足意見",
+        "bodyLength": 1182,
+        "judgeId": "ret_團藤重光"
+      },
+      {
         "judge": "藤崎萬里",
         "opinionType": "反対意見",
-        "bodyLength": 1024,
+        "bodyLength": 776,
         "judgeId": "ret_藤崎萬里"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3482
+    "pdfTextLength": 3482,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "51153",
@@ -53608,15 +53686,94 @@
     "individualOpinions": [
       {
         "judge": "栗山茂",
-        "opinionType": "意見",
-        "bodyLength": 12137,
+        "opinionType": "反対意見",
+        "bodyLength": 2943,
+        "jointWith": [
+          "真野毅",
+          "島保",
+          "藤田八郎",
+          "谷村唯一郎"
+        ],
         "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 2943,
+        "jointWith": [
+          "栗山茂",
+          "島保",
+          "藤田八郎",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "反対意見",
+        "bodyLength": 2943,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "藤田八郎",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2943,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "島保",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2943,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "島保",
+          "藤田八郎"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 2963,
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 802,
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2880,
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 5365,
+        "judgeId": "ret_小林俊三"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 26980,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 三鷹事件。論点ごとに少数意見がある（刑法127条の解釈＝5人、刑訴400条但書による自判＝4人）。どちらも原判決を破棄すべきとするもので反対意見。栗山茂の自判についての意見は見出しが「意見」だが、結語が「少数意見」なので反対意見にそろえた"
   },
   {
     "hanreiId": "51238",
@@ -54170,10 +54327,73 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51255/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 443,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 443,
+        "jointWith": [
+          "栗山茂",
+          "小谷勝重",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 443,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 443,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "小谷勝重",
+          "小林俊三"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 443,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "小谷勝重",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2420
+    "pdfTextLength": 2420,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "51256",
@@ -54580,10 +54800,27 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51269/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 5461,
+        "judgeId": "ret_池田克"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 7525
+    "pdfTextLength": 7525,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。末尾の「藤田裁判官の意見　自分は、池田裁判官の意見に同調する」は同調とした",
+    "concurrences": [
+      {
+        "judge": "藤田八郎",
+        "withJudge": "池田克",
+        "opinionType": "反対意見",
+        "judgeId": "ret_藤田八郎",
+        "withJudgeId": "ret_池田克"
+      }
+    ]
   },
   {
     "hanreiId": "51270",
@@ -55108,10 +55345,25 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51292/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 1123,
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 481,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3897
+    "pdfTextLength": 3897,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "51293",
@@ -55486,7 +55738,7 @@
       {
         "judge": "田中耕太郎",
         "opinionType": "反対意見",
-        "bodyLength": 848,
+        "bodyLength": 157,
         "jointWith": [
           "斎藤悠輔",
           "本村善太郎"
@@ -55496,7 +55748,7 @@
       {
         "judge": "斎藤悠輔",
         "opinionType": "反対意見",
-        "bodyLength": 848,
+        "bodyLength": 157,
         "jointWith": [
           "田中耕太郎",
           "本村善太郎"
@@ -55506,18 +55758,79 @@
       {
         "judge": "本村善太郎",
         "opinionType": "反対意見",
-        "bodyLength": 848,
+        "bodyLength": 157,
         "jointWith": [
           "田中耕太郎",
           "斎藤悠輔"
         ],
         "judgeId": "ret_本村善太郎"
+      },
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 449,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 449,
+        "jointWith": [
+          "栗山茂",
+          "小谷勝重",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 449,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 449,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "小谷勝重",
+          "小林俊三"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 449,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "小谷勝重",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小林俊三"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 3968,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "51309",
@@ -55580,10 +55893,91 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51311/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 1836,
+        "jointWith": [
+          "小谷勝重",
+          "藤田八郎",
+          "小林俊三",
+          "河村大助",
+          "奥野健一"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 1836,
+        "jointWith": [
+          "真野毅",
+          "藤田八郎",
+          "小林俊三",
+          "河村大助",
+          "奥野健一"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1836,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "小林俊三",
+          "河村大助",
+          "奥野健一"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 1836,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "藤田八郎",
+          "河村大助",
+          "奥野健一"
+        ],
+        "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 1836,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "藤田八郎",
+          "小林俊三",
+          "奥野健一"
+        ],
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 1836,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "藤田八郎",
+          "小林俊三",
+          "河村大助"
+        ],
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 7802
+    "pdfTextLength": 7802,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "51312",
@@ -55676,10 +56070,55 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51315/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 1022,
+        "jointWith": [
+          "池田克",
+          "高橋潔"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 1022,
+        "jointWith": [
+          "斎藤悠輔",
+          "高橋潔"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "高橋潔",
+        "opinionType": "反対意見",
+        "bodyLength": 1022,
+        "jointWith": [
+          "斎藤悠輔",
+          "池田克"
+        ],
+        "judgeId": "ret_高橋潔"
+      },
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 110,
+        "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 394,
+        "judgeId": "ret_高木常七"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4159
+    "pdfTextLength": 4159,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "51316",
@@ -56564,14 +57003,41 @@
       {
         "judge": "河村大助",
         "opinionType": "補足意見",
-        "bodyLength": 5145,
+        "bodyLength": 1451,
         "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 922,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 859,
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 1719,
+        "judgeId": "ret_奥野健一"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 8277,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "河村又介",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_河村又介",
+        "withJudgeId": "ret_奥野健一"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "51354",
@@ -56836,10 +57302,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51364/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 2591,
+        "jointWith": [
+          "河村大助"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 2591,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_河村大助"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6271
+    "pdfTextLength": 6271,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "51365",
@@ -56922,13 +57409,25 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51368.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51368/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 280,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 718,
+        "judgeId": "ret_真野毅"
+      },
+      {
         "judge": "小林俊三",
         "opinionType": "意見",
-        "bodyLength": 3109,
+        "bodyLength": 2251,
         "jointWith": [
           "入江俊郎"
         ],
@@ -56937,31 +57436,24 @@
       {
         "judge": "入江俊郎",
         "opinionType": "意見",
-        "bodyLength": 3109,
+        "bodyLength": 2251,
         "jointWith": [
           "小林俊三"
         ],
         "judgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "垂水克己",
+        "opinionType": "意見",
+        "bodyLength": 733,
+        "judgeId": "ret_垂水克己"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 5691,
     "concurrences": [],
-    "reviewReason": [
-      {
-        "judge": "垂水克己",
-        "opinionType": "意見"
-      },
-      {
-        "judge": "斎藤悠輔",
-        "opinionType": "補足意見"
-      },
-      {
-        "judge": "真野毅",
-        "opinionType": "意見"
-      }
-    ]
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定"
   },
   {
     "hanreiId": "51369",
@@ -57082,10 +57574,43 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51373/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "意見",
+        "bodyLength": 749,
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "垂水克己",
+        "opinionType": "意見",
+        "bodyLength": 1497,
+        "judgeId": "ret_垂水克己"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "意見",
+        "bodyLength": 1221,
+        "jointWith": [
+          "下飯坂潤夫"
+        ],
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "意見",
+        "bodyLength": 1221,
+        "jointWith": [
+          "河村大助"
+        ],
+        "judgeId": "ret_下飯坂潤夫"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6833
+    "pdfTextLength": 6833,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "51374",
@@ -57236,10 +57761,43 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51380/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2867,
+        "jointWith": [
+          "池田克"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 2867,
+        "jointWith": [
+          "田中耕太郎"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 1597,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "垂水克己",
+        "opinionType": "反対意見",
+        "bodyLength": 1694,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 9565
+    "pdfTextLength": 9565,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "51381",
@@ -60257,14 +60815,65 @@
       {
         "judge": "垂水克己",
         "opinionType": "補足意見",
-        "bodyLength": 9335,
+        "bodyLength": 2419,
         "judgeId": "ret_垂水克己"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 5766,
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "河村又介",
+        "opinionType": "反対意見",
+        "bodyLength": 1023,
+        "jointWith": [
+          "池田克",
+          "河村大助",
+          "奥野健一"
+        ],
+        "judgeId": "ret_河村又介"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 1023,
+        "jointWith": [
+          "河村又介",
+          "河村大助",
+          "奥野健一"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 1023,
+        "jointWith": [
+          "河村又介",
+          "池田克",
+          "奥野健一"
+        ],
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 1023,
+        "jointWith": [
+          "河村又介",
+          "池田克",
+          "河村大助"
+        ],
+        "judgeId": "ret_奥野健一"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 11807,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "51515",
@@ -61580,11 +62189,32 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51574.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51574/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 950,
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 2325,
+        "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 1093,
+        "judgeId": "ret_池田克"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6550
+    "pdfTextLength": 6550,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "51575",
@@ -63163,14 +63793,49 @@
       {
         "judge": "斎藤朔郎",
         "opinionType": "補足意見",
-        "bodyLength": 4306,
+        "bodyLength": 1698,
         "judgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 2152,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 273,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 5680,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "入江俊郎",
+        "withJudge": "斎藤朔郎",
+        "opinionType": "補足意見",
+        "judgeId": "ret_入江俊郎",
+        "withJudgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "石坂修一",
+        "withJudge": "斎藤朔郎",
+        "opinionType": "補足意見",
+        "judgeId": "ret_石坂修一",
+        "withJudgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "河村大助",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_河村大助",
+        "withJudgeId": "ret_奥野健一"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "51646",
@@ -65200,14 +65865,33 @@
       {
         "judge": "奥野健一",
         "opinionType": "補足意見",
-        "bodyLength": 14663,
+        "bodyLength": 2300,
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 3030,
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 4602,
+        "judgeId": "ret_山田作之助"
+      },
+      {
+        "judge": "横田正俊",
+        "opinionType": "反対意見",
+        "bodyLength": 4567,
+        "judgeId": "ret_横田正俊"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 28721,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "51736",
@@ -66452,10 +67136,57 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51786/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "城戸芳彦",
+        "opinionType": "反対意見",
+        "bodyLength": 2187,
+        "jointWith": [
+          "田中二郎",
+          "色川幸太郎",
+          "大隅健一郎"
+        ],
+        "judgeId": "ret_城戸芳彦"
+      },
+      {
+        "judge": "田中二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2187,
+        "jointWith": [
+          "城戸芳彦",
+          "色川幸太郎",
+          "大隅健一郎"
+        ],
+        "judgeId": "ret_田中二郎"
+      },
+      {
+        "judge": "色川幸太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2187,
+        "jointWith": [
+          "城戸芳彦",
+          "田中二郎",
+          "大隅健一郎"
+        ],
+        "judgeId": "ret_色川幸太郎"
+      },
+      {
+        "judge": "大隅健一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2187,
+        "jointWith": [
+          "城戸芳彦",
+          "田中二郎",
+          "色川幸太郎"
+        ],
+        "judgeId": "ret_大隅健一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4391
+    "pdfTextLength": 4391,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "51787",
@@ -66772,7 +67503,7 @@
       {
         "judge": "岸盛一",
         "opinionType": "補足意見",
-        "bodyLength": 277,
+        "bodyLength": 262,
         "jointWith": [
           "天野武一"
         ],
@@ -66781,7 +67512,7 @@
       {
         "judge": "天野武一",
         "opinionType": "補足意見",
-        "bodyLength": 277,
+        "bodyLength": 262,
         "jointWith": [
           "岸盛一"
         ],
@@ -66790,14 +67521,27 @@
       {
         "judge": "坂本吉勝",
         "opinionType": "意見",
-        "bodyLength": 4003,
+        "bodyLength": 1144,
         "judgeId": "ret_坂本吉勝"
+      },
+      {
+        "judge": "團藤重光",
+        "opinionType": "補足意見",
+        "bodyLength": 339,
+        "judgeId": "ret_團藤重光"
+      },
+      {
+        "judge": "團藤重光",
+        "opinionType": "反対意見",
+        "bodyLength": 1712,
+        "judgeId": "ret_團藤重光"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 17619
+    "pdfTextLength": 17619,
+    "opinionsEdited": "2026-12-24 団藤重光は「補足意見及び反対意見」。一（地方公務員の争議行為の禁止）が補足意見、二（道交法違反の点）が反対意見と書き分けているため2本とした"
   },
   {
     "hanreiId": "51800",
@@ -68590,9 +69334,28 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51871.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51871/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "松田二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 20609,
+        "judgeId": "ret_松田二郎"
+      },
+      {
+        "judge": "岩田誠",
+        "opinionType": "反対意見",
+        "bodyLength": 8053,
+        "judgeId": "ret_岩田誠"
+      },
+      {
+        "judge": "松本正雄",
+        "opinionType": "反対意見",
+        "bodyLength": 5696,
+        "judgeId": "ret_松本正雄"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 40020,
@@ -68605,20 +69368,7 @@
         "withJudgeId": "ret_松田二郎"
       }
     ],
-    "reviewReason": [
-      {
-        "judge": "岩田誠",
-        "opinionType": "反対意見"
-      },
-      {
-        "judge": "松本正雄",
-        "opinionType": "反対意見"
-      },
-      {
-        "judge": "松田二郎",
-        "opinionType": "反対意見"
-      }
-    ]
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定"
   },
   {
     "hanreiId": "51872",
@@ -111319,10 +112069,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/53395/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 274,
+        "judgeId": "ret_栗山茂"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1754
+    "pdfTextLength": 1754,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "53396",
@@ -112362,14 +113121,21 @@
       {
         "judge": "真野毅",
         "opinionType": "意見",
-        "bodyLength": 8744,
+        "bodyLength": 5162,
         "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 2585,
+        "judgeId": "ret_小林俊三"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 9535
+    "pdfTextLength": 9535,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。真野毅は原決定を取り消すべきとするが、見出し・結語とも「意見」なので「意見」のまま"
   },
   {
     "hanreiId": "53442",
@@ -112586,10 +113352,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/53451/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 1746,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4384
+    "pdfTextLength": 4384,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "53452",
@@ -112764,6 +113539,84 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 5041,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "藤田八郎",
+          "谷村唯一郎",
+          "入江俊郎"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "意見",
+        "bodyLength": 5041,
+        "jointWith": [
+          "真野毅",
+          "島保",
+          "藤田八郎",
+          "谷村唯一郎",
+          "入江俊郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "意見",
+        "bodyLength": 5041,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "藤田八郎",
+          "谷村唯一郎",
+          "入江俊郎"
+        ],
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "意見",
+        "bodyLength": 5041,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "島保",
+          "谷村唯一郎",
+          "入江俊郎"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "意見",
+        "bodyLength": 5041,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "島保",
+          "藤田八郎",
+          "入江俊郎"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "意見",
+        "bodyLength": 5041,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "島保",
+          "藤田八郎",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_入江俊郎"
+      },
+      {
         "judge": "井上登",
         "opinionType": "意見",
         "bodyLength": 2651,
@@ -112810,20 +113663,83 @@
       {
         "judge": "河村又介",
         "opinionType": "補足意見",
-        "bodyLength": 15377,
+        "bodyLength": 500,
         "judgeId": "ret_河村又介"
+      },
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4476,
+        "jointWith": [
+          "霜山精一",
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "霜山精一",
+        "opinionType": "反対意見",
+        "bodyLength": 4476,
+        "jointWith": [
+          "田中耕太郎",
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_霜山精一"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 4476,
+        "jointWith": [
+          "田中耕太郎",
+          "霜山精一",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4476,
+        "jointWith": [
+          "田中耕太郎",
+          "霜山精一",
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_本村善太郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "追加反対意見",
+        "bodyLength": 1054,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "真野毅",
+        "opinionType": "補足意見",
+        "bodyLength": 7289,
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "井上登",
+        "opinionType": "補足意見",
+        "bodyLength": 2058,
+        "judgeId": "ret_井上登"
       },
       {
         "judge": "小林俊三",
         "opinionType": "補足意見",
-        "bodyLength": 3511,
+        "bodyLength": 3374,
         "judgeId": "ret_小林俊三"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 28987,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 田中耕太郎ら4人の「本件についての意見」は、結語が「反対意見である」。斎藤悠輔が「次の意見を附加する」とした部分は追加反対意見、井上登の「補充意見」は補足意見とした。筆頭の見出しの「向島保」は「同島保」の誤記"
   },
   {
     "hanreiId": "53460",
@@ -113822,20 +114738,39 @@
       {
         "judge": "真野毅",
         "opinionType": "意見",
-        "bodyLength": 2167,
+        "bodyLength": 2173,
         "judgeId": "ret_真野毅"
       },
       {
         "judge": "島保",
         "opinionType": "意見",
-        "bodyLength": 10583,
+        "bodyLength": 1153,
         "judgeId": "ret_島保"
+      },
+      {
+        "judge": "垂水克己",
+        "opinionType": "反対意見",
+        "bodyLength": 3984,
+        "judgeId": "ret_垂水克己"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 3278,
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "反対意見",
+        "bodyLength": 2055,
+        "judgeId": "ret_下飯坂潤夫"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 16217,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "53505",
@@ -114518,14 +115453,21 @@
       {
         "judge": "奥野健一",
         "opinionType": "補足意見",
-        "bodyLength": 4472,
+        "bodyLength": 1605,
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "反対意見",
+        "bodyLength": 2765,
+        "judgeId": "ret_下飯坂潤夫"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 14249,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "53530",
@@ -132244,21 +133186,40 @@
     "unanimous": false,
     "individualOpinions": [
       {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 2141,
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 1783,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "補足意見",
+        "bodyLength": 1783,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      },
+      {
         "judge": "真野毅",
         "opinionType": "反対意見",
-        "bodyLength": 54,
-        "jointWith": [
-          "井上登",
-          "岩松三郎"
-        ],
+        "bodyLength": 4568,
         "judgeId": "ret_真野毅"
       },
       {
         "judge": "井上登",
         "opinionType": "反対意見",
-        "bodyLength": 54,
+        "bodyLength": 1368,
         "jointWith": [
-          "真野毅",
           "岩松三郎"
         ],
         "judgeId": "ret_井上登"
@@ -132266,30 +133227,18 @@
       {
         "judge": "岩松三郎",
         "opinionType": "反対意見",
-        "bodyLength": 54,
+        "bodyLength": 1368,
         "jointWith": [
-          "真野毅",
           "井上登"
         ],
         "judgeId": "ret_岩松三郎"
-      },
-      {
-        "judge": "栗山茂",
-        "opinionType": "意見",
-        "bodyLength": 3902,
-        "judgeId": "ret_栗山茂"
-      },
-      {
-        "judge": "真野毅",
-        "opinionType": "反対意見",
-        "bodyLength": 6078,
-        "judgeId": "ret_真野毅"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 14277,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 斎藤悠輔・沢田竹治郎の補足意見と、井上登・岩松三郎の意見（「結論において真野裁判官と同意見」。まとめの見出しは「反対意見」）を自動では切り分けられないため手で指定"
   },
   {
     "hanreiId": "54291",
@@ -132352,10 +133301,57 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54293/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 1875,
+        "jointWith": [
+          "真野毅",
+          "島保",
+          "藤田八郎"
+        ],
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 1875,
+        "jointWith": [
+          "栗山茂",
+          "島保",
+          "藤田八郎"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "反対意見",
+        "bodyLength": 1875,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "藤田八郎"
+        ],
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1875,
+        "jointWith": [
+          "栗山茂",
+          "真野毅",
+          "島保"
+        ],
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2931
+    "pdfTextLength": 2931,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54294",
@@ -132916,10 +133912,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54315/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4367,
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6399
+    "pdfTextLength": 6399,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54316",
@@ -133699,11 +134704,32 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-54350.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/54350/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "長谷川太一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 926,
+        "jointWith": [
+          "藤田八郎"
+        ],
+        "judgeId": "ret_長谷川太一郎"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 926,
+        "jointWith": [
+          "長谷川太一郎"
+        ],
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3595
+    "pdfTextLength": 3595,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54351",
@@ -133754,7 +134780,7 @@
       {
         "judge": "沢田竹治郎",
         "opinionType": "補足意見",
-        "bodyLength": 1958,
+        "bodyLength": 1563,
         "jointWith": [
           "斎藤悠輔"
         ],
@@ -133763,23 +134789,30 @@
       {
         "judge": "斎藤悠輔",
         "opinionType": "補足意見",
-        "bodyLength": 1958,
+        "bodyLength": 1563,
         "jointWith": [
           "沢田竹治郎"
         ],
         "judgeId": "ret_齋藤悠輔"
       },
       {
+        "judge": "藤田八郎",
+        "opinionType": "意見",
+        "bodyLength": 393,
+        "judgeId": "ret_藤田八郎"
+      },
+      {
         "judge": "栗山茂",
         "opinionType": "意見",
-        "bodyLength": 1261,
+        "bodyLength": 1142,
         "judgeId": "ret_栗山茂"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 6132,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "54353",
@@ -135160,10 +136193,37 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54413/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 3949,
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "穂積重遠",
+        "opinionType": "反対意見",
+        "bodyLength": 5803,
+        "judgeId": "ret_穂積重遠"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 5073,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 136,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 19397
+    "pdfTextLength": 19397,
+    "opinionsEdited": "2026-12-24 尊属傷害致死の合憲判決。真野毅・穂積重遠の「少数意見」は結語で「反対意見」。斎藤悠輔は見出しが「意見」、結語が「実体法に関する補足意見及び事件の取扱に関する反対意見」なので、差戻しに反対する末尾の段落を分けて2本とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54414",
@@ -135357,11 +136417,20 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-54422.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/54422/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 257,
+        "judgeId": "ret_栗山茂"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2330
+    "pdfTextLength": 2330,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54423",
@@ -135490,10 +136559,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54428/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 1757,
+        "jointWith": [
+          "藤田八郎"
+        ],
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1757,
+        "jointWith": [
+          "栗山茂"
+        ],
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2690
+    "pdfTextLength": 2690,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54429",
@@ -138014,10 +139104,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54542/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 2323,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4110
+    "pdfTextLength": 4110,
+    "opinionsEdited": "2026-12-24 見出しが「反対意見竝にその前提である上告趣意第一点に対する単独意見」のため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "54543",
@@ -138124,10 +139223,49 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54547/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 998,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "反対意見",
+        "bodyLength": 5446,
+        "jointWith": [
+          "井上登",
+          "岩松三郎"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      },
+      {
+        "judge": "井上登",
+        "opinionType": "反対意見",
+        "bodyLength": 5446,
+        "jointWith": [
+          "沢田竹治郎",
+          "岩松三郎"
+        ],
+        "judgeId": "ret_井上登"
+      },
+      {
+        "judge": "岩松三郎",
+        "opinionType": "反対意見",
+        "bodyLength": 5446,
+        "jointWith": [
+          "沢田竹治郎",
+          "井上登"
+        ],
+        "judgeId": "ret_岩松三郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 12314
+    "pdfTextLength": 12314,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54548",
@@ -140112,10 +141250,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54637/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1404,
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2772
+    "pdfTextLength": 2772,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。沢田竹治郎・井上登・栗山茂・島保の少数意見と斎藤悠輔・真野毅の補足意見は、別の大法廷判決を引くだけで本文が無いため入れていない",
+    "concurrences": []
   },
   {
     "hanreiId": "54638",
@@ -140751,15 +141898,22 @@
     "individualOpinions": [
       {
         "judge": "小林俊三",
-        "opinionType": "意見",
-        "bodyLength": 5577,
+        "opinionType": "反対意見",
+        "bodyLength": 3222,
         "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2227,
+        "judgeId": "ret_本村善太郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 7571,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 結語は小林俊三・本村善太郎とも「少数意見」（公判廷の自白だけで有罪にするのは違憲とする）。小林は見出しが「意見」だが、同じ立場なので反対意見にそろえた。沢田竹治郎ら5人の少数意見は、別の大法廷判決を引くだけなので入れていない"
   },
   {
     "hanreiId": "54666",
@@ -141234,7 +142388,7 @@
       {
         "judge": "井上登",
         "opinionType": "意見",
-        "bodyLength": 8983,
+        "bodyLength": 421,
         "jointWith": [
           "栗山茂",
           "河村又介",
@@ -141245,7 +142399,7 @@
       {
         "judge": "栗山茂",
         "opinionType": "意見",
-        "bodyLength": 8983,
+        "bodyLength": 421,
         "jointWith": [
           "井上登",
           "河村又介",
@@ -141256,7 +142410,7 @@
       {
         "judge": "河村又介",
         "opinionType": "意見",
-        "bodyLength": 8983,
+        "bodyLength": 421,
         "jointWith": [
           "井上登",
           "栗山茂",
@@ -141267,19 +142421,70 @@
       {
         "judge": "小林俊三",
         "opinionType": "意見",
-        "bodyLength": 8983,
+        "bodyLength": 421,
         "jointWith": [
           "井上登",
           "栗山茂",
           "河村又介"
         ],
         "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2315,
+        "jointWith": [
+          "霜山精一",
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "霜山精一",
+        "opinionType": "反対意見",
+        "bodyLength": 2315,
+        "jointWith": [
+          "田中耕太郎",
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_霜山精一"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 2315,
+        "jointWith": [
+          "田中耕太郎",
+          "霜山精一",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2315,
+        "jointWith": [
+          "田中耕太郎",
+          "霜山精一",
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_本村善太郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "追加反対意見",
+        "bodyLength": 5721,
+        "judgeId": "ret_齋藤悠輔"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 10764,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 田中耕太郎ら4人の「上告棄却の意見」は、主文（破棄・免訴）に反対するもので反対意見。斎藤悠輔が「次の意見を附加する」とした部分は追加反対意見。真野毅・井上登・河村又介・栗山茂・小林俊三の補足意見は、別の大法廷判決を引くだけなので入れていない"
   },
   {
     "hanreiId": "54684",
@@ -141564,16 +142769,95 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 1302,
+        "jointWith": [
+          "小谷勝重",
+          "藤田八郎",
+          "河村又介",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 1302,
+        "jointWith": [
+          "真野毅",
+          "藤田八郎",
+          "河村又介",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1302,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "河村又介",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "河村又介",
+        "opinionType": "反対意見",
+        "bodyLength": 1302,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "藤田八郎",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_河村又介"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1302,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "藤田八郎",
+          "河村又介",
+          "小林俊三"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
         "judge": "小林俊三",
-        "opinionType": "意見",
-        "bodyLength": 2155,
+        "opinionType": "反対意見",
+        "bodyLength": 1302,
+        "jointWith": [
+          "真野毅",
+          "小谷勝重",
+          "藤田八郎",
+          "河村又介",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "追加反対意見",
+        "bodyLength": 2005,
         "judgeId": "ret_小林俊三"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 6890,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 真野毅ら6人の「少数意見」は、関税法違反の罪を免訴とすべきとするもので反対意見。小林俊三が「私かぎりの意見を加える」とした部分は追加反対意見。田中耕太郎・斎藤悠輔・本村善太郎の少数意見は、別の大法廷判決を引くだけなので入れていない"
   },
   {
     "hanreiId": "54697",
@@ -142023,14 +143307,71 @@
       {
         "judge": "小林俊三",
         "opinionType": "補足意見",
-        "bodyLength": 19726,
+        "bodyLength": 7748,
         "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 4044,
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2078,
+        "jointWith": [
+          "霜山精一",
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "霜山精一",
+        "opinionType": "反対意見",
+        "bodyLength": 2078,
+        "jointWith": [
+          "田中耕太郎",
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_霜山精一"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 2078,
+        "jointWith": [
+          "田中耕太郎",
+          "霜山精一",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2078,
+        "jointWith": [
+          "田中耕太郎",
+          "霜山精一",
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_本村善太郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "追加反対意見",
+        "bodyLength": 5718,
+        "judgeId": "ret_齋藤悠輔"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 41452,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 栗山茂の「無罪の意見」と田中耕太郎ら4人の「上告棄却の意見」は、主文（破棄・免訴）に反対するもので反対意見。斎藤悠輔が「次の意見を附加する」とした部分は追加反対意見"
   },
   {
     "hanreiId": "54711",
@@ -143301,7 +144642,7 @@
       {
         "judge": "入江俊郎",
         "opinionType": "補足意見",
-        "bodyLength": 2026,
+        "bodyLength": 123,
         "jointWith": [
           "石坂修一",
           "斎藤朔郎"
@@ -143311,7 +144652,7 @@
       {
         "judge": "石坂修一",
         "opinionType": "補足意見",
-        "bodyLength": 2026,
+        "bodyLength": 123,
         "jointWith": [
           "入江俊郎",
           "斎藤朔郎"
@@ -143321,18 +144662,70 @@
       {
         "judge": "斎藤朔郎",
         "opinionType": "補足意見",
-        "bodyLength": 2026,
+        "bodyLength": 123,
         "jointWith": [
           "入江俊郎",
           "石坂修一"
         ],
         "judgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "横田喜三郎",
+        "opinionType": "追加補足意見",
+        "bodyLength": 122,
+        "jointWith": [
+          "入江俊郎"
+        ],
+        "judgeId": "ret_横田喜三郎"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "追加補足意見",
+        "bodyLength": 122,
+        "jointWith": [
+          "横田喜三郎"
+        ],
+        "judgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 646,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 286,
+        "judgeId": "ret_山田作之助"
+      },
+      {
+        "judge": "田中二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 694,
+        "judgeId": "ret_田中二郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 4933,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "城戸芳彦",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_城戸芳彦",
+        "withJudgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "柏原語六",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_柏原語六",
+        "withJudgeId": "ret_奥野健一"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 「附加補足意見」は追加補足意見とした。見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "54762",
@@ -143361,7 +144754,7 @@
       {
         "judge": "入江俊郎",
         "opinionType": "補足意見",
-        "bodyLength": 6113,
+        "bodyLength": 121,
         "jointWith": [
           "石坂修一",
           "斎藤朔郎"
@@ -143371,7 +144764,7 @@
       {
         "judge": "石坂修一",
         "opinionType": "補足意見",
-        "bodyLength": 6113,
+        "bodyLength": 121,
         "jointWith": [
           "入江俊郎",
           "斎藤朔郎"
@@ -143381,18 +144774,65 @@
       {
         "judge": "斎藤朔郎",
         "opinionType": "補足意見",
-        "bodyLength": 6113,
+        "bodyLength": 121,
         "jointWith": [
           "入江俊郎",
           "石坂修一"
         ],
         "judgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "追加補足意見",
+        "bodyLength": 1833,
+        "judgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 881,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 310,
+        "judgeId": "ret_山田作之助"
+      },
+      {
+        "judge": "田中二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2778,
+        "judgeId": "ret_田中二郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 11885,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "横田喜三郎",
+        "withJudge": "入江俊郎",
+        "opinionType": "追加補足意見",
+        "judgeId": "ret_横田喜三郎",
+        "withJudgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "城戸芳彦",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_城戸芳彦",
+        "withJudgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "柏原語六",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_柏原語六",
+        "withJudgeId": "ret_奥野健一"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 入江俊郎が「次の補足意見を附加する」とした部分は追加補足意見とした。見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "54763",
@@ -143421,7 +144861,7 @@
       {
         "judge": "入江俊郎",
         "opinionType": "補足意見",
-        "bodyLength": 1179,
+        "bodyLength": 121,
         "jointWith": [
           "石坂修一",
           "斎藤朔郎"
@@ -143431,7 +144871,7 @@
       {
         "judge": "石坂修一",
         "opinionType": "補足意見",
-        "bodyLength": 1179,
+        "bodyLength": 121,
         "jointWith": [
           "入江俊郎",
           "斎藤朔郎"
@@ -143441,18 +144881,52 @@
       {
         "judge": "斎藤朔郎",
         "opinionType": "補足意見",
-        "bodyLength": 1179,
+        "bodyLength": 121,
         "jointWith": [
           "入江俊郎",
           "石坂修一"
         ],
         "judgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 299,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 301,
+        "judgeId": "ret_山田作之助"
+      },
+      {
+        "judge": "田中二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 299,
+        "judgeId": "ret_田中二郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 3526,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "城戸芳彦",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_城戸芳彦",
+        "withJudgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "柏原語六",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_柏原語六",
+        "withJudgeId": "ret_奥野健一"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "54764",
@@ -144627,14 +146101,27 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "補足意見",
-        "bodyLength": 9587,
+        "bodyLength": 1382,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4882,
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 3180,
+        "judgeId": "ret_河村大助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 23584,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "54803",
@@ -144915,7 +146402,7 @@
       {
         "judge": "田中耕太郎",
         "opinionType": "補足意見",
-        "bodyLength": 4010,
+        "bodyLength": 1853,
         "jointWith": [
           "斎藤悠輔",
           "下飯坂潤夫"
@@ -144925,7 +146412,7 @@
       {
         "judge": "斎藤悠輔",
         "opinionType": "補足意見",
-        "bodyLength": 4010,
+        "bodyLength": 1853,
         "jointWith": [
           "田中耕太郎",
           "下飯坂潤夫"
@@ -144935,18 +146422,117 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "補足意見",
-        "bodyLength": 4010,
+        "bodyLength": 1853,
         "jointWith": [
           "田中耕太郎",
           "斎藤悠輔"
         ],
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 2043,
+        "jointWith": [
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "反対意見",
+        "bodyLength": 2043,
+        "jointWith": [
+          "小谷勝重",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2043,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 2043,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 2043,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 2043,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "石坂修一"
+        ],
+        "judgeId": "ret_高木常七"
+      },
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 2043,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七"
+        ],
+        "judgeId": "ret_石坂修一"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 5790,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "54815",
@@ -145075,10 +146661,27 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54820/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 4580,
+        "judgeId": "ret_石坂修一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 7380
+    "pdfTextLength": 7380,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": [
+      {
+        "judge": "河村又介",
+        "withJudge": "石坂修一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_河村又介",
+        "withJudgeId": "ret_石坂修一"
+      }
+    ]
   },
   {
     "hanreiId": "54821",
@@ -145743,10 +147346,111 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54850/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 906,
+        "jointWith": [
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "反対意見",
+        "bodyLength": 906,
+        "jointWith": [
+          "小谷勝重",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "反対意見",
+        "bodyLength": 906,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 906,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 906,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 906,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "石坂修一"
+        ],
+        "judgeId": "ret_高木常七"
+      },
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 906,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七"
+        ],
+        "judgeId": "ret_石坂修一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2454
+    "pdfTextLength": 2454,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。田中耕太郎・斎藤悠輔・下飯坂潤夫の補足意見は、別の大法廷判決を引くだけなので入れていない",
+    "concurrences": []
   },
   {
     "hanreiId": "54851",
@@ -145785,7 +147489,7 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-54852.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/54852/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
     "individualOpinions": [
       {
@@ -145815,20 +147519,21 @@
       {
         "judge": "奥野健一",
         "opinionType": "補足意見",
-        "bodyLength": 3867,
+        "bodyLength": 935,
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "反対意見",
+        "bodyLength": 2831,
+        "judgeId": "ret_下飯坂潤夫"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 12315,
     "concurrences": [],
-    "reviewReason": [
-      {
-        "judge": "真野毅",
-        "opinionType": "補足意見"
-      }
-    ]
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。真野毅は見出しが「意見」、結語が「補足意見」で、内容は結論が同じで理由が違うものなので「意見」のまま"
   },
   {
     "hanreiId": "54853",
@@ -146463,10 +148168,111 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54881/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 1073,
+        "jointWith": [
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "反対意見",
+        "bodyLength": 1073,
+        "jointWith": [
+          "小谷勝重",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1073,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "池田克",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 1073,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "河村大助",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 1073,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "高木常七",
+          "石坂修一"
+        ],
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 1073,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "石坂修一"
+        ],
+        "judgeId": "ret_高木常七"
+      },
+      {
+        "judge": "石坂修一",
+        "opinionType": "反対意見",
+        "bodyLength": 1073,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "入江俊郎",
+          "池田克",
+          "河村大助",
+          "高木常七"
+        ],
+        "judgeId": "ret_石坂修一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3292
+    "pdfTextLength": 3292,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "54882",
@@ -154591,10 +156397,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55225/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 1074,
+        "judgeId": "ret_真野毅"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2715
+    "pdfTextLength": 2715,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55226",
@@ -154613,10 +156428,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55226/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 1055,
+        "judgeId": "ret_真野毅"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3715
+    "pdfTextLength": 3715,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55227",
@@ -154688,9 +156512,21 @@
       },
       {
         "judge": "真野毅",
-        "opinionType": "意見",
-        "bodyLength": 9905,
+        "opinionType": "反対意見",
+        "bodyLength": 4244,
         "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 2631,
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 3030,
+        "judgeId": "ret_齋藤悠輔"
       },
       {
         "judge": "霜山精一",
@@ -154712,15 +156548,16 @@
       },
       {
         "judge": "庄野理一",
-        "opinionType": "意見",
-        "bodyLength": 2257,
+        "opinionType": "反対意見",
+        "bodyLength": 2061,
         "judgeId": "ret_庄野理一"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 23067,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 プラカード事件。見出しは「意見」「本件に関する意見」「本件に対する見解」で、結語に種別の書き分けは無い。原判決の破棄を求める真野毅・栗山茂（自判して免訴）・庄野理一（無罪）を反対意見、上告棄却で結論が同じ斎藤悠輔・霜山精一・沢田竹治郎を意見とした（真野・庄野はもとの「意見」から変えた）"
   },
   {
     "hanreiId": "55230",
@@ -156265,10 +158102,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55299/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1701,
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2315
+    "pdfTextLength": 2315,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55300",
@@ -157971,10 +159817,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55374/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 4233,
+        "judgeId": "ret_真野毅"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6105
+    "pdfTextLength": 6105,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55375",
@@ -158015,10 +159870,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55376/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 1073,
+        "judgeId": "ret_真野毅"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2750
+    "pdfTextLength": 2750,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55377",
@@ -158799,10 +160663,25 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55410/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 9562,
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 1616,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 21022
+    "pdfTextLength": 21022,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55411",
@@ -158975,10 +160854,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55418/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4827,
+        "jointWith": [
+          "藤田八郎"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4827,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6645
+    "pdfTextLength": 6645,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55419",
@@ -159316,7 +161216,7 @@
     "field": "刑事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-55432.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/55432/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
     "individualOpinions": [
       {
@@ -159346,20 +161246,21 @@
       {
         "judge": "栗山茂",
         "opinionType": "補足意見",
-        "bodyLength": 4318,
+        "bodyLength": 1988,
         "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2159,
+        "judgeId": "ret_藤田八郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 11712,
     "concurrences": [],
-    "reviewReason": [
-      {
-        "judge": "入江俊郎",
-        "opinionType": "補足意見"
-      }
-    ]
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。入江俊郎は見出しが「意見」、結語が「補足意見」で、内容は結論が同じで理由が違うものなので「意見」のまま"
   },
   {
     "hanreiId": "55433",
@@ -162919,11 +164820,20 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-55593.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/55593/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 161,
+        "judgeId": "ret_栗山茂"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1931
+    "pdfTextLength": 1931,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "55594",
@@ -176004,10 +177914,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56147/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 237,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1757
+    "pdfTextLength": 1757,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "56148",
@@ -176822,14 +178741,21 @@
       {
         "judge": "真野毅",
         "opinionType": "意見",
-        "bodyLength": 3167,
+        "bodyLength": 1561,
         "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "意見",
+        "bodyLength": 1482,
+        "judgeId": "ret_藤田八郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 5007,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "56185",
@@ -176892,10 +178818,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56187/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 296,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1397
+    "pdfTextLength": 1397,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "56188",
@@ -177246,16 +179181,53 @@
     "unanimous": false,
     "individualOpinions": [
       {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 982,
+        "jointWith": [
+          "小林俊三"
+        ],
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "意見",
+        "bodyLength": 982,
+        "jointWith": [
+          "栗山茂"
+        ],
+        "judgeId": "ret_小林俊三"
+      },
+      {
         "judge": "真野毅",
         "opinionType": "意見",
-        "bodyLength": 3809,
+        "bodyLength": 1229,
         "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2471,
+        "jointWith": [
+          "池田克"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 2471,
+        "jointWith": [
+          "藤田八郎"
+        ],
+        "judgeId": "ret_池田克"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 6698,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。藤田八郎・池田克は原判決を是認したこと自体を誤りとするので反対意見、栗山茂・小林俊三は棄却の結論は同じなので意見"
   },
   {
     "hanreiId": "56204",
@@ -179118,9 +181090,28 @@
     "field": "民事",
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-56276.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/56276/detail2/index.html",
-    "needsReview": true,
+    "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 1416,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "松田二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4942,
+        "judgeId": "ret_松田二郎"
+      },
+      {
+        "judge": "岩田誠",
+        "opinionType": "反対意見",
+        "bodyLength": 1696,
+        "judgeId": "ret_岩田誠"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 11982,
@@ -179133,20 +181124,7 @@
         "withJudgeId": "ret_奥野健一"
       }
     ],
-    "reviewReason": [
-      {
-        "judge": "奥野健一",
-        "opinionType": "反対意見"
-      },
-      {
-        "judge": "岩田誠",
-        "opinionType": "反対意見"
-      },
-      {
-        "judge": "松田二郎",
-        "opinionType": "反対意見"
-      }
-    ]
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定"
   },
   {
     "hanreiId": "56277",
@@ -182330,10 +184308,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56403/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 217,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2949
+    "pdfTextLength": 2949,
+    "opinionsEdited": "2026-12-24 見出しは「本件に対する意見」。主文の破棄差戻しに対し、再上告は不適法とするもので、反対意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "56404",
@@ -182396,10 +184383,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56406/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 3876,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 10358
+    "pdfTextLength": 10358,
+    "opinionsEdited": "2026-12-24 見出しは「本件に対する意見」だが、結語は「この判決は反対意見者を除く他の裁判官全員の一致した意見である」",
+    "concurrences": []
   },
   {
     "hanreiId": "56407",
@@ -183334,10 +185330,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56447/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 240,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 240,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3513
+    "pdfTextLength": 3513,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの。栗山茂の意見は、別の大法廷判決を引くだけなので入れていない",
+    "concurrences": []
   },
   {
     "hanreiId": "56448",
@@ -184694,14 +186711,21 @@
       {
         "judge": "栗山茂",
         "opinionType": "意見",
-        "bodyLength": 4654,
+        "bodyLength": 2794,
         "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 1647,
+        "judgeId": "ret_齋藤悠輔"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 7609,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの"
   },
   {
     "hanreiId": "56507",
@@ -184898,6 +186922,12 @@
     "unanimous": false,
     "individualOpinions": [
       {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 2058,
+        "judgeId": "ret_澤田竹治郎"
+      },
+      {
         "judge": "井上登",
         "opinionType": "意見",
         "bodyLength": 3481,
@@ -184912,14 +186942,15 @@
       {
         "judge": "斎藤悠輔",
         "opinionType": "意見",
-        "bodyLength": 3403,
+        "bodyLength": 3248,
         "judgeId": "ret_齋藤悠輔"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 15078,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの"
   },
   {
     "hanreiId": "56516",
@@ -184938,10 +186969,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56516/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 244,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 244,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1473
+    "pdfTextLength": 1473,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの。栗山茂の意見は、別の大法廷判決を引くだけなので入れていない",
+    "concurrences": []
   },
   {
     "hanreiId": "56517",
@@ -186462,10 +188514,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56580/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 616,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 616,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1622
+    "pdfTextLength": 1622,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの",
+    "concurrences": []
   },
   {
     "hanreiId": "56581",
@@ -187386,10 +189459,101 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56622/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 400,
+        "jointWith": [
+          "島保",
+          "藤田八郎",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "島保",
+        "opinionType": "反対意見",
+        "bodyLength": 400,
+        "jointWith": [
+          "小谷勝重",
+          "藤田八郎",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_島保"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 400,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 400,
+        "jointWith": [
+          "小谷勝重",
+          "島保",
+          "藤田八郎"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "栗山茂",
+        "opinionType": "補足意見",
+        "bodyLength": 860,
+        "jointWith": [
+          "岩松三郎",
+          "河村又介",
+          "小林俊三"
+        ],
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "岩松三郎",
+        "opinionType": "補足意見",
+        "bodyLength": 860,
+        "jointWith": [
+          "栗山茂",
+          "河村又介",
+          "小林俊三"
+        ],
+        "judgeId": "ret_岩松三郎"
+      },
+      {
+        "judge": "河村又介",
+        "opinionType": "補足意見",
+        "bodyLength": 860,
+        "jointWith": [
+          "栗山茂",
+          "岩松三郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_河村又介"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "補足意見",
+        "bodyLength": 860,
+        "jointWith": [
+          "栗山茂",
+          "岩松三郎",
+          "河村又介"
+        ],
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4727
+    "pdfTextLength": 4727,
+    "opinionsEdited": "2026-12-24 朝鮮人不法退去幇助の点の少数意見（4人）は、刑の廃止があったとするもので反対意見。田中耕太郎らの意見と河村又介の補足意見（銃砲火薬類の点）は、別の大法廷判決を引くだけなので入れていない",
+    "concurrences": []
   },
   {
     "hanreiId": "56623",
@@ -188024,10 +190188,25 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56651/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 188,
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 618,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5294
+    "pdfTextLength": 5294,
+    "opinionsEdited": "2026-12-24 真野毅は見出しが「原判決判示第一の罪に関する意見」、結語が「反対意見」。栗山茂の意見は、別の大法廷判決を引くだけなので入れていない",
+    "concurrences": []
   },
   {
     "hanreiId": "56652",
@@ -190400,10 +192579,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56759/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 1624,
+        "judgeId": "ret_栗山茂"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2918
+    "pdfTextLength": 2918,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "56760",
@@ -191193,11 +193381,20 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-56791.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/56791/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 179,
+        "judgeId": "ret_栗山茂"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1065
+    "pdfTextLength": 1065,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "56792",
@@ -191515,11 +193712,44 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-56803.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/56803/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1261,
+        "jointWith": [
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 1261,
+        "jointWith": [
+          "田中耕太郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1261,
+        "jointWith": [
+          "田中耕太郎",
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_本村善太郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3262
+    "pdfTextLength": 3262,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "56804",
@@ -193633,10 +195863,57 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56897/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 2928,
+        "jointWith": [
+          "谷村唯一郎",
+          "小林俊三",
+          "池田克"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2928,
+        "jointWith": [
+          "小谷勝重",
+          "小林俊三",
+          "池田克"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 2928,
+        "jointWith": [
+          "小谷勝重",
+          "谷村唯一郎",
+          "池田克"
+        ],
+        "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 2928,
+        "jointWith": [
+          "小谷勝重",
+          "谷村唯一郎",
+          "小林俊三"
+        ],
+        "judgeId": "ret_池田克"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3921
+    "pdfTextLength": 3921,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "56898",
@@ -194081,10 +196358,43 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56917/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 157,
+        "jointWith": [
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 157,
+        "jointWith": [
+          "田中耕太郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 157,
+        "jointWith": [
+          "田中耕太郎",
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_本村善太郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2028
+    "pdfTextLength": 2028,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "56918",
@@ -194353,32 +196663,45 @@
       {
         "judge": "入江俊郎",
         "opinionType": "意見",
-        "bodyLength": 1058,
+        "bodyLength": 1045,
         "judgeId": "ret_入江俊郎"
       },
       {
         "judge": "山田作之助",
         "opinionType": "意見",
-        "bodyLength": 692,
+        "bodyLength": 536,
         "judgeId": "ret_山田作之助"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 156,
+        "judgeId": "ret_池田克"
       },
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 1028,
+        "bodyLength": 536,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 505,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 829,
+        "bodyLength": 631,
         "judgeId": "ret_石坂修一"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 8862
+    "pdfTextLength": 8862,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "56929",
@@ -194963,26 +197286,45 @@
       {
         "judge": "奥野健一",
         "opinionType": "補足意見",
-        "bodyLength": 1496,
+        "bodyLength": 1231,
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 265,
+        "judgeId": "ret_藤田八郎"
       },
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 5535,
+        "bodyLength": 5403,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 132,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 3160,
+        "bodyLength": 93,
         "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 2869,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 19942,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "56955",
@@ -195105,26 +197447,45 @@
       {
         "judge": "奥野健一",
         "opinionType": "補足意見",
-        "bodyLength": 379,
+        "bodyLength": 118,
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 261,
+        "judgeId": "ret_藤田八郎"
       },
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 252,
+        "bodyLength": 119,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 133,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 470,
+        "bodyLength": 126,
         "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 146,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4649
+    "pdfTextLength": 4649,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "56960",
@@ -199512,9 +201873,15 @@
     "unanimous": false,
     "individualOpinions": [
       {
+        "judge": "小谷勝重",
+        "opinionType": "意見",
+        "bodyLength": 1056,
+        "judgeId": "ret_小谷勝重"
+      },
+      {
         "judge": "栗山茂",
         "opinionType": "意見",
-        "bodyLength": 7230,
+        "bodyLength": 3281,
         "jointWith": [
           "小林俊三"
         ],
@@ -199523,17 +201890,24 @@
       {
         "judge": "小林俊三",
         "opinionType": "意見",
-        "bodyLength": 7230,
+        "bodyLength": 3281,
         "jointWith": [
           "栗山茂"
         ],
         "judgeId": "ret_小林俊三"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 3812,
+        "judgeId": "ret_藤田八郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 19859,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "57124",
@@ -200651,10 +203025,91 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/57171/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 241,
+        "jointWith": [
+          "栗山茂",
+          "小谷勝重",
+          "斎藤悠輔",
+          "谷村唯一郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 241,
+        "jointWith": [
+          "田中耕太郎",
+          "小谷勝重",
+          "斎藤悠輔",
+          "谷村唯一郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 241,
+        "jointWith": [
+          "田中耕太郎",
+          "栗山茂",
+          "斎藤悠輔",
+          "谷村唯一郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 241,
+        "jointWith": [
+          "田中耕太郎",
+          "栗山茂",
+          "小谷勝重",
+          "谷村唯一郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 241,
+        "jointWith": [
+          "田中耕太郎",
+          "栗山茂",
+          "小谷勝重",
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 241,
+        "jointWith": [
+          "田中耕太郎",
+          "栗山茂",
+          "小谷勝重",
+          "斎藤悠輔",
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_本村善太郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2819
+    "pdfTextLength": 2819,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "57172",
@@ -201405,16 +203860,41 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "霜山精一",
+        "opinionType": "反対意見",
+        "bodyLength": 2978,
+        "judgeId": "ret_霜山精一"
+      },
+      {
+        "judge": "井上登",
+        "opinionType": "反対意見",
+        "bodyLength": 3531,
+        "jointWith": [
+          "岩松三郎"
+        ],
+        "judgeId": "ret_井上登"
+      },
+      {
+        "judge": "岩松三郎",
+        "opinionType": "反対意見",
+        "bodyLength": 3531,
+        "jointWith": [
+          "井上登"
+        ],
+        "judgeId": "ret_岩松三郎"
+      },
+      {
         "judge": "真野毅",
         "opinionType": "意見",
-        "bodyLength": 5073,
+        "bodyLength": 4962,
         "judgeId": "ret_真野毅"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 14171,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "57205",
@@ -204933,6 +207413,12 @@
     "unanimous": false,
     "individualOpinions": [
       {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 4007,
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
         "judge": "栗山茂",
         "opinionType": "反対意見",
         "bodyLength": 2166,
@@ -204953,14 +207439,15 @@
       {
         "judge": "小林俊三",
         "opinionType": "補足意見",
-        "bodyLength": 3078,
+        "bodyLength": 2952,
         "judgeId": "ret_小林俊三"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 21040
+    "pdfTextLength": 21040,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "57365",
@@ -208195,10 +210682,49 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/57506/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 2301,
+        "jointWith": [
+          "池田克"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 2301,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_池田克"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 1843,
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 940,
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "反対意見",
+        "bodyLength": 1354,
+        "judgeId": "ret_下飯坂潤夫"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 8965
+    "pdfTextLength": 8965,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "57507",
@@ -234920,10 +237446,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/58620/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "反対意見",
+        "bodyLength": 689,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1634
+    "pdfTextLength": 1634,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "58621",
@@ -290721,14 +293256,48 @@
       {
         "judge": "斎藤朔郎",
         "opinionType": "補足意見",
-        "bodyLength": 1236,
+        "bodyLength": 84,
         "judgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "反対意見",
+        "bodyLength": 93,
+        "judgeId": "ret_河村大助"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 587,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 284,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 2170,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "入江俊郎",
+        "withJudge": "斎藤朔郎",
+        "opinionType": "補足意見",
+        "judgeId": "ret_入江俊郎",
+        "withJudgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "石坂修一",
+        "withJudge": "斎藤朔郎",
+        "opinionType": "補足意見",
+        "judgeId": "ret_石坂修一",
+        "withJudgeId": "ret_齋藤朔郎"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "61129",
@@ -292024,10 +294593,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/61186/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "反対意見",
+        "bodyLength": 253,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1045
+    "pdfTextLength": 1045,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "61187",
@@ -295397,10 +297975,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/61335/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 1374,
+        "judgeId": "ret_池田克"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1935
+    "pdfTextLength": 1935,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "61336",
@@ -296353,14 +298940,21 @@
       {
         "judge": "田中二郎",
         "opinionType": "意見",
-        "bodyLength": 2863,
+        "bodyLength": 2243,
         "judgeId": "ret_田中二郎"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 448,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 6083,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "61379",
@@ -300971,10 +303565,49 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/61580/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小川信雄",
+        "opinionType": "補足意見",
+        "bodyLength": 137,
+        "jointWith": [
+          "坂本吉勝"
+        ],
+        "judgeId": "ret_小川信雄"
+      },
+      {
+        "judge": "坂本吉勝",
+        "opinionType": "補足意見",
+        "bodyLength": 137,
+        "jointWith": [
+          "小川信雄"
+        ],
+        "judgeId": "ret_坂本吉勝"
+      },
+      {
+        "judge": "岸盛一",
+        "opinionType": "補足意見",
+        "bodyLength": 110,
+        "judgeId": "ret_岸盛一"
+      },
+      {
+        "judge": "團藤重光",
+        "opinionType": "補足意見",
+        "bodyLength": 137,
+        "judgeId": "ret_團藤重光"
+      },
+      {
+        "judge": "高辻正己",
+        "opinionType": "意見",
+        "bodyLength": 201,
+        "judgeId": "ret_高辻正己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6369
+    "pdfTextLength": 6369,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "61581",
@@ -317699,13 +320332,21 @@
       {
         "judge": "坂上壽夫",
         "opinionType": "補足意見",
-        "bodyLength": 15760,
+        "bodyLength": 3123,
         "judgeId": "ret_坂上壽夫"
+      },
+      {
+        "judge": "伊藤正己",
+        "opinionType": "反対意見",
+        "bodyLength": 11433,
+        "judgeId": "ret_伊藤正己"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 16923
+    "pdfTextLength": 16923,
+    "opinionsEdited": "2026-12-24 伊藤正己は「反対意見及び補足意見」で、一続きの文章のため1本とし、結語で先に挙がる反対意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "62333",
@@ -363959,14 +366600,27 @@
       {
         "judge": "大塚喜一郎",
         "opinionType": "補足意見",
-        "bodyLength": 2422,
+        "bodyLength": 486,
         "judgeId": "ret_大塚喜一郎"
+      },
+      {
+        "judge": "塚本重頼",
+        "opinionType": "反対意見",
+        "bodyLength": 1401,
+        "judgeId": "ret_塚本重頼"
+      },
+      {
+        "judge": "塚本重頼",
+        "opinionType": "意見",
+        "bodyLength": 219,
+        "judgeId": "ret_塚本重頼"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5457
+    "pdfTextLength": 5457,
+    "opinionsEdited": "2026-12-24 塚本重頼は「反対意見及び意見」。(一)（上告理由二）が反対意見、(二)（上告理由一）が意見と書き分けているため2本とした"
   },
   {
     "hanreiId": "64101",
@@ -406436,10 +409090,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/66024/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 498,
+        "judgeId": "ret_山田作之助"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2637
+    "pdfTextLength": 2637,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "66025",
@@ -484610,7 +487273,7 @@
       {
         "judge": "入江俊郎",
         "opinionType": "補足意見",
-        "bodyLength": 1430,
+        "bodyLength": 121,
         "jointWith": [
           "石坂修一",
           "斎藤朔郎"
@@ -484620,7 +487283,7 @@
       {
         "judge": "石坂修一",
         "opinionType": "補足意見",
-        "bodyLength": 1430,
+        "bodyLength": 121,
         "jointWith": [
           "入江俊郎",
           "斎藤朔郎"
@@ -484630,18 +487293,70 @@
       {
         "judge": "斎藤朔郎",
         "opinionType": "補足意見",
-        "bodyLength": 1430,
+        "bodyLength": 121,
         "jointWith": [
           "入江俊郎",
           "石坂修一"
         ],
         "judgeId": "ret_齋藤朔郎"
+      },
+      {
+        "judge": "横田喜三郎",
+        "opinionType": "追加補足意見",
+        "bodyLength": 124,
+        "jointWith": [
+          "入江俊郎"
+        ],
+        "judgeId": "ret_横田喜三郎"
+      },
+      {
+        "judge": "入江俊郎",
+        "opinionType": "追加補足意見",
+        "bodyLength": 124,
+        "jointWith": [
+          "横田喜三郎"
+        ],
+        "judgeId": "ret_入江俊郎"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 485,
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 288,
+        "judgeId": "ret_山田作之助"
+      },
+      {
+        "judge": "田中二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 255,
+        "judgeId": "ret_田中二郎"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 6849,
-    "concurrences": []
+    "concurrences": [
+      {
+        "judge": "城戸芳彦",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_城戸芳彦",
+        "withJudgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "柏原語六",
+        "withJudge": "奥野健一",
+        "opinionType": "反対意見",
+        "judgeId": "ret_柏原語六",
+        "withJudgeId": "ret_奥野健一"
+      }
+    ],
+    "opinionsEdited": "2026-12-24 「附加補足意見」は追加補足意見とした。見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "69573",
@@ -485034,14 +487749,21 @@
       {
         "judge": "奥野健一",
         "opinionType": "意見",
-        "bodyLength": 1894,
+        "bodyLength": 1319,
         "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 417,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 3840,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "69590",
@@ -505734,10 +508456,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/70516/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 3798,
+        "jointWith": [
+          "庄野理一"
+        ],
+        "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "庄野理一",
+        "opinionType": "意見",
+        "bodyLength": 3798,
+        "jointWith": [
+          "真野毅"
+        ],
+        "judgeId": "ret_庄野理一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6986
+    "pdfTextLength": 6986,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "70517",
@@ -506944,10 +509687,37 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/70571/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "意見",
+        "bodyLength": 1288,
+        "judgeId": "ret_栗山茂"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 2411,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 2411,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 7022
+    "pdfTextLength": 7022,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの",
+    "concurrences": []
   },
   {
     "hanreiId": "70572",
@@ -596457,10 +599227,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74619/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 770,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 770,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1941
+    "pdfTextLength": 1941,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの。栗山茂の意見は、別の大法廷判決を引くだけなので入れていない",
+    "concurrences": []
   },
   {
     "hanreiId": "74620",
@@ -597073,10 +599864,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74647/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 134,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 134,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1620
+    "pdfTextLength": 1620,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの",
+    "concurrences": []
   },
   {
     "hanreiId": "74648",
@@ -597095,10 +599907,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74648/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 136,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 136,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1615
+    "pdfTextLength": 1615,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの",
+    "concurrences": []
   },
   {
     "hanreiId": "74649",
@@ -598789,10 +601622,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74725/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 463,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "意見",
+        "bodyLength": 463,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2587
+    "pdfTextLength": 2587,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定。結論（棄却）は同じで理由が違うもの",
+    "concurrences": []
   },
   {
     "hanreiId": "74726",
@@ -606977,8 +609831,14 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 697,
+        "bodyLength": 560,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 137,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
@@ -606989,14 +609849,15 @@
       {
         "judge": "山田作之助",
         "opinionType": "意見",
-        "bodyLength": 231,
+        "bodyLength": 102,
         "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2912
+    "pdfTextLength": 2912,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "75098",
@@ -609268,11 +612129,44 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-75199.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/75199/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1236,
+        "jointWith": [
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 1236,
+        "jointWith": [
+          "田中耕太郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 1236,
+        "jointWith": [
+          "田中耕太郎",
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_本村善太郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3101
+    "pdfTextLength": 3101,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "75200",
@@ -611181,9 +614075,15 @@
     "unanimous": false,
     "individualOpinions": [
       {
+        "judge": "栗山茂",
+        "opinionType": "反対意見",
+        "bodyLength": 299,
+        "judgeId": "ret_栗山茂"
+      },
+      {
         "judge": "田中耕太郎",
         "opinionType": "反対意見",
-        "bodyLength": 603,
+        "bodyLength": 126,
         "jointWith": [
           "斎藤悠輔",
           "本村善太郎"
@@ -611193,7 +614093,7 @@
       {
         "judge": "斎藤悠輔",
         "opinionType": "反対意見",
-        "bodyLength": 603,
+        "bodyLength": 126,
         "jointWith": [
           "田中耕太郎",
           "本村善太郎"
@@ -611203,7 +614103,7 @@
       {
         "judge": "本村善太郎",
         "opinionType": "反対意見",
-        "bodyLength": 603,
+        "bodyLength": 126,
         "jointWith": [
           "田中耕太郎",
           "斎藤悠輔"
@@ -611214,7 +614114,8 @@
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 2134,
-    "concurrences": []
+    "concurrences": [],
+    "opinionsEdited": "2026-12-24 栗山茂の「無罪の意見」は、主文（破棄・免訴）に反対するもので反対意見。岩松三郎らの補足意見は、別の大法廷判決を引くだけなので入れていない"
   },
   {
     "hanreiId": "75281",
@@ -611995,20 +614896,33 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 264,
+        "bodyLength": 126,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 138,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 339,
+        "bodyLength": 106,
         "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 106,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2087
+    "pdfTextLength": 2087,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "75315",
@@ -612735,20 +615649,33 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 264,
+        "bodyLength": 126,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 138,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 339,
+        "bodyLength": 106,
         "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 104,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2890
+    "pdfTextLength": 2890,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "75348",
@@ -613061,10 +615988,43 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/75361/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "田中耕太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 152,
+        "jointWith": [
+          "斎藤悠輔",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_田中耕太郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "反対意見",
+        "bodyLength": 152,
+        "jointWith": [
+          "田中耕太郎",
+          "本村善太郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "本村善太郎",
+        "opinionType": "反対意見",
+        "bodyLength": 152,
+        "jointWith": [
+          "田中耕太郎",
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_本村善太郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2034
+    "pdfTextLength": 2034,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定",
+    "concurrences": []
   },
   {
     "hanreiId": "75362",
@@ -615407,20 +618367,33 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 264,
+        "bodyLength": 126,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 138,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 339,
+        "bodyLength": 106,
         "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 104,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2781
+    "pdfTextLength": 2781,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "75467",
@@ -617203,20 +620176,33 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 264,
+        "bodyLength": 126,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 138,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 338,
+        "bodyLength": 106,
         "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 104,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2033
+    "pdfTextLength": 2033,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "75548",
@@ -619483,20 +622469,33 @@
       {
         "judge": "下飯坂潤夫",
         "opinionType": "反対意見",
-        "bodyLength": 264,
+        "bodyLength": 126,
         "judgeId": "ret_下飯坂潤夫"
+      },
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 138,
+        "judgeId": "ret_高木常七"
       },
       {
         "judge": "石坂修一",
         "opinionType": "反対意見",
-        "bodyLength": 339,
+        "bodyLength": 106,
         "judgeId": "ret_石坂修一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 106,
+        "judgeId": "ret_山田作之助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2120
+    "pdfTextLength": 2120,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした"
   },
   {
     "hanreiId": "75651",
@@ -624937,10 +627936,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/75896/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 426,
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1510
+    "pdfTextLength": 1510,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "75897",
@@ -639805,10 +642813,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/76544/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小林俊三",
+        "opinionType": "反対意見",
+        "bodyLength": 576,
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1215
+    "pdfTextLength": 1215,
+    "opinionsEdited": "2026-12-24 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "concurrences": []
   },
   {
     "hanreiId": "76545",
@@ -650121,14 +653138,27 @@
       {
         "judge": "真野毅",
         "opinionType": "意見",
-        "bodyLength": 2710,
+        "bodyLength": 452,
         "judgeId": "ret_真野毅"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 619,
+        "judgeId": "ret_齋藤悠輔"
+      },
+      {
+        "judge": "河村大助",
+        "opinionType": "意見",
+        "bodyLength": 993,
+        "judgeId": "ret_河村大助"
       }
     ],
     "concurrences": [],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3832
+    "pdfTextLength": 3832,
+    "opinionsEdited": "2026-12-24 見出しが「本件に対する意見」「○○の点についての意見」などの形で自動では拾えないため手で指定"
   },
   {
     "hanreiId": "77013",
