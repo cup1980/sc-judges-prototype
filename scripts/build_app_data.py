@@ -266,6 +266,7 @@ def main():
     questions = publishable(load("case_questions.json") or {})
 
     # 結果が空の判例は、主文から補った結果を使う（fill_outcome.py の出力。2026-12-02〜）
+    # 裁判所の一覧の結果が主文と食い違う判例（override）は、主文から決めた結果を優先する（2026-12-24〜）
     fills = load("outcome_fill.json") or {}
     # 個別意見の書き出しがある判決PDFの頁（opinion_pages.py の出力。2026-12-03〜）
     op_pages = load("opinion_pages.json") or {}
@@ -292,8 +293,8 @@ def main():
                 seen[k] = seen.get(k, 0) + 1
             ops = paged
         s = smap.get(hid, {})
-        fill = fills.get(hid) if not r.get("outcome") else None
-        outcome = r.get("outcome") or (fill or {}).get("outcome")
+        fill = fills.get(hid) if not r.get("outcome") or (fills.get(hid) or {}).get("override") else None
+        outcome = (fill or {}).get("outcome") or r.get("outcome")
         sd, yr = parse_date(r.get("date"))
         sd_of[hid] = sd
 

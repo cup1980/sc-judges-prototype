@@ -22,8 +22,13 @@ fill_outcome.py  (v1, 2026-12-02)
   MODE=pdf  python scripts/fill_outcome.py   … 残りをPDFから（Actions の fill-outcome で実行）
   DRY_RUN=1 で書き込まずに件数と例だけ表示。FORCE_IDS=97313,97225 で作り直し。LIMIT で1回の上限。
 
-出力: data/outcome_fill.json  { 判例ID: {"outcome": 種類 or null, "shubun": [項, …], "src": "text"|"pdf"} }
+出力: data/outcome_fill.json  { 判例ID: {"outcome": 種類 or null, "shubun": [項, …], "src": "text"|"pdf", "override": true（任意）} }
       build_app_data.py が、結果が空の判例にだけ使う。
+
+一覧の結果が主文と食い違う判例（2026-12-24〜）:
+  裁判所の一覧ページの「結果」そのものが誤っていることがある（例: 56622 は一覧が「棄却」、主文は「原判決を破棄する」）。
+  FORCE_IDS に、一覧に結果がある判例を指定すると override を付けて保存し、主文から決めた結果を優先する。
+  一部破棄を一覧が「破棄自判」「破棄差戻」としているだけの違いは多数あるので、一括では使わない。
 """
 import gzip
 import io
@@ -118,6 +123,7 @@ def main():
     out = json.load(open(OUT_JSON, encoding="utf-8")) if os.path.exists(OUT_JSON) else {}
     targets = [str(r["hanreiId"]) for r in detail
                if (not r.get("outcome") and str(r["hanreiId"]) not in out) or str(r["hanreiId"]) in FORCE]
+    listed = {str(r["hanreiId"]): r.get("outcome") for r in detail}   # 裁判所の一覧の結果
     print(f"結果が空で未処理: {len(targets)}件（MODE={MODE}）", file=sys.stderr)
 
     texts = {}
@@ -148,6 +154,8 @@ def main():
             lines = extract_shubun(text)
             kind = classify(lines)
             out[hid] = {"outcome": kind, "shubun": lines, "src": src}
+            if kind and listed.get(hid) and listed[hid] != kind:   # 一覧の結果が主文と食い違う（FORCE_IDS で指定したときだけ来る）
+                out[hid]["override"] = True
             done += 1
             if not kind:
                 none_.append(hid)
