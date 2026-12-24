@@ -43446,5 +43446,31 @@
   "stance": "結論に反対",
   "substantive": true,
   "model": "claude-sonnet-5-5"
+ },
+ "67204:真野毅": {
+  "hanreiId": "67204",
+  "judge": "真野毅",
+  "judgeId": "ret_真野毅",
+  "opinionType": "意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「眞野裁判官の意見は、本件のごとき場合には破毀免訴すべきであるというにある（判例集四巻一〇号一九八三頁以下参照）。」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「眞野裁判官の意見は、本件のごとき場合には破毀免訴すべきであるというにある（判例集四巻一〇号一九八三頁以下参照）。」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 56
+ },
+ "72003:真野毅": {
+  "hanreiId": "72003",
+  "judge": "真野毅",
+  "judgeId": "ret_真野毅",
+  "opinionType": "反対意見",
+  "headline": "短い意見",
+  "summary": "意見の全文は「そして眞野裁判官の意見は免訴すべきものであると言うのである（判例集四巻一〇号一九八三頁参照）。」です。",
+  "headlineEasy": "短い意見",
+  "summaryEasy": "意見の全文は「そして眞野裁判官の意見は免訴すべきものであると言うのである（判例集四巻一〇号一九八三頁参照）。」です。",
+  "stance": "",
+  "substantive": false,
+  "bodyLength": 47
  }
 }
