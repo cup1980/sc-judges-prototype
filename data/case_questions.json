@@ -9152,5 +9152,85 @@
   "answerEasy": "助ける義務まではない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "90502": {
+  "question": "令状請求資料の偽装が疑われるとき、その事実の確定は必要か？",
+  "questionEasy": "令状の資料にうその疑い。証拠を使う前に事実確認は必要？",
+  "answer": "必要（存否を確定すべき）",
+  "answerEasy": "必要。真偽をはっきりさせる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "82708": {
+  "question": "途中から共謀に加わった者は、加担前の傷害の責任も負うか？",
+  "questionEasy": "仲間に途中参加した人は、参加前のけがの責任も負う？",
+  "answer": "負わない（加担後の分のみ）",
+  "answerEasy": "負わない。加わった後の分だけ",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80526": {
+  "question": "2人を殺害した強盗殺人の首謀者は、死刑にするほかないか？",
+  "questionEasy": "2人を殺して金を奪った首謀者は、死刑しかない？",
+  "answer": "死刑にするほかないとは断定できない",
+  "answerEasy": "死刑しかないとまでは言えない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "35518": {
+  "question": "弁護士の業務停止による信用低下は執行停止の重大な損害か？",
+  "questionEasy": "弁護士の業務停止による信用低下は、処分を止める大きな損害？",
+  "answer": "当たる（重大な損害）",
+  "answerEasy": "大きな損害にあたる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "35498": {
+  "question": "一審無罪後の勾留には、一審段階より強い嫌疑が必要か？",
+  "questionEasy": "無罪判決後に再び身柄を拘束するには、より強い疑いが必要？",
+  "answer": "必要（より強い嫌疑が要る）",
+  "answerEasy": "必要。より強い疑いが要る",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "35500": {
+  "question": "勾留された男性は国に被害者の告訴状の提出を求められるか？",
+  "questionEasy": "身柄を拘束された男性は、被害者の告訴状を国に出させられる？",
+  "answer": "求められる",
+  "answerEasy": "出させることができる",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "35493": {
+  "question": "顧客が訴訟当事者でも、金融機関は取引履歴の提出を拒めるか？",
+  "questionEasy": "顧客が裁判の当事者なら、金融機関は取引記録の提出を拒める？",
+  "answer": "拒めない（職業の秘密に当たらない）",
+  "answerEasy": "拒めない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80516": {
+  "question": "憲法違反を掲げても実質が量刑不当の主張なら上告理由になるか？",
+  "questionEasy": "憲法違反と主張しても中身が量刑への不満なら上告できる？",
+  "answer": "当たらない（上告できない）",
+  "answerEasy": "上告の理由にならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "80514": {
+  "question": "強盗強姦事件で、事実誤認の主張は上告理由になるか？",
+  "questionEasy": "「事実が違う」という訴えは最高裁に訴える理由になる？",
+  "answer": "上告理由に当たらない",
+  "answerEasy": "訴える理由にならない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
+ },
+ "35219": {
+  "question": "20歳以上の学生に無拠出制の障害年金がないのは違憲か？",
+  "questionEasy": "20歳以上の学生に、保険料なしの障害年金がないのは憲法違反？",
+  "answer": "違憲とはいえない（立法裁量の範囲内）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-5"
  }
 }
