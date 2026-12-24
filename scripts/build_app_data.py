@@ -219,10 +219,11 @@ def canon_names(name, canon):
     return []
 
 
-def with_page(o, heads):
-    """個別意見 o に、判決PDFで書き出しがある頁（page）を付けたコピーを返す。見つからなければそのまま"""
+def with_page(o, heads, nth=0):
+    """個別意見 o に、判決PDFで書き出しがある頁（page）を付けたコピーを返す。見つからなければそのまま。
+    nth: 同じ裁判官・同じ種類の意見が複数あるときの順番（0始まり。論点ごとに反対意見を書いた 54227 など）"""
     name, typ = _nm(o.get("judge")), (o.get("opinionType") or "")
-    best, score, hits = None, 0, []
+    best, score, hits, same = None, 0, [], []
     for h in heads:
         names = [_nm(x) for x in h.get("names") or []]
         if h.get("surname"):   # 「千種裁判官の補足意見は」のように姓だけの見出し
@@ -233,8 +234,12 @@ def with_page(o, heads):
         hits.append(h)
         ht = h.get("type") or ""
         sc = 3 if ht == typ else 2 if ht == "共同" + typ else 1 if typ and typ in ht else 0
+        if sc == 3:
+            same.append(h)
         if sc > score:
             best, score = h, sc
+    if nth and len(same) > nth:
+        best = same[nth]
     if not best and len(hits) == 1:
         best = hits[0]   # 種類の呼び方が違う（少数意見／反対意見など）が、その裁判官の見出しは1つだけ
     if not best:
@@ -280,7 +285,12 @@ def main():
         hid = str(r.get("hanreiId"))
         ops = r.get("individualOpinions") or []
         if hid in op_pages and ops:
-            ops = [with_page(o, op_pages[hid].get("heads") or []) for o in ops]
+            heads, seen, paged = op_pages[hid].get("heads") or [], {}, []
+            for o in ops:
+                k = (_nm(o.get("judge")), o.get("opinionType"))
+                paged.append(with_page(o, heads, seen.get(k, 0)))
+                seen[k] = seen.get(k, 0) + 1
+            ops = paged
         s = smap.get(hid, {})
         fill = fills.get(hid) if not r.get("outcome") else None
         outcome = r.get("outcome") or (fill or {}).get("outcome")

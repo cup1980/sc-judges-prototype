@@ -14,6 +14,8 @@ PDFを取りに行かないのでXserverへの負荷も、AIの利用料もか�
 書き換えるもの（data/opinions_detail.json の該当レコードだけ）:
   individualOpinions / concurrences / unanimous / needsReview / reviewReason
   それ以外（panel・要約・事件名など）は触らない。
+  data/opinion_manual.json に指定のある判例（見出しの書き方が特殊なもの）は、自動の抽出ではなくその指定を使い、
+  opinionsEdited に理由を残す（2026-12-24）。
 
 環境変数:
   IDS      判例IDをカンマ区切りで指定すると、その判例だけを取り直す（空なら上の既定の対象）
@@ -33,6 +35,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import opinion_manual as om  # noqa: E402
 import scraper_stage3_full as s3  # noqa: E402
 
 DETAIL = "data/opinions_detail.json"
@@ -47,6 +50,7 @@ def main():
     detail = json.load(open(DETAIL, encoding="utf-8"))
     by_id = {r["hanreiId"]: r for r in detail}
     jmap, _ = s3.load_judges()
+    manual = om.load()
     changed, empty, ops = [], [], 0
     for line in gzip.open(TEXT, "rt", encoding="utf-8"):
         row = json.loads(line)
@@ -61,6 +65,12 @@ def main():
         elif rec.get("individualOpinions") or not HEAD_RE.search(text):
             continue
         res = s3.extract_opinions(text)
+        if hid in manual:   # 判決文を読んで手で指定した判例
+            res["individualOpinions"] = om.opinions(manual[hid], s3.normalize(text))
+            res["concurrences"] = [dict(c) for c in manual[hid].get("concurrences") or []]
+            res["needsReview"] = False
+            res.pop("reviewReason", None)
+            rec["opinionsEdited"] = manual[hid]["reason"]
         if not res["individualOpinions"] and not res["concurrences"]:
             empty.append(hid)
             continue
@@ -68,7 +78,7 @@ def main():
         s3.link_ids(res["concurrences"], jmap)
         ops += len(res["individualOpinions"])
         changed.append(hid)
-        if keep_old:
+        if keep_old and hid not in manual:
             have = {(s3.norm_name(o.get("judge")), o.get("opinionType")) for o in res["individualOpinions"]}
             kept = [o for o in (rec.get("individualOpinions") or [])
                     if (s3.norm_name(o.get("judge")), o.get("opinionType")) not in have]

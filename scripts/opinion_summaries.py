@@ -25,6 +25,7 @@ MODE=direct  : 未要約の意見を、その場で1件ずつ要約して保存�
 
 入力: data/opinions_detail.json  （誰がどの種別の意見を書いたか）
       data/text_index.jsonl.gz   （判決本文。build_text_index.py の出力）
+      data/opinion_manual.json   （見出しが特殊で、手で切り分けを指定した判例。opinion_manual.py）
 出力: data/opinion_bodies.json    （意見ごとの本文）
       data/opinion_summaries.json （意見ごとの要約）
       data/opinion_batch_state.json（batch_id。第4段とは別ファイル）
@@ -44,6 +45,9 @@ import sys
 import time
 
 import anthropic
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import opinion_manual as om  # noqa: E402
 
 DETAIL_JSON = "data/opinions_detail.json"
 TEXT_INDEX = "data/text_index.jsonl.gz"
@@ -152,6 +156,11 @@ def short_record(v):
     )
 
 
+def base_of(v):
+    """要約レコードに引き継ぐ項目（本文の側から写す）。matchBodyLength は同じ裁判官の2本目以降だけにある。"""
+    return {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType", "bodyLength", "matchBodyLength") if k in v}
+
+
 def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
@@ -253,6 +262,30 @@ def context_of(text, judge, width=70):
     return text[max(0, i - 20):i + width]
 
 
+def add_manual(bodies, rec, spec, text):
+    """opinion_manual.json の指定で本文を切り分けて bodies に足す。足した件数を返す。
+    同じ裁判官の2本目以降は「…@本文の長さ」のキーにし、matchBodyLength で第3段の長さと突き合わせる。"""
+    hid, n = rec["hanreiId"], 0
+    ops = list(rec["individualOpinions"])
+    parts = [(nm, o, body) for o, body in om.cut(spec, text) for nm in o["judges"]]
+    if len(parts) != len(ops) or any(norm(nm) != norm(op["judge"]) or o["type"] != op["opinionType"]
+                                     for (nm, o, _), op in zip(parts, ops)):
+        sys.exit(f"{hid}: opinion_manual.json と opinions_detail.json が合いません"
+                 f"（先に IDS={hid} python scripts/reextract_from_text.py）")
+    for (nm, o, body), op in zip(parts, ops):
+        key = body_key(hid, norm(nm), o["type"])
+        v = {"hanreiId": hid, "judge": op.get("judge"), "judgeId": op.get("judgeId"),
+             "opinionType": op.get("opinionType"), "caseName": rec.get("caseName"),
+             "date": rec.get("date"), "outcome": rec.get("outcome"),
+             "bodyLength": len(body[:MAX_BODY]), "body": body[:MAX_BODY]}
+        if key in bodies:
+            key += f"@{op['bodyLength']}"
+            v["matchBodyLength"] = op["bodyLength"]
+        bodies[key] = v
+        n += 1
+    return n
+
+
 def extract():
     detail = json.load(open(DETAIL_JSON, encoding="utf-8"))
     idx = load_text_index()
@@ -263,12 +296,16 @@ def extract():
 
     bodies, unmatched = {}, []
     stats = {"matched": 0, "unmatched": 0, "no_text": 0, "no_head": 0}
+    manual = om.load()
 
     for rec in targets:
         hid = rec["hanreiId"]
         text = idx.get(hid)
         if not text:
             stats["no_text"] += 1
+            continue
+        if hid in manual:   # 手で切り分けを指定した判例（自動の見出しは使わない）
+            stats["matched"] += add_manual(bodies, rec, manual[hid], text)
             continue
         found = split_opinions(text)
         if not found:
@@ -410,6 +447,18 @@ def submit(client):
             continue
         todo.append((key, v))
 
+    # 連名の意見は同じ本文が人数分ある。代表の1件だけ投げ、collect で共著者にも同じ要約を入れる
+    # （direct と同じ考え方。2026-12-24）。AIには連名の全員の氏名を渡す。
+    first, coauthors = {}, {}
+    for key, v in todo:
+        sig = (v["hanreiId"], v["body"])
+        if sig not in first:
+            first[sig] = key
+        coauthors.setdefault(first[sig], []).append(v.get("judge") or "")
+    if len(first) < len(todo):
+        log(f"連名をまとめて投入: {len(todo)}件 → {len(first)}件")
+    todo = [(key, v) for key, v in todo if key in coauthors]
+
     limit = int(os.environ.get("TEST_LIMIT", "0"))
     if limit:
         todo = todo[:limit]
@@ -427,11 +476,12 @@ def submit(client):
     for i, (key, v) in enumerate(todo):
         cid = f"o{i}"
         keymap[cid] = key
+        names = coauthors[key]
         prompt = PROMPT.format(
             caseName=v.get("caseName") or "",
             date=v.get("date") or "",
             outcome=v.get("outcome") or "（記載なし）",
-            judge=v.get("judge") or "",
+            judge="、".join(names) + ("（連名の意見）" if len(names) > 1 else ""),
             opinionType=v.get("opinionType") or "",
             body=v["body"],
         )
@@ -486,8 +536,7 @@ def collect(client):
         src = bodies.get(key) if key else None
         if not src:
             continue
-        base = {k: src[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")}
-        base["bodyLength"] = src["bodyLength"]
+        base = base_of(src)
         if entry.result.type == "succeeded":
             try:
                 d = parse(response_text(entry.result.message))
@@ -506,6 +555,21 @@ def collect(client):
         else:
             done[key] = dict(base, error=str(entry.result.type))
             err += 1
+
+    # 連名の意見：代表の1件の要約を、同じ本文の共著者にも入れる（submit で投げなかった分）
+    made = {(bodies[k]["hanreiId"], bodies[k]["body"]): done[k] for k in keymap.values()
+            if k in bodies and k in done and not done[k].get("error")}
+    copied = 0
+    for k, v in bodies.items():
+        same = made.get((v["hanreiId"], v["body"]))
+        if k in done or not same:
+            continue
+        done[k] = base_of(v)
+        done[k].update({x: same[x] for x in ("headline", "summary", "headlineEasy", "summaryEasy",
+                                             "stance", "substantive", "model")})
+        copied += 1
+    if copied:
+        log(f"連名の共著者に同じ要約を入れた意見: {copied}件")
 
     json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     remaining = sum(1 for k, v in bodies.items()
@@ -569,8 +633,7 @@ def direct(client):
     ok = err = 0
     made = {}   # (判例ID, 本文) → 要約。連名の共同意見は同じ本文が人数分あるので使い回す
     for key, v in todo:
-        base = {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType")}
-        base["bodyLength"] = v["bodyLength"]
+        base = base_of(v)
         same = made.get((v["hanreiId"], v["body"]))
         if same:
             done[key] = dict(base, **same)
