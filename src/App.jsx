@@ -100,6 +100,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.55: 連名の個別意見などの抜けを11件補った。「反対意見が多い裁判官」の数字も更新（画面の変更なし）。
 //   v1.0.54: 「事件をふり返る」に日野町事件を公開（画面の変更なし）。
 //   v1.0.53: 判例カードの日付の行が、折り返したときに「・」で始まらないようにした。「・」の後ろでだけ折り返す指定が Safari で効いていなかったので、共通部品 DotText にまとめて直した。
 //   v1.0.52: 横に流れるほかの表も、見出し行と左端の列を固定（対立関係・現職裁判官の判断の記録・在任タイムライン・出身分野の現職一覧・解説の表）。
@@ -168,7 +169,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.54";
+const APP_VERSION = "v1.0.55";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);

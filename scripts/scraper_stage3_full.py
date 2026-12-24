@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-第3段（v10）：PDFから個別意見＋裁判官名簿を抽出する。
+第3段（v11）：PDFから個別意見＋裁判官名簿を抽出する。
+v11: P14 見出しが無く、「なお、裁判官Aの補足意見がある。」の直後に「私は、…」と本文が始まる書き方に対応
+     （82708 千葉勝美・90502 戸倉三郎）。
 v10: P13 見出しの「次の通りである」「左のとおりである」「次のごとくである」等に対応。
 v9: 「共同意見／共同補足意見／共同反対意見」の見出しと結語に対応。
     結語の列挙で「…意見並びに裁判官C…」「…意見及び裁判官C…」と続く形も拾う。
@@ -79,6 +81,11 @@ HEADING_RE = re.compile(
 CLAUSE_RE = re.compile(
     r"裁判官\s*(" + NAMELIST + r")\s*の\s*(?:各\s*)?(" + TYPE + r")"
     r"(?=\s*(?:があ|[、，]\s*裁判官|(?:並\s*び\s*に|及\s*び)\s*裁判官|[。．]))")
+
+# P14（v11）: 見出しの文が無く、予告「裁判官Aの補足意見がある。」の直後に「私は、…」と本文が始まるもの。
+#   予告の文をそのまま見出しとして扱う。
+HEADLESS_RE = re.compile(
+    r"裁判官\s*(" + NAME + r")\s*の\s*(" + TYPE + r")\s*が\s*あ\s*る\s*[。．]\s*(?=私\s*は\s*[、，])")
 
 # 同調「裁判官〔A、同B…〕は、裁判官Cの〔右／上記／前記〕…意見〔中…〕に同調する」
 #   「上記」「前記」は令和の判決で使われる（97313「裁判官宮川美津子は、裁判官三浦守の上記追加意見に同調する」）
@@ -169,6 +176,14 @@ def extract_opinions(text):
         otype = canon_type(m.group(2))
         if names:
             heads.append((m.start(), names, otype))
+    # 見出しの無い個別意見（P14）。同じ裁判官・種別の見出しがほかにあれば使わない
+    have = {(j, t) for _, names, t in heads for j in names}
+    for m in HEADLESS_RE.finditer(text):
+        names = split_names(m.group(1))
+        otype = canon_type(m.group(2))
+        if names and not any((j, otype) in have for j in names):
+            heads.append((m.start(), names, otype))
+    heads.sort(key=lambda h: h[0])
     body_set = {(j, t) for _, names, t in heads for j in names}
 
     # 結語は「最初の個別意見見出しより前」だけを探索（本文中の言及をゴミ拾いしない）

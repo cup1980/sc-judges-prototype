@@ -5848,9 +5848,27 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "津野修",
+        "opinionType": "補足意見",
+        "bodyLength": 1769,
+        "jointWith": [
+          "古田佑紀"
+        ],
+        "judgeId": "ret_津野修"
+      },
+      {
+        "judge": "古田佑紀",
+        "opinionType": "補足意見",
+        "bodyLength": 1769,
+        "jointWith": [
+          "津野修"
+        ],
+        "judgeId": "ret_古田佑紀"
+      },
+      {
         "judge": "今井功",
         "opinionType": "補足意見",
-        "bodyLength": 2459,
+        "bodyLength": 2322,
         "judgeId": "ret_今井功"
       }
     ],
@@ -5877,7 +5895,8 @@
       }
     ],
     "hasActiveJudge": false,
-    "pdfTextLength": 12852
+    "pdfTextLength": 12852,
+    "concurrences": []
   },
   {
     "hanreiId": "34412",
@@ -81872,13 +81891,31 @@
       {
         "judge": "福田博",
         "opinionType": "補足意見",
-        "bodyLength": 5711,
+        "bodyLength": 1655,
         "judgeId": "ret_福田博"
+      },
+      {
+        "judge": "横尾和子",
+        "opinionType": "反対意見",
+        "bodyLength": 3702,
+        "jointWith": [
+          "上田豊三"
+        ],
+        "judgeId": "ret_横尾和子"
+      },
+      {
+        "judge": "上田豊三",
+        "opinionType": "反対意見",
+        "bodyLength": 3702,
+        "jointWith": [
+          "横尾和子"
+        ],
+        "judgeId": "ret_上田豊三"
       },
       {
         "judge": "泉徳治",
         "opinionType": "反対意見",
-        "bodyLength": 2087,
+        "bodyLength": 1962,
         "judgeId": "ret_泉徳治"
       }
     ],
@@ -81955,7 +81992,8 @@
       }
     ],
     "hasActiveJudge": false,
-    "pdfTextLength": 17584
+    "pdfTextLength": 17584,
+    "concurrences": []
   },
   {
     "hanreiId": "52339",
@@ -318061,8 +318099,26 @@
       {
         "judge": "亀山継夫",
         "opinionType": "補足意見",
-        "bodyLength": 2753,
+        "bodyLength": 200,
         "judgeId": "ret_亀山継夫"
+      },
+      {
+        "judge": "梶谷玄",
+        "opinionType": "補足意見",
+        "bodyLength": 2402,
+        "jointWith": [
+          "滝井繁男"
+        ],
+        "judgeId": "ret_梶谷玄"
+      },
+      {
+        "judge": "滝井繁男",
+        "opinionType": "補足意見",
+        "bodyLength": 2402,
+        "jointWith": [
+          "梶谷玄"
+        ],
+        "judgeId": "ret_滝井繁男"
       }
     ],
     "panel": [
@@ -318093,7 +318149,8 @@
       }
     ],
     "hasActiveJudge": false,
-    "pdfTextLength": 4716
+    "pdfTextLength": 4716,
+    "concurrences": []
   },
   {
     "hanreiId": "62398",
@@ -670752,6 +670809,11 @@
         "judgeId": "ret_横尾和子"
       },
       {
+        "name": "甲斐中辰夫",
+        "presiding": false,
+        "judgeId": "ret_甲斐中辰夫"
+      },
+      {
         "name": "泉徳治",
         "presiding": false,
         "judgeId": "ret_泉徳治"
@@ -670764,7 +670826,8 @@
     ],
     "hasActiveJudge": false,
     "pdfTextLength": 8494,
-    "concurrences": []
+    "concurrences": [],
+    "panelEdited": "2026-12-24 裁判所のPDFの署名欄に甲斐中辰夫の氏名が無いが、本文に同裁判官の反対意見があるため補った"
   },
   {
     "hanreiId": "80527",
@@ -685681,7 +685744,14 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/82708/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "千葉勝美",
+        "opinionType": "補足意見",
+        "bodyLength": 1741,
+        "judgeId": "ret_千葉勝美"
+      }
+    ],
     "panel": [
       {
         "name": "千葉勝美",
@@ -685705,7 +685775,8 @@
       }
     ],
     "hasActiveJudge": false,
-    "pdfTextLength": 4857
+    "pdfTextLength": 4857,
+    "concurrences": []
   },
   {
     "hanreiId": "82727",
@@ -687456,8 +687527,26 @@
       {
         "judge": "田原睦夫",
         "opinionType": "補足意見",
-        "bodyLength": 7939,
+        "bodyLength": 2716,
         "judgeId": "ret_田原睦夫"
+      },
+      {
+        "judge": "寺田逸郎",
+        "opinionType": "補足意見",
+        "bodyLength": 4695,
+        "jointWith": [
+          "大橋正春"
+        ],
+        "judgeId": "ret_寺田逸郎"
+      },
+      {
+        "judge": "大橋正春",
+        "opinionType": "補足意見",
+        "bodyLength": 4695,
+        "jointWith": [
+          "寺田逸郎"
+        ],
+        "judgeId": "ret_大橋正春"
       }
     ],
     "panel": [
@@ -687488,7 +687577,8 @@
       }
     ],
     "hasActiveJudge": false,
-    "pdfTextLength": 16837
+    "pdfTextLength": 16837,
+    "concurrences": []
   },
   {
     "hanreiId": "83106",
@@ -710560,9 +710650,27 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "菅野博之",
+        "opinionType": "補足意見",
+        "bodyLength": 1897,
+        "jointWith": [
+          "草野耕一"
+        ],
+        "judgeId": "ret_菅野博之"
+      },
+      {
+        "judge": "草野耕一",
+        "opinionType": "補足意見",
+        "bodyLength": 1897,
+        "jointWith": [
+          "菅野博之"
+        ],
+        "judgeId": "ret_草野耕一"
+      },
+      {
         "judge": "三浦守",
         "opinionType": "補足意見",
-        "bodyLength": 1588,
+        "bodyLength": 1576,
         "judgeId": "miura"
       }
     ],
@@ -710589,7 +710697,8 @@
       }
     ],
     "hasActiveJudge": true,
-    "pdfTextLength": 6172
+    "pdfTextLength": 6172,
+    "concurrences": []
   },
   {
     "hanreiId": "89286",
@@ -713247,8 +713356,26 @@
       {
         "judge": "三浦守",
         "opinionType": "補足意見",
-        "bodyLength": 5135,
+        "bodyLength": 2692,
         "judgeId": "miura"
+      },
+      {
+        "judge": "草野耕一",
+        "opinionType": "補足意見",
+        "bodyLength": 2080,
+        "jointWith": [
+          "岡村和美"
+        ],
+        "judgeId": "ret_草野耕一"
+      },
+      {
+        "judge": "岡村和美",
+        "opinionType": "補足意見",
+        "bodyLength": 2080,
+        "jointWith": [
+          "草野耕一"
+        ],
+        "judgeId": "Okamura"
       }
     ],
     "panel": [
@@ -713274,7 +713401,8 @@
       }
     ],
     "hasActiveJudge": true,
-    "pdfTextLength": 9967
+    "pdfTextLength": 9967,
+    "concurrences": []
   },
   {
     "hanreiId": "89884",
@@ -716324,9 +716452,27 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "菅野博之",
+        "opinionType": "補足意見",
+        "bodyLength": 3151,
+        "jointWith": [
+          "草野耕一"
+        ],
+        "judgeId": "ret_菅野博之"
+      },
+      {
+        "judge": "草野耕一",
+        "opinionType": "補足意見",
+        "bodyLength": 3151,
+        "jointWith": [
+          "菅野博之"
+        ],
+        "judgeId": "ret_草野耕一"
+      },
+      {
         "judge": "三浦守",
         "opinionType": "補足意見",
-        "bodyLength": 2781,
+        "bodyLength": 2601,
         "judgeId": "miura"
       }
     ],
@@ -716353,7 +716499,8 @@
       }
     ],
     "hasActiveJudge": true,
-    "pdfTextLength": 10244
+    "pdfTextLength": 10244,
+    "concurrences": []
   },
   {
     "hanreiId": "90853",
@@ -722763,9 +722910,15 @@
     "unanimous": true,
     "individualOpinions": [
       {
+        "judge": "渡辺恵理子",
+        "opinionType": "補足意見",
+        "bodyLength": 647,
+        "judgeId": "watanabe"
+      },
+      {
         "judge": "宇賀克也",
         "opinionType": "反対意見",
-        "bodyLength": 2528,
+        "bodyLength": 2369,
         "judgeId": "ret_宇賀克也"
       }
     ],
@@ -722797,7 +722950,8 @@
       }
     ],
     "hasActiveJudge": true,
-    "pdfTextLength": 4102
+    "pdfTextLength": 4102,
+    "concurrences": []
   },
   {
     "hanreiId": "92995",
@@ -727898,9 +728052,27 @@
     "unanimous": true,
     "individualOpinions": [
       {
-        "judge": "沖野眞已",
+        "judge": "林道晴",
+        "opinionType": "補足意見",
+        "bodyLength": 1585,
+        "jointWith": [
+          "平木正洋"
+        ],
+        "judgeId": "hayashi_m"
+      },
+      {
+        "judge": "平木正洋",
+        "opinionType": "補足意見",
+        "bodyLength": 1585,
+        "jointWith": [
+          "林道晴"
+        ],
+        "judgeId": "hiraki"
+      },
+      {
+        "judge": "沖野真已",
         "opinionType": "意見",
-        "bodyLength": 3191,
+        "bodyLength": 2996,
         "judgeId": "okino"
       }
     ],
@@ -727932,7 +728104,8 @@
       }
     ],
     "hasActiveJudge": true,
-    "pdfTextLength": 8714
+    "pdfTextLength": 8714,
+    "concurrences": []
   },
   {
     "hanreiId": "95402",

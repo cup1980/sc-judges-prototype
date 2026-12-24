@@ -92,6 +92,10 @@ NOTICE_RE = re.compile(
     r"裁判官\s*" + NAMES + r"\s*の\s*各?\s*" + OTYPE +
     r"(?:\s*(?:が|は)?\s*(?:ある|あるほか|による))"
 )
+# 見出しの文が無く、予告「裁判官○○の補足意見がある。」の直後に「私は、…」と本文が始まるもの
+# （82708 千葉勝美・90502 戸倉三郎）。予告の文を見出しとして扱う。第3段の HEADLESS_RE と同じ。
+HEADLESS_RE = re.compile(
+    r"裁判官\s*(" + NAME + r")\s*の\s*(" + OTYPE + r")\s*がある\s*[。．]\s*(?=私は[，、])")
 # 連名の氏名を個々に分解する
 NAME_SPLIT_RE = re.compile(r"[，、]\s*同\s*|及び\s*同\s*|及び")
 # 末尾の裁判体表示。ここより後ろは意見本文ではない
@@ -184,6 +188,10 @@ def split_opinions(text):
     notices = {m.start() for m in NOTICE_RE.finditer(text)}
     heads = [(m.start(), m.group(1), m.group(2)) for m in HEAD_RE.finditer(text)
              if m.start() not in notices]
+    named = {n for _, raw, _ in heads for n in split_names(raw)}
+    heads += [(m.start(), m.group(1), m.group(2)) for m in HEADLESS_RE.finditer(text)
+              if m.group(1) not in named]
+    heads.sort(key=lambda h: h[0])
     if not heads:
         return []
     pm = PANEL_RE.search(text)
