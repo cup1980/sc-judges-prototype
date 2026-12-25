@@ -1,5 +1,7 @@
 {
-  "batch_id": "msgbatch_01MFdSdSfUwEbiT2Xn82fmBg",
-  "submitted": 181,
-  "collected": true
+  "batch_id": "msgbatch_01Bib5CvpMp4T7ainERXVbs9",
+  "submitted": 697,
+  "model": "claude-sonnet-5-6",
+  "regen": true,
+  "collected": false
 }
