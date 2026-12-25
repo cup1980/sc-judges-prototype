@@ -20,12 +20,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "34185": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "34390": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "35923": {
   "verdict": "ok",
   "issues": [],
@@ -54,12 +48,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "36415": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "36416": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "37539": {
   "verdict": "ok",
   "issues": [],
@@ -81,27 +69,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "38347": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "38704": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "50118": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "50355": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "50356": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "50382": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50393": {
   "verdict": "ok",
@@ -138,24 +111,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "50747": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "50779": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "50801": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "50812": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "50906": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50977": {
   "verdict": "ok",
@@ -171,21 +132,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "51064": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "51070": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "51209": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "51224": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "51227": {
   "verdict": "ok",
@@ -360,18 +312,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "51799": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "51800": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "51807": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "51931": {
   "verdict": "ok",
@@ -394,18 +340,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "52161": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52169": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52186": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52213": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "52218": {
   "verdict": "ok",
   "issues": [],
@@ -426,9 +360,6 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "52233": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52246": {
   "verdict": "ok",
@@ -486,42 +417,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "52338": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "52357": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "52419": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52449": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52606": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52662": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52665": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52690": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52712": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "52731": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "53000": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "53037": {
   "verdict": "ok",
@@ -586,18 +487,12 @@
   "checkedAt": "2026-12-12",
   "truncated": false
  },
- "53234": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "53255": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "53375": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "53388": {
   "verdict": "ok",
@@ -633,15 +528,6 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-12",
   "truncated": false
- },
- "54189": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "54227": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "54281": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "54290": {
   "verdict": "problems",
@@ -696,18 +582,6 @@
   "checkedAt": "2026-12-12",
   "truncated": false
  },
- "54777": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "54970": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "54992": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "55040": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "55050": {
   "verdict": "ok",
   "issues": [],
@@ -721,12 +595,6 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "55157": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "55203": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "55425": {
   "verdict": "problems",
@@ -805,12 +673,6 @@
   "checkedAt": "2026-12-12",
   "truncated": false
  },
- "55859": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "56042": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "56184": {
   "verdict": "ok",
   "issues": [],
@@ -849,12 +711,6 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-12",
   "truncated": false
- },
- "56331": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "56361": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "56515": {
   "verdict": "problems",
@@ -942,9 +798,6 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-12",
   "truncated": false
- },
- "56972": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "57016": {
   "verdict": "ok",
@@ -1044,18 +897,12 @@
   "checkedAt": "2026-12-12",
   "truncated": false
  },
- "57786": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "57828": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "60138": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "61378": {
   "verdict": "problems",
@@ -1086,12 +933,6 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "62513": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "62527": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "74389": {
   "verdict": "problems",
@@ -1174,9 +1015,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "80149": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "81012": {
   "verdict": "ok",
   "issues": [],
@@ -1198,9 +1036,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "81353": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "81846": {
   "verdict": "ok",
   "issues": [],
@@ -1215,30 +1050,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "81982": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "82012": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "82037": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "82642": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "82801": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "82802": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "83185": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "83520": {
   "verdict": "ok",
@@ -1300,15 +1117,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "85494": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "85546": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "85547": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "86020": {
   "verdict": "ok",
   "issues": [],
@@ -1351,18 +1159,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "86834": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "87256": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "87281": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "87784": {
   "verdict": "ok",
@@ -1413,9 +1215,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "89768": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "89771": {
   "verdict": "ok",
   "issues": [],
@@ -1443,12 +1242,6 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "89920": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "90039": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "90298": {
   "verdict": "ok",
@@ -1478,27 +1271,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "90412": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "90733": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "90920": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "91190": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "91243": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "91265": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "91473": {
   "verdict": "ok",
@@ -1507,21 +1285,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "91707": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "92191": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "92430": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "92431": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "92441": {
   "verdict": "ok",
@@ -1530,54 +1299,12 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "92527": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "92584": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "92687": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "92849": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "92950": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93104": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93159": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93161": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93162": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93163": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93164": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "93704": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "93735": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93820": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "93864": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93901": {
   "verdict": "ok",
@@ -1586,24 +1313,6 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "94152": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "94176": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "94179": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "94225": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "94226": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "94453": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "94454": {
   "verdict": "ok",
   "issues": [],
@@ -1611,44 +1320,11 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
- "94456": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "95271": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "95548": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "95768": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "95904": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "96536": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "96677": {
   "verdict": "ok",
   "issues": [],
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
- },
- "97035": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "97135": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "97268": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "97269": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "97313": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  }
 }

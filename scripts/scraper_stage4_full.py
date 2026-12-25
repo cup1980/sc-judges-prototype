@@ -233,6 +233,10 @@ def main():
             if summary.get("needsSummaryReview"):
                 out["needsSummaryReview"] = True
             done[hid] = out
+        except anthropic.APIError as e:
+            # 残高不足・混雑・通信などAPI側の失敗は記録しない（記録すると「済」扱いになり、翌日やり直されない）
+            print(f"  API失敗のため中断 {hid}: {type(e).__name__} {str(e)[:160]}", file=sys.stderr)
+            break
         except Exception as e:
             print(f"  失敗 {hid}: {type(e).__name__} {str(e)[:120]}", file=sys.stderr)
             done[hid] = dict(rec, aiSummary=None,
