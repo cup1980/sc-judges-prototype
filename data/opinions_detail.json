@@ -174316,10 +174316,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55903/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "長谷川太一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 2249,
+        "judgeId": "ret_長谷川太一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6408
+    "pdfTextLength": 6408,
+    "opinionsEdited": "2026-12-25 見出しが「長谷川裁判官少数意見」で自動では拾えないため手で指定。上告棄却の結論に反対し「破棄をまぬかれない」としているので反対意見",
+    "concurrences": []
   },
   {
     "hanreiId": "55904",
@@ -205833,7 +205842,7 @@
     "individualOpinions": [
       {
         "judge": "霜山精一",
-        "opinionType": "反対意見",
+        "opinionType": "意見",
         "bodyLength": 2205,
         "judgeId": "ret_霜山精一"
       },
@@ -205847,7 +205856,7 @@
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 4203,
-    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした",
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。霜山精一は、自分の見解によれば上告棄却の結論は正当だとしているので意見とした（末尾の「破棄すべきである」は、大法廷判決の多数意見に立つならという仮定の話）",
     "concurrences": []
   },
   {
@@ -206789,7 +206798,7 @@
     "individualOpinions": [
       {
         "judge": "小谷勝重",
-        "opinionType": "意見",
+        "opinionType": "反対意見",
         "bodyLength": 2395,
         "judgeId": "ret_小谷勝重"
       },
@@ -206803,7 +206812,7 @@
     "panel": [],
     "hasActiveJudge": false,
     "pdfTextLength": 5299,
-    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。小谷勝重は結論（破棄差戻し）が同じで理由が違うので意見とした",
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。結論に反対するものを反対意見、結論が同じで理由が違うものを意見とした。小谷勝重は、原判決の結論は正当で上告を棄却すべきとするので反対意見とした（破棄するとしても、という附加意見が後ろに付いている）",
     "concurrences": []
   },
   {
@@ -595639,10 +595648,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74314/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "補足意見",
+        "bodyLength": 1264,
+        "judgeId": "ret_下飯坂潤夫"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2888
+    "pdfTextLength": 2888,
+    "concurrences": []
   },
   {
     "hanreiId": "74315",

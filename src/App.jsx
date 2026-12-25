@@ -100,6 +100,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.59: 1999年までの小法廷の判決の個別意見の抜けを182件補った。昭和30年10月12日（75268）・昭和30年12月22日（75592）・昭和40年4月28日（51761）の判決の結果を「棄却」から「破棄自判」に訂正。個別意見の「○○判事のページへ」が旧字体の裁判官12人でも出るように。「反対意見が多い裁判官」の数字と順位を更新。
 //   v1.0.58: 残っていた個別意見の抜けを40件補った（死刑の合憲判決・国労久留米駅事件・平成16年の参院定数訴訟など）。昭和30年10月12日の大法廷判決（56622）の結果を「棄却」から「破棄自判」に訂正。「反対意見が多い裁判官」は数字の更新と、未集計の判決があることの注記（表の下）。
 //   v1.0.57: 見出しが「少数意見」などの昭和の判例の個別意見の抜けを120件補った（尊属傷害致死・奈良県ため池条例・取締役の第三者への責任など）。「反対意見が多い裁判官」の数字と順位も更新（画面の変更なし）。
 //   v1.0.56: 2000年より前の判例の個別意見の抜けを41件補った（税関検査・有責配偶者の離婚・大阪空港訴訟など）。「反対意見が多い裁判官」の数字も更新（画面の変更なし）。
@@ -172,7 +173,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.58";
+const APP_VERSION = "v1.0.59";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -5852,6 +5853,8 @@ export default function App() {
   const liveByName = useMemo(() => {
     const m = new Map();
     liveJudges.forEach(j => m.set(j.nameNormalized || normJ(j.name), j));
+    // 名簿が旧字体の人（齋藤悠輔・町田顯・濱田邦夫など12人）は、新字体にそろえた名前でも引けるようにする
+    liveJudges.forEach(j => { const k = normJ(j.name); if (!m.has(k)) m.set(k, j); });
     return m;
   }, [liveJudges]);
 

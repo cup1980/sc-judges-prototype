@@ -98,7 +98,7 @@ def classify(lines):
             return "一部破棄"
         if "差し戻" in s or "差戻" in s:
             return "破棄差戻"
-        if "移送" in s:
+        if re.search(r"移送(?!することなく)", s):   # 「移送することなく…した手続を破棄」は移送ではない（51761）
             return "破棄移送"
         return "破棄自判"
     if re.search(r"次のとおり変更", s):
