@@ -294,7 +294,8 @@ def main():
             ops = paged
         s = smap.get(hid, {})
         fill = fills.get(hid) if not r.get("outcome") or (fills.get(hid) or {}).get("override") else None
-        outcome = (fill or {}).get("outcome") or r.get("outcome")
+        # override は outcome が null でも優先する（公訴棄却など。画面では「主文のとおり」になる）
+        outcome = fill.get("outcome") if (fill or {}).get("override") else (fill or {}).get("outcome") or r.get("outcome")
         sd, yr = parse_date(r.get("date"))
         sd_of[hid] = sd
 

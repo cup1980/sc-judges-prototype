@@ -27742,10 +27742,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/50217/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "横井大三",
+        "opinionType": "補足意見",
+        "bodyLength": 1278,
+        "jointWith": [
+          "伊藤正己"
+        ],
+        "judgeId": "ret_横井大三"
+      },
+      {
+        "judge": "伊藤正己",
+        "opinionType": "補足意見",
+        "bodyLength": 1278,
+        "jointWith": [
+          "横井大三"
+        ],
+        "judgeId": "ret_伊藤正己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2378
+    "pdfTextLength": 2378,
+    "concurrences": []
   },
   {
     "hanreiId": "50218",
@@ -28026,10 +28046,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/50228/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "伊藤正己",
+        "opinionType": "補足意見",
+        "bodyLength": 2395,
+        "judgeId": "ret_伊藤正己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5006
+    "pdfTextLength": 5006,
+    "concurrences": []
   },
   {
     "hanreiId": "50229",
@@ -28858,11 +28886,31 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-50262.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/50262/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "木下忠良",
+        "opinionType": "意見",
+        "bodyLength": 2522,
+        "jointWith": [
+          "大橋進"
+        ],
+        "judgeId": "ret_木下忠良"
+      },
+      {
+        "judge": "大橋進",
+        "opinionType": "意見",
+        "bodyLength": 2522,
+        "jointWith": [
+          "木下忠良"
+        ],
+        "judgeId": "ret_大橋進"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 9464
+    "pdfTextLength": 9464,
+    "concurrences": []
   },
   {
     "hanreiId": "50263",
@@ -29234,10 +29282,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/50276/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "谷口正孝",
+        "opinionType": "意見",
+        "bodyLength": 2092,
+        "judgeId": "ret_谷口正孝"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3396
+    "pdfTextLength": 3396,
+    "concurrences": []
   },
   {
     "hanreiId": "50277",
@@ -30862,11 +30918,31 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-50343.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/50343/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "角田礼次郎",
+        "opinionType": "補足意見",
+        "bodyLength": 1232,
+        "jointWith": [
+          "佐藤哲郎"
+        ],
+        "judgeId": "ret_角田礼次郎"
+      },
+      {
+        "judge": "佐藤哲郎",
+        "opinionType": "補足意見",
+        "bodyLength": 1232,
+        "jointWith": [
+          "角田礼次郎"
+        ],
+        "judgeId": "ret_佐藤哲郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3914
+    "pdfTextLength": 3914,
+    "concurrences": []
   },
   {
     "hanreiId": "50344",
@@ -36854,10 +36930,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/50567/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 492,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2167
+    "pdfTextLength": 2167,
+    "concurrences": []
   },
   {
     "hanreiId": "50568",
@@ -38702,11 +38786,19 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-50644.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/50644/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 904,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3165
+    "pdfTextLength": 3165,
+    "concurrences": []
   },
   {
     "hanreiId": "50645",
@@ -53798,10 +53890,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51233/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 760,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3553
+    "pdfTextLength": 3553,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "51234",
@@ -55897,10 +55998,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51298/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "池田克",
+        "opinionType": "補足意見",
+        "bodyLength": 763,
+        "judgeId": "ret_池田克"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1826
+    "pdfTextLength": 1826,
+    "concurrences": []
   },
   {
     "hanreiId": "51299",
@@ -56254,10 +56363,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51310/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "池田克",
+        "opinionType": "補足意見",
+        "bodyLength": 1252,
+        "judgeId": "ret_池田克"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2939
+    "pdfTextLength": 2939,
+    "concurrences": []
   },
   {
     "hanreiId": "51311",
@@ -56659,10 +56776,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51321/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 2539,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 22268
+    "pdfTextLength": 22268,
+    "concurrences": []
   },
   {
     "hanreiId": "51322",
@@ -59010,10 +59135,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51410/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "池田克",
+        "opinionType": "反対意見",
+        "bodyLength": 465,
+        "judgeId": "ret_池田克"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2295
+    "pdfTextLength": 2295,
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。主文の結論に反対しているので反対意見",
+    "concurrences": []
   },
   {
     "hanreiId": "51411",
@@ -62439,10 +62573,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51559/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "補足意見",
+        "bodyLength": 194,
+        "jointWith": [
+          "奥野健一"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 194,
+        "jointWith": [
+          "藤田八郎"
+        ],
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1353
+    "pdfTextLength": 1353,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "51560",
@@ -63663,10 +63818,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/51612/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "高木常七",
+        "opinionType": "意見",
+        "bodyLength": 205,
+        "judgeId": "ret_高木常七"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4296
+    "pdfTextLength": 4296,
+    "concurrences": []
   },
   {
     "hanreiId": "51613",
@@ -64769,11 +64932,20 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51660.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51660/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 1373,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2074
+    "pdfTextLength": 2074,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "51661",
@@ -66167,11 +66339,32 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-51721.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/51721/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "意見",
+        "bodyLength": 842,
+        "jointWith": [
+          "横田正俊"
+        ],
+        "judgeId": "ret_垂水克己"
+      },
+      {
+        "judge": "横田正俊",
+        "opinionType": "意見",
+        "bodyLength": 842,
+        "jointWith": [
+          "垂水克己"
+        ],
+        "judgeId": "ret_横田正俊"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4100
+    "pdfTextLength": 4100,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "51722",
@@ -90931,10 +91124,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/52511/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "可部恒雄",
+        "opinionType": "補足意見",
+        "bodyLength": 811,
+        "jointWith": [
+          "千種秀夫"
+        ],
+        "judgeId": "ret_可部恒雄"
+      },
+      {
+        "judge": "千種秀夫",
+        "opinionType": "補足意見",
+        "bodyLength": 811,
+        "jointWith": [
+          "可部恒雄"
+        ],
+        "judgeId": "ret_千種秀夫"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2569
+    "pdfTextLength": 2569,
+    "concurrences": []
   },
   {
     "hanreiId": "52512",
@@ -91041,10 +91254,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/52516/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "河合伸一",
+        "opinionType": "反対意見",
+        "bodyLength": 3767,
+        "judgeId": "ret_河合伸一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 8082
+    "pdfTextLength": 8082,
+    "opinionsEdited": "2026-12-25 見出しが「意見及び反対意見」で自動では拾えないため手で指定。上告人Ａ１の分は意見、Ａ２・Ａ３の分は反対意見だが、本文は共通で分けられないので反対意見の1本とした",
+    "concurrences": []
   },
   {
     "hanreiId": "52517",
@@ -100091,10 +100313,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/52843/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 467,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1813
+    "pdfTextLength": 1813,
+    "concurrences": []
   },
   {
     "hanreiId": "52844",
@@ -101371,10 +101601,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/52900/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "反対意見",
+        "bodyLength": 794,
+        "jointWith": [
+          "山田作之助"
+        ],
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "反対意見",
+        "bodyLength": 794,
+        "jointWith": [
+          "奥野健一"
+        ],
+        "judgeId": "ret_山田作之助"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1869
+    "pdfTextLength": 1869,
+    "concurrences": []
   },
   {
     "hanreiId": "52901",
@@ -113189,10 +113439,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/53392/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "島保",
+        "opinionType": "意見",
+        "bodyLength": 397,
+        "judgeId": "ret_島保"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2119
+    "pdfTextLength": 2119,
+    "concurrences": []
   },
   {
     "hanreiId": "53393",
@@ -113405,10 +113663,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/53401/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 993,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4538
+    "pdfTextLength": 4538,
+    "concurrences": []
   },
   {
     "hanreiId": "53402",
@@ -114290,10 +114556,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/53440/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 377,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 989
+    "pdfTextLength": 989,
+    "concurrences": []
   },
   {
     "hanreiId": "53441",
@@ -114445,10 +114719,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/53446/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 418,
+        "jointWith": [
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_藤田八郎"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 418,
+        "jointWith": [
+          "藤田八郎"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 688
+    "pdfTextLength": 688,
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。主文の結論に反対しているので反対意見",
+    "concurrences": []
   },
   {
     "hanreiId": "53447",
@@ -114639,10 +114934,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/53454/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "栗山茂",
+        "opinionType": "補足意見",
+        "bodyLength": 2118,
+        "judgeId": "ret_栗山茂"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3505
+    "pdfTextLength": 3505,
+    "concurrences": []
   },
   {
     "hanreiId": "53455",
@@ -134584,10 +134887,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/54289/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 2521,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3775
+    "pdfTextLength": 3775,
+    "opinionsEdited": "2026-12-25 意見のあとに判決の本文が続くため、終わりを手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "54290",
@@ -153320,10 +153632,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55027/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "大隅健一郎",
+        "opinionType": "意見",
+        "bodyLength": 818,
+        "judgeId": "ret_大隅健一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2055
+    "pdfTextLength": 2055,
+    "concurrences": []
   },
   {
     "hanreiId": "55028",
@@ -155166,10 +155486,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55104/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "岡原昌男",
+        "opinionType": "補足意見",
+        "bodyLength": 2536,
+        "judgeId": "ret_岡原昌男"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5713
+    "pdfTextLength": 5713,
+    "concurrences": []
   },
   {
     "hanreiId": "55105",
@@ -163318,10 +163646,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55451/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 1372,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2645
+    "pdfTextLength": 2645,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "55452",
@@ -165688,10 +166025,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55553/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 196,
+        "jointWith": [
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "補足意見",
+        "bodyLength": 196,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 926
+    "pdfTextLength": 926,
+    "concurrences": []
   },
   {
     "hanreiId": "55554",
@@ -170192,11 +170549,20 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-55742.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/55742/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 1412,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3357
+    "pdfTextLength": 3357,
+    "concurrences": [],
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり"
   },
   {
     "hanreiId": "55743",
@@ -172281,10 +172647,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55822/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 2553,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5458
+    "pdfTextLength": 5458,
+    "concurrences": []
   },
   {
     "hanreiId": "55823",
@@ -173986,10 +174360,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/55888/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 1551,
+        "judgeId": "ret_真野毅"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2737
+    "pdfTextLength": 2737,
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。主文の結論に反対しているので反対意見",
+    "concurrences": []
   },
   {
     "hanreiId": "55889",
@@ -186118,10 +186501,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56393/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 1344,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5640
+    "pdfTextLength": 5640,
+    "opinionsEdited": "2026-12-25 意見のあとに判決の本文が続くため、終わりを手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "56394",
@@ -186620,10 +187012,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56415/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "意見",
+        "bodyLength": 1062,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 4927
+    "pdfTextLength": 4927,
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。主文は全員一致で理由だけが違うので意見",
+    "concurrences": []
   },
   {
     "hanreiId": "56416",
@@ -197081,10 +197482,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56846/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小林俊三",
+        "opinionType": "補足意見",
+        "bodyLength": 955,
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3357
+    "pdfTextLength": 3357,
+    "concurrences": []
   },
   {
     "hanreiId": "56847",
@@ -197301,10 +197710,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56856/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 455,
+        "jointWith": [
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "補足意見",
+        "bodyLength": 455,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 3101
+    "pdfTextLength": 3101,
+    "concurrences": []
   },
   {
     "hanreiId": "56857",
@@ -197846,10 +198275,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56880/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 937,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2682
+    "pdfTextLength": 2682,
+    "concurrences": []
   },
   {
     "hanreiId": "56881",
@@ -200095,10 +200532,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56970/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 891,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1722
+    "pdfTextLength": 1722,
+    "concurrences": []
   },
   {
     "hanreiId": "56971",
@@ -200521,10 +200966,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56984/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "高木常七",
+        "opinionType": "反対意見",
+        "bodyLength": 835,
+        "judgeId": "ret_高木常七"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 259543
+    "pdfTextLength": 259543,
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。主文の結論に反対しているので反対意見",
+    "concurrences": []
   },
   {
     "hanreiId": "56985",
@@ -200851,10 +201305,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/56998/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤朔郎",
+        "opinionType": "補足意見",
+        "bodyLength": 1153,
+        "judgeId": "ret_齋藤朔郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1770
+    "pdfTextLength": 1770,
+    "concurrences": []
   },
   {
     "hanreiId": "56999",
@@ -204442,10 +204904,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/57129/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "補足意見",
+        "bodyLength": 543,
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2258
+    "pdfTextLength": 2258,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "57130",
@@ -209246,10 +209717,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/57332/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "反対意見",
+        "bodyLength": 341,
+        "judgeId": "ret_真野毅"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1479
+    "pdfTextLength": 1479,
+    "concurrences": [],
+    "opinionsEdited": "2026-12-25 見出しは「意見」、結語は「除く」だけで種別が無い。原判決を破棄して差し戻すべきとするもので反対意見とした"
   },
   {
     "hanreiId": "57333",
@@ -213872,10 +214352,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/57531/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "反対意見",
+        "bodyLength": 1235,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2234
+    "pdfTextLength": 2234,
+    "opinionsEdited": "2026-12-25 見出しが「少数意見」で自動では拾えないため手で指定。主文の結論に反対しているので反対意見",
+    "concurrences": []
   },
   {
     "hanreiId": "57532",
@@ -217558,10 +218047,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/57696/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 429,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1180
+    "pdfTextLength": 1180,
+    "concurrences": []
   },
   {
     "hanreiId": "57697",
@@ -218971,10 +219468,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/57755/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "山田作之助",
+        "opinionType": "意見",
+        "bodyLength": 744,
+        "judgeId": "ret_山田作之助"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2953
+    "pdfTextLength": 2953,
+    "concurrences": []
   },
   {
     "hanreiId": "57756",
@@ -254141,11 +254646,25 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-59252.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/59252/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "下村三郎",
+        "opinionType": "意見",
+        "bodyLength": 516,
+        "judgeId": "ret_下村三郎"
+      },
+      {
+        "judge": "松本正雄",
+        "opinionType": "意見",
+        "bodyLength": 642,
+        "judgeId": "ret_松本正雄"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2062
+    "pdfTextLength": 2062,
+    "concurrences": []
   },
   {
     "hanreiId": "59253",
@@ -270517,10 +271036,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/59990/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "関根小郷",
+        "opinionType": "補足意見",
+        "bodyLength": 808,
+        "jointWith": [
+          "坂本吉勝"
+        ],
+        "judgeId": "ret_関根小郷"
+      },
+      {
+        "judge": "坂本吉勝",
+        "opinionType": "補足意見",
+        "bodyLength": 808,
+        "jointWith": [
+          "関根小郷"
+        ],
+        "judgeId": "ret_坂本吉勝"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1678
+    "pdfTextLength": 1678,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "59991",
@@ -281355,10 +281895,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/60468/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 414,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1250
+    "pdfTextLength": 1250,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "60469",
@@ -282662,10 +283211,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/60527/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 532,
+        "jointWith": [
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "補足意見",
+        "bodyLength": 532,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1316
+    "pdfTextLength": 1316,
+    "concurrences": []
   },
   {
     "hanreiId": "60528",
@@ -289441,10 +290010,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/60828/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小林俊三",
+        "opinionType": "補足意見",
+        "bodyLength": 1825,
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2736
+    "pdfTextLength": 2736,
+    "concurrences": []
   },
   {
     "hanreiId": "60829",
@@ -291457,10 +292034,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/60917/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小林俊三",
+        "opinionType": "補足意見",
+        "bodyLength": 138,
+        "judgeId": "ret_小林俊三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1055
+    "pdfTextLength": 1055,
+    "concurrences": []
   },
   {
     "hanreiId": "60918",
@@ -293089,10 +293674,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/60990/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "河村大助",
+        "opinionType": "補足意見",
+        "bodyLength": 396,
+        "judgeId": "ret_河村大助"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1282
+    "pdfTextLength": 1282,
+    "concurrences": []
   },
   {
     "hanreiId": "60991",
@@ -297410,10 +298003,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/61182/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 456,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1222
+    "pdfTextLength": 1222,
+    "concurrences": []
   },
   {
     "hanreiId": "61183",
@@ -313355,10 +313956,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/61885/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "岩田誠",
+        "opinionType": "意見",
+        "bodyLength": 258,
+        "jointWith": [
+          "藤林益三"
+        ],
+        "judgeId": "ret_岩田誠"
+      },
+      {
+        "judge": "藤林益三",
+        "opinionType": "意見",
+        "bodyLength": 258,
+        "jointWith": [
+          "岩田誠"
+        ],
+        "judgeId": "ret_藤林益三"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2880
+    "pdfTextLength": 2880,
+    "concurrences": []
   },
   {
     "hanreiId": "61886",
@@ -345843,10 +346464,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/63024/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "可部恒雄",
+        "opinionType": "補足意見",
+        "bodyLength": 2798,
+        "judgeId": "ret_可部恒雄"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5046
+    "pdfTextLength": 5046,
+    "concurrences": []
   },
   {
     "hanreiId": "63025",
@@ -351168,10 +351797,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/63264/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "補足意見",
+        "bodyLength": 625,
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2218
+    "pdfTextLength": 2218,
+    "concurrences": []
   },
   {
     "hanreiId": "63265",
@@ -354424,10 +355061,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/63412/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "垂水克己",
+        "opinionType": "補足意見",
+        "bodyLength": 3364,
+        "judgeId": "ret_垂水克己"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 6317
+    "pdfTextLength": 6317,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "63413",
@@ -357284,10 +357930,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/63542/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "横田正俊",
+        "opinionType": "補足意見",
+        "bodyLength": 486,
+        "judgeId": "ret_横田正俊"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1418
+    "pdfTextLength": 1418,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "63543",
@@ -357966,10 +358621,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/63573/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 758,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2158
+    "pdfTextLength": 2158,
+    "concurrences": []
   },
   {
     "hanreiId": "63574",
@@ -367836,10 +368499,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/64021/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "城戸芳彦",
+        "opinionType": "意見",
+        "bodyLength": 365,
+        "jointWith": [
+          "色川幸太郎"
+        ],
+        "judgeId": "ret_城戸芳彦"
+      },
+      {
+        "judge": "色川幸太郎",
+        "opinionType": "意見",
+        "bodyLength": 365,
+        "jointWith": [
+          "城戸芳彦"
+        ],
+        "judgeId": "ret_色川幸太郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1556
+    "pdfTextLength": 1556,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "64022",
@@ -377728,10 +378412,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/64463/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "藤田八郎",
+        "opinionType": "反対意見",
+        "bodyLength": 191,
+        "judgeId": "ret_藤田八郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 420
+    "pdfTextLength": 420,
+    "concurrences": [],
+    "opinionsEdited": "2026-12-25 見出しは「意見」で、結語が無い。原判決を破棄自判すべきとするもので反対意見とした"
   },
   {
     "hanreiId": "64464",
@@ -413819,10 +414512,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/66097/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "横田正俊",
+        "opinionType": "意見",
+        "bodyLength": 831,
+        "judgeId": "ret_横田正俊"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1766
+    "pdfTextLength": 1766,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "66098",
@@ -417215,10 +417917,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/66251/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 1078,
+        "jointWith": [
+          "山田作之助"
+        ],
+        "judgeId": "ret_奥野健一"
+      },
+      {
+        "judge": "山田作之助",
+        "opinionType": "補足意見",
+        "bodyLength": 1078,
+        "jointWith": [
+          "奥野健一"
+        ],
+        "judgeId": "ret_山田作之助"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2526
+    "pdfTextLength": 2526,
+    "concurrences": []
   },
   {
     "hanreiId": "66252",
@@ -420090,10 +420812,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/66381/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "奥野健一",
+        "opinionType": "補足意見",
+        "bodyLength": 756,
+        "judgeId": "ret_奥野健一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1534
+    "pdfTextLength": 1534,
+    "concurrences": []
   },
   {
     "hanreiId": "66382",
@@ -425620,10 +426350,25 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/66632/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "松田二郎",
+        "opinionType": "反対意見",
+        "bodyLength": 629,
+        "judgeId": "ret_松田二郎"
+      },
+      {
+        "judge": "岩田誠",
+        "opinionType": "反対意見",
+        "bodyLength": 401,
+        "judgeId": "ret_岩田誠"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2288
+    "pdfTextLength": 2288,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "66633",
@@ -433452,10 +434197,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/66984/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 1048,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1962
+    "pdfTextLength": 1962,
+    "concurrences": []
   },
   {
     "hanreiId": "66985",
@@ -509330,10 +510083,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/70414/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "中村治朗",
+        "opinionType": "意見",
+        "bodyLength": 7294,
+        "judgeId": "ret_中村治朗"
+      },
+      {
+        "judge": "中村治朗",
+        "opinionType": "反対意見",
+        "bodyLength": 4134,
+        "judgeId": "ret_中村治朗"
+      },
+      {
+        "judge": "中村治朗",
+        "opinionType": "補足意見",
+        "bodyLength": 1180,
+        "judgeId": "ret_中村治朗"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 22024
+    "pdfTextLength": 22024,
+    "opinionsEdited": "2026-12-25 見出しが「一部意見、一部反対意見、一部補足意見」のため手で指定。上告人Ａ１の分（意見）、Ａ５・Ａ８の分（反対意見）、Ａ３の分（補足意見）に分けた",
+    "concurrences": []
   },
   {
     "hanreiId": "70415",
@@ -512913,10 +513687,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/70572/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 552,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1476
+    "pdfTextLength": 1476,
+    "concurrences": []
   },
   {
     "hanreiId": "70573",
@@ -563392,10 +564174,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/72858/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 450,
+        "jointWith": [
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "補足意見",
+        "bodyLength": 450,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1985
+    "pdfTextLength": 1985,
+    "opinionsEdited": "2026-12-25 「裁判官○○の補足意見は、…要するに…と解する」の形で中身を述べていて自動では拾えないため手で指定。種別は結語のとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "72859",
@@ -569737,10 +570540,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/73142/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "河合伸一",
+        "opinionType": "反対意見",
+        "bodyLength": 4445,
+        "judgeId": "ret_河合伸一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 15271
+    "pdfTextLength": 15271,
+    "concurrences": []
   },
   {
     "hanreiId": "73143",
@@ -571409,10 +572220,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/73216/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "真野毅",
+        "opinionType": "意見",
+        "bodyLength": 2118,
+        "judgeId": "ret_真野毅"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5108
+    "pdfTextLength": 5108,
+    "opinionsEdited": "2026-12-25 意見のあとに判決の本文が続くため、終わりを手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "73217",
@@ -595678,10 +596498,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74315/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "意見",
+        "bodyLength": 701,
+        "judgeId": "ret_下飯坂潤夫"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2508
+    "pdfTextLength": 2508,
+    "concurrences": []
   },
   {
     "hanreiId": "74316",
@@ -596513,11 +597341,20 @@
     "fullTextPdf": "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-74353.pdf",
     "detailUrl": "https://www.courts.go.jp/hanrei/74353/detail2/index.html",
     "needsReview": false,
-    "unanimous": false,
-    "individualOpinions": [],
+    "unanimous": true,
+    "individualOpinions": [
+      {
+        "judge": "下飯坂潤夫",
+        "opinionType": "補足意見",
+        "bodyLength": 486,
+        "judgeId": "ret_下飯坂潤夫"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1346
+    "pdfTextLength": 1346,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "74354",
@@ -598530,10 +599367,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74444/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "入江俊郎",
+        "opinionType": "反対意見",
+        "bodyLength": 221,
+        "judgeId": "ret_入江俊郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 2116
+    "pdfTextLength": 2116,
+    "concurrences": []
   },
   {
     "hanreiId": "74445",
@@ -603089,10 +603934,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74636/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 1351,
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 5354
+    "pdfTextLength": 5354,
+    "opinionsEdited": "2026-12-25 意見のあとに判決の本文が続くため、終わりを手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "74637",
@@ -605338,10 +606192,31 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/74735/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "沢田竹治郎",
+        "opinionType": "補足意見",
+        "bodyLength": 90,
+        "jointWith": [
+          "斎藤悠輔"
+        ],
+        "judgeId": "ret_澤田竹治郎"
+      },
+      {
+        "judge": "斎藤悠輔",
+        "opinionType": "補足意見",
+        "bodyLength": 90,
+        "jointWith": [
+          "沢田竹治郎"
+        ],
+        "judgeId": "ret_齋藤悠輔"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 813
+    "pdfTextLength": 813,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "74736",
@@ -618407,10 +619282,30 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/75313/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 249,
+        "jointWith": [
+          "谷村唯一郎"
+        ],
+        "judgeId": "ret_小谷勝重"
+      },
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "補足意見",
+        "bodyLength": 249,
+        "jointWith": [
+          "小谷勝重"
+        ],
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1535
+    "pdfTextLength": 1535,
+    "concurrences": []
   },
   {
     "hanreiId": "75314",
@@ -632036,10 +632931,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/75919/detail2/index.html",
     "needsReview": false,
     "unanimous": true,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "小谷勝重",
+        "opinionType": "補足意見",
+        "bodyLength": 797,
+        "judgeId": "ret_小谷勝重"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1316
+    "pdfTextLength": 1316,
+    "opinionsEdited": "2026-12-25 意見のあとに判決の本文が続くため、終わりを手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "75920",
@@ -655174,10 +656078,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/76940/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "谷村唯一郎",
+        "opinionType": "反対意見",
+        "bodyLength": 427,
+        "judgeId": "ret_谷村唯一郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1104
+    "pdfTextLength": 1104,
+    "concurrences": [],
+    "opinionsEdited": "2026-12-25 見出しは「意見」、結語は「除く」だけで種別が無い。原判決を破棄して差し戻すべきとするもので反対意見とした"
   },
   {
     "hanreiId": "76941",
@@ -670162,10 +671075,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/77619/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "横田正俊",
+        "opinionType": "意見",
+        "bodyLength": 511,
+        "judgeId": "ret_横田正俊"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1593
+    "pdfTextLength": 1593,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "77620",
@@ -670852,10 +671774,19 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/77650/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "石坂修一",
+        "opinionType": "補足意見",
+        "bodyLength": 582,
+        "judgeId": "ret_石坂修一"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1415
+    "pdfTextLength": 1415,
+    "opinionsEdited": "2026-12-25 見出しの書き方（論点や氏名の書き方）が決まった形でなく自動では拾えないため手で指定。種別は見出しのとおり",
+    "concurrences": []
   },
   {
     "hanreiId": "77651",
@@ -671556,10 +672487,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/77682/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "横田正俊",
+        "opinionType": "意見",
+        "bodyLength": 519,
+        "judgeId": "ret_横田正俊"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1308
+    "pdfTextLength": 1308,
+    "concurrences": []
   },
   {
     "hanreiId": "77683",
@@ -673433,10 +674372,18 @@
     "detailUrl": "https://www.courts.go.jp/hanrei/77767/detail2/index.html",
     "needsReview": false,
     "unanimous": false,
-    "individualOpinions": [],
+    "individualOpinions": [
+      {
+        "judge": "入江俊郎",
+        "opinionType": "意見",
+        "bodyLength": 652,
+        "judgeId": "ret_入江俊郎"
+      }
+    ],
     "panel": [],
     "hasActiveJudge": false,
-    "pdfTextLength": 1477
+    "pdfTextLength": 1477,
+    "concurrences": []
   },
   {
     "hanreiId": "77768",

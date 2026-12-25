@@ -24,16 +24,19 @@ v2（2026-12-25）で直した読み違い（HANDOFF 37章）:
   読み取りを直したら、本文の控えがある判例を FORCE_IDS で全件作り直し、変わったものを1件ずつ主文と照らす。
 
 使い方:
-  MODE=text python scripts/fill_outcome.py   … 本文インデックスにある判例だけ（ネット不要）
+  MODE=text python scripts/fill_outcome.py   … 本文の控え（text_index と text_archive）にある判例だけ（ネット不要）
   MODE=pdf  python scripts/fill_outcome.py   … 残りをPDFから（Actions の fill-outcome で実行）
   DRY_RUN=1 で書き込まずに件数と例だけ表示。FORCE_IDS=97313,97225 で作り直し。LIMIT で1回の上限。
 
-出力: data/outcome_fill.json  { 判例ID: {"outcome": 種類 or null, "shubun": [項, …], "src": "text"|"pdf", "override": true（任意）} }
+出力: data/outcome_fill.json  { 判例ID: {"outcome": 種類 or null, "shubun": [項, …], "src": "text"|"pdf"|"manual", "override": true（任意）} }
       build_app_data.py が、結果が空の判例と、override の付いた判例にだけ使う。
 
 一覧の結果が主文と食い違う判例（2026-12-24〜）:
   裁判所の一覧ページの「結果」そのものが誤っていることがある（例: 56622 は一覧が「棄却」、主文は「原判決を破棄する」）。
   FORCE_IDS に、一覧に結果がある判例を指定すると override を付けて保存し、主文から決めた結果を優先する。
+  一覧に「棄却」などとあっても、公訴棄却・保釈保証金の没取・判決の更正のように種類が無いものは、
+  outcome を null のまま override を付ける（画面では「主文のとおり」と主文を出す。2026-12-25〜。50711 など）。
+  主文の見出しが無い決定は手で書き、src を "manual" にする（77561）。manual は FORCE_IDS でも作り直さない。
   一部破棄を一覧が「破棄自判」「破棄差戻」としているだけの違いは多数あるので、一括では使わない。
 """
 import gzip
@@ -47,6 +50,7 @@ import unicodedata
 
 DETAIL_JSON = "data/opinions_detail.json"
 TEXT_INDEX = "data/text_index.jsonl.gz"
+TEXT_ARCHIVE = "data/text_archive.jsonl.gz"   # 点検用の本文（1999年までの小法廷）
 OUT_JSON = "data/outcome_fill.json"
 PDF_BASE = os.environ.get("PDF_BASE", "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-")
 MODE = os.environ.get("MODE", "text")
@@ -176,18 +180,22 @@ def main():
     detail = json.load(open(DETAIL_JSON, encoding="utf-8"))
     out = json.load(open(OUT_JSON, encoding="utf-8")) if os.path.exists(OUT_JSON) else {}
     targets = [str(r["hanreiId"]) for r in detail
-               if (not r.get("outcome") and str(r["hanreiId"]) not in out) or str(r["hanreiId"]) in FORCE]
+               if ((not r.get("outcome") and str(r["hanreiId"]) not in out) or str(r["hanreiId"]) in FORCE)
+               and (out.get(str(r["hanreiId"])) or {}).get("src") != "manual"]
     listed = {str(r["hanreiId"]): r.get("outcome") for r in detail}   # 裁判所の一覧の結果
     print(f"結果が空で未処理: {len(targets)}件（MODE={MODE}）", file=sys.stderr)
 
     texts = {}
     if MODE == "text":
         want = set(targets)
-        with gzip.open(TEXT_INDEX, "rt", encoding="utf-8") as f:
-            for line in f:
-                r = json.loads(line)
-                if r["hanreiId"] in want:
-                    texts[r["hanreiId"]] = r["text"]
+        for path in (TEXT_ARCHIVE, TEXT_INDEX):   # 両方にあれば TEXT_INDEX を使う
+            if not os.path.exists(path):
+                continue
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                for line in f:
+                    r = json.loads(line)
+                    if r["hanreiId"] in want:
+                        texts[r["hanreiId"]] = r["text"]
         todo = [t for t in targets if t in texts]
     else:
         import requests
@@ -208,7 +216,7 @@ def main():
             lines = extract_shubun(text)
             kind = classify(lines)
             out[hid] = {"outcome": kind, "shubun": for_page(lines), "src": src}
-            if kind and listed.get(hid) and listed[hid] != kind:   # 一覧の結果が主文と食い違う（FORCE_IDS で指定したときだけ来る）
+            if lines and listed.get(hid) and listed[hid] != kind:   # 一覧の結果が主文と食い違う（FORCE_IDS で指定したときだけ来る）
                 out[hid]["override"] = True
             done += 1
             if not kind:

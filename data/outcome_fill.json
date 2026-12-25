@@ -972,6 +972,14 @@
   ],
   "src": "pdf"
  },
+ "50711": {
+  "outcome": null,
+  "shubun": [
+   "本件公訴を棄却する。"
+  ],
+  "src": "text",
+  "override": true
+ },
  "50724": {
   "outcome": "破棄自判",
   "shubun": [
@@ -6435,6 +6443,14 @@
   ],
   "src": "pdf"
  },
+ "59596": {
+  "outcome": null,
+  "shubun": [
+   "本件公訴を棄却する。"
+  ],
+  "src": "text",
+  "override": true
+ },
  "59601": {
   "outcome": "一部破棄",
   "shubun": [
@@ -6557,6 +6573,14 @@
    "その余の部分に対する本件上告を棄却する。"
   ],
   "src": "text"
+ },
+ "60010": {
+  "outcome": null,
+  "shubun": [
+   "本件公訴を棄却する。"
+  ],
+  "src": "text",
+  "override": true
  },
  "60078": {
   "outcome": "原決定取消",
@@ -9906,6 +9930,14 @@
   "shubun": [],
   "src": "text"
  },
+ "67519": {
+  "outcome": null,
+  "shubun": [
+   "本件公訴を棄却する。"
+  ],
+  "src": "text",
+  "override": true
+ },
  "67632": {
   "outcome": "破棄差戻",
   "shubun": [
@@ -10474,6 +10506,14 @@
   ],
   "src": "pdf"
  },
+ "69629": {
+  "outcome": null,
+  "shubun": [
+   "昭和三八年七月四日名古屋地方裁判所新城支部がAに対してした保釈決定に基づき、同日納付された保釈保証金拾万円は、全部これを没取する。"
+  ],
+  "src": "text",
+  "override": true
+ },
  "69640": {
   "outcome": "原判決変更",
   "shubun": [
@@ -10501,6 +10541,22 @@
    "その余の部分に関する上告を棄却する。"
   ],
   "src": "text"
+ },
+ "69880": {
+  "outcome": "却下",
+  "shubun": [
+   "本件上告を却下する。"
+  ],
+  "src": "text",
+  "override": true
+ },
+ "69883": {
+  "outcome": "却下",
+  "shubun": [
+   "本件再審の訴を却下する。"
+  ],
+  "src": "text",
+  "override": true
  },
  "70067": {
   "outcome": "棄却",
@@ -10705,6 +10761,14 @@
   "outcome": "破棄自判",
   "shubun": [
    "原判決を破毀する。"
+  ],
+  "src": "text",
+  "override": true
+ },
+ "70703": {
+  "outcome": "棄却",
+  "shubun": [
+   "本件抗告を棄却する。"
   ],
   "src": "text",
   "override": true
@@ -11626,6 +11690,22 @@
   ],
   "src": "pdf"
  },
+ "73771": {
+  "outcome": "却下",
+  "shubun": [
+   "本件抗告を却下する。"
+  ],
+  "src": "text",
+  "override": true
+ },
+ "73857": {
+  "outcome": "却下",
+  "shubun": [
+   "本件抗告を却下する。"
+  ],
+  "src": "text",
+  "override": true
+ },
  "73955": {
   "outcome": null,
   "shubun": [
@@ -12011,6 +12091,18 @@
    "被告人を免訴する。"
   ],
   "src": "text"
+ },
+ "75201": {
+  "outcome": "一部破棄",
+  "shubun": [
+   "原判決中被告人らに関する部分を破棄する。",
+   "被告人Aを罰金二万円に処する。",
+   "右罰金を完納することができないときは金二百円を一日に換算した期間、同被告人を労役場に留置する。",
+   "被告人Aの物価統制令違反の事実について同被告人を免訴する。",
+   "被告人Bを免訴する。"
+  ],
+  "src": "text",
+  "override": true
  },
  "75202": {
   "outcome": "一部破棄",
@@ -12422,10 +12514,26 @@
   ],
   "src": "pdf"
  },
+ "76577": {
+  "outcome": null,
+  "shubun": [
+   "右判決理由中「従つて同法六条の三の規定に基く地方長官の農地委員会に対する指示の制度もなくなつたのであるから」とある部分を「従つて同法六条の三の規定に基く指示の制度もなくなつたのであるから」と更正する。"
+  ],
+  "src": "text",
+  "override": true
+ },
  "76596": {
   "outcome": null,
   "shubun": [],
   "src": "pdf"
+ },
+ "76611": {
+  "outcome": "棄却",
+  "shubun": [
+   "本件上告を棄却する。"
+  ],
+  "src": "text",
+  "override": true
  },
  "76649": {
   "outcome": null,
@@ -12547,6 +12655,14 @@
   ],
   "src": "text"
  },
+ "77036": {
+  "outcome": "却下",
+  "shubun": [
+   "本件再審の訴を却下する。"
+  ],
+  "src": "text",
+  "override": true
+ },
  "77100": {
   "outcome": "一部破棄",
   "shubun": [
@@ -12610,6 +12726,22 @@
    "本件その余の上告を棄却する。"
   ],
   "src": "pdf"
+ },
+ "77561": {
+  "outcome": "却下",
+  "shubun": [
+   "右抗告状は却下する。"
+  ],
+  "src": "manual",
+  "override": true
+ },
+ "77573": {
+  "outcome": "棄却",
+  "shubun": [
+   "本件抗告を棄却する。"
+  ],
+  "src": "text",
+  "override": true
  },
  "77575": {
   "outcome": "一部破棄",
