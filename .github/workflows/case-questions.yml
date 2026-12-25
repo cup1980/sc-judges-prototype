@@ -35,6 +35,10 @@ on:
         options:
           - "false"
           - "true"
+      regen_model:
+        description: "submit用。このモデルで作ったものだけ作り直す（例 claude-sonnet-4-6。手で直したものは残す）"
+        required: false
+        default: ""
       dry_run:
         description: "merge用。true なら書き換えず件数の確認だけ行う"
         required: false
@@ -70,6 +74,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODE: ${{ inputs.mode }}
           TEST_LIMIT: ${{ inputs.test_limit }}
+          REGEN_MODEL: ${{ inputs.regen_model }}
           REGENERATE: ${{ inputs.regenerate == 'true' && '1' || '' }}
           DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '' }}
         run: python scripts/case_questions.py

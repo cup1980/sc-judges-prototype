@@ -23,7 +23,7 @@ verify_summaries.py — サイトに出している要約・問い・個別意�
   ONLY      判例IDのカンマ区切り（SCOPE=only のとき）
   LIMIT     最大件数（0=すべて）
   WORKERS   同時に投げる数（既定 4）
-  MODEL     既定 claude-sonnet-5-5
+  MODEL     既定 claude-sonnet-5-6
   REDO      1 なら点検済みも点検し直す
 """
 import gzip
@@ -40,7 +40,7 @@ SCOPE = os.environ.get("SCOPE", "priority")
 ONLY = [x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()]
 LIMIT = int(os.environ.get("LIMIT", "0") or 0)
 WORKERS = int(os.environ.get("WORKERS", "4") or 4)
-MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-6")
 REDO = os.environ.get("REDO", "") == "1"
 
 APP = "public/app-data"
@@ -185,7 +185,7 @@ def check_one(client, hid, rec, text):
     import anthropic
     retryable = tuple(getattr(anthropic, n) for n in ("RateLimitError", "APIConnectionError", "InternalServerError")
                       if hasattr(anthropic, n))
-    kw = dict(model=MODEL, max_tokens=2500, system=SYSTEM,
+    kw = dict(model=MODEL, max_tokens=8000, system=SYSTEM,
               messages=[{"role": "user", "content": build_prompt(rec, text)}])
     for i in range(4):
         try:

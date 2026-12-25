@@ -31,9 +31,11 @@ MODE=merge   : case_questions.json を判例シャードと cases_index.json に
 環境変数:
   MODE        preview / submit / collect / direct / merge（必須）
   TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20）。新しい判例から順に投入する
-  MODEL       既定 claude-sonnet-5-5（2026-11-20 変更。旧 claude-sonnet-4-6）（第5段と同じ）
+  MODEL       既定 claude-sonnet-5-6（2026-12-25 変更。旧 claude-sonnet-5-5）（第5段と同じ）
   TEXT_HEAD   判決本文の冒頭を何字まで渡すか（既定 1500。0で渡さない）
   TEXT_TAIL   多数意見の結論部分（最初の個別意見の直前）を何字まで渡すか（既定 1200。0で渡さない）
+  REGEN_MODEL submit用。指定したモデルで作った問いだけを作り直す（例 claude-sonnet-4-6）。
+              手で直したもの（fixed）と、人数や補足を手で入れたもの（issues・also）は対象外
   REGENERATE  1 なら生成済みも含めて全部作り直す
   DRY_RUN     merge用。1 なら書き換えず件数確認のみ
 実行前: pip install anthropic（submit / collect のみ必要）
@@ -51,7 +53,9 @@ TEXT_INDEX = "data/text_index.jsonl.gz"
 OUT_JSON = "data/case_questions.json"
 STATE_JSON = "data/question_batch_state.json"
 
-MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-6")
+REGEN_MODEL = os.environ.get("REGEN_MODEL", "").strip()
+MAX_TOKENS = 4000         # 5.6 は考える過程（thinking）も出力の上限に含まれるため余裕を持たせる
 
 
 def response_text(msg):
@@ -239,7 +243,11 @@ def load_done():
 
 def todo_list(targets, done):
     force = os.environ.get("REGENERATE", "").lower() in ("1", "true", "yes")
-    ids = [h for h in targets if force or h not in done or done[h].get("error") or not done[h].get("question")]
+    if REGEN_MODEL:
+        ids = [h for h in targets if (done.get(h) or {}).get("model") == REGEN_MODEL
+               and not any(done[h].get(f) for f in ("fixed", *MANUAL_FIELDS))]
+    else:
+        ids = [h for h in targets if force or h not in done or done[h].get("error") or not done[h].get("question")]
     # 新しい判例から。試運転（TEST_LIMIT）で最近の事件を確認できるようにする
     ids.sort(key=lambda h: sort_date(targets[h].get("date")), reverse=True)
     limit = int(os.environ.get("TEST_LIMIT", "0") or 0)
@@ -289,7 +297,7 @@ def submit(client):
         "custom_id": f"q{hid}",
         "params": {
             "model": MODEL,
-            "max_tokens": 1500,
+            "max_tokens": MAX_TOKENS,
             "system": SYSTEM,
             "messages": [{"role": "user",
                           "content": build_prompt(targets[hid], heads.get(hid))}],
@@ -297,7 +305,8 @@ def submit(client):
     } for hid in ids]
 
     batch = client.messages.batches.create(requests=reqs)
-    json.dump({"batch_id": batch.id, "submitted": len(reqs), "collected": False},
+    json.dump({"batch_id": batch.id, "submitted": len(reqs), "model": MODEL,
+               "regen": bool(REGEN_MODEL), "collected": False},
               open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(f"投入完了: batch_id={batch.id} / {len(reqs)}件")
     print("→ 時間を置いてから MODE=collect を実行してください。")
@@ -347,7 +356,7 @@ def direct(client):
     heads = load_text_parts(set(ids))
     ok = err = 0
     for hid in ids:
-        kw = dict(model=MODEL, max_tokens=1500, system=SYSTEM,
+        kw = dict(model=MODEL, max_tokens=MAX_TOKENS, system=SYSTEM,
                   messages=[{"role": "user", "content": build_prompt(targets[hid], heads.get(hid))}])
         msg = None
         for i in range(3):
@@ -399,9 +408,23 @@ def collect(client):
         return
 
     done = load_done()
-    ok = err = unsure = 0
+    model = state.get("model") or MODEL   # 投入したときのモデル
+    ok = err = unsure = kept = 0
     for entry in client.messages.batches.results(batch_id):
         hid = entry.custom_id[1:]
+        if state.get("regen"):   # 作り直し：サイトに出せない結果なら元の問いを残す
+            try:
+                rec = dict(to_record(response_text(entry.result.message)), model=model)
+                if not publishable({hid: rec}):
+                    raise ValueError("確信なし、または長すぎる")
+            except Exception as e:
+                log(f"  元の問いを残す: {hid}（{entry.result.type} {str(e)[:60]}）")
+                kept += 1
+                continue
+            if not (done.get(hid) or {}).get("fixed"):
+                done[hid] = keep_manual(done.get(hid), rec)
+                ok += 1
+            continue
         if entry.result.type == "succeeded":
             try:
                 d = parse(response_text(entry.result.message))
@@ -414,7 +437,7 @@ def collect(client):
                     "answer": (d.get("answer") or "").strip(),
                     "answerEasy": (d.get("answerEasy") or "").strip(),
                     "confident": bool(d.get("confident", False)),
-                    "model": MODEL,
+                    "model": model,
                 })
                 ok += 1
                 if not done[hid]["confident"]:
@@ -429,7 +452,7 @@ def collect(client):
     json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     state["collected"] = True
     json.dump(state, open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print(f"取得完了: 成功{ok}（うち確信なし{unsure}・サイトには出さない） / 失敗{err} / 累計{len(done)}")
+    print(f"取得完了: 成功{ok}（うち確信なし{unsure}・サイトには出さない） / 失敗{err} / 元の問いを残した{kept} / 累計{len(done)}")
     print("→ 内容を確認してから MODE=merge を実行してください。")
 
 

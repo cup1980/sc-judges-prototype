@@ -59,7 +59,7 @@ BACKUP_JSON = "data/summary_backup.json"
 STATE_JSON = "data/resummary_batch_state.json"
 SKIP_JSON = "data/resummary_skip.json"
 PDF_BASE = os.environ.get("PDF_BASE", "https://cup1980.xsrv.jp/pdf/")
-# MODEL を指定すると全件そのモデル。空なら第4段と同じ振り分け（現職の裁判官が担当→Sonnet 5.5、他→Haiku 5.5）
+# MODEL を指定すると全件そのモデル。空なら第4段と同じ振り分け（現職の裁判官が担当→Sonnet 5.6、他→Haiku 5.5）
 MODEL = os.environ.get("MODEL", "")
 
 

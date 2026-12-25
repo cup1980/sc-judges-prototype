@@ -31,6 +31,10 @@ on:
         description: "これ未満の意見は要約せず本文をそのまま記録（既定60字）"
         required: false
         default: "60"
+      regen_model:
+        description: "submit用。このモデルで作ったものだけ作り直す（例 claude-sonnet-4-6。手で直したものは残す）"
+        required: false
+        default: ""
       dry_run:
         description: "fixnames用。true なら書き換えず対象の確認だけ行う"
         required: false
@@ -67,6 +71,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           TEST_LIMIT: ${{ inputs.test_limit }}
           MIN_BODY: ${{ inputs.min_body }}
+          REGEN_MODEL: ${{ inputs.regen_model }}
         run: python scripts/opinion_summaries.py
 
       - name: Fix judge names

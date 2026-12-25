@@ -33,7 +33,9 @@ MODE=direct  : 未要約の意見を、その場で1件ずつ要約して保存�
 環境変数:
   MODE        extract / submit / collect（必須）
   TEST_LIMIT  submitで投入する最大件数（0=未処理全部。試すときは 20 など）
-  MODEL       既定 claude-sonnet-5-5（2026-11-20 変更。旧 claude-sonnet-4-6）
+  MODEL       既定 claude-sonnet-5-6（2026-12-25 変更。旧 claude-sonnet-5-5）
+  REGEN_MODEL submit用。指定したモデルで作った要約だけを作り直す（例 claude-sonnet-4-6）。
+              手で直した要約（edited）は対象外。新しい要約ができるまで元の要約は残す
   MIN_BODY    これ未満の意見は要約せず「引用のみ」と記録（既定 200字）
 実行前: pip install anthropic
 """
@@ -56,7 +58,9 @@ OUT_JSON = "data/opinion_summaries.json"
 STATE_JSON = "data/opinion_batch_state.json"
 DEBUG_JSON = "data/opinion_extract_debug.json"
 
-MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-6")
+REGEN_MODEL = os.environ.get("REGEN_MODEL", "").strip()
+MAX_TOKENS = 6000         # 5.6 は考える過程（thinking）も出力の上限に含まれるため余裕を持たせる
 
 
 def response_text(msg):
@@ -111,6 +115,7 @@ SYSTEM = (
     "裁判官が書いた個別意見を読み、その裁判官が何を主張したのかを正確に伝えます。"
     "判決文にない事実を補ってはいけません。断定できない部分は書かないでください。"
     "特定の政治的立場に寄らず、その裁判官の論旨を中立に要約してください。"
+    "年は元号で書いてください（西暦に直したり、併記したりしない）。"
 )
 
 PROMPT = """次は最高裁判決に付された個別意見の全文です。この裁判官が何を主張したかを要約してください。
@@ -159,6 +164,18 @@ def short_record(v):
 def base_of(v):
     """要約レコードに引き継ぐ項目（本文の側から写す）。matchBodyLength は同じ裁判官の2本目以降だけにある。"""
     return {k: v[k] for k in ("hanreiId", "judge", "judgeId", "opinionType", "bodyLength", "matchBodyLength") if k in v}
+
+
+def record_of(base, d, model):
+    """AIの出力を保存用のレコードにする。"""
+    return dict(base,
+                headline=(d.get("headline") or "")[:40],
+                summary=d.get("summary") or "",
+                headlineEasy=(d.get("headlineEasy") or "")[:40],
+                summaryEasy=d.get("summaryEasy") or "",
+                stance=d.get("stance") or "",
+                substantive=bool(d.get("substantive", True)),
+                model=model)
 
 
 def log(*a):
@@ -413,8 +430,16 @@ def load_done():
 def submit(client):
     if not os.path.exists(BODIES_JSON):
         sys.exit(f"{BODIES_JSON} がありません。先に MODE=extract を実行してください。")
+    # 未回収のバッチが残っているのに次を投入すると、前の結果を取り損ねる
+    if os.path.exists(STATE_JSON):
+        st = json.load(open(STATE_JSON, encoding="utf-8"))
+        if st.get("collected") is False:
+            sys.exit(f"未回収のバッチ {st.get('batch_id')} があります。先に MODE=collect を実行してください。")
     bodies = json.load(open(BODIES_JSON, encoding="utf-8"))
     done = load_done()
+    if REGEN_MODEL:
+        submit_regen(client, bodies, done)
+        return
 
     # やさしい版が無いレコードは作り直す（v1で生成した分が該当）。
     # RESUMMARIZE=1 を指定すると、要約済みでも全部やり直す。
@@ -470,6 +495,40 @@ def submit(client):
         print("投入対象がありません。")
         return
 
+    send_batch(client, todo, coauthors)
+
+
+def regen_targets(bodies, done):
+    """REGEN_MODEL で作った要約のうち作り直すもの。[(代表のキー, 本文)] と {代表のキー: [同じ本文のキー]} を返す。
+    連名で一部だけ別のモデルの要約になっているものは、カードの中でそろうようにまとめて作り直す。"""
+    groups = {}
+    for key, v in bodies.items():
+        if key in done and v["bodyLength"] >= MIN_BODY:
+            groups.setdefault((v["hanreiId"], v["body"]), []).append(key)
+    todo, members = [], {}
+    for keys in groups.values():
+        keys = [k for k in keys if not done[k].get("edited")]
+        if any(done[k].get("model") == REGEN_MODEL for k in keys):
+            todo.append((keys[0], bodies[keys[0]]))
+            members[keys[0]] = keys
+    return todo, members
+
+
+def submit_regen(client, bodies, done):
+    todo, members = regen_targets(bodies, done)
+    limit = int(os.environ.get("TEST_LIMIT", "0") or 0)
+    if limit:
+        todo = todo[:limit]
+        log(f"TEST_LIMIT={limit} 試運転モード")
+    log(f"{REGEN_MODEL} の要約を作り直す: {sum(len(members[k]) for k, _ in todo)}件（投入は{len(todo)}件）")
+    if not todo:
+        print("投入対象がありません。")
+        return
+    names = {k: [bodies[m].get("judge") or "" for m in members[k]] for k, _ in todo}
+    send_batch(client, todo, names, regen={k: members[k] for k, _ in todo})
+
+
+def send_batch(client, todo, coauthors, regen=None):
     # custom_id は英数字・ハイフン・アンダースコアのみ（^[a-zA-Z0-9_-]{1,64}$）。
     # キーは「判例ID:判事名」で日本語を含むため、連番を振って対応表をstateに持つ。
     reqs, keymap = [], {}
@@ -489,14 +548,17 @@ def submit(client):
             "custom_id": cid,
             "params": {
                 "model": MODEL,
-                "max_tokens": 3000,
+                "max_tokens": MAX_TOKENS,
                 "system": SYSTEM,
                 "messages": [{"role": "user", "content": prompt}],
             },
         })
 
     batch = client.messages.batches.create(requests=reqs)
-    json.dump({"batch_id": batch.id, "submitted": len(reqs), "keymap": keymap},
+    state = {"batch_id": batch.id, "submitted": len(reqs), "model": MODEL, "collected": False, "keymap": keymap}
+    if regen:
+        state["regen"] = regen   # 作り直し。{代表のキー: [同じ要約を入れるキー]}
+    json.dump(state,
               open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(f"投入完了: batch_id={batch.id} / {len(reqs)}件")
     print("→ 時間を置いてから MODE=collect を実行してください。")
@@ -521,6 +583,8 @@ def collect(client):
     state = json.load(open(STATE_JSON, encoding="utf-8"))
     batch_id = state["batch_id"]
     keymap = state.get("keymap", {})
+    model = state.get("model") or MODEL   # 投入したときのモデル
+    regen = state.get("regen") or {}
     b = client.messages.batches.retrieve(batch_id)
     log(f"batch {batch_id} / status={b.processing_status} / {b.request_counts}")
     if b.processing_status != "ended":
@@ -529,7 +593,7 @@ def collect(client):
 
     bodies = json.load(open(BODIES_JSON, encoding="utf-8"))
     done = load_done()
-    ok = err = 0
+    ok = err = kept = 0
 
     for entry in client.messages.batches.results(batch_id):
         key = keymap.get(entry.custom_id)
@@ -537,17 +601,25 @@ def collect(client):
         if not src:
             continue
         base = base_of(src)
+        if key in regen:   # 作り直し：うまく読めなかったものは元の要約を残す
+            try:
+                d = parse(response_text(entry.result.message))
+                if not all(d.get(f) for f in ("headline", "summary", "headlineEasy", "summaryEasy")):
+                    raise ValueError("空の項目がある")
+            except Exception as e:
+                log(f"  元の要約を残す: {key}（{entry.result.type} {str(e)[:60]}）")
+                kept += 1
+                continue
+            for k in regen[key]:
+                if k not in bodies or bodies[k]["body"] != src["body"] or (done.get(k) or {}).get("edited"):
+                    continue   # 投入後に本文が変わった・手で直した
+                done[k] = record_of(base_of(bodies[k]), d, model)
+            ok += 1
+            continue
         if entry.result.type == "succeeded":
             try:
                 d = parse(response_text(entry.result.message))
-                done[key] = dict(base,
-                                 headline=(d.get("headline") or "")[:40],
-                                 summary=d.get("summary") or "",
-                                 headlineEasy=(d.get("headlineEasy") or "")[:40],
-                                 summaryEasy=d.get("summaryEasy") or "",
-                                 stance=d.get("stance") or "",
-                                 substantive=bool(d.get("substantive", True)),
-                                 model=MODEL)
+                done[key] = record_of(base, d, model)
                 ok += 1
             except Exception as e:
                 done[key] = dict(base, error=f"parse: {str(e)[:80]}")
@@ -574,7 +646,9 @@ def collect(client):
     json.dump(done, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     remaining = sum(1 for k, v in bodies.items()
                     if k not in done and v["bodyLength"] >= MIN_BODY)
-    print(f"取得完了: 成功{ok} / 失敗{err} / 累計{len(done)} / 残り{remaining}")
+    state["collected"] = True
+    json.dump(state, open(STATE_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"取得完了: 成功{ok} / 失敗{err} / 元の要約を残した{kept} / 累計{len(done)} / 残り{remaining}")
 
 
 # ── direct ───────────────────────────────────────────────────────────
@@ -648,7 +722,7 @@ def direct(client):
             body=v["body"],
         )
         try:
-            msg = create_with_retry(client, model=MODEL, max_tokens=3000, system=SYSTEM,
+            msg = create_with_retry(client, model=MODEL, max_tokens=MAX_TOKENS, system=SYSTEM,
                                     messages=[{"role": "user", "content": prompt}])
         except Exception as e:
             # 通信・APIの失敗は記録しない（記録すると「済」扱いになり、翌日やり直されない）
@@ -657,14 +731,7 @@ def direct(client):
             continue
         try:
             d = parse(response_text(msg))
-            done[key] = dict(base,
-                             headline=(d.get("headline") or "")[:40],
-                             summary=d.get("summary") or "",
-                             headlineEasy=(d.get("headlineEasy") or "")[:40],
-                             summaryEasy=d.get("summaryEasy") or "",
-                             stance=d.get("stance") or "",
-                             substantive=bool(d.get("substantive", True)),
-                             model=MODEL)
+            done[key] = record_of(base, d, MODEL)
             made[(v["hanreiId"], v["body"])] = {
                 k: done[key][k] for k in ("headline", "summary", "headlineEasy",
                                           "summaryEasy", "stance", "substantive", "model")}

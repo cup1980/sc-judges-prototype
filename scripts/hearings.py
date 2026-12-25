@@ -23,7 +23,7 @@ hearings.py
 
 環境変数:
   DRY_RUN=1  fetch で書き込まず、読み取った行と表のHTML冒頭をログに出す（確認用）
-  MODEL      既定 claude-sonnet-5-5（2026-11-20 変更。旧 claude-sonnet-4-6）
+  MODEL      既定 claude-sonnet-5-6（2026-12-25 変更。旧 claude-sonnet-5-5）
   KEEP_DAYS  サイト用に残す過去の日数（既定 60）
 実行前: pip install requests beautifulsoup4（describe は pdfminer.six anthropic も）
 """
@@ -44,7 +44,7 @@ BRIEFS_JSON = "data/hearing_briefs.json"
 CASES_INDEX = "public/app-data/cases_index.json"
 OUT_JSON = "public/app-data/hearings.json"
 
-MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-6")
 
 
 def response_text(msg):
@@ -368,7 +368,7 @@ def cmd_describe():
             briefs[url] = {"error": "notext", "chars": len(text)}
             err += 1
             continue
-        kw = dict(model=MODEL, max_tokens=2000, system=SYSTEM, messages=[{"role": "user", "content": PROMPT.format(
+        kw = dict(model=MODEL, max_tokens=4000, system=SYSTEM, messages=[{"role": "user", "content": PROMPT.format(
             caseName=rep.get("caseName") or "", kind=rep.get("kind") or "",
             division=rep.get("division") or "", text=text[:MAX_TEXT])}])
         msg = None

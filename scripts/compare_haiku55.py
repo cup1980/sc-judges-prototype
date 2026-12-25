@@ -46,6 +46,7 @@ HEADERS  = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 PRICE = {
     "claude-haiku-5-5":          (0.10, 0.50),   # 10万トークン以下のプロンプト
     "claude-haiku-4-5-20251001": (1.00, 5.00),
+    "claude-sonnet-5-6":         (2.00, 10.00),
     "claude-sonnet-5-5":         (2.00, 10.00),
     "claude-sonnet-4-6":         (3.00, 15.00),
     "claude-opus-5-5":           (4.00, 20.00),

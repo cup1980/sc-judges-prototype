@@ -4,7 +4,7 @@ name: verify-summaries
 # 結果は data/verify_summaries.json に保存するだけで、サイトの表示は変えない（[skip ci]）。
 #
 #   mode=preview … 対象の件数だけ確認（AI不要・無料）
-#   mode=direct  … その場で点検（Sonnet 5.5。優先分の約200件で十数分）
+#   mode=direct  … その場で点検（Sonnet 5.6。優先分の約200件で十数分）
 on:
   workflow_dispatch:
     inputs:

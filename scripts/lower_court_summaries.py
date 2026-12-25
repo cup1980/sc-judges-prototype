@@ -18,7 +18,7 @@ MODE=direct  : 未作成のものを、その場で1件ずつ作って保存す�
 
 環境変数:
   MODE        preview / direct（既定 preview）
-  MODEL       既定 claude-sonnet-4-6
+  MODEL       既定 claude-sonnet-5-6（2026-12-25 変更。旧 claude-sonnet-4-6）
   LIMIT       今回作る最大件数（既定 0＝全部）
   REGENERATE  1 なら作成済みも作り直す
   SLEEP       1件ごとの待ち秒（既定 1.0）
@@ -39,7 +39,7 @@ PDF_URL = "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-{id}.pdf"
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch research bot)"}
 
 MODE = os.environ.get("MODE", "preview")
-MODEL = os.environ.get("MODEL", "claude-sonnet-4-6")
+MODEL = os.environ.get("MODEL", "claude-sonnet-5-6")
 LIMIT = int(os.environ.get("LIMIT") or "0")
 REGENERATE = os.environ.get("REGENERATE") == "1"
 SLEEP = float(os.environ.get("SLEEP") or "1.0")
@@ -52,6 +52,7 @@ SYSTEM = (
     "与えられた判決文にない事実や結論を補ってはいけません。"
     "当事者の実名は使わず、「原告」「被告」「国」「会社」「検察官」「被告人」などの立場で書いてください。"
     "どちらかの立場に肩入れする言い回しは避けてください。"
+    "年は元号で書いてください（西暦に直したり、併記したりしない）。"
 )
 
 PROMPT = """次は、ある事件の{role}の判決（{court} {date}）です。最高裁で争われる前の段階で、この裁判所に何が求められ、どう判断したのかを、一般の読者向けにまとめてください。
@@ -121,9 +122,10 @@ def call(client, prompt):
     import anthropic
     for attempt in range(3):
         try:
-            msg = client.messages.create(model=MODEL, max_tokens=800, system=SYSTEM,
+            msg = client.messages.create(model=MODEL, max_tokens=4000, system=SYSTEM,
                                          messages=[{"role": "user", "content": prompt}])
-            return parse_json(msg.content[0].text)
+            # 先頭が text 以外のブロック（thinking）のことがあるので、text だけを連結する
+            return parse_json("".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text"))
         except anthropic.RateLimitError:
             wait = 60 * (attempt + 1)
             print(f"  RateLimit、{wait}s待機 ({attempt + 1}/3)", file=sys.stderr)

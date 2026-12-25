@@ -5,7 +5,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "95271": {
   "question": "盗撮を禁じる府県条例は軽犯罪法と矛盾し憲法94条に違反するか？",
@@ -137,7 +138,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "94453": {
   "question": "選挙時に較差が2倍超となった選挙区割りは憲法違反か？",
@@ -145,7 +147,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "95904": {
   "question": "量産される実用品のデザインは著作権法上の著作物にあたるか？",
@@ -289,7 +292,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "92849": {
   "question": "同性パートナーは犯罪被害者給付金の遺族に該当し得るか？",
@@ -345,7 +349,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "65304": {
   "question": "土地区画整理事業計画の無効確認訴訟は適法か？",
@@ -449,7 +454,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "57008": {
   "question": "東京都特別区の区長公選制廃止は憲法93条2項に違反するか？",
@@ -473,7 +479,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "62773": {
   "question": "建物売却時に旧所有者へ賃貸人地位を留保する合意は「特段の事情」になるか？",
@@ -705,7 +712,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "57053": {
   "question": "折り畳まれた座席部分は搭乗者傷害保険の対象か？",
@@ -833,7 +841,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "54203": {
   "question": "安保闘争の被処分者救援のための臨時組合費を組合員は納付する義務があるか？",
@@ -1345,7 +1354,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "52577": {
   "question": "少年らの自白だけで犯行事実を認定できるか？",
@@ -1497,7 +1507,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "62601": {
   "question": "貸増しで返済期間が100日未満になった貸付けにみなし弁済は適用されるか？",
@@ -1737,7 +1748,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "50789": {
   "question": "選挙買収の共謀に供与相手や金額の細部協議は必要か？",
@@ -1945,7 +1957,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "53312": {
   "question": "原因解明のみの海難審判裁決に対し受審人は第二審を請求できるか？",
@@ -2009,7 +2022,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "57020": {
   "question": "控訴審は事実調べなしで一審より重い刑を科せるか？",
@@ -2065,7 +2079,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "88095": {
   "question": "前件勾留中に別件被疑事実の捜査を同時処理する義務はあるか？",
@@ -2081,7 +2096,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "55871": {
   "question": "都道府県議会の定数配分規定は議会の裁量権に委ねられるか？",
@@ -2354,7 +2370,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "61545": {
   "question": "所有者でない共犯者にも関税法上の追徴を科せるか？",
@@ -2516,7 +2533,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "53290": {
   "question": "禁止された争議行為への参加を理由に懲戒処分できるか？",
@@ -2532,7 +2550,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "黙秘権の侵害にはならない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "51910": {
   "question": "不法行為の損害賠償に民法416条の予見可能性は類推適用されるか？",
@@ -2548,7 +2567,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "90820": {
   "question": "架空取引債権者との和解が再生計画の不認可事由に当たるか？",
@@ -2588,7 +2608,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "52725": {
   "question": "民法213条の通行権は残余地が第三者に譲渡されても存続するか？",
@@ -2620,7 +2641,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "53854": {
   "question": "受取人が白地のまま訴提起しても時効中断の効力は生じるか？",
@@ -2812,7 +2834,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "51016": {
   "question": "無免許運転と酒酔い運転は観念的競合の関係にあるか？",
@@ -2844,7 +2867,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "51070": {
   "question": "集団行進で故意にだ行進をさせる行為は条例違反か？",
@@ -2980,7 +3004,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "58422": {
   "question": "法廷秩序維持法による監置の制裁手続は憲法に違反するか？",
@@ -3292,7 +3317,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "51888": {
   "question": "盗まれた手形の振出人は所持人に手形金を支払う義務を負うか？",
@@ -3324,7 +3350,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "73141": {
   "question": "最大較差1対3.18の議員定数配分は憲法違反か？",
@@ -3332,7 +3359,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "62592": {
   "question": "非嫡出子の相続分を嫡出子の半分とする規定は憲法14条1項に違反するか？",
@@ -3412,7 +3440,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "55180": {
   "question": "解体移転された建物の滅失登記は不動産登記法上適法か？",
@@ -3628,7 +3657,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "53311": {
   "question": "農地売払特別措置法の対価規定は憲法29条に違反するか？",
@@ -3700,7 +3730,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "62269": {
   "question": "医師の注意義務の基準は診療当時の医療水準か？",
@@ -3886,7 +3917,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "91243": {
   "question": "国の規制権限不行使と福島原発事故に因果関係はあるか？",
@@ -3934,7 +3966,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "62230": {
   "question": "双方過失の同一事故による物損賠償債権に相殺禁止は適用されるか？",
@@ -4062,7 +4095,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "81724": {
   "question": "混合診療の保険診療相当部分も保険給付の対象外となるか？",
@@ -4254,7 +4288,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "52229": {
   "question": "災害死亡保険金の請求者が事故の偶発性を立証する責任を負うか？",
@@ -4375,7 +4410,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "50134": {
   "question": "判決宣告後も弁護人選任の効力は存続するか？",
@@ -4551,7 +4587,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "80504": {
   "question": "計画的に夫婦2名を殺害した被告人への死刑判決は是認されるか？",
@@ -4696,7 +4733,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "50275": {
   "question": "わいせつ図画の販売等を罰する刑法175条は憲法に違反するか？",
@@ -4920,7 +4958,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "51004": {
   "question": "密輸入品の追徴額は国内卸売価格（関税込）を基準とするか？",
@@ -5280,7 +5319,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "80443": {
   "question": "被告人が自ら作成した準抗告申立書は独立した申立てとして審査すべきか？",
@@ -5296,7 +5336,8 @@
   "answer": "無効とせず違法宣言にとどめる",
   "answerEasy": "無効にはせず「違法だった」と宣言するにとどまる",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "62546": {
   "question": "会議録未作成の段階で録音テープは情報公開の対象か？",
@@ -5337,7 +5378,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "50369": {
   "question": "国選弁護人報酬額の決定に刑訴法上の不服申立は許されるか？",
@@ -5401,7 +5443,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "51460": {
   "question": "余罪に刑法25条2項の厳格な猶予条件を適用すべきか？",
@@ -5801,7 +5844,8 @@
   "answer": "違反しない（合憲）",
   "answerEasy": "憲法違反ではない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "62709": {
   "question": "賃貸人は転借人に通知せずに地代不払いを理由に解除できるか？",
@@ -6116,7 +6160,8 @@
     ]
    }
   ],
-  "issuesChecked": "2026-12-05 判決原文で争点ごとの人数を確認"
+  "issuesChecked": "2026-12-05 判決原文で争点ごとの人数を確認",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "97269": {
   "question": "参院選の選挙区間の定数配分規定は憲法に違反するか？",
@@ -6124,7 +6169,8 @@
   "answer": "違憲状態だが、違憲とまではいえない",
   "answerEasy": "平等に反する状態だが、憲法違反とまではいえない",
   "confident": true,
-  "model": "claude-sonnet-4-6"
+  "model": "claude-sonnet-4-6",
+  "fixed": "2026-11-23 答えの表記をそろえた（v1.0.0）"
  },
  "97313": {
   "question": "実刑受刑者の選挙権を一律に制限する規定は憲法違反か？",

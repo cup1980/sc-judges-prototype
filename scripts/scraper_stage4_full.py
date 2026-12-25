@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 第4段（全件処理版）v6：判例をAI要約する。
+v7変更: 現職の裁判官が担当の判例を Sonnet 5.6 に変更（2026-12-25）。年は元号で書くよう指示。
 v6変更: モデルを Sonnet 5.5（現職の裁判官が担当）／Haiku 5.5（それ以外）に変更。
         max_tokens 1200→4000（5.5世代は出力が長く、1200では途中で切れる）。
         応答の text ブロックを連結して読む。文体（だ・である／です・ます）をプロンプトで指定。
@@ -17,7 +18,7 @@ v4変更: RateLimitError時に自動リトライ（最大3回、60/120/180s待�
 - 分割実行: 既処理スキップ。1回 BATCH 件。50件ごとに途中保存。
 
 環境変数: ANTHROPIC_API_KEY, PDF_BASE, BATCH, SLEEP,
-          MODEL_ACTIVE(既定 claude-sonnet-5-5), MODEL_OTHER(既定 claude-haiku-5-5), MAX_TOKENS(既定 4000)
+          MODEL_ACTIVE(既定 claude-sonnet-5-6), MODEL_OTHER(既定 claude-haiku-5-5), MAX_TOKENS(既定 4000)
 実行前: pip install anthropic requests pdfminer.six
 """
 import os, sys, json, io, re, time
@@ -29,7 +30,7 @@ from pdfminer.high_level import extract_text
 PDF_BASE    = os.environ.get("PDF_BASE", "https://cup1980.xsrv.jp/pdf/")
 BATCH       = int(os.environ.get("BATCH", "500"))
 SLEEP       = float(os.environ.get("SLEEP", "0.2"))
-MODEL_ACTIVE = os.environ.get("MODEL_ACTIVE", "claude-sonnet-5-5")
+MODEL_ACTIVE = os.environ.get("MODEL_ACTIVE", "claude-sonnet-5-6")
 MODEL_OTHER  = os.environ.get("MODEL_OTHER",  "claude-haiku-5-5")
 MAX_TOKENS   = int(os.environ.get("MAX_TOKENS", "4000"))
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
@@ -47,6 +48,7 @@ SYSTEM = """あなたは日本の最高裁判例を一般市民にわかりや�
 渡された材料について「提供された本文には」「判決文には書かれていません」のように述べず、書かれていないことには触れません。
 裁判官の人数は書きません（材料に人数がなく、推測で誤るため）。
 当事者名はPDFの通り（A・Xなど匿名は匿名のまま）扱います。
+年は判決文のとおり元号で書きます（西暦に直したり、併記したりしません）。
 指定のJSON形式のみを出力し、前後に説明やマークダウン記号を付けません。"""
 
 PROMPT = """次の最高裁判例の要点をもとに要約してください。

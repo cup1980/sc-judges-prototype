@@ -198,7 +198,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `fill-outcome.yml` | 結果が空の判例（一部破棄・免訴・原判決変更など）の結果を、判決PDFの主文から補う（`fill_outcome.py` の MODE=pdf）。dry_run=false で保存し、サイト用データも作り直す |
 | `patch-notext-summary.yml` | 本文が取れないPDFの要約を「抽出不可」に確定 |
 | `check-review.yml` / `check-summary.yml` | 要チェック件数・要約の状態を表示するだけ |
-| `verify-summaries.yml` | 判例ページの要約・問い・個別意見の要約を判決の原文と照らし合わせて点検（`verify_summaries.py`・Sonnet 5.5）。`scope=priority` は通称のある判例・ランキング・原稿で扱う判例。結果は `data/verify_summaries.json` に保存するだけで表示は変えない。直すかは人が見て決める（下の 8-2） |
+| `verify-summaries.yml` | 判例ページの要約・問い・個別意見の要約を判決の原文と照らし合わせて点検（`verify_summaries.py`・Sonnet 5.6）。`scope=priority` は通称のある判例・ランキング・原稿で扱う判例。結果は `data/verify_summaries.json` に保存するだけで表示は変えない。直すかは人が見て決める（下の 8-2） |
 | `count-topics.yml` | テーマのキーワードのヒット数を調べるだけ |
 | `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）を裁判所サイトで探し、判例ページの「下級審の判決」を更新 |
 | `judge-lower-courts.yml` | 裁判官出身の現職判事が最高裁に来る前に担当した下級審の判決を探し、裁判官ページの「経歴」に添える（毎月4日・手動実行も可。`only` に judgeId） |
@@ -367,9 +367,13 @@ AIのモデル（各スクリプトの既定値。環境変数 `MODEL` などで
 
 | 段 | モデル |
 |---|---|
-| 第4段（現職が関与した判例） | `claude-sonnet-5-5`（2026-11-20 変更。旧 `claude-sonnet-4-6`） |
+| 第4段（現職が関与した判例） | `claude-sonnet-5-6`（2026-12-25 変更。旧 `claude-sonnet-5-5`） |
 | 第4段（それ以外） | `claude-haiku-5-5`（2026-11-20 変更。旧 `claude-haiku-4-5-20251001`） |
-| 第5段・第6段・問い・国民審査（hearings） | `claude-sonnet-5-5`（2026-11-20 変更。旧 `claude-sonnet-4-6`） |
+| 第5段・第6段・問い・開廷期日の説明（hearings）・要約の点検（verify_summaries） | `claude-sonnet-5-6`（2026-12-25 変更。旧 `claude-sonnet-5-5`） |
+| 下級審判決の要約（lower_court_summaries） | `claude-sonnet-5-6`（2026-12-25 変更。旧 `claude-sonnet-4-6`） |
+
+モデルを替えるときは、先に `smoke-models`（第5段・第6段・下級審）と `compare-haiku55`（第4段）で数件を新旧並べて確かめる。どちらも保存データは変えない。
+前のモデルで作ったものだけを作り直すときは、`opinion-summaries` / `case-questions` の submit で `regen_model` に前のモデル名を入れる。手で直したもの（`edited`・`fixed`・`issues`・`also`）は対象外で、結果が読み取れなかったものは元の文が残る。
 
 ---
 
