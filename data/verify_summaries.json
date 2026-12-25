@@ -21,18 +21,10 @@
   "truncated": false
  },
  "34185": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "34390": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "35923": {
   "verdict": "ok",
@@ -63,18 +55,10 @@
   "truncated": false
  },
  "36415": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "36416": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "37539": {
   "verdict": "ok",
@@ -98,11 +82,7 @@
   "truncated": false
  },
  "38347": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "38704": {
   "verdict": "ok",
@@ -111,26 +91,17 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
+ "50118": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
  "50355": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50356": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50382": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50393": {
   "verdict": "ok",
@@ -168,27 +139,10 @@
   "truncated": false
  },
  "50747": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50779": {
-  "verdict": "problems",
-  "issues": [
-   {
-    "field": "summaryEasy",
-    "quote": "ストライキなどの争議行為をしないよう求めたり、そそのかしたり、あおったりした行為",
-    "problem": "処罰の対象は、争議行為を「するよう」共謀し、そそのかし、あおる行為である。「しないよう求めた」では意味が逆になる。",
-    "evidence": "違法な行為の遂行を共謀し、そそのかし、若しくはあおつてはならない。",
-    "fix": "国家公務員にストライキなどの争議行為をするよう相談したり、そそのかしたり、あおったりした行為を、法律で罰することができるのかが争われました。",
-    "severity": "error"
-   }
-  ],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50801": {
   "verdict": "ok",
@@ -198,18 +152,10 @@
   "truncated": false
  },
  "50812": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50906": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "50977": {
   "verdict": "ok",
@@ -225,12 +171,11 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
+ "51064": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
  "51070": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "51209": {
   "verdict": "ok",
@@ -238,6 +183,9 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
+ },
+ "51224": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "51227": {
   "verdict": "ok",
@@ -413,11 +361,7 @@
   "truncated": false
  },
  "51799": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "51800": {
   "verdict": "ok",
@@ -427,11 +371,7 @@
   "truncated": false
  },
  "51807": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "51931": {
   "verdict": "ok",
@@ -455,32 +395,16 @@
   "truncated": false
  },
  "52161": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52169": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52186": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52213": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52218": {
   "verdict": "ok",
@@ -504,11 +428,7 @@
   "truncated": false
  },
  "52233": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52246": {
   "verdict": "ok",
@@ -567,11 +487,7 @@
   "truncated": false
  },
  "52338": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52357": {
   "verdict": "ok",
@@ -581,76 +497,31 @@
   "truncated": false
  },
  "52419": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52449": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52606": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52662": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52665": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52690": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52712": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "52731": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "53000": {
-  "verdict": "problems",
-  "issues": [
-   {
-    "field": "opinion4（石坂修一・反対意見）",
-    "quote": "過去の判決で述べた自身の意見を引用するにとどまります。",
-    "problem": "石坂裁判官が述べたのは、過去の大法廷判決に示された多数意見が正当で維持すべきだということです。自身の過去の意見を引用したとは書かれていません。",
-    "evidence": "当裁判所の判決（昭和三五年(オ)第一〇二三号同三七年六月一三日大法廷言渡）に示された多数意見は正当であり、なほ維持すべきものであつて",
-    "fix": "本件固有の論述はなく、先の大法廷判決の多数意見が正当で維持すべきだとして、本件の多数意見に反対するにとどまります。",
-    "severity": "warn"
-   }
-  ],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-12",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "53037": {
   "verdict": "ok",
@@ -716,11 +587,7 @@
   "truncated": false
  },
  "53234": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "53255": {
   "verdict": "ok",
@@ -730,11 +597,7 @@
   "truncated": false
  },
  "53375": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "53388": {
   "verdict": "ok",
@@ -772,25 +635,13 @@
   "truncated": false
  },
  "54189": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "54227": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": true
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "54281": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "54290": {
   "verdict": "problems",
@@ -846,32 +697,16 @@
   "truncated": false
  },
  "54777": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "54970": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "54992": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "55040": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "55050": {
   "verdict": "ok",
@@ -888,18 +723,10 @@
   "truncated": false
  },
  "55157": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "55203": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "55425": {
   "verdict": "problems",
@@ -979,11 +806,10 @@
   "truncated": false
  },
  "55859": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
+ "56042": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "56184": {
   "verdict": "ok",
@@ -1025,18 +851,10 @@
   "truncated": false
  },
  "56331": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "56361": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "56515": {
   "verdict": "problems",
@@ -1126,11 +944,7 @@
   "truncated": false
  },
  "56972": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-12",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "57016": {
   "verdict": "ok",
@@ -1231,11 +1045,7 @@
   "truncated": false
  },
  "57786": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": true
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "57828": {
   "verdict": "ok",
@@ -1243,6 +1053,9 @@
   "model": "claude-sonnet-5-5",
   "checkedAt": "2026-12-09",
   "truncated": false
+ },
+ "60138": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "61378": {
   "verdict": "problems",
@@ -1274,12 +1087,11 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
+ "62513": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
  "62527": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "74389": {
   "verdict": "problems",
@@ -1362,6 +1174,9 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
+ "80149": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
  "81012": {
   "verdict": "ok",
   "issues": [],
@@ -1384,11 +1199,7 @@
   "truncated": false
  },
  "81353": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "81846": {
   "verdict": "ok",
@@ -1405,11 +1216,10 @@
   "truncated": false
  },
  "81982": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
+ "82012": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "82037": {
   "verdict": "ok",
@@ -1419,32 +1229,16 @@
   "truncated": false
  },
  "82642": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "82801": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "82802": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "83185": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "83520": {
   "verdict": "ok",
@@ -1507,34 +1301,13 @@
   "truncated": false
  },
  "85494": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "85546": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "85547": {
-  "verdict": "problems",
-  "issues": [
-   {
-    "field": "opinion2（千葉勝美・補足意見）",
-    "quote": "今回の多数意見がこれらを包摂する全体的な判断枠組みを新たに示したものと解説した",
-    "problem": "千葉裁判官は、多数意見が従前の判示を包摂する形で判断基準を「整理して示した」もので、平成17年判決を変更するものではないとしている。「新たに示した」では、判例変更や新基準の創設と受け取られかねない。",
-    "evidence": "一般論的な判断基準を整理して示したものであり，平成１７年判決を変更するものではない",
-    "fix": "第二に、違憲立法の改廃を怠る立法不作為の国家賠償法上の違法性について、昭和60年判決と平成17年判決の関係を整理し、今回の多数意見はこれらを包摂する形で判断基準を整理して示したもので、平成17年判決を変更するものではないと解説した。",
-    "severity": "warn"
-   }
-  ],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "86020": {
   "verdict": "ok",
@@ -1579,11 +1352,7 @@
   "truncated": false
  },
  "86834": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "87256": {
   "verdict": "ok",
@@ -1593,11 +1362,7 @@
   "truncated": false
  },
  "87281": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "87784": {
   "verdict": "ok",
@@ -1649,20 +1414,7 @@
   "truncated": false
  },
  "89768": {
-  "verdict": "problems",
-  "issues": [
-   {
-    "field": "opinion1（要約）",
-    "quote": "退職金は功労報償・賃金補完など複合的な性質を持ち",
-    "problem": "林景一裁判官の補足意見は退職金の性質を「複合的な性質」と述べるだけで、「賃金補完」とは書いていない。多数意見が挙げる性質は労務の対価の後払いと功労報償である。",
-    "evidence": "退職金が有する複合的な性質やこれを支給する目的を踏まえて",
-    "fix": "退職金は労務の対価の後払いや功労報償など複合的な性質を持ち、",
-    "severity": "warn"
-   }
-  ],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "89771": {
   "verdict": "ok",
@@ -1693,18 +1445,10 @@
   "truncated": false
  },
  "89920": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "90039": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "90298": {
   "verdict": "ok",
@@ -1735,18 +1479,10 @@
   "truncated": false
  },
  "90412": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "90733": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "90920": {
   "verdict": "ok",
@@ -1756,25 +1492,13 @@
   "truncated": false
  },
  "91190": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "91243": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "91265": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "91473": {
   "verdict": "ok",
@@ -1784,11 +1508,7 @@
   "truncated": false
  },
  "91707": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "92191": {
   "verdict": "ok",
@@ -1798,18 +1518,10 @@
   "truncated": false
  },
  "92430": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "92431": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "92441": {
   "verdict": "ok",
@@ -1819,74 +1531,37 @@
   "truncated": false
  },
  "92527": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "92584": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
+ "92687": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "92849": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "92950": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93104": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93159": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93161": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93162": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93163": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93164": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93704": {
   "verdict": "ok",
@@ -1896,25 +1571,13 @@
   "truncated": false
  },
  "93735": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93820": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93864": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "93901": {
   "verdict": "ok",
@@ -1924,46 +1587,22 @@
   "truncated": false
  },
  "94152": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "94176": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "94179": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "94225": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "94226": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "94453": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "94454": {
   "verdict": "ok",
@@ -1973,32 +1612,22 @@
   "truncated": false
  },
  "94456": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "95271": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "95548": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": true
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
+ "95768": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
+ "95904": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "96536": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "96677": {
   "verdict": "ok",
@@ -2007,75 +1636,19 @@
   "checkedAt": "2026-12-09",
   "truncated": false
  },
+ "97035": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
+ "97135": {
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
+ },
  "97268": {
-  "verdict": "problems",
-  "issues": [
-   {
-    "field": "opinion2（林道晴・補足意見）",
-    "quote": "林裁判官は多数意見（合憲）に賛同しつつ",
-    "problem": "多数意見は「違憲状態だが憲法違反には至っていない」とするもので、単純に「合憲」とはしていない。この要約の末尾にも、違憲状態と認定したと書かれており、内部でも食い違う。",
-    "evidence": "違憲の問題が生ずる程度の著しい不平等状態（違憲状態）にあったものの、本件選挙までの間に本件定数配分規定の改正がされなかったことをもって国会の裁量権の限界を超えるものとはいえず",
-    "fix": "林裁判官は、違憲状態にあったが憲法違反には至っていないとする多数意見に賛同しつつ、補足として次の点を強調した。",
-    "severity": "warn"
-   }
-  ],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "97269": {
-  "verdict": "problems",
-  "issues": [
-   {
-    "field": "opinion6 要約",
-    "quote": "将来の制度改革では昭和58年判決当時の3倍超の較差水準を許容することは適当でない",
-    "problem": "原文は昭和58年判決当時と同程度の較差水準で足りるとすることが適当でないと述べるだけで、当時の較差が「3倍超」だったとは書いていない。数値が誤っており、現在の約3倍との関係も取り違えている。",
-    "evidence": "昭和５８年大法廷判決当時と同程度のもので足れりとすることが適当でないことも、念のため申し添える。",
-    "fix": "なお、将来の制度改革では昭和58年判決当時と同程度の較差水準で足りるとすることは適当でないとも付言した。",
-    "severity": "error"
-   },
-   {
-    "field": "opinion3 やさしい要約",
-    "quote": "5年前の最高裁の多数決（大法廷判決）が「違憲ではない」と判断していた以上",
-    "problem": "令和5年大法廷判決は本件判決（令和8年）の約3年前のもので、「5年前」は誤り。",
-    "evidence": "令和５年大法廷判決の多数意見が令和４年選挙当時本件定数配分規定が合憲状態であったと判示している以上",
-    "fix": "令和5年の最高裁大法廷判決が「違憲の問題が生ずる著しい不平等状態とはいえない」と判断していた以上",
-    "severity": "error"
-   },
-   {
-    "field": "opinion2 要約",
-    "quote": "林裁判官は多数意見（合憲）に賛同しつつ",
-    "problem": "多数意見は本件選挙当時は違憲状態にあったとしており、「合憲」とはしていない。違憲状態だが違憲には至らないという判断である。",
-    "evidence": "違憲の問題が生ずる程度の著しい不平等状態（違憲状態）にあったものの、本件選挙までの間に本件定数配分規定の改正がされなかったことをもって国会の裁量権の限界を超えるものとはいえず",
-    "fix": "林裁判官は多数意見（違憲状態だが違憲には至っていない）に賛同しつつ",
-    "severity": "error"
-   },
-   {
-    "field": "opinion5 やさしい要約",
-    "quote": "国会での議論が10年近く進まないまま止まっているのは問題であり",
-    "problem": "共同意見は、議論が膠着しているとしつつも、漸進的ではあれ進展しており近い時期の成案が期待できると評価している。10年近く進まず止まっているとは書かれていない。",
-    "evidence": "漸進的ではあれ議論が進展しているといえる。",
-    "fix": "ただし、議論はすでに膠着状態を脱して結論を出すべき時期に来ていると指摘。",
-    "severity": "warn"
-   },
-   {
-    "field": "opinion1 立場",
-    "quote": "結論は同じだが理由が異なる",
-    "problem": "三浦裁判官は多数意見に賛成すると明示しており、本件選挙当時は違憲状態にあったとする点も多数意見と同じである。理由が異なる意見とはいえない。",
-    "evidence": "私は、多数意見に賛成するものであるが、",
-    "fix": "多数意見に賛成する補足意見（立場は多数意見を補足）",
-    "severity": "warn"
-   }
-  ],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  },
  "97313": {
-  "verdict": "ok",
-  "issues": [],
-  "model": "claude-sonnet-5-5",
-  "checkedAt": "2026-12-09",
-  "truncated": false
+  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
  }
 }
