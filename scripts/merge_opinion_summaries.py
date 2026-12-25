@@ -54,6 +54,7 @@ ITAIJI = str.maketrans({
     "都": "都",
 })
 
+MAX_BODY = 20000   # opinion_summaries.py の MAX_BODY と同じ
 FIELDS = ("headline", "summary", "headlineEasy", "summaryEasy",
           "stance", "substantive", "bodyLength")
 
@@ -74,16 +75,22 @@ def group_key(op):
         names = frozenset(norm(n) for n in [op.get("judge")] + list(joint))
         return ("joint", op.get("opinionType"), names)
     bl = op.get("bodyLength")
+    if bl and bl >= MAX_BODY:
+        # 長い意見は本文を MAX_BODY で切っているので長さが同じになる。別人の別の意見をまとめない（57786）
+        return (bl, op.get("opinionType"), op.get("summary"))
     return (bl, op.get("opinionType")) if bl else None
 
 
 def pick(cands, op):
-    """同じ裁判官の要約が複数あるとき、本文の長さ（matchBodyLength）が合うものを選ぶ。無ければ通常の1件。"""
+    """同じ裁判官の要約が複数あるとき、本文の長さが合うものを選ぶ。無ければ通常の1件。
+    判例データの長さは、build_app_data の直後は第3段の長さ（matchBodyLength と同じ）、統合したあとは
+    要約側の長さ（bodyLength）になる。両方を見ないと、続けて2回動かしたときに別の意見の要約が付く。"""
     if not cands:
         return None
-    for c in cands:
-        if c.get("matchBodyLength") and c["matchBodyLength"] == op.get("bodyLength"):
-            return c
+    for f in ("matchBodyLength", "bodyLength"):
+        for c in cands:
+            if c.get(f) and c[f] == op.get("bodyLength"):
+                return c
     return next((c for c in cands if not c.get("matchBodyLength")), cands[0])
 
 
