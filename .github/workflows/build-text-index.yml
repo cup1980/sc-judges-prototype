@@ -25,6 +25,14 @@ on:
         description: "対象条件の外でも必ず取る判例ID（カンマ区切り。昭和の小法廷判決の本文が要るとき）"
         required: false
         default: ""
+      output:
+        description: "index=要約や問いに使う本文 / archive=点検用の本文（data/text_archive.jsonl.gz。index にある判例は取らない）"
+        required: false
+        type: choice
+        default: index
+        options:
+          - index
+          - archive
 
 permissions:
   contents: write
@@ -37,6 +45,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    env:
+      OUT_PATH: ${{ inputs.output == 'archive' && 'data/text_archive.jsonl.gz' || 'data/text_index.jsonl.gz' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,14 +71,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: text-index
-          path: data/text_index.jsonl.gz
+          path: ${{ env.OUT_PATH }}
           retention-days: 30
 
       - name: Commit & push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/text_index.jsonl.gz
+          git add "$OUT_PATH"
           if git diff --staged --quiet; then
             echo "変更なし。"
           else

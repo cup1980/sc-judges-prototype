@@ -27,6 +27,8 @@ XserverのPDFから判決本文を抽出し、トピック検索用のインデ�
   SLEEP      各取得の間隔秒（既定 0.3）
   LIMIT      先頭N件だけ処理（試運転用。既定 0＝全件）
   EXTRA_IDS  追加で必ず含める hanreiId をカンマ区切りで指定
+  OUT_PATH   出力先（既定 data/text_index.jsonl.gz）。別の名前にすると、既定のファイルにある判例は取らない
+             （点検用の本文 data/text_archive.jsonl.gz を作るとき。要約や問いの対象は既定のファイルで決まるので混ぜない）
   MAX_TODO   今回の処理件数がこれを超えたら何もせず中止（既定 0＝無制限。日次更新で指定）
 実行前: pip install requests pdfminer.six
 """
@@ -51,7 +53,8 @@ LIMIT = int(os.environ.get("LIMIT", "0"))
 EXTRA_IDS = {s.strip() for s in (os.environ.get("EXTRA_IDS", "")).split(",") if s.strip()}
 
 DETAIL_JSON = "data/opinions_detail.json"
-OUT_PATH = "data/text_index.jsonl.gz"
+MAIN_PATH = "data/text_index.jsonl.gz"
+OUT_PATH = os.environ.get("OUT_PATH") or MAIN_PATH
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 RETRIES = 4
@@ -172,7 +175,8 @@ def main():
     if done:
         print(f"既存インデックス {len(done)}件 → スキップして続行", file=sys.stderr)
 
-    todo = [r for r in targets if r["hanreiId"] not in done]
+    skip = load_done(MAIN_PATH) if OUT_PATH != MAIN_PATH else {}
+    todo = [r for r in targets if r["hanreiId"] not in done and r["hanreiId"] not in skip]
     if LIMIT:
         todo = todo[:LIMIT]
         print(f"LIMIT={LIMIT} 試運転モード", file=sys.stderr)
@@ -190,6 +194,7 @@ def main():
         return
 
     rows = list(done.values())
+    save_every = max(SAVE_EVERY, len(todo) // 10)   # 件数が多いときは中間保存を減らす（保存のたびに全体を書き直すため）
     ok = ng = 0
     t0 = time.time()
 
@@ -203,7 +208,7 @@ def main():
             else:
                 ng += 1
                 print(f"  失敗 {o['hanreiId']}: {o.get('err')}", file=sys.stderr)
-            if i % SAVE_EVERY == 0:
+            if i % save_every == 0:
                 save(OUT_PATH, rows)
                 print(f"  ...{i}/{len(todo)} ok={ok} ng={ng} "
                       f"{time.time()-t0:.0f}s (中間保存)", file=sys.stderr)
