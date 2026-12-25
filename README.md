@@ -247,7 +247,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `patch_casenum.py` | 事件名・分野を全データでそろえる |
 | `commit_with_rebuild.sh` | opinion-pages・fill-outcome のコミット用。最新の main に戻してから JSON を合わせ直し、app-data を作り直してコミットする（app-data の衝突を避ける） |
 | `opinion_pages.py` | 判決PDFで「裁判官○○の反対意見は、次のとおりである」の頁を探す。出力 `data/opinion_pages.json`（`build_app_data.py` が個別意見に `page` を付ける。氏名の異体字はそろえて突き合わせる） |
-| `fill_outcome.py` | 結果が空の判例について、主文から結果の種類と主文の各項を補う。文の結論（〜を破棄する、〜を取り消す など）だけを見て決め、決められないものは空のまま（画面は「主文のとおり」）。出力 `data/outcome_fill.json`（`build_app_data.py` が結果の空の判例と `override` の付いた判例にだけ使い、主文の各項は判例ページの冒頭に出す）。MODE=text は本文インデックスから、MODE=pdf はPDFから。裁判所の一覧の「結果」が主文と食い違う判例は `FORCE_IDS=判例ID MODE=text` で実行すると `override` が付き、主文から決めた結果を優先する（例：56622。2026-12-25 時点で36件） |
+| `fill_outcome.py` | 結果が空の判例について、主文から結果の種類と主文の各項を補う。文の結論（〜を破棄する、〜を取り消す など）だけを見て決め、決められないものは空のまま（画面は「主文のとおり」）。出力 `data/outcome_fill.json`（`build_app_data.py` が結果の空の判例と `override` の付いた判例にだけ使い、主文の各項は判例ページの冒頭に出す）。MODE=text は本文の控え（`text_index` と `text_archive`）から、MODE=pdf はPDFから。裁判所の一覧の「結果」が主文と食い違う判例は `FORCE_IDS=判例ID MODE=text` で実行すると `override` が付き、主文から決めた結果を優先する（例：56622。2026-12-25 時点で52件。種類の無い公訴棄却などは結果を空にして「主文のとおり」と出す） |
 | `clean_summaries.py` | 判決要約から、AIが材料について書いた文（「提供された本文には…」「判決文には書かれていません」など）を取り除く。v2（12/17）で、内部のデータとの照合（「判例情報の『個別意見：なし』と食い違う」）や「原文での確認が必要」「本文抜粋からは読み取れない」も対象に。第4段・作り直しの取り込み時にも自動で通す。消した文は `data/clean_summaries_log.json`。**個別意見があること自体を書いた文まで消えることがあるので、`dissent` が空になった判例はログを見て事実だけ戻す** |
 | `reset_cases.py` | 指定した判例を未抽出に戻す（`daily-update` の `reextract_ids` から使う） |
 | `reset_stage3.py` | 第3段で失敗した分を未処理に戻す |
@@ -291,7 +291,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `opinion_manual.json` | 見出しの書き方が特殊で自動では切り分けられない個別意見の手指定（判例ID → 筆者・種別・本文の書き出し・同調）。`reextract_from_text.py` と `opinion_summaries.py` が `opinion_manual.py` 経由で読む |
 | `opinions_summary.json` | 判決の要約（第4段） |
 | `text_index.jsonl.gz` | 判決本文（2000年以降・大法廷・個別意見ありが対象。ほかに `extra_ids` で足したもの） |
-| `text_archive.jsonl.gz` | 点検用の判決本文（上のインデックスに無い1999年までの小法廷の判決24,968件）。要約や問いの処理は読まない |
+| `text_archive.jsonl.gz` | 点検用の判決本文（上のインデックスに無い1999年までの小法廷の判決24,885件）。要約や問いの処理は読まない。`fill_outcome.py` だけが読む |
 | `opinion_bodies.json` | 個別意見ごとの本文（第5段） |
 | `opinion_summaries.json` | 個別意見ごとの要約（第5段）。キーは「判例ID:氏名」、追加意見は「判例ID:氏名:追加」、同じ裁判官の2本目以降は「判例ID:氏名@本文の長さ」 |
 | `case_questions.json` | 問いと最高裁の答え（第6段） |

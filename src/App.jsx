@@ -100,6 +100,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.64: 1999年までの小法廷の判決を全件、本文と照らし、抜けていた個別意見106本（84件の判例）を要約付きで追加。主文と違っていた結果16件（棄却と却下の取り違え、公訴棄却など）を訂正。
 //   v1.0.63: 判決の「結果」を主文と照らし直し、192件を訂正（棄却とあるが一部または全部が破棄だったものなど）。主文が途中で切れていたり出ていなかったりした81件の主文も出す。
 //            判例ページは、裁判官の構成が分からない判例では右列を作らず、本文にコンテナの幅をすべて使う。
 //   v1.0.62: よく読まれる判例130件の要約を判決の原文と照合し、見つかった誤りを訂正（画面の変更なし）。
@@ -178,7 +179,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.63";
+const APP_VERSION = "v1.0.64";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
