@@ -222,7 +222,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `resummarize.py` | 4 | 判決要約の作り直し（多数意見の冒頭と結論部分を渡す）。元の要約は `summary_backup.json` に退避 | `opinions_summary.json` |
 | `build_text_index.py` | — | 判決本文のインデックス | `text_index.jsonl.gz` |
 | `opinion_summaries.py` | 5 | 個別意見の本文切り出しと要約。submit は新しい意見と本文の長さが変わった意見を投入（手で直した `edited` は除く）。60字未満（`MIN_BODY`）はAIに投げず本文をそのまま記録。連名の意見は同じ本文を1回だけ投げ、共著者にも同じ要約を入れる | `opinion_bodies.json`、`opinion_summaries.json` |
-| `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合（同じ裁判官の2本目の意見は `@本文の長さ` のキーで突き合わせる） | `app-data/cases/*.json` |
+| `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合（同じ裁判官の2本目の意見は `@本文の長さ` のキーで突き合わせる。続けて何度動かしても結果は同じ） | `app-data/cases/*.json` |
 | `verify_summaries.py` | — | 要約を判決の原文と照らし合わせて点検（MODE=preview / direct、SCOPE=priority / only） | `verify_summaries.json` |
 | `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映（個別意見のある判例と、2022年以降の個別意見のない判例。`NO_OPINION_SINCE`。上告理由に当たらないとだけ述べる決定は除く） | `case_questions.json`、`app-data` |
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |

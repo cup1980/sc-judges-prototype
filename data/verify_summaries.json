@@ -2367,12 +2367,6 @@
   "checkedAt": "2026-12-25",
   "truncated": false
  },
- "97269": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
- "97313": {
-  "error": "BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgr"
- },
  "97482": {
   "verdict": "ok",
   "issues": [],
