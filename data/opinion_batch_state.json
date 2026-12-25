@@ -2,7 +2,7 @@
   "batch_id": "msgbatch_01UzrNQkLYQ1DY8ypxfSC6NB",
   "submitted": 1244,
   "model": "claude-sonnet-5-6",
-  "collected": false,
+  "collected": true,
   "keymap": {
     "o0": "32920:甲斐中辰夫",
     "o1": "33117:泉徳治",
