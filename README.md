@@ -182,7 +182,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `stage3-opinions.yml` | 第3段：個別意見の抽出（Xserver のPDFを読む） | しない |
 | `stage4-submit.yml` / `stage4-collect.yml` | 第4段：判決要約をバッチ投入／回収 | しない |
 | `stage4-summary.yml` | 第4段：その場で要約（バッチでない版） | しない |
-| `build-text-index.yml` | 本文インデックスの作成（`extra_ids` で対象外の判例も追加できる） | しない |
+| `build-text-index.yml` | 本文インデックスの作成（`extra_ids` で対象外の判例も追加できる）。`output=archive` で点検用の本文 `text_archive.jsonl.gz` に書く | しない |
 | `opinion-summaries.yml` | 第5段：extract / submit / collect / fixnames | fixnames のみ |
 | `merge-opinion-summaries.yml` | 第5段の要約を判例データに統合 | する |
 | `case-questions.yml` | 第6段：preview / submit / collect / merge | merge のみ |
@@ -291,6 +291,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `opinion_manual.json` | 見出しの書き方が特殊で自動では切り分けられない個別意見の手指定（判例ID → 筆者・種別・本文の書き出し・同調）。`reextract_from_text.py` と `opinion_summaries.py` が `opinion_manual.py` 経由で読む |
 | `opinions_summary.json` | 判決の要約（第4段） |
 | `text_index.jsonl.gz` | 判決本文（2000年以降・大法廷・個別意見ありが対象。ほかに `extra_ids` で足したもの） |
+| `text_archive.jsonl.gz` | 点検用の判決本文（上のインデックスに無い1999年までの小法廷の判決24,968件）。要約や問いの処理は読まない |
 | `opinion_bodies.json` | 個別意見ごとの本文（第5段） |
 | `opinion_summaries.json` | 個別意見ごとの要約（第5段）。キーは「判例ID:氏名」、追加意見は「判例ID:氏名:追加」、同じ裁判官の2本目以降は「判例ID:氏名@本文の長さ」 |
 | `case_questions.json` | 問いと最高裁の答え（第6段） |
