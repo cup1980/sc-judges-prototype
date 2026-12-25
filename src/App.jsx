@@ -100,6 +100,8 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.63: 判決の「結果」を主文と照らし直し、192件を訂正（棄却とあるが一部または全部が破棄だったものなど）。主文が途中で切れていたり出ていなかったりした81件の主文も出す。
+//            判例ページは、裁判官の構成が分からない判例では右列を作らず、本文にコンテナの幅をすべて使う。
 //   v1.0.62: よく読まれる判例130件の要約を判決の原文と照合し、見つかった誤りを訂正（画面の変更なし）。
 //   v1.0.61: v1.0.60 で、同じ裁判官が2本の意見を書いた判例など8件に別の意見の要約が出ていたのを直した。松川事件（57786）で別々の反対意見が1枚にまとまっていたのも分けた。
 //   v1.0.60: 個別意見の要約1,361件と、判例の問い・答え681件を新しいAIモデルで作り直した（画面の変更なし）。
@@ -176,7 +178,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.62";
+const APP_VERSION = "v1.0.63";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -4027,8 +4029,8 @@ function RelatedPages({ groups, narrow }) {
   return (
     <section id="related" aria-labelledby="related-head" style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--line)" }}>
       <h2 id="related-head" style={{ ...CS.head, margin: 0 }}><HeadIcon name="link" />この判例に関連するページ</h2>
-      {/* 広い画面は2段。枠ごとの高さが違うので、格子ではなく段組（上から詰める）にして隙間を作らない */}
-      <div style={narrow ? undefined : { columnCount: 2, columnGap: 36 }}>
+      {/* 広い画面は2段。枠ごとの高さが違うので、格子ではなく段組（上から詰める）にして隙間を作らない。枠が1つだけのときは1段（右半分を空けない） */}
+      <div style={narrow || groups.length < 2 ? undefined : { columnCount: 2, columnGap: 36 }}>
         {groups.map(g => (
           <div key={g.key} style={{ minWidth: 0, paddingTop: 16, paddingBottom: 6, breakInside: "avoid" }}>
             <h3 style={{ fontSize: 13, fontWeight: 700, color: LABEL_COLOR, margin: "0 0 6px", lineHeight: 1.5 }}><Icon name={g.icon} size={14} style={{ marginRight: 6 }} />{g.title}</h3>
@@ -4307,7 +4309,9 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "8px 12px", marginBottom: 14 }}>{tagsEl}{levelToggle}</div>
             );
             const topMain = <>{leadEl}{outcomeEl}{whyEl}</>;
-            return wide ? (
+            // 右列に出すのは「裁判官の判断」だけ。構成が分からない判例（主に2000年より前）では列を作らず、本文にコンテナの幅をすべて使う（v1.0.63）
+            const twoCol = wide && pos.length > 0;
+            return twoCol ? (
               <>
                 {topRow}
                 {conclusionEl}
