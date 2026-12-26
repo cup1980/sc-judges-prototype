@@ -30,6 +30,15 @@
  "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_192.pdf": {
   "error": "parse: JSON抽出失敗: {\"question\":\"仮釈放中の人に選挙権を認めない規定は憲法違反か？\",\"questionEasy\":\"仮釈放中の人が投票できない決ま"
  },
+ "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_270.pdf": {
+  "question": "有権者数の差が最大2.097倍の衆院区割りは違憲か？",
+  "questionEasy": "有権者数に約2倍の差がある衆院選の区割りは憲法違反？",
+  "summary": "2026年2月8日の衆院選をめぐり、有権者らが選挙の無効を求めた訴訟。中心的な争点は小選挙区の区割り規定が憲法に適合するかで、選挙時の区割りごとの有権者数の差は最大2.097倍だった。高裁はいずれも、違憲状態とはいえないなどとして請求を退けた。比例代表の規定も争われ、東京高裁は請求を退けている。",
+  "lower": "高裁はいずれも請求を退けた",
+  "confident": true,
+  "model": "claude-sonnet-5-6",
+  "chars": 1181
+ },
  "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_62.pdf": {
   "error": "gone: HTTP 404"
  }

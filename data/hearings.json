@@ -171,6 +171,101 @@
   "firstSeen": "2026-12-11",
   "lastSeen": "2026-12-22"
  },
+ "2027-01-15|令和8(行ツ)254": {
+  "id": "2027-01-15|令和8(行ツ)254",
+  "date": "2027-01-15",
+  "time": "15:00",
+  "dateText": "令和9年1月15日 午後3時00分",
+  "caseNumberText": "令和8年(行ツ)第254号 外13件",
+  "caseKeys": [
+   "令和8(行ツ)254"
+  ],
+  "caseName": "選挙無効等",
+  "lowerCourts": "第一審 東京高裁 令和8年(行ケ)第3号 外13件",
+  "kind": "判決",
+  "division": "第三小法廷",
+  "presiding": "沖野眞已",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_270.pdf",
+  "firstSeen": "2026-12-26",
+  "lastSeen": "2026-12-26"
+ },
+ "2027-01-15|令和8(行ツ)258": {
+  "id": "2027-01-15|令和8(行ツ)258",
+  "date": "2027-01-15",
+  "time": "15:00",
+  "dateText": "令和9年1月15日 午後3時00分",
+  "caseNumberText": "令和8年(行ツ)第258号",
+  "caseKeys": [
+   "令和8(行ツ)258"
+  ],
+  "caseName": "選挙無効",
+  "lowerCourts": "第一審 東京高裁 令和8年(行ケ) 第5号",
+  "kind": "判決",
+  "division": "第三小法廷",
+  "presiding": "沖野眞已",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_270.pdf",
+  "firstSeen": "2026-12-26",
+  "lastSeen": "2026-12-26"
+ },
+ "2027-01-15|令和8(行ツ)270": {
+  "id": "2027-01-15|令和8(行ツ)270",
+  "date": "2027-01-15",
+  "time": "15:00",
+  "dateText": "令和9年1月15日 午後3時00分",
+  "caseNumberText": "令和8年(行ツ)第270号",
+  "caseKeys": [
+   "令和8(行ツ)270"
+  ],
+  "caseName": "選挙無効",
+  "lowerCourts": "第一審 東京高裁 令和8年(行ケ) 第2号",
+  "kind": "判決",
+  "division": "第三小法廷",
+  "presiding": "沖野眞已",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_270.pdf",
+  "firstSeen": "2026-12-26",
+  "lastSeen": "2026-12-26"
+ },
+ "2027-01-15|令和8(行ツ)272": {
+  "id": "2027-01-15|令和8(行ツ)272",
+  "date": "2027-01-15",
+  "time": "15:00",
+  "dateText": "令和9年1月15日 午後3時00分",
+  "caseNumberText": "令和8年(行ツ)第272号",
+  "caseKeys": [
+   "令和8(行ツ)272"
+  ],
+  "caseName": "選挙無効",
+  "lowerCourts": "第一審 広島高裁 令和8年(行ケ) 第3号",
+  "kind": "判決",
+  "division": "第三小法廷",
+  "presiding": "沖野眞已",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_270.pdf",
+  "firstSeen": "2026-12-26",
+  "lastSeen": "2026-12-26"
+ },
+ "2027-01-15|令和8(行ツ)319": {
+  "id": "2027-01-15|令和8(行ツ)319",
+  "date": "2027-01-15",
+  "time": "15:00",
+  "dateText": "令和9年1月15日 午後3時00分",
+  "caseNumberText": "令和8年(行ツ)第319号",
+  "caseKeys": [
+   "令和8(行ツ)319"
+  ],
+  "caseName": "選挙無効",
+  "lowerCourts": "第一審 札幌高裁 令和8年(行ケ) 第2号",
+  "kind": "判決",
+  "division": "第三小法廷",
+  "presiding": "沖野眞已",
+  "note": "先着順",
+  "gaiyoUrl": "https://www.courts.go.jp/saikosai/vc-files/saikosai/jiangaiyou_08_270.pdf",
+  "firstSeen": "2026-12-26",
+  "lastSeen": "2026-12-26"
+ },
  "2027-02-04|令和7(受)355": {
   "id": "2027-02-04|令和7(受)355",
   "date": "2027-02-04",
@@ -188,7 +283,7 @@
   "note": "先着順",
   "gaiyoUrl": null,
   "firstSeen": "2026-12-23",
-  "lastSeen": "2026-12-25"
+  "lastSeen": "2026-12-26"
  },
  "2027-03-24|令和6(オ)956": {
   "id": "2027-03-24|令和6(オ)956",
@@ -208,7 +303,7 @@
   "note": "抽選",
   "gaiyoUrl": null,
   "firstSeen": "2026-12-15",
-  "lastSeen": "2026-12-25"
+  "lastSeen": "2026-12-26"
  },
  "2027-03-24|令和7(オ)352": {
   "id": "2027-03-24|令和7(オ)352",
@@ -228,7 +323,7 @@
   "note": "抽選",
   "gaiyoUrl": null,
   "firstSeen": "2026-12-15",
-  "lastSeen": "2026-12-25"
+  "lastSeen": "2026-12-26"
  },
  "2027-03-24|令和7(オ)559": {
   "id": "2027-03-24|令和7(オ)559",
@@ -248,7 +343,7 @@
   "note": "抽選",
   "gaiyoUrl": null,
   "firstSeen": "2026-12-15",
-  "lastSeen": "2026-12-25"
+  "lastSeen": "2026-12-26"
  },
  "2027-03-24|令和7(オ)853": {
   "id": "2027-03-24|令和7(オ)853",
@@ -268,7 +363,7 @@
   "note": "抽選",
   "gaiyoUrl": null,
   "firstSeen": "2026-12-15",
-  "lastSeen": "2026-12-25"
+  "lastSeen": "2026-12-26"
  },
  "2027-03-24|令和7(オ)922": {
   "id": "2027-03-24|令和7(オ)922",
@@ -288,7 +383,7 @@
   "note": "抽選",
   "gaiyoUrl": null,
   "firstSeen": "2026-12-15",
-  "lastSeen": "2026-12-25"
+  "lastSeen": "2026-12-26"
  },
  "2027-03-24|令和8(オ)284": {
   "id": "2027-03-24|令和8(オ)284",
@@ -308,6 +403,6 @@
   "note": "抽選",
   "gaiyoUrl": null,
   "firstSeen": "2026-12-15",
-  "lastSeen": "2026-12-25"
+  "lastSeen": "2026-12-26"
  }
 }

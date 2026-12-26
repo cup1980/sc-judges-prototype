@@ -9281,5 +9281,85 @@
   "answerEasy": "憲法違反ではない",
   "confident": true,
   "model": "claude-sonnet-5-5"
+ },
+ "35173": {
+  "question": "税負担の低い国の子会社の欠損を親会社の損金にできるか？",
+  "questionEasy": "税金の安い国の子会社の赤字は親会社の税計算で引ける？",
+  "answer": "できない（損金に算入できない）",
+  "answerEasy": "差し引くことはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "35114": {
+  "question": "広島市暴走族追放条例の集会規制は憲法違反か？",
+  "questionEasy": "暴走族の集会を規制する広島市の条例は憲法違反？",
+  "answer": "限定して解釈すれば違反しない",
+  "answerEasy": "対象を絞って読めば憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "34789": {
+  "question": "コンビニ契約の売上商品原価に廃棄等のロス分は含まれるか？",
+  "questionEasy": "コンビニ契約で、廃棄品などの原価は売上の原価に入る？",
+  "answer": "含まれない",
+  "answerEasy": "入らない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "34555": {
+  "question": "根拠のない懲戒事由で取消訴訟を起こすのは不法行為か？",
+  "questionEasy": "根拠なく弁護士の処分を求めて裁判を起こすのは違法？",
+  "answer": "当たる（賠償責任を負う）",
+  "answerEasy": "違法で、賠償が必要",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "34541": {
+  "question": "公務員以外も出た懇談会でも、公務員の氏名は公開すべきか？",
+  "questionEasy": "公務員以外もいた懇談会でも、公務員の名前は公開すべき？",
+  "answer": "公開すべき（所属名や職名等も）",
+  "answerEasy": "公開すべき（所属や役職なども）",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "34109": {
+  "question": "被爆者手当を違法に打ち切った自治体は時効を主張できるか？",
+  "questionEasy": "被爆者の手当を違法に止めた自治体は時効で支払いを拒める？",
+  "answer": "できない（信義則に反する）",
+  "answerEasy": "時効を理由に支払いを拒めない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "33931": {
+  "question": "担保の敷金を破産後の賃料に充てた分は不当利得か？",
+  "questionEasy": "破産後、担保の敷金で家賃を払い浮いた分は返すべき？",
+  "answer": "当たる（返還義務がある）",
+  "answerEasy": "返さなければならない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "33611": {
+  "question": "参院選の1票の格差最大5.13倍の定数配分は違憲か？",
+  "questionEasy": "参院選で1票の重みに5.13倍の差があるのは憲法違反？",
+  "answer": "当時は違憲とはいえない",
+  "answerEasy": "当時は憲法違反とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "33488": {
+  "question": "父の死後に凍結精子で生まれた子の認知請求は認められるか？",
+  "questionEasy": "父の死後に凍結精子で生まれた子は、法律上も父の子になれる？",
+  "answer": "認められない（立法がない以上）",
+  "answerEasy": "定める法律がないので、なれない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "33491": {
+  "question": "公有地があるのに民有地を公園区域にした都市計画は違法か？",
+  "questionEasy": "公の土地があるのに私有地を公園にする計画は違法？",
+  "answer": "違法とは限らない（審理やり直し）",
+  "answerEasy": "違法とは限らない（裁判やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
  }
 }

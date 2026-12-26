@@ -605,7 +605,7 @@
   "ippyo-kakusa": {
     "label": "一票の格差",
     "lead": "選挙区ごとの有権者数の偏りが、投票価値の平等に反するか。",
-    "count": 56,
+    "count": 57,
     "inName": 0,
     "hits": [
       {
@@ -1470,6 +1470,24 @@
         "score": 60
       },
       {
+        "hanreiId": "57069",
+        "date": "平成7年6月8日",
+        "sd": 19950608,
+        "caseNumber": "平成6(行ツ)162",
+        "caseName": "選挙無効",
+        "division": "第一小法廷",
+        "matched": [
+          "投票価値の平等",
+          "議員定数配分"
+        ],
+        "support": [
+          "事情判決"
+        ],
+        "count": 19,
+        "inName": false,
+        "score": 41
+      },
+      {
         "hanreiId": "62378",
         "date": "昭和63年10月21日",
         "sd": 19881021,
@@ -1986,8 +2004,8 @@
   "chosakuken": {
     "label": "著作権・特許",
     "lead": "著作物や発明をめぐる差止め・損害賠償と、特許庁の審決の当否。",
-    "count": 59,
-    "inName": 25,
+    "count": 62,
+    "inName": 27,
     "hits": [
       {
         "hanreiId": "86543",
@@ -2054,6 +2072,23 @@
           "差止"
         ],
         "count": 54,
+        "inName": true,
+        "score": 163
+      },
+      {
+        "hanreiId": "53130",
+        "date": "昭和39年11月26日",
+        "sd": 19641126,
+        "caseNumber": "昭和38(オ)491",
+        "caseName": "商標権不存在確認等請求",
+        "division": "第一小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [
+          "審決取消"
+        ],
+        "count": 52,
         "inName": true,
         "score": 163
       },
@@ -2406,6 +2441,21 @@
         "score": 113
       },
       {
+        "hanreiId": "65722",
+        "date": "昭和35年6月9日",
+        "sd": 19600609,
+        "caseNumber": "昭和34(オ)195",
+        "caseName": "特許権原状回復確認請求",
+        "division": "第一小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 2,
+        "inName": true,
+        "score": 104
+      },
+      {
         "hanreiId": "62453",
         "date": "平成16年6月24日",
         "sd": 20040624,
@@ -2481,6 +2531,21 @@
         "division": "第三小法廷",
         "matched": [
           "特許権"
+        ],
+        "support": [],
+        "count": 30,
+        "inName": false,
+        "score": 60
+      },
+      {
+        "hanreiId": "53687",
+        "date": "昭和38年12月25日",
+        "sd": 19631225,
+        "caseNumber": "昭和34(オ)780等",
+        "caseName": "レコード使用禁止等請求",
+        "division": "第二小法廷",
+        "matched": [
+          "著作権"
         ],
         "support": [],
         "count": 30,
