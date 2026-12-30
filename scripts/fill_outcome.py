@@ -52,7 +52,7 @@ DETAIL_JSON = "data/opinions_detail.json"
 TEXT_INDEX = "data/text_index.jsonl.gz"
 TEXT_ARCHIVE = "data/text_archive.jsonl.gz"   # 点検用の本文（1999年までの小法廷）
 OUT_JSON = "data/outcome_fill.json"
-PDF_BASE = os.environ.get("PDF_BASE", "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-")
+PDF_BASE = os.environ.get("PDF_BASE", "https://www.courts.go.jp/assets/hanrei/")
 MODE = os.environ.get("MODE", "text")
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 LIMIT = int(os.environ.get("LIMIT", "2000"))
@@ -208,7 +208,7 @@ def main():
             if MODE == "text":
                 text, src = texts[hid], "text"
             else:
-                r = requests.get(f"{PDF_BASE}{hid}.pdf", timeout=60,
+                r = requests.get(f"{PDF_BASE}hanrei-pdf-{hid}.pdf", timeout=60,
                                  headers={"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"})
                 r.raise_for_status()
                 text, src = extract_text(io.BytesIO(r.content), maxpages=3), "pdf"

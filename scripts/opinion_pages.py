@@ -25,7 +25,7 @@ import unicodedata
 
 DETAIL_JSON = "data/opinions_detail.json"
 OUT_JSON = "data/opinion_pages.json"
-PDF_BASE = os.environ.get("PDF_BASE", "https://www.courts.go.jp/assets/hanrei/hanrei-pdf-")
+PDF_BASE = os.environ.get("PDF_BASE", "https://www.courts.go.jp/assets/hanrei/")
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 LIMIT = int(os.environ.get("LIMIT", "1000"))
 SLEEP = float(os.environ.get("SLEEP", "1.0"))
@@ -97,7 +97,7 @@ def main():
     done, nohead = 0, []
     for hid in targets[:LIMIT]:
         try:
-            r = requests.get(f"{PDF_BASE}{hid}.pdf", timeout=60,
+            r = requests.get(f"{PDF_BASE}hanrei-pdf-{hid}.pdf", timeout=60,
                              headers={"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"})
             r.raise_for_status()
             pages = page_texts(r.content)
