@@ -1,4 +1,5 @@
-// gen-sitemap.mjs (v5)
+// gen-sitemap.mjs (v6)
+// v6 変更点: 判決・弁論の予定（/hearing）と、問いのある固定ページを追加
 // v5 変更点: judges.json の noindex（データの乏しい退任裁判官）は載せない
 // v4 変更点: lastmod を実際に変わった日にした（data/lastmod.json）。index対象の判例は cases_index の ix で判定
 // A-1: robots.txt と sitemap（index + main + cases-pri + cases）を dist/ に生成する。
@@ -89,6 +90,15 @@ mainUrls.push(urlTag(`${SITE_URL}/topics`, maxDate(topics.map(t => t.slug && lm(
 for (const t of topics) {
   if (!t.slug) continue;
   mainUrls.push(urlTag(`${SITE_URL}/topics/${enc(t.slug)}`, lm(`topic/${t.slug}`), "0.8"));
+}
+
+// ---- 判決・弁論の予定（/hearing）----
+// 一覧と、問い・説明のある固定ページ（gen-hearings.mjs の ix）。問いがまだ無いものと、結果が出て60日を過ぎたものは載せない
+{
+  let hr = { pages: [] };
+  try { hr = readJSON(path.join(APPDATA, "hearing_pages.json")); } catch { /* まだ無い環境 */ }
+  if ((hr.pages || []).length) mainUrls.push(urlTag(`${SITE_URL}/hearing`, maxDate(hr.pages.map((p) => lm(`hearing/${p.slug}`))), "0.7"));
+  for (const p of hr.pages || []) if (p.ix) mainUrls.push(urlTag(`${SITE_URL}/hearing/${enc(p.slug)}`, lm(`hearing/${p.slug}`), "0.7"));
 }
 
 for (const o of opinions) {

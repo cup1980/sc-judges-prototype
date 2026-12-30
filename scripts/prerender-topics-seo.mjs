@@ -10,7 +10,8 @@
 //
 //  - dist/index.html を雛形として使う（prerender-seo.mjs と同じ）。
 //  - 出力: dist/topics/index.html, dist/topics/<slug>/index.html
-//  - 判例リストは本文に事件名・日付・一行要約まで含める（クローラが読める形にする）。
+//  - 判例リストは本文に問いと答え（無ければ事件名と一行要約）・日付まで含める（クローラが読める形にする）。
+//    問い・答え・事件番号は scripts/gen-votes.mjs が dist の topics.json に付けたものを読む。
 //  - 解説（topics_essays.json 由来）があれば本文の先頭に出す。判例の要約ではなく編集記事であり、
 //    このページ固有の内容として最も重要な部分。descriptionにも解説の冒頭を使う。
 //
@@ -144,18 +145,36 @@ for (const t of topics) {
       "itemListElement": cases.slice(0, 50).map((c, i) => ({
         "@type": "ListItem",
         "position": i + 1,
-        "name": c.name || "",
+        "name": c.q || c.name || "",
         "url": `${SITE_URL}/case/${encodeURIComponent(c.id)}`,
       })),
     },
   };
 
-  // 本文に事件名・日付・一行要約まで入れる。クローラはここを読む。
+  // 本文に問いと答え（無ければ事件名と一行要約）・日付・選挙の種類まで入れる。クローラはここを読む。画面（App.jsx の TopicCases）と同じ中身。
+  const titleOf = (c) => c.q || nameWithAlias(c.name, c.id) || "（事件名なし）";
+  const metaOf = (c) => [
+    [c.elec, c.seat].filter(Boolean).join("・"),
+    c.q ? nameWithAlias(c.name, c.id) : "",
+    `${c.date || ""}${c.elec ? "判決" : ""}${c.div ? `・${c.div}` : ""}`, // 選挙の年と区別するため「判決」と書く。ほかのテーマは決定もあるので書かない
+    c.gc ? `原審 ${c.gc}` : "",
+    c.no || "",
+    c.outcome || "",
+  ].filter(Boolean).map(esc).join("／");
   const listHtml = cases.map(c =>
-    `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(nameWithAlias(c.name, c.id) || "（事件名なし）")}</a>` +
-    ` — ${esc(c.date || "")}${c.div ? ` ${esc(c.div)}` : ""}${c.outcome ? `／${esc(c.outcome)}` : ""}` +
-    `${c.gist ? `<br>${esc(c.gist)}` : ""}</li>`
+    `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(titleOf(c))}</a>` +
+    `${c.q && c.a ? ` → ${esc(c.a)}` : ""}<br>${metaOf(c)}` +
+    `${!c.q && c.gist ? `<br>${esc(c.gist)}` : ""}</li>`
   ).join("");
+  // まず読む判例（人が選んだ判例と、その理由）
+  const byId = new Map(cases.map((c) => [String(c.id), c]));
+  const picks = (t.picks || []).filter((p) => byId.has(String(p.id)));
+  const picksHtml = picks.length
+    ? `<h2>まず読む判例</h2><ul>` + picks.map((p) => {
+        const c = byId.get(String(p.id));
+        return `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(p.why)}</a><br>${[c.elec, `${c.date || ""}判決`].filter(Boolean).map(esc).join("／")}</li>`;
+      }).join("") + `</ul>`
+    : "";
 
   // 解説（運営者による編集記事）。判例リストより前に置く。
   // クローラにも審査にも、ここがこのページ固有の内容として読まれる。
@@ -169,6 +188,7 @@ for (const t of topics) {
     `<article><h1>${esc(t.label)}の最高裁判例</h1>` +
     (t.lead ? `<p>${esc(t.lead)}</p>` : "") +
     essayHtml +
+    picksHtml +
     `<h2>このテーマの判例（${t.count}件${t.span ? `・${esc(t.span)}` : ""}）</h2>` +
     `<ul>${listHtml}</ul>` +
     `<p><a href="${SITE_URL}/topics">ほかのテーマを見る</a></p></article>`;

@@ -13,13 +13,22 @@ hearings.py
   python scripts/hearings.py fetch     一覧を取得して data/hearings.json に蓄積。
                                        説明が未生成の件数を HEARINGS_TODO=件数 で出力（$GITHUB_ENV 用）
   python scripts/hearings.py describe  「事案の概要」PDFを読み、問いと説明をAIで生成（その場で1件ずつ）
-  python scripts/hearings.py publish   判例データと突き合わせ、サイト用の public/app-data/hearings.json を出力
+  python scripts/hearings.py publish   判例データと突き合わせ、サイト用のデータを出力
 
 入力: 裁判所サイト（一覧ページ、事案の概要PDF）
       public/app-data/cases_index.json （判決が出たあとの突き合わせ用）
+      data/hearing_notes.json          手で書く補足（通称・テーマとの結びつきなど）
 出力: data/hearings.json        期日の行（裁判所の表の1行＝1件。蓄積）
       data/hearing_briefs.json  事案の概要PDFごとの問いと説明（AI）
-      public/app-data/hearings.json    サイト用（同じ日・同じ事案の行は1件にまとめる）
+      data/hearing_pages.json   事案ごとの固定ページ（/hearing/<slug>）の台帳
+      public/app-data/hearings.json       トップとXの投稿用（同じ日・同じ事案の行は1件にまとめる。直近 KEEP_DAYS 日と予定）
+      public/app-data/hearing_pages.json  固定ページ用（事案ごとに1件。過ぎたものも残す）
+
+固定ページの考え方（2026-12-30〜）:
+  ・1つの事案＝1ページ。弁論と判決、期日の変更前と変更後は同じページにまとめる（事件番号と概要PDFで結びつける）。
+  ・URLの名前は、最初に載ったときの事件番号から決め、台帳に残す（令和8(行ツ)254 → r8-gyotsu-254）。以後は変えない。
+    あとで事案どうしが1つにまとまったときは、古いほうのURLを使い、もう片方のURLでも同じページを開けるようにする。
+  ・期日が来る前に裁判所の一覧から消えた行には missingSince（消えたことを確認した日）を付ける。変更・取消の印。
 
 環境変数:
   DRY_RUN=1  fetch で書き込まず、読み取った行と表のHTML冒頭をログに出す（確認用）
@@ -41,8 +50,11 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch; +github-actions)"}
 
 ROWS_JSON = "data/hearings.json"
 BRIEFS_JSON = "data/hearing_briefs.json"
+NOTES_JSON = "data/hearing_notes.json"
+PAGES_JSON = "data/hearing_pages.json"
 CASES_INDEX = "public/app-data/cases_index.json"
 OUT_JSON = "public/app-data/hearings.json"
+OUT_PAGES = "public/app-data/hearing_pages.json"
 
 MODEL = os.environ.get("MODEL", "claude-sonnet-5-6")
 
@@ -92,7 +104,8 @@ def case_keys(text):
     判例データの事件番号（cases_index の no）と同じ形にそろえる。"""
     out = []
     for m in CASENO_RE.finditer((text or "").translate(ZEN)):
-        k = f"{m.group(1)}{m.group(2)}({m.group(3).strip()}){m.group(4)}"
+        y = "1" if m.group(2) == "元" else m.group(2)   # 判例データは「令和1(受)…」と書く
+        k = f"{m.group(1)}{y}({m.group(3).strip()}){m.group(4)}"
         if k not in out:
             out.append(k)
     return out
@@ -232,13 +245,34 @@ def parse_list(html):
     return rows, str(table)
 
 
+def mark_missing(rows, found_ids, today):
+    """まだ来ていない期日なのに一覧から消えた行に missingSince を付ける（変更・取消）。一覧に戻ったら外す。
+    予定の半分より多く（3件以上）が一度に消えたときは、表の読み取りの失敗とみなして何もしない。"""
+    ahead = [r for r in rows.values() if r["date"] > today.isoformat()]
+    gone = [r for r in ahead if r["id"] not in found_ids]
+    fresh = [r for r in gone if not r.get("missingSince")]
+    if len(fresh) >= 3 and len(fresh) * 2 > len(ahead):
+        log(f"::warning::予定 {len(ahead)}件のうち {len(fresh)}件が一度に一覧から消えました。読み取りの失敗の可能性があるため、変更・取消の印は付けません")
+        return []
+    for r in fresh:
+        r["missingSince"] = today.isoformat()
+        log(f"  一覧から消えた期日（変更か取消）: {r['date']} {r['kind']} {r['caseNumberText']}")
+    return fresh
+
+
+BRIEF_TRIES = 3   # 応答を読み取れなかったとき、日を変えてやり直す回数
+
+
 def todo_briefs(rows, briefs, today):
-    """説明をまだ作っていない事案の概要PDF（1週間以上前の期日は対象外）。"""
+    """説明をまだ作っていない事案の概要PDF（1週間以上前の期日は対象外）。
+    AIの応答を読み取れなかったもの（parse）は、BRIEF_TRIES 回まで翌日以降にやり直す。"""
     since = (today - datetime.timedelta(days=7)).isoformat()
     out = []
     for r in rows.values():
         u = r.get("gaiyoUrl")
-        if u and r["date"] >= since and u not in briefs and u not in out:
+        b = briefs.get(u) or {}
+        again = str(b.get("error") or "").startswith("parse") and b.get("tries", 1) < BRIEF_TRIES
+        if u and r["date"] >= since and (u not in briefs or again) and u not in out:
             out.append(u)
     return out
 
@@ -272,6 +306,8 @@ def cmd_fetch():
             new += 1
         x["lastSeen"] = today.isoformat()
         rows[x["id"]] = x
+    if found:
+        mark_missing(rows, {x["id"] for x in found}, today)
     log(f"新しい行: {new} / 蓄積: {len(rows)}")
     if not dry and found:
         save(ROWS_JSON, dict(sorted(rows.items())))
@@ -375,6 +411,9 @@ def cmd_describe():
         for i in range(3):
             try:
                 msg = client.messages.create(**kw)
+                if getattr(msg, "stop_reason", None) == "max_tokens" and i < 2:
+                    kw["max_tokens"] *= 2   # 途中で切れたJSONは読めないので、上限を上げてやり直す
+                    continue
                 break
             except retryable as e:
                 if i == 2:
@@ -402,7 +441,7 @@ def cmd_describe():
             }
             ok += 1
         except Exception as e:
-            briefs[url] = {"error": f"parse: {str(e)[:80]}"}
+            briefs[url] = {"error": f"parse: {str(e)[:80]}", "tries": (briefs.get(url) or {}).get("tries", 0) + 1}
             err += 1
         time.sleep(1)
     save(BRIEFS_JSON, dict(sorted(briefs.items())))
@@ -421,70 +460,210 @@ def usable_brief(b):
     return b
 
 
-def cmd_publish():
-    rows = load(ROWS_JSON, {})
-    briefs = load(BRIEFS_JSON, {})
-    since = (jst_today() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
+SIGN = {"オ": "o", "受": "ju", "あ": "a", "行ツ": "gyotsu", "行ヒ": "gyohi", "ク": "ku", "許": "kyo", "し": "shi",
+        "行ト": "gyoto", "行フ": "gyofu", "行テ": "gyote", "行ナ": "gyona", "テ": "te", "ヤ": "ya", "さ": "sa", "す": "su",
+        "み": "mi", "も": "mo", "分": "bun"}
+ERA_SLUG = {"令和": "r", "平成": "h", "昭和": "s"}
 
-    # 判例データ：日付ごとに {事件番号: 判例}。判決が出たあとの突き合わせに使う
-    by_date = {}
-    for c in load(CASES_INDEX, []):
-        for k in case_keys(c.get("no") or ""):
-            by_date.setdefault(c.get("sd"), {})[k] = c
 
-    # 同じ日・同じ事案（同じ概要PDF。無ければ同じ事件名と法廷）の行を1件にまとめる
+def slug_of(key):
+    """事件番号からURLの名前を作る。令和8(行ツ)254 → r8-gyotsu-254"""
+    m = re.fullmatch(r"(令和|平成|昭和)(\d+)\((.+?)\)(\d+)", key)
+    if not m:
+        return "x" + "".join(f"{ord(c):x}" for c in key)
+    sign = SIGN.get(m.group(3)) or "x" + "".join(f"{ord(c):x}" for c in m.group(3))
+    return f"{ERA_SLUG[m.group(1)]}{m.group(2)}-{sign}-{m.group(4)}"
+
+
+def cluster(rows):
+    """期日の行を事案ごとにまとめる。次のどれかが同じ行は、同じ事案とみなす。
+      ・事件番号（弁論と判決、変更前と変更後の期日がつながる）
+      ・事案の概要PDF
+      ・PDFが無い弁論：日時と法廷（同じ裁判官が同じ時刻に別の弁論は開けないので、まとめて開く弁論）
+      ・PDFが無い判決：期日・法廷・事件名"""
+    rs = sorted(rows, key=lambda r: r["id"])
+    parent = list(range(len(rs)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    seen = {}
+    for i, r in enumerate(rs):
+        marks = [("no", k) for k in r.get("caseKeys") or []]
+        if r.get("gaiyoUrl"):
+            marks.append(("pdf", r["gaiyoUrl"]))
+        elif r.get("kind") == "弁論":
+            marks.append(("session", r["date"], r.get("time"), r.get("division")))
+        else:
+            marks.append(("name", r["date"], r.get("division"), r.get("kind"), r.get("caseName")))
+        for m in marks:
+            if m in seen:
+                a, b = find(seen[m]), find(i)
+                parent[max(a, b)] = min(a, b)
+            else:
+                seen[m] = i
     groups = {}
-    for r in sorted(rows.values(), key=lambda x: x["id"]):
-        if r["date"] < since:
-            continue
-        gk = (r["date"], r.get("gaiyoUrl") or f"{r.get('caseName')}|{r.get('division')}|{r.get('kind')}")
-        groups.setdefault(gk, []).append(r)
+    for i, r in enumerate(rs):
+        groups.setdefault(find(i), []).append(r)
+    return list(groups.values())
 
-    items = []
-    for (date, _), rs in groups.items():
-        head = rs[0]
-        d = int(date.replace("-", ""))
-        it = {
-            "d": d, "t": head.get("time") or "", "kind": head.get("kind") or "",
-            "div": head.get("division") or "", "presiding": head.get("presiding") or "",
-            "name": head.get("caseName") or "", "no": head.get("caseNumberText") or "",
-            "n": len(rs), "note": next((r["note"] for r in rs if r.get("note")), ""),
-        }
-        if head.get("gaiyoUrl"):
-            it["gaiyo"] = head["gaiyoUrl"]
-        b = usable_brief(briefs.get(head.get("gaiyoUrl")))
+
+def uniq(xs):
+    return list(dict.fromkeys(x for x in xs if x))
+
+
+def assign_slugs(groups, ledger, today):
+    """事案ごとにURLの名前を決める。台帳（ledger）にある名前を優先し、無ければ事件番号から新しく作る。
+    戻り値: [(slug, 同じページを開くほかのslug, 行)]"""
+    by_key = {v["key"]: slug for slug, v in ledger.items()}
+    out = []
+    for g in groups:
+        keys = uniq(k for r in g for k in r.get("caseKeys") or [])
+        have = sorted((ledger[by_key[k]]["created"], i, by_key[k]) for i, k in enumerate(keys) if k in by_key)
+        if have:
+            slugs = [x[2] for x in have]
+        else:
+            slugs = [slug_of(keys[0])]
+            ledger[slugs[0]] = {"key": keys[0], "created": today}
+        out.append((slugs[0], slugs[1:], g))
+    return out
+
+
+def count_cases(rows):
+    """期日で扱う件数。「外13件」を足す（令和8年(行ツ)第254号 外13件 → 14件）。"""
+    n = 0
+    for r in rows:
+        m = re.search(r"外\s*(\d+)\s*件", r.get("caseNumberText") or "")
+        n += 1 + (int(m.group(1)) if m else 0)
+    return n
+
+
+def note_of(keys, notes):
+    out = {}
+    for k in keys:
+        for a, b in (notes.get(k) or {}).items():
+            out.setdefault(a, b)
+    return out
+
+
+def brief_fields(rows, briefs, note):
+    """問いと説明。裁判所の「事案の概要」から作ったものを優先し、無ければ手で書いた補足（data/hearing_notes.json）。"""
+    for url in uniq(r.get("gaiyoUrl") for r in sorted(rows, key=lambda r: r["date"], reverse=True)):
+        b = usable_brief(briefs.get(url))
         if b:
-            it["q"] = b["question"]
+            it = {"q": b["question"]}
             if b.get("questionEasy") and len(b["questionEasy"]) <= Q_MAX:
                 it["qe"] = b["questionEasy"]
             it["sum"] = b["summary"]
             if b.get("lower"):
                 it["lower"] = b["lower"][:30]
-        # 結果：同じ日に、同じ事件番号の判例が載っていればつなぐ
-        if it["kind"] == "判決":
-            hit = {}
-            for r in rs:
-                for k in r.get("caseKeys") or []:
-                    c = by_date.get(d, {}).get(k)
-                    if c:
+            return it
+    if note.get("q"):
+        return {"q": note["q"], **({"sum": note["sum"]} if note.get("sum") else {}),
+                **({"lower": note["lower"]} if note.get("lower") else {}), "hand": True}
+    return {}
+
+
+def write_if_changed(path, out):
+    # 中身が変わったときだけ書く（毎日むだなコミットと再デプロイを起こさない）
+    if load(path, None) == out:
+        return False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    return True
+
+
+def cmd_publish():
+    rows = load(ROWS_JSON, {})
+    briefs = load(BRIEFS_JSON, {})
+    notes = load(NOTES_JSON, {}).get("notes", {})
+    ledger = load(PAGES_JSON, {})
+    if not rows:
+        print("開廷期日のデータがありません")
+        return
+    since = (jst_today() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
+
+    # 判例データ：{事件番号: [判例]}。判決が出たあとの突き合わせに使う
+    by_no = {}
+    for c in load(CASES_INDEX, []):
+        for k in case_keys(c.get("no") or ""):
+            by_no.setdefault(k, []).append(c)
+
+    def results(rs, first):
+        """この事案の判決。事件番号が同じで、最初の期日より前でないもの。問いのあるもの・番号の若いものを先に。"""
+        hit = {}
+        for r in rs:
+            for k in r.get("caseKeys") or []:
+                for c in by_no.get(k, []):
+                    if (c.get("sd") or 0) >= first:
                         hit[c["id"]] = c
-            if hit:
-                cs = sorted(hit.values(), key=lambda c: (0 if c.get("q") else 1, int(c["id"])))
-                it["caseId"] = cs[0]["id"]
-                if cs[0].get("q") and cs[0].get("a"):
-                    it["rq"], it["ra"] = cs[0]["q"], cs[0]["a"]
-        items.append(it)
+        return sorted(hit.values(), key=lambda c: (0 if c.get("q") else 1, int(c["id"])))
+
+    ymd = lambda iso: int(iso.replace("-", ""))
+    items, pages = [], []
+    for slug, aliases, g in assign_slugs(cluster(rows.values()), ledger, jst_today().isoformat()):
+        g.sort(key=lambda r: (r["date"], r["id"]))
+        keys = uniq(k for r in g for k in r.get("caseKeys") or [])
+        note = note_of(keys, notes)
+        brief = brief_fields(g, briefs, note)
+        done = results(g, ymd(g[0]["date"]))
+
+        # 期日ごとにまとめる
+        dates = []
+        for key in uniq((r["date"], r.get("kind")) for r in g):
+            rs = [r for r in g if (r["date"], r.get("kind")) == key]
+            live = [r for r in rs if not r.get("missingSince")]
+            head = (live or rs)[0]
+            x = {"d": ymd(key[0]), "t": head.get("time") or "", "kind": key[1] or "", "div": head.get("division") or "",
+                 "presiding": head.get("presiding") or "", "note": next((r["note"] for r in (live or rs) if r.get("note")), "")}
+            if not live:
+                x["gone"] = max(r["missingSince"] for r in rs)   # 一覧から消えた期日（変更・取消）
+            dates.append((x, live or rs))
+
+        for x, rs in dates:
+            if x.get("gone") or rs[0]["date"] < since:
+                continue
+            head = rs[0]
+            it = {"slug": slug, **x, "name": head.get("caseName") or "", "no": head.get("caseNumberText") or "", "n": count_cases(rs)}
+            if head.get("gaiyoUrl"):
+                it["gaiyo"] = head["gaiyoUrl"]
+            it.update({k: v for k, v in brief.items() if k != "hand"})
+            # 結果：同じ日に出た、同じ事件番号の判例があればつなぐ
+            if x["kind"] == "判決":
+                cs = [c for c in done if c.get("sd") == x["d"]]
+                if cs:
+                    it["caseId"] = cs[0]["id"]
+                    if cs[0].get("q") and cs[0].get("a"):
+                        it["rq"], it["ra"] = cs[0]["q"], cs[0]["a"]
+            items.append(it)
+
+        # 固定ページ：いまの期日（一覧に残っている最後の期日。無ければ最後の期日）を中心に書く
+        cur, cur_rows = next((v for v in reversed(dates) if not v[0].get("gone")), dates[-1])
+        pdf = next((r["gaiyoUrl"] for r in reversed(cur_rows) if r.get("gaiyoUrl")), "")
+        pages.append({
+            "slug": slug, **({"aliases": aliases} if aliases else {}),
+            **{k: note[k] for k in ("label", "topic", "elec", "seat", "related", "guides") if note.get(k)},
+            "names": uniq(r.get("caseName") for r in cur_rows),
+            "nos": uniq(r.get("caseNumberText") for r in cur_rows), "n": count_cases(cur_rows),
+            "dates": [x for x, _ in dates],
+            "lowers": uniq(r.get("lowerCourts") for r in cur_rows),
+            **({"gaiyo": pdf} if pdf else {}),
+            **brief,
+            **({"results": [c["id"] for c in done]} if done else {}),
+        })
 
     items.sort(key=lambda x: (x["d"], x["t"], x["no"]))
-    out = {"items": items}
-    # 中身が変わったときだけ書く（毎日むだなコミットと再デプロイを起こさない）
-    if load(OUT_JSON, None) == out:
-        print(f"サイト用データ: 変更なし（{len(items)}件）")
-        return
-    os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
-    json.dump(out, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False)
+    pages.sort(key=lambda p: (max(x["d"] for x in p["dates"]), p["slug"]))
+    save(PAGES_JSON, dict(sorted(ledger.items())))
+    wrote = write_if_changed(OUT_JSON, {"items": items})
     linked = sum(1 for i in items if i.get("caseId"))
-    print(f"サイト用データを更新: {len(items)}件（説明あり {sum(1 for i in items if i.get('q'))} / 結果とつながった {linked}）")
+    print(f"サイト用データ{'を更新' if wrote else ': 変更なし'}: {len(items)}件（説明あり {sum(1 for i in items if i.get('q'))} / 結果とつながった {linked}）")
+    # asOf … 裁判所の一覧を最後に確かめた日
+    wrote = write_if_changed(OUT_PAGES, {"asOf": max(r["lastSeen"] for r in rows.values()), "pages": pages})
+    print(f"固定ページ{'を更新' if wrote else ': 変更なし'}: {len(pages)}件（問いあり {sum(1 for p in pages if p.get('q'))} / 結果あり {sum(1 for p in pages if p.get('results'))} / 一覧から消えた期日 {sum(1 for p in pages for x in p['dates'] if x.get('gone'))}）")
 
 
 if __name__ == "__main__":

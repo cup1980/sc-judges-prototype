@@ -55,7 +55,7 @@ flowchart LR
 | 7 | サイト用データを作り直し、要約を統合 | `build_app_data.py` → `merge_opinion_summaries.py` |
 | 8 | 問いの生成と反映（第6段） | `case_questions.py`（direct → merge） |
 | 9 | テーマ別の更新 | `count_topics.py` → `build_topics.py` |
-| 10 | 開廷期日の取り込み（新着判例の有無にかかわらず毎日）。一覧の取得 → 「事案の概要」PDFから問いと説明を生成 → 判決が出たものは結果とつなぐ | `hearings.py`（fetch → describe → publish） |
+| 10 | 開廷期日の取り込み（新着判例の有無にかかわらず毎日）。一覧の取得 → 「事案の概要」PDFから問いと説明を生成 → 事案ごとにまとめて固定ページ（`/hearing/…`）のデータを作り、判決が出たものは結果とつなぐ。期日の前に一覧から消えた行は「変更・取消」として残す | `hearings.py`（fetch → describe → publish） |
 | 10-2 | ページの更新日の台帳。中身が変わったページだけ日付を今日にする | `update_lastmod.py` |
 | 11 | コミット → Vercel が公開 | |
 
@@ -92,14 +92,15 @@ flowchart LR
 | 1 | 注目記事のリンク検証（不一致ならビルド失敗） | `check-notable-links.mjs` |
 | 2 | アプリ本体のビルド | `vite build` |
 | 2-2 | 検索エンジンに登録させる判例（index対象）に印を付ける。個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例・通称のどれかに当てはまる判例。それ以外は noindex・サイトマップ対象外 | `gen-indexable.mjs` |
-| 2-3 | 判例ごとの人数（多数・補足意見・意見・反対意見）を数えて、一覧用のデータの各行に `vt` として付ける（一覧に出す人数の丸）。「問いごとの答えと人数」のある判例には、見出しの問いへの人数 `iv` も付ける | `gen-votes.mjs` |
+| 2-3 | 判例ごとの人数（多数・補足意見・意見・反対意見）を数えて、一覧用のデータの各行に `vt` として付ける（一覧に出す人数の丸）。「問いごとの答えと人数」のある判例には、見出しの問いへの人数 `iv` も付ける。テーマ別の各行には問い・答え・事件番号も付ける | `gen-votes.mjs` |
+| 2-4 | 判決・弁論の予定の固定ページのデータに、結果・法廷の裁判官・同じ争点のこれまでの判決・関連する解説を足す。テーマのページに出す予定も付ける | `gen-hearings.mjs` |
 | 3 | サイトマップ・robots.txt。更新日（lastmod）は `data/lastmod.json`（実際に中身が変わった日） | `gen-sitemap.mjs` |
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・最近の判決・今週の3本・テーマ名と件数） | `gen-home.mjs` |
 | 5-2 | 現職裁判官の判断の記録 `report.json`（関与件数・個別意見・判断が分かれた相手） | `gen-report.mjs` |
 | 5-3 | 現職裁判官の関与判例と立場 `judge_cases.json`（判例ページの図・裁判官ページの関与判例・判断の早見表） | `gen-judge-cases.mjs` |
-| 6 | 静的HTML化（裁判官・注目記事／一覧系タブ／判例／テーマ／トップ） | `prerender-*.mjs` |
-| 7 | AdSense の広告コードを、解説・裁判官・テーマ・一覧など（279ページ）だけに残す。判例ページ・noindex のページ・静的HTMLの無いURL（`app-shell.html`）からは外す。必ず最後に実行 | `limit-ads.mjs` |
+| 6 | 静的HTML化（裁判官・注目記事／一覧系タブ／判例／テーマ／判決・弁論の予定／解説／トップ） | `prerender-*.mjs` |
+| 7 | AdSense の広告コードを、解説・裁判官・テーマ・一覧など（279ページ）だけに残す。判例ページ・判決や弁論の予定のページ・noindex のページ・静的HTMLの無いURL（`app-shell.html`）からは外す。必ず最後に実行 | `limit-ads.mjs` |
 
 デプロイ後、ワークフロー `indexnow` が更新したページを Bing などに通知する（`scripts/indexnow.mjs`。Google は IndexNow 非対応のためサイトマップのみ）。
 
@@ -119,6 +120,9 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | お知らせを足す | `public/news.json` の先頭に1行。本文中に `[見出し](/guide/…)` と書くと、その部分がリンクになる。トップには最新3件、全件はお知らせのページ（`/news`）。日付を先の日にすると、その日（日本時間）になるまで表示しない（予約掲載） | push |
 | テーマを足す・調整する | `data/topics_keywords.json` | `build-topics` を実行 |
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
+| テーマの「まず読む判例」を選ぶ | `data/topics_essays.json` の該当テーマに `picks`：`[{"id": 判例ID, "why": 選んだ理由}]`。理由は判決原文で確かめて書く | 同上 |
+| 選挙の判例で「何年のどの選挙か」が自動で読み取れない | `data/topics_essays.json` の `labels` に `"判例ID": {"elec": "1980年参院選", "src": 根拠}`。根拠が無いものは空のままにする | 同上 |
+| 判決・弁論の予定に、通称・テーマ・関連する解説を結びつける。「事案の概要」が未公表の事件に問いと説明を足す | `data/hearing_notes.json`（キーは裁判所の一覧にある事件番号。書き方はファイルの冒頭） | `python scripts/hearings.py publish`（毎日の更新でも反映される） |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
 | 解説（`/guide`）を足す・直す | `src/guides.json`（1本＝1要素。一覧・トップ・サイトマップ・静的HTMLに自動で載る。章（`sections`）が3つ以上あると目次が自動で付く＝広い画面は左に固定、スマホは本文の上。一覧の検索も本文・表まで自動で対象になる）。`"draft": true` を付けると下書き＝URLを直接開いたときだけ表示し、一覧・トップ・あわせて読む・サイトマップには出さず noindex。公開するときは `draft` を消す | push |
 | 判例の通称を足す（「Winny事件」など） | `src/case_aliases.json` の `cases` に `"判例ID": {"name": "Winny事件", "aka": ["ウィニー事件"]}`。判例ページの h1・title・説明文・JSON-LD（alternateName）・パンくず・一覧のカード・サイト内検索（通称に当たった判例を先頭に）に入り、index対象になる。一覧の見出しが事件名のときは「事件名（通称）」になる（App の `nameWithAlias`、静的HTMLは `scripts/case-alias.mjs`）。Xの投稿にも `#通称` のタグが付く（括弧の補足は外す。「・」「」」を含む通称は付けない） | push |
@@ -142,7 +146,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | 判決・弁論の予告 | 開廷期日の1〜3日前で問いがあるもの | 中 |
 | 割れた判決 | 反対意見がある過去の判例（約380件・2026-12時点）。現職裁判官の反対を優先 | 定番 |
 
-- 文面の末尾に判例ページ（予告はトップ）へのリンクと「#最高裁＋事件ごとのタグ」を付ける。事件ごとのタグは `data/x_tags.json`（例 `{"case:94179": ["#持続化給付金"]}`）と、判例の通称（`src/case_aliases.json`）。画像1枚（1200×675）を付ける。
+- 文面の末尾に判例ページ（予告は事案ごとの固定ページ `/hearing/…`）へのリンクと「#最高裁＋事件ごとのタグ」を付ける。事件ごとのタグは `data/x_tags.json`（例 `{"case:94179": ["#持続化給付金"]}`）と、判例の通称（`src/case_aliases.json`）。画像1枚（1200×675）を付ける。
 - APIで投稿する場合は URL 付きが1件 $0.20（無しは $0.015）になるため、`LINK=0` でリンクを外せる。
 - 同じ判例・同じ問い・同じ日の同種事件は二度出さない。記録は `data/x_posts.json`。
 - 定時実行は Variables `X_POST_ENABLED=1` を入れるまで下書きだけ。下書きは実行結果の Summary と Artifacts `x-drafts` で見られる。
@@ -238,7 +242,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `build_judges.py` | — | 裁判官一覧（現職の取得＋退官の引き継ぎ） | `judges.json`、`judges_archive.json` |
 | `build_app_data.py` | — | サイト用データの生成。`JUDGES_ONLY=1` で裁判官だけ | `app-data/` 一式 |
 | `daily_update.py` | — | 日次更新の補助（期間・未処理件数・PDF確認） | — |
-| `hearings.py` | — | 開廷期日の取り込み・説明の生成・サイト用データの出力 | `hearings.json`、`hearing_briefs.json`、`app-data/hearings.json` |
+| `hearings.py` | — | 開廷期日の取り込み・説明の生成・サイト用データの出力。事案のまとめ方とURLの決め方は「3-5」 | `hearings.json`、`hearing_briefs.json`、`hearing_pages.json`、`app-data/hearings.json`・`hearing_pages.json` |
 
 **補修（Python）**
 
@@ -262,6 +266,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `check-notable-links.mjs` | 注目記事のリンク検証 | — |
 | `votes.mjs` | 判例1件の人数の数え方（`gen-votes.mjs`・`gen-home.mjs`・`vite.config.js` で共用）。裁判体の全員を「多数・補足意見・意見・反対意見」に分ける。他の裁判官の意見に同調した人は、同調した側に数える。裁判体のデータが無い判例（主に2000年より前）と、氏名が裁判体と合わない判例は数えない。見出しの問いへの人数（`questionVotes`）と、`issues` の入力の確認（`issueErrors`）もここ | — |
 | `gen-votes.mjs` | 上の数え方で `vt` と `iv` を付ける。付けた件数と、付けられなかった判例IDをログに出す。`issues` の人数の合計や氏名が裁判体と合わなければビルドを止める | `app-data/cases_index.json`・`topics.json`・`ranking.json` の各行 |
+| `gen-hearings.mjs` | 判決・弁論の予定の固定ページのデータに、判例データから分かることを足す | `app-data/hearing_pages.json`、`topics.json` の `hearing` |
 | `gen-sitemap.mjs` | サイトマップ・robots.txt | `sitemap*.xml`、`robots.txt` |
 | `gen-copair.mjs` | 現職どうしの対立・同調の集計 | `app-data/copair.json` |
 | `gen-home.mjs` | トップ用データ | `app-data/home.json` |
@@ -272,6 +277,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `judge-facts.mjs` | 上の2つが共有する裁判官の集計（和暦・定年日・個別意見・同席） | — |
 | `prerender-cases-seo.mjs` | index対象の判例の静的HTML。末尾に「この判例に関連するページ」（`src/related.js`。画面と同じ中身） | `case/` |
 | `prerender-topics-seo.mjs` | テーマ別の静的HTML | `topics/` |
+| `prerender-hearings-seo.mjs` | 判決・弁論の予定（`/hearing`、`/hearing/<名前>`）の静的HTML。状態と文言は `src/hearing.js`（画面と共用） | `hearing/` |
 | `prerender-guides-seo.mjs` | 解説（`/guide`、`/guide/<名前>`）の静的HTML | `guide/` |
 | `prerender-home-seo.mjs` | トップの静的HTML | `index.html` |
 
@@ -298,9 +304,11 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `case_questions.json` | 問いと最高裁の答え（第6段） |
 | `hearings.json` | 開廷期日の行（裁判所の表の1行＝1件。過ぎた期日も蓄積） |
 | `hearing_briefs.json` | 開廷期日の問いと説明（「事案の概要」PDFごと。AI） |
+| `hearing_notes.json` | 開廷期日に手で足す補足（通称・テーマ・関連する解説・概要が未公表の事件の問い） |
+| `hearing_pages.json` | 固定ページのURLの台帳（名前 → 決めたときの事件番号・日付）。消すとURLが変わることがあるので消さない |
 | `judges.json` | 裁判官一覧（現職＋退官） |
 | `judges_archive.json` | 退官者の現職時代の情報（引き継ぎ用） |
-| `topics_keywords.json` / `topics_essays.json` | テーマの辞書／解説文（手で編集） |
+| `topics_keywords.json` / `topics_essays.json` | テーマの辞書／解説文・まず読む判例・選挙名の補い（手で編集） |
 | `topic_hits.json` | テーマ集計の調査用結果 |
 | `lower_courts_check.json` | テーマ別の判例ごとの下級審判決（控訴審・第一審）の有無と裁判所サイトのID（調査用） |
 | `lower_court_summaries.json` | 下級審判決ごとの要約（claim＝訴え、ruling＝判断、outcome＝結論） |
@@ -316,12 +324,13 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `cases/0〜49.json` | 判例の本文データ（要約・個別意見・問い）。判例IDを50で割った余りで分割 | 同上＋`merge_opinion_summaries.py` |
 | `judges.json` | 裁判官一覧 | `build_app_data.py` |
 | `judge_index.json` | 裁判官ごとの個別意見の一覧。キーは名簿の表記（`nameNormalized`）にそろえる（斎藤／齋藤などの字体違い・「A同B」の連名も名簿に合わせる。合わない著者は入れずに警告） | `build_app_data.py` |
-| `topics.json` | テーマ別 | `build_topics.py` |
+| `topics.json` | テーマ別。選挙の判例には選挙名 `elec`（2024年衆院選など）と議席の種類 `seat`（小選挙区・比例代表・選挙区など。判決文から読み取れたものだけ） | `build_topics.py` |
 | `lower_courts.json` | 判例ページの「下級審の判決」（最高裁の判例ID → 下級審判決の一覧） | `build_lower_courts.py` |
 | `judge_lower.json` | 裁判官ページの「経歴」に添える下級審の判決（judgeId → 経歴の番号ごとの判決） | `judge_lower_courts.py` |
 | `ranking.json` | トップの「よく見られている判例」（直近7日・30日の上位） | `build_ranking.py` |
 | `x_reaction.json` | 判例ページの「X（旧Twitter）での反応」グラフ | `x_counts.py` |
-| `hearings.json` | これからの判決・弁論と、出た判決の結果（同じ日・同じ事案は1件にまとめる） | `hearings.py` |
+| `hearings.json` | トップとXの投稿用。これからの判決・弁論と、出た判決の結果（同じ日・同じ事案は1件にまとめる） | `hearings.py` |
+| `hearing_pages.json` | 判決・弁論の予定の固定ページ用（事案ごとに1件。過ぎたものも残す） | `hearings.py` |
 | `meta.json` | 件数・分割数・生成日時 | `build_app_data.py` |
 | `copair.json` / `home.json` / `report.json` | 対立マトリクス／トップ用／判断の記録（ビルド時に `dist/` へ生成。リポジトリには無い） | `gen-*.mjs` |
 
@@ -343,6 +352,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 |---|---|
 | `App.jsx` | アプリ本体。表示版は冒頭の `APP_VERSION`（変更履歴も冒頭コメント） |
 | `related.js` | 判例ページの「この判例に関連するページ」とタグ行の中身を決める（画面と `prerender-cases-seo.mjs` で共用。React を使わない素のJS）。①この判例を扱う解説・読み物（`guides.json` の `cases` ブロックと本文中の `/case/ID`、`editorial.json` の `article`、注目の個別意見）②同じテーマの判例（`topics.json`。テーマに入っていない判例は分類タグ＝`cases_index` の `tags` で、通称か問いがある判例だけ）③個別意見を書いた裁判官のほかの個別意見（反対意見→意見→補足意見を書いた人の順に最大3人・各2件）④同じ日に出た判決（事件名が同じもの・問いか通称があるもの）。候補は通称か問いがある判例を先にし、同じ判例・同じ見出しは1回だけ出す。件数は冒頭の定数 |
+| `hearing.js` | 判決・弁論の予定のページの状態（予定・公開待ち・原文公開・変更や取消）と文言を決める（画面と `prerender-hearings-seo.mjs` で共用。React を使わない素のJS） |
 | `main.jsx` | 起動部分 |
 | `index.css` | 配色の変数（`:root`）と、押せる場所の共通の見た目。背景 `--bg`・罫線 `--line`・補足の文字 `--sub`・紺 `--navy` などはここだけで決める（`--bg` を変えるときは `index.html` の `html { background }` も同じ値に）。意見の4色は `App.jsx` の `TYPE_COLOR` |
 | `notable_opinions.json` | 注目の個別意見 |
@@ -353,6 +363,18 @@ URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判�
 
 ---
 
+### 3-5. 判決・弁論の予定のページ（`/hearing`）
+
+一覧が `/hearing`、事案ごとの固定ページが `/hearing/<名前>`（例：`/hearing/r8-gyotsu-254`）。判決が出たあとも同じURLで、答えと判例ページへのリンクに変わる。
+
+| 項目 | 決まり |
+|---|---|
+| 1ページにまとめる行 | 事件番号が同じ行（弁論と判決、変更前と変更後の期日）、「事案の概要」PDFが同じ行。PDFが無いうちは、弁論は日時と法廷、判決は期日・法廷・事件名が同じ行 |
+| URLの名前 | 最初に載ったときの事件番号から作る（令和8年(行ツ)第254号 → `r8-gyotsu-254`）。`data/hearing_pages.json` に残し、以後は変えない。別々だった事案が1つにまとまったら古いほうを使い、もう片方のURLでも同じページが開く |
+| 表示の段階 | 予定 → 言い渡し → 原文公開。日付が変われば自動で進む。「言い渡し」と「原文公開」が済みになるのは、判決文が判例データに入ったとき（期日を過ぎただけでは「判決文の公開待ち」） |
+| 変更・取消 | 期日の前に裁判所の一覧から消えた行に `missingSince` を付け、ページに「一覧から消えました」と出す。トップとXの予告からは外す。新しい期日が載れば「期日が変わりました」と出す。一度に大半が消えたときは読み取りの失敗とみなして何もしない |
+| 検索エンジン | 問いと説明があるページだけ。まだ無いものと、結果が出て60日を過ぎたものは noindex・サイトマップ対象外 |
+
 ## 4. 設定
 
 | 場所 | 名前 | 用途 |
@@ -361,7 +383,7 @@ URL：`/`（トップ＝注目の個別意見）、`/judge/<id>`、`/case/<判�
 | GitHub Secrets | `X_API_KEY`、`X_API_SECRET`、`X_ACCESS_TOKEN`、`X_ACCESS_TOKEN_SECRET` | X への投稿（`x-post`）。アプリの権限は Read and write |
 | GitHub Variables | `X_POST_ENABLED` | `1` で `x-post` の定時実行が投稿する（それ以外は下書きだけ） |
 | Vercel 環境変数 | `SITE_URL` | サイトマップ・静的HTMLの正規URL（未設定だと vercel.app になる） |
-| Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告。判例ページと検索ページには出さない（静的HTMLは `limit-ads.mjs` の `keepAds`、画面は `App.jsx` の `adsAllowed`。出す範囲を変えるときは両方直す） |
+| Vercel 環境変数 | `VITE_ADS_ENABLED`、`VITE_ADSENSE_CLIENT`、`VITE_ADSENSE_SLOT_BOTTOM` | 広告。判例ページ・判決や弁論の予定・検索ページには出さない（静的HTMLは `limit-ads.mjs` の `keepAds`、画面は `App.jsx` の `adsAllowed`。出す範囲を変えるときは両方直す） |
 | リポジトリ | `src/affiliate.json` | アフィリエイト（A8.net）の枠。書き方は「2-5」。枠には「PR」表記と `rel="sponsored"` が自動で付く。クリックで GTM の `dataLayer` に `affiliate_click`（`affiliate_slot`＝枠、`affiliate_ad`＝広告のID）を送るので、GA4 で枠ごとのクリック数を見るには GTM にこのイベントのタグを足す |
 | Vercel 環境変数 | `VITE_SITE_OPERATOR`、`VITE_GTM_ID` | 運営者表示・計測（問い合わせ先はGoogleフォーム固定：`CONTACT_FORM_LINK`。メールアドレスは掲載しない） |
 

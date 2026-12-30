@@ -326,7 +326,7 @@ def build_candidates(cases, hearings, log, today=None):
                 continue
             lower = re.sub(r"^(二審|原審|控訴審)(では|は|が)?[、，]?", "", h.get("lower") or "")
             f = {
-                "id": "", "q": h["q"], "a": lower, "t": (h.get("name") or "") + "事件",
+                "id": "", "slug": h.get("slug") or "", "q": h["q"], "a": lower, "t": (h.get("name") or "") + "事件",
                 "date": d, "time": h.get("t") or "", "div": h.get("div") or "", "hkind": h["kind"],
                 "panel": [], "dissenters": [], "dissent_current": [], "opi": 0, "hl": "",
             }
@@ -357,8 +357,10 @@ def build_candidates(cases, hearings, log, today=None):
 # ---------------------------------------------------------------- 文面
 
 def link_for(f):
-    """投稿に付けるリンク。判例はその判例のページ、予告はトップ（開廷期日の欄がある）。"""
-    return f"https://{SITE_HOST}/case/{f['id']}" if f.get("id") else f"https://{SITE_HOST}/"
+    """投稿に付けるリンク。判例はその判例のページ、予告は事案ごとの固定ページ（/hearing/…。判決が出たあとは同じURLに結果が載る）。"""
+    if f.get("id"):
+        return f"https://{SITE_HOST}/case/{f['id']}"
+    return f"https://{SITE_HOST}/hearing/{f['slug']}" if f.get("slug") else f"https://{SITE_HOST}/"
 
 
 def tags_for(key):

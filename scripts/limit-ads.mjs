@@ -9,6 +9,7 @@
 //
 // 外すページ:
 //   - 判例ページ全部（dist/case/*。AI要約が中心。承認後に中身の濃いものから戻す）
+//   - 判決・弁論の予定（dist/hearing/*。短い案内のページ）
 //   - robots noindex の付いたページ（判例の殻・データの乏しい退任裁判官・解説の下書き）
 //   - 静的HTMLの無いURL（/search や存在しないURL）。vercel.json の rewrite で返す app-shell.html をここで作る
 //     （中身は dist/index.html から広告コードを除いたもの）
@@ -26,6 +27,7 @@ const strip = (html) => html.replace(AD_RE, "");
 
 function keepAds(rel, html) {
   if (rel.startsWith("case/")) return false;
+  if (rel.startsWith("hearing/")) return false; // 判決・弁論の予定（短い案内のページ。v1.0.66）
   if (/<meta name="robots"[^>]*noindex/i.test(html)) return false;
   return true;
 }

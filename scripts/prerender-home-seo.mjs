@@ -138,15 +138,20 @@ const upcoming = hearings.filter((h) => h.d >= jstToday).sort((a, b) => a.d - b.
 const decided = hearings.filter((h) => h.d < jstToday && h.d >= recentFrom && h.kind === "判決" && h.caseId).sort((a, b) => b.d - a.d).slice(0, 5);
 const hearingItem = (h, done) => {
   const q = h.rq || h.q;
-  const label = `${sdDisp(h.d)} ${esc(h.div || "")}・${esc(h.kind || "")}：${esc(h.name || "")}事件`;
-  const qPart = q ? `<br>${done && h.caseId ? `<a href="${caseUrl(h.caseId)}">${esc(q)}</a>` : esc(q)}` : "";
+  const name = `${esc(h.name || "")}事件`;
+  // 判決文が載ったものは判例ページへ、予定は事案ごとの固定ページ（/hearing/…）へ
+  const href = done && h.caseId ? caseUrl(h.caseId) : h.slug ? `${SITE_URL}/hearing/${encodeURIComponent(h.slug)}` : "";
+  const link = (text) => (href ? `<a href="${href}">${text}</a>` : text);
+  const label = `${sdDisp(h.d)} ${esc(h.div || "")}・${esc(h.kind || "")}：${q ? name : link(name)}`;
+  const qPart = q ? `<br>${link(esc(q))}` : "";
   const aPart = done && h.ra ? `<br>最高裁の答え：${esc(h.ra)}` : "";
   return `<li>${label}${qPart}${aPart}</li>`;
 };
 const scheduleHtml = (upcoming.length || decided.length)
   ? `<h2>これからの最高裁</h2>` +
     (upcoming.length ? `<h3>予定されている判決・弁論</h3><ul>${upcoming.map((h) => hearingItem(h, false)).join("")}</ul>` : "") +
-    (decided.length ? `<h3>判決が出ました</h3><ul>${decided.map((h) => hearingItem(h, true)).join("")}</ul>` : "")
+    (decided.length ? `<h3>判決が出ました</h3><ul>${decided.map((h) => hearingItem(h, true)).join("")}</ul>` : "") +
+    `<p><a href="${SITE_URL}/hearing">判決・弁論の予定と結果をすべて見る</a></p>`
   : "";
 
 // 新着の判例：index対象の判例を新しい順に10件

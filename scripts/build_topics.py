@@ -9,6 +9,8 @@ count_topics.py の結果（topic_hits.json）を、フロントエンドが読�
 表示に必要な項目だけに絞り、判例IDで固定した形にする。
 判例IDで持つため、以後データ更新があってもトピックの中身は揺れない。
 
+v4: 選挙事件に「どの議席の選挙か」（seat。小選挙区／比例代表／選挙区など）を付ける。読み取れないものは付けない。
+    「まず読む判例」（picks）と、手で補う選挙名（labels）を topics_essays.json から取り込む。
 v3: 選挙事件に「何年のどの選挙か」（elec）を付ける（判決全文から機械的に読み取る）。
 v2: 判例カードに出す一行要約（gist）をシャードから取り込む。
     「棄却」だけでは誰が何を求めた事件か伝わらないため、争点と結論を1文で添える。
@@ -107,14 +109,34 @@ def election_label(text):
     return None
 
 
+def seat_label(text, elec):
+    """どの議席の選挙が争われたか。小選挙区／比例代表／中選挙区／選挙区／地方区。読み取れなければ None（推測しない）。"""
+    t = re.sub(r"\s+", "", text or "")
+    if not t or not elec:
+        return None
+    if elec.endswith("衆院選"):
+        if "における比例代表選挙は無効" in t:
+            return "比例代表"
+        if re.search(r"小選挙区選挙」という。[）)]の選挙区割り|における小選挙区選挙は無効", t):
+            return "小選挙区"
+        # 小選挙区比例代表並立制になる前の衆院選（1993年まで）は中選挙区制
+        return "中選挙区" if int(elec[:4]) <= 1993 else None
+    if elec.endswith("参院選"):
+        if re.search(r"選挙区選出[）)]?議員", t):
+            return "選挙区"
+        return "地方区" if "地方選出議員" in t else None   # 1980年までの呼び方
+    return None
+
+
 def short_court(name):
     for a, b in (("高等裁判所", "高裁"), ("地方裁判所", "地裁"), ("家庭裁判所", "家裁"), ("簡易裁判所", "簡裁")):
         name = name.replace(a, b)
     return name
 
 
-def load_election_labels(ids):
-    """選挙事件のIDだけ全文を読み、{id: ラベル} を返す。全文が無ければ空。"""
+def load_election_labels(ids, fixed=None):
+    """選挙事件のIDだけ全文を読み、{id: (選挙名, 議席の種類)} を返す。全文が無ければ空。
+    fixed … 自動で読み取れない判例に手で付けた選挙名（topics_essays.json の labels）"""
     out = {}
     if not ids or not os.path.exists(TEXT_INDEX):
         return out
@@ -125,9 +147,10 @@ def load_election_labels(ids):
             except Exception:
                 continue
             if r.get("hanreiId") in ids:
-                lab = election_label(r.get("text", ""))
+                text = r.get("text", "")
+                lab = election_label(text) or ((fixed or {}).get(r["hanreiId"]) or {}).get("elec")
                 if lab:
-                    out[r["hanreiId"]] = lab
+                    out[r["hanreiId"]] = (lab, seat_label(text, lab))
     return out
 
 
@@ -178,9 +201,10 @@ def main():
 
     # 人が書いた解説文。判例の要約ではなく、事件どうしのつながりと変化を書いた記事。
     # テーマページの中身をリンク集で終わらせないための中核。
-    essays = {}
+    essays, labels = {}, {}
     if os.path.exists(ESSAYS):
-        essays = json.load(open(ESSAYS, encoding="utf-8")).get("essays", {})
+        raw = json.load(open(ESSAYS, encoding="utf-8"))
+        essays, labels = raw.get("essays", {}), raw.get("labels", {})
         print(f"解説文: {len(essays)}本")
     else:
         print(f"{ESSAYS} がありません（解説文なしで生成します）")
@@ -203,8 +227,8 @@ def main():
 
     elec_ids = {h["hanreiId"] for t in hits.values() for h in t["hits"]
                  if "選挙" in (idx.get(h["hanreiId"], {}).get("name") or "")}
-    elec = load_election_labels(elec_ids)
-    print(f"選挙の年・種類: {len(elec)}/{len(elec_ids)}件で読み取り")
+    elec = load_election_labels(elec_ids, labels)
+    print(f"選挙の年・種類: {len(elec)}/{len(elec_ids)}件で読み取り（議席の種類まで {sum(1 for v in elec.values() if v[1])}件）")
 
     for slug, t in hits.items():
         cases = []
@@ -225,7 +249,8 @@ def main():
                 **({"opn": meta["opn"]} if meta.get("opn") else {}),   # 個別意見の本数・書いた人数（表示をほかの画面とそろえる）
                 **({"opp": meta["opp"]} if meta.get("opp") else {}),
                 "gist": make_gist(reader.get(h["hanreiId"])),
-                **({"elec": elec[meta["id"]]} if meta["id"] in elec else {}),
+                **({"elec": elec[meta["id"]][0]} if meta["id"] in elec else {}),
+                **({"seat": elec[meta["id"]][1]} if meta["id"] in elec and elec[meta["id"]][1] else {}),
                 # 原審の裁判所（同じ日に出た判決を見分けるため。例：札幌高裁）
                 **({"gc": short_court(gc)} if (gc := (reader.get(h["hanreiId"]) or {}).get("genshinCourt")) else {}),
             })
@@ -251,6 +276,13 @@ def main():
         if es:
             item["essayTitle"] = es.get("title", "")
             item["essay"] = es.get("essay", [])
+            # まず読む判例（人が選んだもの）。テーマから外れた判例は出さず、知らせる
+            have = {c["id"] for c in cases}
+            picks = [x for x in es.get("picks", []) if x.get("id") in have and x.get("why")]
+            if len(picks) != len(es.get("picks", [])):
+                print(f"※ {slug}: まず読む判例のうち、テーマに無い判例があります: {[x.get('id') for x in es['picks'] if x.get('id') not in have]}")
+            if picks:
+                item["picks"] = picks
         topics.append(item)
 
     topics.sort(key=lambda x: -x["count"])

@@ -10,7 +10,7 @@ update_lastmod.py
   信用しなくなり、本当に更新したページ（要約を作り直した判例など）を優先して読み直してくれない。
 
 しくみ:
-  ページの元データ（判例レコード・下級審・裁判官・テーマ）のハッシュを取り、
+  ページの元データ（判例レコード・下級審・裁判官・テーマ・開廷期日）のハッシュを取り、
   前回と変わっていたページだけ日付を今日にする。台帳は data/lastmod.json。
     {"case/97313": ["ハッシュ8桁", "2026-11-23"], "judge/miura": [...], "topic/chosakuken": [...]}
   gen-sitemap.mjs がこの台帳を読む（台帳に無いページはビルド日）。
@@ -69,6 +69,11 @@ def main():
     for t in (load(f"{APP}/topics.json", {}).get("topics") or []):
         if t.get("slug"):
             pages[f"topic/{t['slug']}"] = h(t)
+
+    # 判決・弁論の予定（事案ごとの固定ページ）
+    for p in (load(f"{APP}/hearing_pages.json", {}).get("pages") or []):
+        if p.get("slug"):
+            pages[f"hearing/{p['slug']}"] = h(p)
 
     new, changed, added = {}, 0, 0
     for key, hv in pages.items():
