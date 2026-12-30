@@ -9835,5 +9835,85 @@
   "answerEasy": "この事情では法律違反ではない",
   "confident": true,
   "model": "claude-sonnet-5-6"
+ },
+ "62614": {
+  "question": "懇親会費を超える祝儀を市長交際費から出すと違法か？",
+  "questionEasy": "参加者の会費より多いお祝い金を市が出すのは違法？",
+  "answer": "直ちに違法とは限らない（審理やり直し）",
+  "answerEasy": "すぐ違法とは言えない（審理やり直し）",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62543": {
+  "question": "都市計画道路の建築制限の損失は憲法で補償請求できるか？",
+  "questionEasy": "道路計画で建築が制限された損、憲法で補償を求められる？",
+  "answer": "この事情では請求できない",
+  "answerEasy": "この事情では求められない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62587": {
+  "question": "知事の病床削減勧告は取消訴訟の対象となる処分か？",
+  "questionEasy": "病院のベッドを減らす勧告は、裁判で取消しを求められる？",
+  "answer": "当たる（取消訴訟の対象）",
+  "answerEasy": "取消しを求められる",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52383": {
+  "question": "水産会社へのオプション売り勧誘は適合性の点で違法か？",
+  "questionEasy": "水産会社に高リスク取引を勧めたのは、不向きな勧誘で違法？",
+  "answer": "この点では違法といえない",
+  "answerEasy": "不向きな勧誘としては違法といえない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52248": {
+  "question": "都が管理職昇任を日本国籍者に限るのは違憲か？",
+  "questionEasy": "東京都が管理職を日本国籍の人に限るのは憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52369": {
+  "question": "架空経費での減税を示す税理士への依頼は不正の容認か？",
+  "questionEasy": "うその経費の減税案を示す税理士に頼むと不正を許した扱い？",
+  "answer": "特段の事情がなければ容認と推認",
+  "answerEasy": "特別な事情がなければ許したとみる",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52407": {
+  "question": "暴力団組長は下部組員の抗争中の殺害で賠償責任を負うか？",
+  "questionEasy": "下部組織の組員が抗争で人を殺すと、組長も賠償する？",
+  "answer": "負う（使用者責任がある）",
+  "answerEasy": "組長も賠償する責任がある",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52313": {
+  "question": "博覧会施設の購入が違法なら損害は代金と価値の差額か？",
+  "questionEasy": "市の博覧会施設の買取りが違法なら、損は払った額と価値の差？",
+  "answer": "差額により算定すべき",
+  "answerEasy": "その差で計算する",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62453": {
+  "question": "米国特許を巡る和解の支払金は国内源泉所得か？",
+  "questionEasy": "米国特許の争いの和解金に、日本の所得税はかかる？",
+  "answer": "当たらない（源泉徴収義務なし）",
+  "answerEasy": "日本の所得税はかからない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52360": {
+  "question": "マンションの管理費等の債権は5年の短期消滅時効にかかるか？",
+  "questionEasy": "マンションの管理費などは5年で時効になる？",
+  "answer": "かかる（5年で時効消滅する）",
+  "answerEasy": "5年で時効になる",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
  }
 }
