@@ -92,7 +92,7 @@ flowchart LR
 | 1 | 注目記事のリンク検証（不一致ならビルド失敗） | `check-notable-links.mjs` |
 | 2 | アプリ本体のビルド | `vite build` |
 | 2-2 | 検索エンジンに登録させる判例（index対象）に印を付ける。個別意見・問い・テーマ・下級審・ランキング・直近1年・解説の実例・通称のどれかに当てはまる判例。それ以外は noindex・サイトマップ対象外 | `gen-indexable.mjs` |
-| 2-3 | 判例ごとの人数（多数・補足意見・意見・反対意見）を数えて、一覧用のデータの各行に `vt` として付ける（一覧に出す人数の丸） | `gen-votes.mjs` |
+| 2-3 | 判例ごとの人数（多数・補足意見・意見・反対意見）を数えて、一覧用のデータの各行に `vt` として付ける（一覧に出す人数の丸）。「問いごとの答えと人数」のある判例には、見出しの問いへの人数 `iv` も付ける | `gen-votes.mjs` |
 | 3 | サイトマップ・robots.txt。更新日（lastmod）は `data/lastmod.json`（実際に中身が変わった日） | `gen-sitemap.mjs` |
 | 4 | 対立マトリクスの集計 `copair.json` | `gen-copair.mjs` |
 | 5 | トップ用データ `home.json`（今日の問い・最近の判決・今週の3本・テーマ名と件数） | `gen-home.mjs` |
@@ -126,6 +126,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
 | 退官日を正確にする | `scripts/build_judges.py` の `RETIRED_RAW` に1行 | `build-judges` を実行 |
 | 答えとは別の重要な判断を添える | `data/case_questions.json` の該当判例に `"also": "…"`（例：95548「警備員の欠格規定そのものは違憲と判断」）。答えの下に「あわせて：…」と出て、票数が答えに対するものだと分かる | `MODE=merge python scripts/case_questions.py` → push |
+| 問いごとの答えと人数を出す（反対意見の人数と、「答え」への人数が違う判例） | `data/case_questions.json` の該当判例に `issues`：`[{"q": 問い, "a": 答え, "split": [{"label": 立場, "n": 人数, "names": [氏名]}]}]`。答えと同じ側を先に書き、ほかの側に氏名を書く。判決原文で確かめて `issuesChecked` に日付。ページの見出しの問いに当たるものに `"main": true` を付けると、一覧・ランキング・今日の問い・Xの投稿の人数にも使う（答えが2つの争点にまたがるときは付けない＝人数を書かない）。各問いの短い呼び名は `src/editorial.json` の `issueLabels`。人数の合計や氏名が裁判体と合わないとビルドが止まる。`issues` の無い判例は「結論は4対1」と出る（反対意見は賠償・差し戻しなど別の点への反対を含むため） | `MODE=merge python scripts/case_questions.py` → `python scripts/build_ranking.py enrich` → push |
 | AIの問い・答えを手で直す | `data/case_questions.json` の `question` / `answer` などを直し、`"fixed"` に日付と理由 | 同上。ランキングは `python scripts/build_ranking.py enrich`（問い・答えとも付け直す） |
 | Xに出したくない判例がある | `data/x_posts.json` の `posts` に `{"key": "case:判例ID"}` を1行足す（投稿済み扱いになる） | push |
 | アフィリエイトのリンクを足す・替える | `src/affiliate.json`。A8のリンクコードから、`<a href="…">` のURLを `href`、1pxの `<img src="…0.gif?a8mat=…">` のURLを `pixel` にそのまま貼る（バナーは画像のURLを `img`）。`lead` は枠の小見出し、`text` はリンクの文言、`note` は補足1行。置き場所は `slots`（`guide-end`＝解説・読み物の本文の後、`case-end`＝判例ページの末尾）で、キーは解説の `group`／判例の `field`（刑事・民事・行政）、合わなければ `*`、`null` ならその枠を出さない。`enabled` を `false` にすると全部止まる | push |
@@ -259,8 +260,8 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | ファイル | 用途 | 出力（`dist/`） |
 |---|---|---|
 | `check-notable-links.mjs` | 注目記事のリンク検証 | — |
-| `votes.mjs` | 判例1件の人数の数え方（`gen-votes.mjs`・`gen-home.mjs`・`vite.config.js` で共用）。裁判体の全員を「多数・補足意見・意見・反対意見」に分ける。他の裁判官の意見に同調した人は、同調した側に数える。裁判体のデータが無い判例（主に2000年より前）と、氏名が裁判体と合わない判例は数えない | — |
-| `gen-votes.mjs` | 上の数え方で `vt` を付ける。付けた件数と、付けられなかった判例IDをログに出す | `app-data/cases_index.json`・`topics.json`・`ranking.json` の各行 |
+| `votes.mjs` | 判例1件の人数の数え方（`gen-votes.mjs`・`gen-home.mjs`・`vite.config.js` で共用）。裁判体の全員を「多数・補足意見・意見・反対意見」に分ける。他の裁判官の意見に同調した人は、同調した側に数える。裁判体のデータが無い判例（主に2000年より前）と、氏名が裁判体と合わない判例は数えない。見出しの問いへの人数（`questionVotes`）と、`issues` の入力の確認（`issueErrors`）もここ | — |
+| `gen-votes.mjs` | 上の数え方で `vt` と `iv` を付ける。付けた件数と、付けられなかった判例IDをログに出す。`issues` の人数の合計や氏名が裁判体と合わなければビルドを止める | `app-data/cases_index.json`・`topics.json`・`ranking.json` の各行 |
 | `gen-sitemap.mjs` | サイトマップ・robots.txt | `sitemap*.xml`、`robots.txt` |
 | `gen-copair.mjs` | 現職どうしの対立・同調の集計 | `app-data/copair.json` |
 | `gen-home.mjs` | トップ用データ | `app-data/home.json` |

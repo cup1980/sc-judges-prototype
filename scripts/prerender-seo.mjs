@@ -83,6 +83,8 @@ function writePage(routeDir, id, html) {
 //     集計は scripts/judge-facts.mjs（一覧系ページと共有）。
 const POS_LABEL = { m: "多数意見", h: "補足意見", i: "意見", d: "反対意見" };
 const voteText = (v) => (v && v[1] > 0 ? `${v[0]}対${v[1]}` : "全員一致");
+// 判例の見出し（問い）のそばに書くとき。問いへの人数 iv が結論への賛否と違う判例は「反対意見3人」と書く（App.jsx の voteTextNear と同じ）
+const voteTextNear = (v, c) => (c && c.iv != null && v && v[1] > 0 && c.iv !== voteText(v) ? `反対意見${v[1]}人` : voteText(v));
 const F = loadFacts();
 const judges = F.judges;
 const caseTitle = (c) => (c && (c.q || nameWithAlias(c.name, c.id))) || "";
@@ -195,7 +197,7 @@ for (const j of judges) {
       .sort((a, b) => ((b.meta && b.meta.sd) || 0) - ((a.meta && a.meta.sd) || 0));
     if (jcs.length) {
       h += `<h2>判断が分かれた判例での立場</h2><p>反対意見が付いた判例${jcs.length}件で、この裁判官がどちらの側に立ったかの一覧です（新しい順）。</p><ul>` +
-        jcs.map((x) => `<li>${x.meta ? `${esc(x.meta.date)}・` : ""}<a href="${SITE_URL}/case/${encodeURIComponent(x.id)}">${esc(x.meta ? (x.meta.q || nameWithAlias(x.meta.name, x.id)) : x.id)}</a>（${voteText(x.v)}）：${POS_LABEL[x.pos]}</li>`).join("") +
+        jcs.map((x) => `<li>${x.meta ? `${esc(x.meta.date)}・` : ""}<a href="${SITE_URL}/case/${encodeURIComponent(x.id)}">${esc(x.meta ? (x.meta.q || nameWithAlias(x.meta.name, x.id)) : x.id)}</a>（${voteTextNear(x.v, x.meta)}）：${POS_LABEL[x.pos]}</li>`).join("") +
         `</ul>`;
     }
   }

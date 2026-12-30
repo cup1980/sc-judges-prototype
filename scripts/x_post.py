@@ -191,6 +191,26 @@ def current_judges():
     return ids, names
 
 
+def question_split(c):
+    """「問いごとの答えと人数」（issues。判決原文で確かめたもの）を持つ判例の、投稿する問いへの人数。
+    無ければ None。答えが複数の争点にまたがる判例（main の付いた問いが無い）は {"iv": ""}（人数を書かない）。
+    結論への賛否（反対意見の人数）は、賠償や差し戻しなど別の点での反対を含むので、問いへの人数の代わりには使わない。"""
+    issues = c.get("issues") or []
+    if not issues:
+        return None
+    m = next((x for x in issues if x.get("main")), None)
+    if not m:
+        return {"iv": "", "names": []}
+    split = m.get("split") or []
+    if len(split) == 1:
+        return {"iv": "全員一致", "names": []}
+    # 2つに分かれた問いは少数の側の名前を出す。3つ以上のときは答えと同じ側の人数だけを書く
+    minor = split[1] if len(split) == 2 else {}
+    n = [x.get("n") or 0 for x in split]
+    iv = f"{n[0]}対{n[1]}" if len(n) == 2 else f"{sum(n)}人中{n[0]}人"
+    return {"iv": iv, "names": [norm(x) for x in minor.get("names") or []]}
+
+
 def facts(cid, c, cur):
     """判例から投稿・画像に使う項目をまとめる。"""
     ops = c.get("individualOpinions") or []
@@ -204,7 +224,9 @@ def facts(cid, c, cur):
     lead = next((op for op in ops if "反対" in (op.get("opinionType") or "") and op.get("headline")), None)
     lead = lead or next((op for op in ops if op.get("substantive") and op.get("headline")), None)
     cur_ids, cur_names = cur
-    panel = [{"name": norm(p.get("name")), "dissent": norm(p.get("name")) in seen} for p in (c.get("panel") or [])]
+    qs = question_split(c)
+    red = set(qs["names"]) if qs else seen  # 画像の丸で色を変える人（問いへの人数が分かれば、その問いで少数だった人）
+    panel = [{"name": norm(p.get("name")), "dissent": norm(p.get("name")) in red} for p in (c.get("panel") or [])]
     return {
         "id": cid,
         "q": c.get("question") or "",
@@ -216,7 +238,9 @@ def facts(cid, c, cur):
         "opi": len(ops),
         "dissenters": dissenters,
         "dissent_current": [n for n in dissenters if n in cur_names],
+        "current": cur_names,
         "panel": panel,
+        "qs": qs,
         "hl": (lead or {}).get("headline") or "",
         "hl_is_dissent": bool(lead and "反対" in (lead.get("opinionType") or "")),
         "active": bool(c.get("hasActiveJudge")),
@@ -224,10 +248,27 @@ def facts(cid, c, cur):
     }
 
 
+def split_line(f):
+    """人数の1行（投稿文の「裁判官15人中…」と画像の下段で使う）。(文, 名前の一覧) を返す。
+    問いへの人数が分かる判例はそれを、分からない判例は「結論に反対」の人数を書く。"""
+    pn, dn, qs = len(f["panel"]), len(f["dissenters"]), f.get("qs")
+    if qs:
+        if qs["iv"] == "全員一致":
+            return (f"{pn}人全員が同じ答え" if pn else "全員が同じ答え"), []
+        if qs["names"]:
+            return (f"{pn}人の" if pn else "の") + f"答えは{qs['iv']}", qs["names"]
+        return (f"{qs['iv']}が同じ答え" if qs["iv"] else ""), []
+    if dn:
+        return (f"{pn}人中{dn}人が結論に反対" if pn else f"反対{dn}人"), f["dissenters"]
+    return "", []
+
+
 def vote_phrase(f):
     pn, dn = len(f["panel"]), len(f["dissenters"])
+    if f.get("qs"):
+        return split_line(f)[0]
     if dn:
-        return f"{pn}人中{dn}人が反対" if pn else f"反対{dn}人"
+        return split_line(f)[0]
     if f["opi"]:
         return f"反対意見なし・個別意見{f['opi']}件"
     return ""
@@ -269,7 +310,8 @@ def build_candidates(cases, hearings, log, today=None):
         if "new" in KINDS and 0 <= age <= NEW_DAYS:
             score = 100 + 20 * (f["div"] == "大法廷") + 10 * bool(f["dissenters"]) - age
             add({"key": f"case:{cid}", "kind": "new", "score": score, "f": f})
-        elif "split" in KINDS and age > NEW_DAYS and f["dissenters"] and f["hl_is_dissent"]:
+        elif "split" in KINDS and age > NEW_DAYS and f["dissenters"] and f["hl_is_dissent"] \
+                and not (f["qs"] and not f["qs"]["names"]):  # 反対意見はあっても、出す問いでは割れていない判例は「割れた判決」にしない
             score = 10 + 5 * bool(f["dissent_current"]) + 3 * f["active"] + rnd.random()
             add({"key": f"case:{cid}", "kind": "split", "score": score, "f": f})
 
@@ -351,7 +393,7 @@ def compose(kind, f, key=None):
 
     if kind == "new":
         head = f"【{LABEL['new']}】{md(f['date'])} {f['div']}"
-        vote = ("裁判官" if f["panel"] and f["dissenters"] else "") + vote_phrase(f)
+        vote = ("裁判官" if f["panel"] and split_line(f)[0] else "") + vote_phrase(f)
         who = dissent = ""
         if f["dissenters"]:
             who = dissenters_line(f)
@@ -394,9 +436,16 @@ def compose(kind, f, key=None):
 
 
 def dissenters_line(f):
-    names = [n + "裁判官" + ("（現職）" if n in f["dissent_current"] else "") for n in f["dissenters"][:2]]
-    rest = len(f["dissenters"]) - 2
-    return "反対：" + "、".join(names) + (f"ほか{rest}人" if rest > 0 else "")
+    # 問いへの人数が分かる判例で全員が同じ答えなら、反対意見は別の点への反対なので「反対意見：」と書く
+    who, head = f["dissenters"], "反対："
+    if f.get("qs"):
+        if f["qs"]["names"]:
+            who, head = f["qs"]["names"], "少数："
+        else:
+            head = "反対意見："
+    names = [n + "裁判官" + ("（現職）" if n in f["current"] else "") for n in who[:2]]
+    rest = len(who) - 2
+    return head + "、".join(names) + (f"ほか{rest}人" if rest > 0 else "")
 
 
 def _join(lines):
@@ -569,10 +618,8 @@ def render(kind, f, path):
         for p in sorted(f["panel"], key=lambda p: p["dissent"]):
             d.ellipse([x - r, row_y - r, x + r, row_y + r], fill=COLORS["dis"] if p["dissent"] else COLORS["maj"])
             x += gap
-        dn, pn = len(f["dissenters"]), len(f["panel"])
-        txt = f"裁判官{pn}人中 反対{dn}人"
-        if dn:
-            txt += "：" + "、".join(f["dissenters"][:3]) + (f"ほか{dn - 3}人" if dn > 3 else "")
+        txt, who = image_vote(f)
+        dn = len(who)
         x += 8
         ft_v = font(26, True)
         room = W - M - x
@@ -589,6 +636,16 @@ def render(kind, f, path):
     d.text((M, 632), SITE_NAME, font=font(28, True), fill=COLORS["ink"], anchor="lm")
     d.text((W - M, 632), SITE_HOST, font=font(26), fill=COLORS["sub"], anchor="rm")
     img.save(path, "PNG", optimize=True)
+
+
+def image_vote(f):
+    """画像の下段の文と、少数だった人の名前（裁判体のデータがある判例）"""
+    line, who = split_line(f)
+    n = len(who)
+    if not line:
+        return ("" if f.get("qs") else f"裁判官{len(f['panel'])}人中 反対0人"), []
+    names = "、".join(who[:3]) + (f"ほか{n - 3}人" if n > 3 else "")
+    return "裁判官" + line + ((f"（少数：{names}）" if f.get("qs") else f"：{names}") if n else ""), who
 
 
 def card_spec(kind, f):
@@ -614,9 +671,8 @@ def card_spec(kind, f):
                         else f"最高裁で弁論 {md_w(f['date'])} {f['time']}")
     elif f["panel"]:
         spec["panel"] = [p["dissent"] for p in sorted(f["panel"], key=lambda p: p["dissent"])]
-        spec["vote"] = f"裁判官{len(f['panel'])}人中 反対{dn}人" + (
-            "：" + "、".join(f["dissenters"][:3]) + (f"ほか{dn - 3}人" if dn > 3 else "") if dn else "")
-        spec["voteColor"] = COLORS["dis"] if dn else COLORS["sub"]
+        spec["vote"], who = image_vote(f)
+        spec["voteColor"] = COLORS["dis"] if who else COLORS["sub"]
     elif dn:
         spec["vote"] = f"反対{dn}人：" + "、".join(f["dissenters"][:3]) + (f"ほか{dn - 3}人" if dn > 3 else "")
     return spec

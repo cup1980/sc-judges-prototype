@@ -224,7 +224,7 @@ const reviewedOf = (j) => elections.some((e) => +j.appointedSort < e.announce);
       const SHORT = { m: "多数", h: "補足", i: "意見", d: "反対" };
       return `<h2>判断の早見表</h2><p>反対意見が付いた（判断が分かれた）判例${sp.length}件で、現職の裁判官がどちらの側に立ったかの一覧です。「多数」は多数意見、「補足」は補足意見、「意見」は結論は同じで理由が異なる意見、「反対」は反対意見。空欄は裁判体に入っていなかったことを示します。</p>` +
         `<table><thead><tr><th>判例</th><th>割れ方</th>${cols.map((j) => `<th>${esc(String(j.name).split(/[\s\u3000]/)[0])}</th>`).join("")}</tr></thead><tbody>` +
-        sp.map((x) => `<tr><td>${x.meta ? `${esc(x.meta.date)}・${caseLink(x.meta)}` : esc(x.id)}</td><td>${x.v[0]}対${x.v[1]}</td>${cols.map((j) => `<td>${x.p[j.judgeId] ? SHORT[x.p[j.judgeId]] : ""}</td>`).join("")}</tr>`).join("") +
+        sp.map((x) => `<tr><td>${x.meta ? `${esc(x.meta.date)}・${caseLink(x.meta)}` : esc(x.id)}</td><td>${x.meta && x.meta.iv != null && x.meta.iv !== `${x.v[0]}対${x.v[1]}` ? `反対意見${x.v[1]}人` : `${x.v[0]}対${x.v[1]}`}</td>${cols.map((j) => `<td>${x.p[j.judgeId] ? SHORT[x.p[j.judgeId]] : ""}</td>`).join("")}</tr>`).join("") +
         `</tbody></table><p>※ 裁判所のサイトに掲載された判例のみです。判断の記録であり、裁判官の評価や国民審査での投票をすすめるものではありません。</p>`;
     })() +
     `<p>国民審査のしくみは<a href="${SITE_URL}/guide/kokumin-shinsa">国民審査とは</a>で解説しています。</p></article>`;

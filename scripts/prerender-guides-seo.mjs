@@ -202,8 +202,9 @@ for (const g of guidesAll) {
   const bodyHtml = `<h1>よく見られている判例・裁判官</h1><p>${esc(desc)}${esc(asOf)}</p>` +
     (cases.length ? `<h2>判例</h2><ol>` + cases.map(c => {
       const split = c.dn ? (c.pn > c.dn ? `${c.pn - c.dn}対${c.dn}` : `反対意見 ${c.dn}人`) : "";
-      // 票数は「答え」に対するものなので答えの横に置く
-      const gist = c.a ? `最高裁の答え：${c.a}${split ? `（${split}）` : ""}${c.al ? `　あわせて：${c.al}` : ""}` : c.s;
+      // 答えの横に書く人数。問いへの人数（iv）が分かればそれ、無ければ結論への賛否だと分かるように書く（App.jsx の CaseRankRow と同じ）
+      const onAnswer = c.iv != null ? c.iv : split && c.pn > c.dn ? `結論は${split}` : split;
+      const gist = c.a ? `最高裁の答え：${c.a}${onAnswer ? `（${onAnswer}）` : ""}${c.al ? `　あわせて：${c.al}` : ""}` : c.s;
       return `<li><a href="${SITE_URL}/case/${encodeURIComponent(c.id)}">${esc(c.q || nameWithAlias(c.name, c.id))}</a>（${[c.q && nameWithAlias(c.name, c.id), c.date, c.div, c.outcome, !c.a && split].filter(Boolean).map(esc).join("・")}）` +
         (gist ? `<br>${esc(gist)}` : "") + `</li>`;
     }).join("") + `</ol>` : "") +

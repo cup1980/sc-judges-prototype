@@ -1,4 +1,4 @@
-// gen-home.mjs (v4)
+// gen-home.mjs (v5)
 // トップページ用の軽いデータ dist/app-data/home.json を生成する。
 // vite build の後（dist/app-data が存在する状態）で実行する想定。Node 18+。
 //
@@ -15,7 +15,8 @@
 //     div=法廷, f=分野, o=結果, opi=個別意見の数,
 //     dn=反対の側の裁判官の人数, pn=裁判体の人数（不明は0）,
 //     hl=反対意見（無ければ最初の個別意見）の見出し, al=答えとは別の重要な判断（任意）,
-//     vt=人数の丸 [多数, 補足意見, 意見, 反対意見]（v4。数え方は votes.mjs。裁判体のデータが無い判例には付けない）
+//     vt=人数の丸 [多数, 補足意見, 意見, 反対意見]（v4。数え方は votes.mjs。裁判体のデータが無い判例には付けない）,
+//     iv=表示中の問いへの人数（v5。「問いごとの答えと人数」を持つ判例だけ。votes.mjs の questionVotes）
 //   features: { updated, items: [...] } … トップの「今週の3本」（src/features.json に人数図の人数を付けたもの。v2）
 //     figure[].kinds=その側の人の意見の種類（0 多数 / 1 補足意見 / 2 意見 / 3 反対意見。図の丸の色に使う。v4）
 //   topics: [{ slug, label, n }] … トップの「テーマから探す」（topics.json から名前と件数だけ。v3）
@@ -24,7 +25,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { votesOf, positionsOf, normName } from "./votes.mjs";
+import { votesOf, positionsOf, normName, questionVotes } from "./votes.mjs";
 
 const APPDATA = path.join("dist", "app-data");
 const readJSON = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
@@ -69,6 +70,8 @@ for (const f of shardFiles) {
     const { vt } = votesOf(c);
     // 反対意見に同調しただけの人（82565・81379）も反対の側に数える。以前は書いた人だけを数えて「4対1」になり、判例ページの「3対2」と違っていた
     if (vt) { rec.vt = vt; rec.dn = vt[3]; }
+    const iv = questionVotes(c);
+    if (iv != null) rec.iv = iv;
     out.push(rec);
   }
 }

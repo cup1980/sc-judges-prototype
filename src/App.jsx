@@ -100,6 +100,9 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.65: 「答え」の横の人数を、その問いへの人数にそろえた。反対意見の人数をそのまま出していたため、15人全員が違憲とした性別変更の手術要件が「12対3」などになっていた。
+//            有名な判例10件に「問いごとの答えと人数」を追加（性別変更・生活保護・夫婦別姓2015・再婚禁止期間・国籍法2件・空知太神社・在外選挙権・NHK受信料・2026年参院選の2件目）。
+//            一覧・ランキング・今日の問い・裁判官ページ・早見表も同じ（iv。benchLabel・answerVotes・voteTextNear）。人数を確かめていない判例は「結論は4対1」と書く。NHK受信料の問いと要約を中心の争点に直した。
 //   v1.0.64: 1999年までの小法廷の判決を全件、本文と照らし、抜けていた個別意見106本（84件の判例）を要約付きで追加。主文と違っていた結果16件（棄却と却下の取り違え、公訴棄却など）を訂正。
 //   v1.0.63: 判決の「結果」を主文と照らし直し、192件を訂正（棄却とあるが一部または全部が破棄だったものなど）。主文が途中で切れていたり出ていなかったりした81件の主文も出す。
 //            判例ページは、裁判官の構成が分からない判例では右列を作らず、本文にコンテナの幅をすべて使う。
@@ -179,7 +182,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.64";
+const APP_VERSION = "v1.0.65";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -337,8 +340,11 @@ function DotText({ text, style }) {
   );
 }
 const votesText = (vt, from = 0) => VOTE_KINDS.map(([t], k) => (k >= from && vt[k] ? `${t}${vt[k]}人` : "")).filter(Boolean).join("・");
-// 割れ方。補足意見と意見は多数側に数える（splitLabel と同じ）
+// 割れ方。補足意見と意見は多数側に数える（splitLabel と同じ）。事件の結論への賛否で、問いへの人数とは限らない
 const votesResult = (vt) => (vt[3] ? `${vt[0] + vt[1] + vt[2]}対${vt[3]}` : "全員一致");
+// 問いのそばに書く割れ方（v1.0.65）。問いへの人数 iv（scripts/votes.mjs の questionVotes）が結論への賛否と違う判例で
+// 「12対3」と書くと、問いへの人数に見えてしまう。その場合は書いた意見の種類と人数にする（丸の色と同じ数え方）
+const benchLabel = (c) => (c.iv != null && c.iv !== votesResult(c.vt) ? votesText(c.vt, 1) || "全員一致" : votesResult(c.vt));
 function BenchDots({ vt, size = 8, gap = 2, cols = 5, style }) {
   if (!vt) return null;
   const seq = vt.flatMap((n, k) => Array.from({ length: n }, () => k));
@@ -383,7 +389,7 @@ function GuideBench({ slug }) {
     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px", marginTop: 6 }}>
       {list.map(x => (
         <span key={x.id} style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, color: "#475569" }}>
-          {x.label && <span>{x.label}</span>}<BenchDots vt={x.vt} cols={15} size={9} /><b style={{ color: "#334155" }}>{votesResult(x.vt)}</b>
+          {x.label && <span>{x.label}</span>}<BenchDots vt={x.vt} cols={15} size={9} /><b style={{ color: "#334155" }}>{benchLabel(x)}</b>
         </span>
       ))}
     </div>
@@ -1750,6 +1756,8 @@ function useJudgeCases() {
   return d;
 }
 const voteText = (v) => (v && v[1] > 0 ? `${v[0]}対${v[1]}` : "全員一致");
+// 判例の見出し（問い）のそばに書くとき。問いへの人数 iv が結論への賛否と違う判例は「反対意見3人」と書く（benchLabel と同じ考え方）
+const voteTextNear = (v, c) => (c && c.iv != null && v && v[1] > 0 && c.iv !== voteText(v) ? `反対意見${v[1]}人` : voteText(v));
 
 // 判例ページ：裁判官の判断（多数意見と反対意見の人数を1人1マスで見せる）
 // 判例ページの文字の段階（2026-12-05）。意味ごとに大きさを揃える
@@ -1995,7 +2003,7 @@ function JudgeCaseList({ judge, appData, openCase, filter: filterIn, setFilter: 
             style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderTop: "1px solid var(--tag)", cursor: "pointer" }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11.5, color: "var(--sub)", marginBottom: 2 }}>
-                {c ? `${c.date}・${c.div}` : ""}{x.v[1] > 0 ? `・${voteText(x.v)}` : ""}
+                {c ? `${c.date}・${c.div}` : ""}{x.v[1] > 0 ? `・${voteTextNear(x.v, c)}` : ""}
               </div>
               <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>
                 {c ? (c.q || nameWithAlias(c.name, x.id)) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span>
@@ -2129,7 +2137,7 @@ function ReviewGrid({ rows, appData, openCase, onJudge }) {
                   <td onClick={open} role="button" tabIndex={0} onKeyDown={keyActivate(open)} onMouseEnter={enter(x.id, null)}
                     style={{ position: "sticky", left: 0, zIndex: 1, background: bgOf(x.id, null), width: LABEL_W, minWidth: LABEL_W, maxWidth: LABEL_W, padding: "8px 10px 8px 0", borderBottom: "1px solid var(--tag)", cursor: "pointer", verticalAlign: "middle" }}>
                     <div style={{ fontSize: 11, color: "var(--sub)", marginBottom: 2 }}>
-                      {c ? c.date : ""}<span style={{ marginLeft: 6, fontWeight: 700, color: "#334155" }}>{voteText(x.v)}</span>
+                      {c ? c.date : ""}<span style={{ marginLeft: 6, fontWeight: 700, color: "#334155" }}>{voteTextNear(x.v, c)}</span>
                     </div>
                     <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>
                       {c ? (c.q || nameWithAlias(c.name, x.id)) : `判例 ${x.id}`}<span className="go-mark" style={{ fontSize: 9, marginLeft: 4 }}>▶</span>
@@ -3372,12 +3380,15 @@ const jstToday = () => {
   const d = new Date(Date.now() + 9 * 3600 * 1000);
   return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 };
-// 割れ方の表示。裁判体の人数が分かれば「3対2」、分からなければ反対意見の人数だけ
+// 割れ方の表示（事件の結論への賛否）。裁判体の人数が分かれば「3対2」、分からなければ反対意見の人数だけ
 const splitLabel = (c) => {
   if (!c.dn) return c.opi ? `個別意見 ${c.opi}件` : "";
+  if (c.iv != null && c.vt && c.iv !== votesResult(c.vt)) return votesText(c.vt, 1); // benchLabel と同じ
   if (c.pn > c.dn) return `${c.pn - c.dn}対${c.dn}`;
   return `反対意見 ${c.dn}人`;
 };
+// 「最高裁の答え」の横に書く人数（v1.0.65）。問いへの人数（iv）が分かればそれ。分からなければ、結論への賛否だと分かるように書く
+const answerVotes = (c) => (c.iv != null ? c.iv : c.dn && c.pn > c.dn ? `結論は${splitLabel(c)}` : splitLabel(c));
 
 function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinions, onReview }) {
   const [list, setList] = useState(null);
@@ -3568,7 +3579,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
     <a href={href} onClick={spaClick(onClick || (() => goPath(href)))} style={{ fontSize: 13, fontWeight: 700, color: LINK_COLOR, textDecoration: "underline", textUnderlineOffset: 3 }}>{text} →</a>
   );
   const go = (href) => spaClick(() => goPath(href));
-  const todaySplit = today ? splitLabel(today) : "";
+  const todaySplit = today ? answerVotes(today) : "";
 
   // ---- 今週の3本 ----
   const featuresEl = features && (() => {
@@ -3677,7 +3688,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
           <div style={{ fontSize: 12, fontWeight: 700, color: "var(--sub)", marginBottom: 2 }}>判決が出ました</div>
           {schedule.decided.map((h, i) => {
             const c = h.caseId && list ? list.find(x => x.id === h.caseId) : null;
-            const sp = c ? splitLabel(c) : "";
+            const sp = c ? answerVotes(c) : "";
             const activate = () => h.caseId && openCase(h.caseId);
             return (
               <div key={`${h.d}-${h.no}`} onClick={activate} role={h.caseId ? "button" : undefined} tabIndex={h.caseId ? 0 : undefined} onKeyDown={h.caseId ? keyActivate(activate) : undefined}
@@ -3796,7 +3807,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
     <a key={c.id} href={`/case/${c.id}`} onClick={spaClick(() => openCase(c.id))} style={{ display: "block", padding: "10px 0", borderTop: i ? "1px solid var(--line)" : "none", textDecoration: "none", color: "#0f172a" }}>
       <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.55 }}>{c.q}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
       <DotText style={{ display: "block", fontSize: 12.5, color: "var(--sub)", marginTop: 2 }} text={[c.dt, c.div, badge, more && `ほか同種${more}件`].filter(Boolean).join("・")} />
-      {c.vt && <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5 }}><BenchDots vt={c.vt} cols={15} /><span style={{ fontSize: 12, fontWeight: 700, color: "#334155", lineHeight: 1 }}>{votesResult(c.vt)}</span></span>}
+      {c.vt && <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5 }}><BenchDots vt={c.vt} cols={15} /><span style={{ fontSize: 12, fontWeight: 700, color: "#334155", lineHeight: 1 }}>{benchLabel(c)}</span></span>}
     </a>
   );
   // ---- 最近の最高裁（v1.0.39）：新着・割れた判決・個別意見つきをタブで切り替える。日付を左に置いた行 ----
@@ -4180,7 +4191,8 @@ function CaseDetail({ id, data, loading, error, onClose, onOpenJudge, resolveJud
             const hasIssues = Array.isArray(data.issues) && data.issues.length > 0;
             const pos = casePositions(data);
             const nDis = pos.filter(e => e.pos === "d").length;
-            const voteLine = pos.length ? (nDis ? `${pos.length - nDis}対${nDis}（反対意見${nDis}人）` : `${pos.length}人全員が同じ結論`) : "";
+            // 結論への賛否。答え（問い）への人数とは限らないので「結論は」と書く（v1.0.65）。問いごとの人数を確かめた判例は IssueVotes に出る
+            const voteLine = pos.length ? (nDis ? `結論は${pos.length - nDis}対${nDis}（反対意見${nDis}人）` : `${pos.length}人全員が同じ結論`) : "";
             const conclusionEl = hasIssues
               ? <IssueVotes issues={data.issues} total={(data.panel || []).length} wide={wide} />
               : (data.question && data.answer && (
@@ -5108,11 +5120,13 @@ function RankNo({ i }) {
 function CaseRankRow({ r, i, big }) {
   // 割れ方（反対意見がある判決だけ）。build_ranking.py が dn・pn を付ける
   const split = r.vt ? (r.vt[3] ? votesResult(r.vt) : "") : r.dn ? (r.pn > r.dn ? `${r.pn - r.dn}対${r.dn}` : `反対意見 ${r.dn}人`) : "";
+  // 答えの横に書く人数。問いへの人数（iv）が分かればそれ。分からなければ、結論への賛否だと分かるように書く（answerVotes と同じ）
+  const onAnswer = r.iv != null ? r.iv : split && r.pn > r.dn ? `結論は${split}` : split;
   // 票数は「答え」に対するものなので、結果（破棄自判など）の横ではなく答えの横に置く
   // 人数の丸（r.vt）がある判例は、割れ方を丸の横に書く
   const meta = [r.q && nameWithAlias(r.name, r.id), r.date, r.div, r.outcome, !(big && r.a) && !r.vt && split].filter(Boolean).join("・");
   // ランキングページでは、答え（無ければ要約の最初の1文）を1行添える
-  const gist = big && (r.a ? `最高裁の答え：${r.a}${split ? `（${split}）` : ""}${r.al ? `　あわせて：${r.al}` : ""}` : r.s);
+  const gist = big && (r.a ? `最高裁の答え：${r.a}${onAnswer ? `（${onAnswer}）` : ""}${r.al ? `　あわせて：${r.al}` : ""}` : r.s);
   return (
     <a href={`/case/${r.id}`} onClick={e => { e.preventDefault(); goPath(`/case/${r.id}`); }}
       style={{ display: "flex", gap: 12, padding: big ? "11px 0" : "7px 0", borderTop: i ? "1px solid var(--line)" : "none", textDecoration: "none", color: "#0f172a" }}>
@@ -5125,7 +5139,7 @@ function CaseRankRow({ r, i, big }) {
           <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "3px 8px", marginTop: 5 }}>
             <BenchDots vt={r.vt} cols={15} />
             {/* ランキングのページは答えの横に割れ方を書いているので、ここは意見の種類と人数 */}
-            <DotText style={{ fontSize: 12, fontWeight: big ? 400 : 700, color: big ? "#475569" : "#334155", lineHeight: 1.3 }} text={big && r.a ? votesText(r.vt, 1) || "全員一致" : votesResult(r.vt)} />
+            <DotText style={{ fontSize: 12, fontWeight: big ? 400 : 700, color: big ? "#475569" : "#334155", lineHeight: 1.3 }} text={big && r.a ? votesText(r.vt, 1) || "全員一致" : benchLabel(r)} />
           </span>
         )}
       </span>

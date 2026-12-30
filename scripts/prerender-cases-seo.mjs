@@ -31,6 +31,17 @@ const EDITORIAL = (() => { try { return JSON.parse(readFileSync("src/editorial.j
 // 判例の通称。{ "81846": { name: "Winny事件", aka: ["ウィニー事件"] } }。App.jsx の caseAlias と同じ
 const ALIASES = (() => { try { return JSON.parse(readFileSync("src/case_aliases.json", "utf8")).cases || {}; } catch { return {}; } })();
 const GUIDES_ALL = (() => { try { return JSON.parse(readFileSync("src/guides.json", "utf8")); } catch { return []; } })();
+// 問いごとの答えと人数（画面の IssueVotes と同じ中身。判決原文で人数を確かめた判例だけ）
+const issuesHtml = (rec) => {
+  const list = Array.isArray(rec.issues) ? rec.issues : [];
+  if (!list.length) return "";
+  const side = (x, one) => `${esc(x.label)} ${x.n}人${one ? "（全員）" : x.names && x.names.length ? `（${x.names.map(esc).join("、")}）` : ""}`;
+  return `<h2>問いごとの答えと裁判官の人数</h2><ul>` + list.map((it) => {
+    const sp = it.split || [];
+    return `<li>${esc(it.q)}<br>答え：${esc(it.a)}（${sp.map((x) => side(x, sp.length === 1)).join("／")}）</li>`;
+  }).join("") + `</ul>`;
+};
+
 function editorialHtml(id) {
   const ed = (EDITORIAL.cases || {})[String(id)];
   if (!ed) return "";
@@ -160,6 +171,7 @@ const bodyInject = (rec, c, pdf, detail) => {
     ${rec.question || al ? `<p>${esc(rec.caseName || c.name)}</p>` : ""}
     ${al && (al.aka || []).length ? `<p>別名：${(al.aka || []).map(esc).join("、")}</p>` : ""}
     ${rec.question && rec.answer ? `<h2>最高裁の答え</h2><p>${esc(rec.answer)}${rec.also ? `<br>あわせて：${esc(rec.also)}` : ""}</p>` : ""}
+    ${issuesHtml(rec)}
     ${editorialHtml(c.id)}
     ${tagsHtml(c.id)}
     <p>${esc(rec.court || "")} ${esc(rec.division || "")}／${esc(rec.date || c.date || "")}／${esc(rec.caseNumber || c.no || "")}／${esc(rec.outcome || c.outcome || "")}</p>

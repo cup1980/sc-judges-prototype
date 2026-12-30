@@ -1,4 +1,4 @@
-// votes.mjs (v1)
+// votes.mjs (v2)
 // 裁判体の人数を「意見の種類」ごとに数える共通部品（v1.0.50 の人数の丸が使う）。画面の部品は src/App.jsx の BenchDots。
 //
 // 使う側:
@@ -53,7 +53,40 @@ export function votesOf(c) {
   return { vt, reason: null };
 }
 
-// 解説の一覧（/guide）に出す人数。{ 解説の slug: [{ id, y, label, vt }] }（古い順）
+// 表示中の問い（question）への人数（iv）。「問いごとの答えと人数」（issues。判決原文で確かめて手で入れたもの）を持つ判例だけ（v2）
+// 結論への賛否（N対M）は、問いへの人数とは限らない。反対した裁判官が、賠償や差し戻しなど別の点で反対していることがあるため
+// （例：92527 性別変更の手術要件。違憲は15人全員、反対の3人は「差し戻さず認めるべき」）。
+//   main の付いた問いがある … その問いの人数。"11対4"・"全員一致"・"14人中9人"（3つ以上に分かれたとき）
+//   main の付いた問いが無い … ""（答えが2つの争点にまたがるなど。人数は書かない）
+//   issues が無い           … null（画面は「結論は12対3」と、結論への賛否だと分かるように書く）
+export function questionVotes(c) {
+  const issues = (c && c.issues) || [];
+  if (!issues.length) return null;
+  const m = issues.find((x) => x.main);
+  if (!m) return "";
+  const n = (m.split || []).map((x) => x.n || 0);
+  if (n.length === 1) return "全員一致";
+  return n.length === 2 ? `${n[0]}対${n[1]}` : `${n.reduce((a, b) => a + b, 0)}人中${n[0]}人`;
+}
+// issues の入力の誤り（人数の合計が裁判体と合わない・裁判体に無い名前・main が2つ以上）を文で返す。無ければ空（v2）
+export function issueErrors(c) {
+  const out = [];
+  const issues = (c && c.issues) || [];
+  const panel = ((c && c.panel) || []).map((p) => normName(p.name));
+  if (issues.filter((x) => x.main).length > 1) out.push("main が2つ以上あります");
+  issues.forEach((x, i) => {
+    const split = x.split || [];
+    const sum = split.reduce((a, s) => a + (s.n || 0), 0);
+    if (panel.length && sum !== panel.length) out.push(`問い${i + 1}の人数の合計 ${sum}人が裁判体の${panel.length}人と違います`);
+    for (const s of split) {
+      if (s.names && s.names.length !== s.n) out.push(`問い${i + 1}「${s.label}」は${s.n}人なのに名前が${s.names.length}人です`);
+      for (const nm of s.names || []) if (panel.length && !panel.includes(normName(nm))) out.push(`問い${i + 1}「${s.label}」の${nm}が裁判体にいません`);
+    }
+  });
+  return out;
+}
+
+// 解説の一覧（/guide）に出す人数。{ 解説の slug: [{ id, y, label, vt, iv? }] }（古い順）
 // ひも付けは src/editorial.json の cases[判例ID].article。1本で複数の判例を扱うものは、年（同じ年なら通称）を頭に付ける。
 // 同じ年に同じ割れ方の判決が並ぶときは1つにまとめる。
 export function guideVotes(root = ".") {
@@ -77,7 +110,8 @@ export function guideVotes(root = ".") {
     const c = caseOf(id);
     const { vt } = c ? votesOf(c) : { vt: null };
     if (!vt) continue;
-    (out[ed.article] = out[ed.article] || []).push({ id, y: yearOf(c.date), vt });
+    const iv = questionVotes(c);
+    (out[ed.article] = out[ed.article] || []).push({ id, y: yearOf(c.date), vt, ...(iv != null ? { iv } : {}) });
   }
   for (const slug of Object.keys(out)) {
     const list = out[slug].sort((a, b) => a.y - b.y || Number(a.id) - Number(b.id))

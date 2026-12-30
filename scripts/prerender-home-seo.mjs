@@ -93,6 +93,8 @@ const splitLabel = (c) => {
   if (c.pn > c.dn) return `${c.pn - c.dn}対${c.dn}`;
   return `反対意見 ${c.dn}人`;
 };
+// 答えの横に書く人数（App.jsx の answerVotes と同じ）。問いへの人数（iv）が分かればそれ、無ければ結論への賛否だと分かるように書く
+const answerVotes = (c) => (c.iv != null ? c.iv : c.dn && c.pn > c.dn ? `結論は${splitLabel(c)}` : splitLabel(c));
 const caseUrl = (id) => `${SITE_URL}/case/${encodeURIComponent(id)}`;
 const sdDisp = (sd) => { const t = String(sd); return `${t.slice(0, 4)}年${+t.slice(4, 6)}月${+t.slice(6, 8)}日`; };
 const ixIds = new Set(caseIndex.filter((c) => c.ix || (c.opi || 0) > 0).map((c) => String(c.id)));
@@ -114,7 +116,7 @@ const todayQ = (() => {
 })();
 const todayHtml = todayQ
   ? `<h2>今日の問い</h2><p><a href="${caseUrl(todayQ.id)}">${esc(todayQ.q)}</a><br>最高裁の答え：${esc(todayQ.a)}` +
-    (todayQ.dn ? `（${esc(splitLabel(todayQ))}）` : "") + (todayQ.al ? `<br>あわせて：${esc(todayQ.al)}` : "") +
+    ((todayQ.dn || todayQ.iv) && answerVotes(todayQ) ? `（${esc(answerVotes(todayQ))}）` : "") + (todayQ.al ? `<br>あわせて：${esc(todayQ.al)}` : "") +
     `（${[todayQ.t, todayQ.dt].filter(Boolean).map(esc).join("・")}）</p>`
   : "";
 
@@ -127,7 +129,7 @@ for (const c of homeCases) {
 const splitHtml = splitGroups.size
   ? `<h2>新着の割れた判決</h2><ul>` + [...splitGroups.values()].map((c) =>
       `<li><a href="${caseUrl(c.id)}">${esc(c.q)}</a>（${[c.dt, c.div].filter(Boolean).map(esc).join("・")}）` +
-      `<br>最高裁の答え：${esc(c.a)}（${esc(splitLabel(c))}）${c.al ? `<br>あわせて：${esc(c.al)}` : ""}${c.hl ? `<br>反対意見：${esc(c.hl)}` : ""}</li>`).join("") + `</ul>`
+      `<br>最高裁の答え：${esc(c.a)}${answerVotes(c) ? `（${esc(answerVotes(c))}）` : ""}${c.al ? `<br>あわせて：${esc(c.al)}` : ""}${c.hl ? `<br>反対意見：${esc(c.hl)}` : ""}</li>`).join("") + `</ul>`
   : "";
 
 // これからの最高裁：今日以降の期日（早い順）と、直近14日に出た判決
