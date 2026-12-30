@@ -9361,5 +9361,85 @@
   "answerEasy": "違法とは限らない（裁判やり直し）",
   "confident": true,
   "model": "claude-sonnet-5-6"
+ },
+ "33325": {
+  "question": "別荘の水道基本料金を大幅に高くするのは不当な差別か？",
+  "questionEasy": "別荘の水道の基本料金を大幅に高くするのは不当な差別？",
+  "answer": "当たる（改定部分は無効）",
+  "answerEasy": "不当な差別で、その値上げは無効",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "33321": {
+  "question": "精神的原因の投票困難者への立法不作為は国賠法上違法か？",
+  "questionEasy": "精神的な原因で投票所に行くのが難しい人の制度がないのは違法？",
+  "answer": "国賠法上、違法とはいえない",
+  "answerEasy": "国が賠償すべき違法とはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "33254": {
+  "question": "首相の靖国参拝で心情を害された人は賠償請求できる？",
+  "questionEasy": "首相の靖国参拝で気持ちが傷ついたら賠償を求められる？",
+  "answer": "できない（法的利益の侵害なし）",
+  "answerEasy": "賠償は求められない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "32877": {
+  "question": "会社は社内規定を超す保険金を遺族に払う合意をしたか？",
+  "questionEasy": "会社は社内の決まりより多い保険金を遺族に渡す約束をした？",
+  "answer": "合意したとは認められない",
+  "answerEasy": "約束したとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "32834": {
+  "question": "入会権者の資格を男子の子孫に限る慣習は有効か？",
+  "questionEasy": "地域の山を使う権利を男の子孫に限る慣習は有効？",
+  "answer": "有効ではない（無効）",
+  "answerEasy": "有効ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "32786": {
+  "question": "京都市条例でレセプトの診療内容を訂正請求できるか？",
+  "questionEasy": "京都市の条例で医療費明細の治療内容を直してもらえる？",
+  "answer": "できない（制度で予定されていない）",
+  "answerEasy": "直してもらえない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52416": {
+  "question": "第二次納税義務者が元の課税を争う期間は納付告知から数える？",
+  "questionEasy": "第二次納税義務者が元の課税を争う期間は納付の通知から数える？",
+  "answer": "はい（告知の翌日から数える）",
+  "answerEasy": "はい、通知が届いた翌日から数える",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62620": {
+  "question": "登記官の誤りで建物登記の地番が違っても借地権を対抗できるか？",
+  "questionEasy": "登記官のミスで番地が違っても土地を借りる権利を主張できる？",
+  "answer": "建物の同一性が分かる限りできる",
+  "answerEasy": "同じ建物と分かる限り主張できる",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52414": {
+  "question": "鉄道高架化の周辺住民は事業認可の取消しを訴えられるか？",
+  "questionEasy": "線路の高架化を国が認めたことを、周辺住民は裁判で争える？",
+  "answer": "一定範囲の住民は訴えられる",
+  "answerEasy": "一部の住民は裁判で争える",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "50080": {
+  "question": "被告人が否認に転じた後の、有罪前提の弁護は違法か？",
+  "questionEasy": "被告人が否認に変えた後、弁護人が有罪前提で主張して違法？",
+  "answer": "この審理経過では違法ではない",
+  "answerEasy": "この事情では法律違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
  }
 }
