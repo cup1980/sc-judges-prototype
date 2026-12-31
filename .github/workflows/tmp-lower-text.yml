@@ -3,7 +3,7 @@ on:
   push:
     branches: ["tmp/lower-text"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -14,5 +14,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install requests beautifulsoup4 pdfminer.six
       - run: python scripts/tmp_lower_text.py
-      - uses: actions/upload-artifact@v4
-        with: { name: lower-text, path: tmp_text, retention-days: 1 }
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tmp_text && git commit -q -m "tmp: texts" && git push origin HEAD:tmp/lower-text
