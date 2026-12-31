@@ -99,6 +99,18 @@ function blockHtml(b) {
     `<h3>${esc(x.names.join("・"))}裁判官（${esc(x.type)}／${esc(x.stance)}）</h3><p>${esc(x.text)}</p>` +
     (x.href ? `<p><a href="${esc(x.href)}">${esc(x.linkLabel || "原文で読む")}</a></p>` : "")).join("") +
     (b.foot ? `<p>${esc(b.foot)}${b.footHref ? ` <a href="${SITE_URL}${esc(b.footHref)}">${esc(b.footLabel || "")}</a>` : ""}</p>` : "");
+  // bars（横棒）・issues（争点ごとの割れ方）・years（年と倍率）は、同じ数字を表と文で書き出す
+  if (b.t === "bars") {
+    const show = (v) => `${v.toLocaleString("ja-JP", { minimumFractionDigits: b.digits || 0, maximumFractionDigits: b.digits || 0 })}${b.unit || ""}`;
+    return `<table><caption>${esc(b.title)}</caption>${b.keys ? `<thead><tr><th></th>${b.keys.map((k) => `<th>${esc(k)}</th>`).join("")}</tr></thead>` : ""}<tbody>` +
+      b.rows.map((r) => `<tr><td>${esc(r.label)}${r.note ? `（${esc(r.note)}）` : ""}</td>${(r.vals || [r.v]).map((v) => `<td>${esc(show(v))}</td>`).join("")}</tr>`).join("") + `</tbody></table>${b.note ? `<p>${esc(b.note)}</p>` : ""}`;
+  }
+  if (b.t === "issues") return `<ul>` + b.items.map((x) => `<li><strong>${esc(x.q)}</strong> → ${esc(x.a)}（${b.judges.length - x.against.length}対${x.against.length}。反対：${esc(x.against.join("・"))}）${esc(x.text)}</li>`).join("") + `</ul>`;
+  if (b.t === "years") {
+    const label = { ok: "合憲", state: "違憲状態", bad: "違憲（選挙は有効）" };
+    return `<table><caption>${esc(b.title)}</caption><thead><tr><th>選挙</th><th>最大格差</th><th>最高裁の判断</th></tr></thead><tbody>` +
+      b.points.map((p) => `<tr><td>${p.x}年</td><td>${p.t || p.y}倍</td><td>${label[p.k]}（${p.d}年）</td></tr>`).join("") + `</tbody></table>`;
+  }
   if (b.t === "links") return `<p>${b.items.map(x => `<a href="${encodeURI(x.href.startsWith("/") ? SITE_URL + x.href : x.href)}">${esc(x.label)}</a>`).join(" ／ ")}</p>`;
   if (b.t === "cases") {
     const list = pickGuideCases(b.query, b.limit);

@@ -100,6 +100,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.66: 解説を4本公開（大阪空港公害訴訟・一票の格差31回・小法廷の個別意見・反対意見のその後）。解説の図を3つ追加（bars 横棒・issues 争点の切り替え・years 年と倍率）。
 //   v1.0.65: 「答え」の横の人数を、その問いへの人数にそろえた。反対意見の人数をそのまま出していたため、15人全員が違憲とした性別変更の手術要件が「12対3」などになっていた。
 //            有名な判例10件に「問いごとの答えと人数」を追加（性別変更・生活保護・夫婦別姓2015・再婚禁止期間・国籍法2件・空知太神社・在外選挙権・NHK受信料・2026年参院選の2件目）。
 //            一覧・ランキング・今日の問い・裁判官ページ・早見表も同じ（iv。benchLabel・answerVotes・voteTextNear）。人数を確かめていない判例は「結論は4対1」と書く。NHK受信料の問いと要約を中心の争点に直した。
@@ -182,7 +183,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.65";
+const APP_VERSION = "v1.0.66";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -4825,10 +4826,125 @@ function GuideTable({ b, vw }) {
     </div>
   );
 }
+// ===== 解説の図（2026-12-30）=====
+// 横棒グラフ。{ title, unit, max?, digits?, rows: [{ label, v, note?, strong? }] }
+// 1行に複数の棒を並べるときは keys: ["第一小法廷", …] と rows: [{ label, vals: [1, 2, 3] }]。棒は量なので紺の濃淡にする（色のルールは TYPE_COLOR の上の説明）
+const BAR_SHADES = ["var(--navy)", "#7387ab", "#bcc6d6"];
+function GuideBars({ b, vw }) {
+  const narrow = vw < 620;
+  const keys = b.keys || [""];
+  const valsOf = r => r.vals || [r.v];
+  const max = b.max || Math.max(...b.rows.flatMap(valsOf));
+  const show = v => `${v.toLocaleString("ja-JP", { minimumFractionDigits: b.digits || 0, maximumFractionDigits: b.digits || 0 })}${b.unit || ""}`;
+  return (
+    <figure style={{ margin: "6px 0 16px", border: "1px solid var(--line)", borderRadius: 10, padding: narrow ? "12px 14px" : "14px 18px", background: "white" }}>
+      {b.title && <figcaption style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", lineHeight: 1.6 }}>{b.title}</figcaption>}
+      {b.keys && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 14px", fontSize: 12.5, color: "#475569", marginTop: 4 }}>
+          {b.keys.map((k, i) => <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span aria-hidden="true" style={{ width: 11, height: 11, borderRadius: 2, background: BAR_SHADES[i] }} />{k}</span>)}
+        </div>
+      )}
+      <div style={{ marginTop: 8 }}>
+        {b.rows.map((r, i) => (
+          <div key={i} style={{ display: "grid", gridTemplateColumns: narrow ? "minmax(0, 1fr)" : `${b.labelW || 190}px minmax(0, 1fr)`, gap: narrow ? 3 : 14, alignItems: "center", padding: "8px 0", borderTop: i ? "1px solid var(--line)" : "none" }}>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{r.label}{r.note && <span style={{ display: narrow ? "inline-block" : "block", marginLeft: narrow ? 8 : 0, fontSize: 12, fontWeight: 400, color: "#475569" }}>{r.note}</span>}</div>
+            <div>
+              {valsOf(r).map((v, k) => (
+                <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 20 }}>
+                  <span aria-hidden="true" style={{ height: 13, minWidth: 2, width: `calc((100% - 76px) * ${(v / max).toFixed(4)})`, background: b.keys ? BAR_SHADES[k] : r.strong === false ? BAR_SHADES[2] : BAR_SHADES[0], borderRadius: "0 3px 3px 0", flexShrink: 0 }} />
+                  <span style={{ fontSize: 13, color: "#0f172a", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{b.keys && <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{keys[k]} </span>}{show(v)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {b.note && <div style={{ fontSize: 12, color: "var(--sub)", lineHeight: 1.7, marginTop: 6 }}>{b.note}</div>}
+    </figure>
+  );
+}
+
+// 争点ごとの割れ方を切り替える図。{ judges: [名前…], items: [{ tab, q, a, against: [名前…], againstLabel, text }] }。
+// 裁判官1人＝札1枚。色は意見の色（多数・反対）だけを使う。並び順は変えない（切り替えたときに、だれが動いたかが見えるように）
+function GuideIssues({ b, vw }) {
+  const [at, setAt] = useState(0);
+  const it = b.items[at];
+  const narrow = vw < 620;
+  const no = new Set(it.against);
+  const cols = narrow ? 3 : Math.min(7, b.judges.length);
+  return (
+    <figure style={{ margin: "6px 0 16px", border: "1px solid var(--line)", borderRadius: 10, padding: narrow ? "12px 12px" : "16px 18px", background: "white" }}>
+      <div role="group" aria-label="争点を選ぶ" style={{ display: "grid", gridTemplateColumns: narrow ? "1fr 1fr" : `repeat(${b.items.length}, minmax(0, 1fr))`, gap: 6 }}>
+        {b.items.map((x, i) => (
+          <button key={i} type="button" aria-pressed={i === at} onClick={() => setAt(i)}
+            style={{ padding: "8px 6px", borderRadius: 6, fontSize: 13, fontWeight: 700, lineHeight: 1.45, cursor: "pointer", fontFamily: "inherit", border: `1px solid ${i === at ? INK : "var(--line-strong)"}`, background: i === at ? INK : "white", color: i === at ? "white" : "#334155" }}>{x.tab}</button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        <div style={{ fontSize: 15.5, fontWeight: 700, color: "#0f172a", lineHeight: 1.6, marginTop: 14 }}>{it.q}</div>
+        <div style={{ fontSize: 14, color: "#334155", lineHeight: 1.7, marginTop: 2 }}>→ {it.a}<b style={{ marginLeft: 8, color: "#0f172a" }}>{b.judges.length - it.against.length}対{it.against.length}</b></div>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 6, marginTop: 10 }}>
+          {b.judges.map(n => {
+            const c = no.has(n) ? TYPE_COLOR.dis : TYPE_COLOR.maj;
+            return (
+              <div key={n} style={{ border: `1px solid ${c.border}`, background: c.bg, borderRadius: 6, padding: "7px 4px 6px", textAlign: "center" }}>
+                <div style={{ fontSize: narrow ? 12.5 : 13, fontWeight: 700, color: no.has(n) ? c.text : "#334155", lineHeight: 1.4, whiteSpace: "nowrap" }}>{n}</div>
+                <div style={{ fontSize: 11, color: c.text, marginTop: 1 }}>{no.has(n) ? "反対" : "多数"}</div>
+              </div>
+            );
+          })}
+        </div>
+        <p style={{ fontSize: 14, lineHeight: 1.85, color: "#334155", margin: "12px 0 0" }}>{it.text}</p>
+      </div>
+    </figure>
+  );
+}
+
+// 年と倍率の図。{ title, yMin, yMax, ticks: [2, 3], kinds: { ok, state, bad } の表示名, points: [{ x: 選挙の年, y, k, d: 判決の年 }] }
+// 印は 合憲＝白丸、違憲状態＝紺の丸、違憲＝紺の四角。縦に並べる数字は倍率
+function GuideYears({ b, vw }) {
+  const narrow = vw < 620;
+  const W = narrow ? 340 : 760, H = narrow ? 250 : 270, L = 34, R = 14, T = 16, B = 30;
+  const [x0, x1] = b.x;
+  const X = v => L + ((v - x0) / (x1 - x0)) * (W - L - R);
+  const Y = v => T + ((b.yMax - v) / (b.yMax - b.yMin)) * (H - T - B);
+  const sorted = [...b.points].sort((p, q) => p.x - q.x);
+  const mark = (p, cx, cy, r) => p.k === "bad"
+    ? <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} fill="var(--navy)" />
+    : <circle cx={cx} cy={cy} r={r} fill={p.k === "ok" ? "white" : "var(--navy)"} stroke="var(--navy)" strokeWidth="1.8" />;
+  return (
+    <figure style={{ margin: "6px 0 16px", border: "1px solid var(--line)", borderRadius: 10, padding: narrow ? "12px 8px" : "14px 18px", background: "white" }}>
+      <figcaption style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", padding: narrow ? "0 6px" : 0 }}>{b.title}</figcaption>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 14px", fontSize: 12.5, color: "#475569", margin: "4px 0 2px", padding: narrow ? "0 6px" : 0 }}>
+        {[["ok", "合憲"], ["state", "違憲状態"], ["bad", "違憲（選挙は有効）"]].filter(([k]) => b.points.some(p => p.k === k)).map(([k, t]) => (
+          <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><svg width="13" height="13" aria-hidden="true">{mark({ k }, 6.5, 6.5, 4.6)}</svg>{t}</span>
+        ))}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${b.title}。${sorted.map(p => `${p.x}年${p.y}倍`).join("、")}`} style={{ display: "block", fontFamily: "inherit" }}>
+        {b.ticks.map(v => (
+          <g key={v}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="#e6e2dc" /><text x={L - 6} y={Y(v) + 4} textAnchor="end" fontSize="11.5" fill="#5b6778">{v}倍</text></g>
+        ))}
+        {b.years.map(v => <text key={v} x={X(v)} y={H - 8} textAnchor="middle" fontSize="11.5" fill="#5b6778">{v}年</text>)}
+        <polyline points={sorted.map(p => `${X(p.x)},${Y(p.y)}`).join(" ")} fill="none" stroke="#c3cad4" strokeWidth="1.5" />
+        {sorted.map(p => (
+          <g key={p.x}>
+            <title>{`${p.x}年の選挙 ${p.y}倍：${p.k === "ok" ? "合憲" : p.k === "state" ? "違憲状態" : "違憲"}（${p.d}年）`}</title>
+            {mark(p, X(p.x), Y(p.y), narrow ? 4.6 : 5.6)}
+            {(!narrow || p.show) && <text x={X(p.x)} y={Y(p.y) + (p.below ? 20 : -11)} textAnchor="middle" fontSize="11.5" fontWeight={p.k === "ok" ? 400 : 700} fill="#0f172a">{p.t || p.y.toFixed(2)}</text>}
+          </g>
+        ))}
+      </svg>
+      {b.note && <div style={{ fontSize: 12, color: "var(--sub)", lineHeight: 1.7, marginTop: 4, padding: narrow ? "0 6px" : 0 }}>{b.note}</div>}
+    </figure>
+  );
+}
 function GuideBlock({ b, casesIndex, openCase, vw }) {
   const para = { fontSize: 16, lineHeight: 1.85, color: "#334155", margin: "0 0 14px" };
   if (b.t === "votes") return <GuideVotes caseId={b.caseId} vw={vw} />;
   if (b.t === "viewpoints") return <GuideViewpoints b={b} />;
+  if (b.t === "bars") return <GuideBars b={b} vw={vw} />;
+  if (b.t === "issues") return <GuideIssues b={b} vw={vw} />;
+  if (b.t === "years") return <GuideYears b={b} vw={vw} />;
   if (b.t === "p") return <p style={para}>{b.text}</p>;
   if (b.t === "note") return (
     <div style={{ ...para, background: "var(--panel)", borderLeft: "3px solid #94a3b8", borderRadius: "0 6px 6px 0", padding: "10px 14px", fontSize: 13.5 }}>
