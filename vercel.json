@@ -15,5 +15,8 @@
       "destination": "/privacy",
       "permanent": true
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }

@@ -1,0 +1,18 @@
+name: tmp-lower-text
+on:
+  push:
+    branches: ["tmp/lower-text"]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests beautifulsoup4 pdfminer.six
+      - run: python scripts/tmp_lower_text.py
+      - uses: actions/upload-artifact@v4
+        with: { name: lower-text, path: tmp_text, retention-days: 1 }
