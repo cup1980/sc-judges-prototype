@@ -81,6 +81,8 @@ function writePage(segments, html) {
 
 const data = readJSON(TOPICS);
 const topics = data.topics || [];
+// 読み物（guides.json の topic にテーマの slug を書いた記事）。画面の TopicsView と同じ並び
+const guides = readJSON("src/guides.json").filter((g) => !g.draft);
 
 // ---------- テーマ一覧 /topics ----------
 {
@@ -165,10 +167,16 @@ for (const t of topics) {
       essay.map((para) => `<p>${esc(para)}</p>`).join("")
     : "";
 
+  const reads = guides.filter((g) => g.topic === t.slug);
+  const readsHtml = reads.length
+    ? `<h2>このテーマの読み物</h2><ul>` + reads.map((g) =>
+      `<li><a href="${SITE_URL}/guide/${encodeURIComponent(g.slug)}">${esc(g.title)}</a>${g.hook && g.hook.sub ? `<br>${esc(g.hook.sub)}` : ""}</li>`).join("") + `</ul>`
+    : "";
+
   const bodyHtml =
     `<article><h1>${esc(t.label)}の最高裁判例</h1>` +
     (t.lead ? `<p>${esc(t.lead)}</p>` : "") +
-    essayHtml +
+    essayHtml + readsHtml +
     `<h2>このテーマの判例（${t.count}件${t.span ? `・${esc(t.span)}` : ""}）</h2>` +
     `<ul>${listHtml}</ul>` +
     `<p><a href="${SITE_URL}/topics">ほかのテーマを見る</a></p></article>`;

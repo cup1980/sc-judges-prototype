@@ -199,7 +199,7 @@ for (const g of guidesAll) {
     (isArticle && g.meta ? `<p>${esc(g.meta)}</p>` : "") +
     (guideDates(g) ? `<p>${esc(guideDates(g))}</p>` : "") +
     (g.lead ? `<p>${esc(g.lead)}</p>` : "") +
-    (art ? `<figure style="max-width:640px;margin:0 auto 20px"><img src="${art.src}" srcset="${art.srcSet}" sizes="${art.sizes}" width="1440" height="810" style="width:100%;height:auto;display:block;border-radius:8px" alt="${esc(art.alt)}"><figcaption>イメージ（AI生成）</figcaption></figure>` : "") +
+    (art ? `<img src="${art.src}" srcset="${art.srcSet}" sizes="${art.sizes}" width="1440" height="810" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto 20px;border-radius:8px" alt="${esc(art.alt)}">` : "") +
     (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections + nextHtml(g);
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
     ...(art ? { image: SITE_URL + art.src } : {}),

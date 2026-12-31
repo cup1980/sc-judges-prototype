@@ -101,6 +101,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.71: テーマ別ページに「このテーマの読み物」（guides.json の topic）。記事ごとの「イメージ（AI生成）」をやめ、「このサイトについて」の編集方針にまとめて書いた。
 //   v1.0.70: 「事件をふり返る」に知財の3本（キルビー、オリンパス・日立＝職務発明、パロディ・モンタージュ）を挿絵つきで追加。第一審の判決4件と要約を手で足した。
 //   v1.0.69: 知財の判例に通称33件・問いと答え33件を追加（生ゴミ処理装置・ETNIES・箱尺・JASRAC〈独占禁止法〉など）。テーマ「著作権・特許」は141件に。
 //            テーマに入れた判例の下級審の判決と要約を足した（BBS事件は第一審・控訴審とも）。
@@ -190,7 +191,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.70";
+const APP_VERSION = "v1.0.71";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -3253,7 +3254,7 @@ function OpinionList({ opinions, concurrences, onOpenJudge, resolve, level, pdfH
 }
 
 // テーマ別：事件名からは中身が分からない判例を、争点ごとに束ねて見せる
-function TopicsView({ data, active, setActive, onOpenCase }) {
+function TopicsView({ data, active, setActive, onOpenCase, openPage }) {
   const wide = useMinWidth(900);
   const lower = useLowerCourts();
   const [onlyLower, setOnlyLower] = useState(false);
@@ -3330,6 +3331,30 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
           ))}
         </div>
       )}
+
+      {/* このテーマの読み物：guides.json の topic にこのテーマの slug を書いた記事を、書いてある順に並べる */}
+      {(() => {
+        const reads = GUIDES.filter(g => g.topic === cur.slug);
+        if (!reads.length) return null;
+        const cols = wide ? 2 : 1;
+        return (
+          <section aria-labelledby="topic-reads" style={{ background: "white", border: "1px solid var(--line)", borderRadius: 10, padding: "18px 22px 8px", marginBottom: 16 }}>
+            <h2 id="topic-reads" style={{ fontSize: 17, fontWeight: 700, color: "#0f172a", margin: "0 0 4px", lineHeight: 1.5 }}>このテーマの読み物</h2>
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, columnGap: 28 }}>
+              {reads.map((g, i) => (
+                <a key={g.slug} href={`/guide/${g.slug}`} onClick={spaClick(() => openPage && openPage("guide-" + g.slug))}
+                  style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", textDecoration: "none", color: "#0f172a", borderTop: i >= cols ? "1px solid var(--line)" : "none" }}>
+                  <GuideArt slug={g.slug} placement="side" />
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--sub)", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}</span>
+                    <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.6 }}>{(g.hook && g.hook.head) || g.title.split(" — ")[1] || g.title}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       {(() => {
         const every = cur.cases || [];
@@ -5566,16 +5591,12 @@ function GuideArt({ slug, placement }) {
   const art = guideImage(slug);
   if (!art) return null;
   if (placement === "article") {
-    return (
-      <figure style={{ maxWidth: 640, margin: "0 auto 20px" }}>
-        <img src={art.src} srcSet={art.srcSet} sizes={art.sizes} width="1440" height="810"
-          alt={art.alt} decoding="async" style={{ width: "100%", height: "auto", display: "block", borderRadius: 8 }} />
-        <figcaption style={{ color: "var(--sub)", fontSize: 12, marginTop: 4 }}>イメージ（AI生成）</figcaption>
-      </figure>
-    );
+    // 挿絵をAIで作っていることは「このサイトについて」の編集方針にまとめて書いてあり、記事ごとには出さない
+    return <img src={art.src} srcSet={art.srcSet} sizes={art.sizes} width="1440" height="810"
+      alt={art.alt} decoding="async" style={{ width: "100%", maxWidth: 640, height: "auto", display: "block", margin: "0 auto 20px", borderRadius: 8 }} />;
   }
-  const layout = placement === "row"
-    ? { float: "right", width: "min(31%, 152px)", margin: "2px 0 6px 12px" }
+  const layout = placement === "row" ? { float: "right", width: "min(31%, 152px)", margin: "2px 0 6px 12px" }
+    : placement === "side" ? { flex: "0 0 auto", width: "min(32%, 128px)" }
     : { width: "100%", marginBottom: 10 };
   return <img src={art.thumb} alt="" loading="lazy" decoding="async" width="640" height="360"
     style={{ ...layout, height: "auto", display: "block", borderRadius: 6 }} />;
@@ -7126,6 +7147,7 @@ export default function App() {
             active={activeTopic}
             setActive={selectTopic}
             onOpenCase={openCase}
+            openPage={openPage}
           />
         )}
 
