@@ -117,10 +117,11 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | やりたいこと | 編集するもの | その後 |
 |---|---|---|
 | お知らせを足す | `public/news.json` の先頭に1行。本文中に `[見出し](/guide/…)` と書くと、その部分がリンクになる。トップには最新3件、全件はお知らせのページ（`/news`）。日付を先の日にすると、その日（日本時間）になるまで表示しない（予約掲載） | push |
-| テーマを足す・調整する | `data/topics_keywords.json` | `build-topics` を実行 |
+| テーマを足す・調整する | `data/topics_keywords.json`（書き方は先頭の `_spec`）。語の回数で拾えない判例は `include` に判例IDを足す。`archive: true` で1999年以前の小法廷の判決も対象になる。`subs` でテーマの中を区分に分けると、画面に絞り込みのボタンが出る（`/topics/chosakuken?sub=著作権`）。区分が合わない判例は `fix` で直す | `build-topics` を実行 |
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
 | 解説（`/guide`）を足す・直す | `src/guides.json`（1本＝1要素。一覧・トップ・サイトマップ・静的HTMLに自動で載る。章（`sections`）が3つ以上あると目次が自動で付く＝広い画面は左に固定、スマホは本文の上。一覧の検索も本文・表まで自動で対象になる）。`"draft": true` を付けると下書き＝URLを直接開いたときだけ表示し、一覧・トップ・あわせて読む・サイトマップには出さず noindex。公開するときは `draft` を消す。`shohotei-kobetsu-iken` と `hantai-iken-sonogo` の数字は `python scripts/guide_numbers.py` で数え直せる（文章は手で直す） | push |
+| 解説の挿絵を足す | `public/images/guide/<解説の名前>-1440.jpg` と `-640.jpg`（16:9）を置き、`src/guide-images.js` に名前と説明文（alt）を1行足す。解説ページ・一覧・トップ・SNSのカードに出る。切り絵風の絵は `scripts/illust/` で描ける（3-2の「その他」） | push |
 | 判例の通称を足す（「Winny事件」など） | `src/case_aliases.json` の `cases` に `"判例ID": {"name": "Winny事件", "aka": ["ウィニー事件"]}`。判例ページの h1・title・説明文・JSON-LD（alternateName）・パンくず・一覧のカード・サイト内検索（通称に当たった判例を先頭に）に入り、index対象になる。一覧の見出しが事件名のときは「事件名（通称）」になる（App の `nameWithAlias`、静的HTMLは `scripts/case-alias.mjs`）。Xの投稿にも `#通称` のタグが付く（括弧の補足は外す。「・」「」」を含む通称は付けない） | push |
 | 診断の設問を足す・直す | `src/quiz.json`（反対意見が付いた判例のIDを使う。`majority` は最高裁の結論が `yes` と `no` のどちらか） | push |
 | 衆院選が行われた | `src/App.jsx` の `GENERAL_ELECTIONS` に1行 | push |
@@ -226,7 +227,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `merge_opinion_summaries.py` | 5 | 個別意見の要約を判例データに統合（同じ裁判官の2本目の意見は `@本文の長さ` のキーで突き合わせる。続けて何度動かしても結果は同じ） | `app-data/cases/*.json` |
 | `verify_summaries.py` | — | 要約を判決の原文と照らし合わせて点検（MODE=preview / direct、SCOPE=priority / only） | `verify_summaries.json` |
 | `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映（個別意見のある判例と、2022年以降の個別意見のない判例。`NO_OPINION_SINCE`。上告理由に当たらないとだけ述べる決定は除く） | `case_questions.json`、`app-data` |
-| `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ | `topic_hits.json`、`app-data/topics.json` |
+| `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ。1999年以前の小法廷の判決は `archive` を付けたテーマ（いまは「著作権・特許」だけ）で調べる | `topic_hits.json`、`app-data/topics.json` |
 | `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す／サイト用データ | `lower_courts_check.json`、`app-data/lower_courts.json` |
 | `judge_lower_courts.py` | — | 全文検索で氏名を探し、判決日・裁判所を経歴の時期・勤務先と照合、判決PDFの末尾の記名で役割（裁判長・裁判官）を確認。最高裁判事に就任した後の日付は除外 | `judge_lower_check.json`（判定理由）、`app-data/judge_lower.json` |
 | `reextract_from_text.py` | — | 保存済みの判決本文（text_index）から個別意見をいまの第3段の処理で取り直す（AI・PDF取得なし）。既定は「本文に個別意見の見出しがあるのにデータが空」の判例。`IDS` で指定も可。`KEEP_OLD=1` なら取り直しで出てこなかった既存の意見を残す。`opinion_manual.json` に指定のある判例は自動の抽出ではなくその指定を使う。後で `fix_judge_names.py` と app-data の作り直し | `opinions_detail.json` |
@@ -280,6 +281,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | ファイル | 用途 |
 |---|---|
 | `sync.sh` | git の取り込み・コミット・push を1コマンドで |
+| `illust/` | 解説の切り絵風の挿絵。部品は `paper.py`、絵は1枚1ファイル（例：`python scripts/illust/furikaeri_bbs.py`。後ろに出力先を付けると試し書き）。numpy・scipy・Pillow と `rsvg-convert` が要る。同じファイルからは同じ画像ができる |
 
 ### 3-3. データ
 
@@ -292,7 +294,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `opinion_manual.json` | 見出しの書き方が特殊で自動では切り分けられない個別意見の手指定（判例ID → 筆者・種別・本文の書き出し・同調）。`reextract_from_text.py` と `opinion_summaries.py` が `opinion_manual.py` 経由で読む |
 | `opinions_summary.json` | 判決の要約（第4段） |
 | `text_index.jsonl.gz` | 判決本文（2000年以降・大法廷・個別意見ありが対象。ほかに `extra_ids` で足したもの） |
-| `text_archive.jsonl.gz` | 点検用の判決本文（上のインデックスに無い1999年までの小法廷の判決24,885件）。要約や問いの処理は読まない。`fill_outcome.py` だけが読む |
+| `text_archive.jsonl.gz` | 点検用の判決本文（上のインデックスに無い1999年までの小法廷の判決24,885件）。要約や問いの処理は読まない。読むのは `fill_outcome.py` と `count_topics.py`（`archive` を付けたテーマ）だけ |
 | `opinion_bodies.json` | 個別意見ごとの本文（第5段） |
 | `opinion_summaries.json` | 個別意見ごとの要約（第5段）。キーは「判例ID:氏名」、追加意見は「判例ID:氏名:追加」、同じ裁判官の2本目以降は「判例ID:氏名@本文の長さ」 |
 | `case_questions.json` | 問いと最高裁の答え（第6段） |

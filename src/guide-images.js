@@ -1,5 +1,9 @@
 // 挿絵を用意した解説だけを登録。初回HTMLとアプリで共用する。
 const illustrations = new Map([
+  ["furikaeri-bbs", "アルミホイールを積んで海を渡る貨物船"],
+  ["furikaeri-ink-cartridge", "上の穴からインクのしずくを入れ直すカートリッジと、それを囲む2本の矢印"],
+  ["furikaeri-chuko-game", "値札の下がった棚に並ぶゲームソフトとディスク、手前に置かれたコントローラー"],
+  ["furikaeri-dwango-fc2", "コメントが流れる動画の画面と、海の向こうに並ぶサーバー"],
   ["furikaeri-hinocho", "写真のフィルムが山道に変わり、脇に手提げ金庫が置かれている"],
   ["furikaeri-nhk-jushinryo", "テレビの前に置かれた未署名の契約書とペン"],
   ["furikaeri-sonzokusatsu", "左右の皿に厚さの違う本が載って傾いた天秤"],

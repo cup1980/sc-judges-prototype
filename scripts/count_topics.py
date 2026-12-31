@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-count_topics.py（v2）
+count_topics.py（v3）
 
 text_index.jsonl.gz にトピック辞書を当て、該当判例を確定する。
+
+v2からの変更点（2026-12-31。「著作権・特許」に BBS事件など1999年以前の判決が出ていなかったため）:
+  - archive: true のテーマは、1999年以前の小法廷判決（text_archive.jsonl.gz）も同じ条件で調べる。
+  - include に書いた判例IDは、主要語の回数にかかわらず入れる（人が確かめて足す）。
+  - subs があるテーマは、判例ごとに区分（特許・著作権・商標など）を付ける。
 
 v1からの変更点（誤爆対策）:
   - キーワードを primary（主要語）と support（補助語）に分離。
@@ -16,6 +21,7 @@ v1からの変更点（誤爆対策）:
 
 入力:
   data/text_index.jsonl.gz
+  data/text_archive.jsonl.gz   archive: true のテーマだけが使う
   data/topics_keywords.json
 出力:
   data/topic_hits.json   トピックごとの該当判例
@@ -33,6 +39,7 @@ import re
 import sys
 
 INDEX = "data/text_index.jsonl.gz"
+ARCHIVE = "data/text_archive.jsonl.gz"   # 1999年以前の小法廷判決（archive: true のテーマだけが使う）
 TOPICS = "data/topics_keywords.json"
 OUT = "data/topic_hits.json"
 
@@ -59,8 +66,18 @@ def load_index(path):
     return recs
 
 
+def sub_label(rec, topic):
+    """テーマの中の区分（特許・著作権など）。fix に書いたものを優先し、無ければ本文に多く出る語で決める。"""
+    fix = topic.get("fix", {}).get(rec["hanreiId"])
+    if fix:
+        return fix
+    body = rec.get("_body", "")
+    best = max(((sum(body.count(w) for w in s["words"]), -i) for i, s in enumerate(topic.get("subs", []))), default=(0, 0))
+    return topic["subs"][-best[1]]["label"] if best[0] else None
+
+
 def judge(rec, topic):
-    """1件がトピックに該当するか判定。該当しなければ None。"""
+    """1件がトピックに該当するか判定。該当しなければ None。include の判例は回数を問わない。"""
     body, name = rec["_body"], rec["_name"]
 
     for e in topic.get("_exc", []):
@@ -78,11 +95,12 @@ def judge(rec, topic):
         if kw in name:
             in_name = True
 
-    if not matched:
-        return None
-    # 事件名に主要語があれば回数を問わない。無ければ閾値で判定。
-    if not in_name and total < min_count:
-        return None
+    if rec["hanreiId"] not in topic.get("include", []):
+        if not matched:
+            return None
+        # 事件名に主要語があれば回数を問わない。無ければ閾値で判定。
+        if not in_name and total < min_count:
+            return None
 
     sup = [raw for kw, raw in topic.get("_sup", []) if kw in body]
 
@@ -101,6 +119,7 @@ def judge(rec, topic):
         "count": total,
         "inName": in_name,
         "score": score,
+        **({"sub": sub} if (sub := sub_label(rec, topic)) else {}),
     }
 
 
@@ -112,16 +131,32 @@ def main():
     recs = load_index(INDEX)
     topics = json.load(open(TOPICS, encoding="utf-8"))["topics"]
 
+    # 1999年以前の小法廷判決。使うテーマがあるときだけ読む
+    old = []
+    if any(t.get("archive") for t in topics):
+        if os.path.exists(ARCHIVE):
+            have = {r["hanreiId"] for r in recs}
+            old = [r for r in load_index(ARCHIVE) if r["hanreiId"] not in have]
+        else:
+            print(f"※ {ARCHIVE} がありません。1999年以前の小法廷判決は集計に入りません。")
+
     for t in topics:
         t["_pri"] = [(strip_ws(k), k) for k in t.get("primary", [])]
         t["_sup"] = [(strip_ws(k), k) for k in t.get("support", [])]
         t["_exc"] = [strip_ws(k) for k in t.get("exclude", [])]
 
-    print(f"インデックス: {len(recs)}件 / トピック: {len(topics)}件\n")
+    print(f"インデックス: {len(recs)}件（ほかに1999年以前の小法廷 {len(old)}件） / トピック: {len(topics)}件\n")
 
     results = {}
     for t in topics:
-        hits = [h for h in (judge(r, t) for r in recs) if h]
+        hits = [h for h in (judge(r, t) for r in (recs + old if t.get("archive") else recs)) if h]
+        # 本文の控えが無い判例（画像のPDFなど）。日付や事件名は build_topics.py が cases_index から取る
+        found = {h["hanreiId"] for h in hits}
+        for hid in t.get("include", []):
+            if hid not in found:
+                rec = {"hanreiId": hid}
+                hits.append({**judge({**rec, "_body": "", "_name": ""}, t), "date": "", "caseName": ""})
+                print(f"※ {t['slug']}: {hid} は本文の控えが無いため、IDだけで入れます。")
         hits.sort(key=lambda x: (-x["score"], -x["sd"]))
         results[t["slug"]] = {
             "label": t["label"],

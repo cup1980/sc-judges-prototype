@@ -101,6 +101,8 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.68: 「事件をふり返る」に知財の4本（BBS・インクカートリッジ・中古ゲームソフト・ドワンゴ対FC2）を挿絵つきで追加。
+//            テーマ「著作権・特許」を1999年以前の判例にも広げ（62件→135件）、特許・著作権・商標などの区分で絞り込めるようにした（URL は ?sub=）。知財の判例に通称71件・問いと答え66件を追加。
 //   v1.0.67: 「事件をふり返る」15本とネットの逮捕歴の解説に紙細工の挿絵を追加。
 //   v1.0.66: 解説を4本公開（大阪空港公害訴訟・一票の格差31回・小法廷の個別意見・反対意見のその後）。解説の図を3つ追加（bars 横棒・issues 争点の切り替え・years 年と倍率）。
 //   v1.0.65: 「答え」の横の人数を、その問いへの人数にそろえた。反対意見の人数をそのまま出していたため、15人全員が違憲とした性別変更の手術要件が「12対3」などになっていた。
@@ -185,7 +187,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.67";
+const APP_VERSION = "v1.0.68";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -3252,6 +3254,13 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
   const wide = useMinWidth(900);
   const lower = useLowerCourts();
   const [onlyLower, setOnlyLower] = useState(false);
+  // 区分（特許・著作権など）の絞り込み。選んだ区分は URL（?sub=）にも残し、判例から戻ったときも同じ一覧にする
+  const [sub, setSub] = useState(null);
+  useEffect(() => { setSub(new URLSearchParams(window.location.search).get("sub")); }, [active]);
+  const pickSub = (k) => {
+    setSub(k);
+    window.history.replaceState(window.history.state, "", window.location.pathname + (k ? `?sub=${encodeURIComponent(k)}` : ""));
+  };
   if (!data) {
     return <div style={{ background: "white", borderRadius: 10, padding: "40px 24px", textAlign: "center", color: "var(--sub)", fontSize: 13, border: "1px solid var(--line)" }}>テーマを読み込んでいます…</div>;
   }
@@ -3320,20 +3329,37 @@ function TopicsView({ data, active, setActive, onOpenCase }) {
       )}
 
       {(() => {
-        const all = cur.cases || [];
+        const every = cur.cases || [];
+        // 区分のあるテーマ（「著作権・特許」）だけ、件数の多い順に絞り込みのボタンを出す
+        const subs = [...new Set(every.map(c => c.sub).filter(Boolean))]
+          .map(k => [k, every.filter(c => c.sub === k).length]).sort((a, b) => b[1] - a[1]);
+        const subOn = subs.some(x => x[0] === sub) ? sub : null;
+        const all = subOn ? every.filter(c => c.sub === subOn) : every;
         const nLower = lower ? all.filter(c => lower[c.id]).length : 0;
         const shown = onlyLower && lower ? all.filter(c => lower[c.id]) : all;
         return (
           <>
+            {subs.length > 1 && (
+              <div role="group" aria-label="分野で絞り込む" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+                {[[null, every.length], ...subs].map(([k, n]) => {
+                  const on = subOn === k;
+                  return (
+                    <button key={k || "all"} type="button" onClick={() => pickSub(k)} aria-pressed={on}
+                      style={{ fontSize: 13, padding: "6px 13px", borderRadius: 999, border: `1px solid ${on ? "var(--navy)" : "var(--line)"}`, background: on ? "var(--navy)" : "white", color: on ? "white" : "#334155", fontWeight: on ? 700 : 400, cursor: "pointer", fontFamily: "inherit" }}>{k || "すべて"} {n}</button>
+                  );
+                })}
+              </div>
+            )}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>このテーマの判例（新しい順）</div>
-              {nLower > 0 && (
+              {(nLower > 0 || onlyLower) && (
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#334155", cursor: "pointer" }}>
                   <input type="checkbox" checked={onlyLower} onChange={e => setOnlyLower(e.target.checked)} />
                   下級審掲載あり（{nLower}件）
                 </label>
               )}
             </div>
+            {!shown.length && <p style={{ fontSize: 14, color: "#475569", margin: "0 0 14px" }}>条件に合う判例はありません。</p>}
             {/* 同じ選挙（elec）・同じ日の判決を束ねて見出しを付ける。正式事件名が同じでも選べるように（2026-12-05 外部レビュー10） */}
             {(() => {
               const groups = [];
@@ -4811,7 +4837,12 @@ function GuideTable({ b, vw }) {
   const narrow = vw < 620;
   const px = narrow ? 6 : 10;
   // 折り返さないのは、中身が短い列（12字以下。スマホ幅は8字以下）だけ。長い列まで折り返さないと、表が本文の幅からはみ出して横スクロールになる
-  const shortCol = b.head.map((h, j) => Math.max(String(h).length, ...b.rows.map(r => String(r[j] ?? "").length)) <= (narrow ? 8 : 12));
+  // 1列目の「見出し：中身」は2行に分けて書くので、長いほうの行で数える（「東京地裁：1999年5月27日」の日付が途中で折れないように）
+  const cellLen = (c, j) => {
+    const t = String(c ?? ""), k = j === 0 ? t.indexOf("：") : -1;
+    return k < 1 ? t.length : Math.max(k, t.length - k - 1);
+  };
+  const shortCol = b.head.map((h, j) => Math.max(String(h).length, ...b.rows.map(r => cellLen(r[j], j))) <= (narrow ? 8 : 12));
   // 1列目の「見出し：中身」は、見出しを太字、中身を次の行に分けて書く（例「補足意見を付けた3人：林道晴・…」）
   const firstCell = c => {
     const k = typeof c === "string" ? c.indexOf("：") : -1;

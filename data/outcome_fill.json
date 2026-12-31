@@ -2849,8 +2849,10 @@
  },
  "53170": {
   "outcome": null,
-  "shubun": [],
-  "src": "text"
+  "shubun": [
+   "本件上告理由第五点の論旨は理由がない。"
+  ],
+  "src": "manual"
  },
  "53171": {
   "outcome": "一部破棄",

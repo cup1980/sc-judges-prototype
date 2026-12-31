@@ -24,7 +24,7 @@ v2: 判例カードに出す一行要約（gist）をシャードから取り込
           "generated": "2026-08-14",
           "topics": [
             {"slug","label","lead","count","span",
-             "cases":[{"id","name","date","sd","div","field","outcome","opi","opn","opp","gist"}]}
+             "cases":[{"id","name","date","sd","div","field","outcome","opi","opn","opp","gist","sub"?}]}
           ]
         }
 
@@ -226,6 +226,7 @@ def main():
                 **({"opp": meta["opp"]} if meta.get("opp") else {}),
                 "gist": make_gist(reader.get(h["hanreiId"])),
                 **({"elec": elec[meta["id"]]} if meta["id"] in elec else {}),
+                **({"sub": h["sub"]} if h.get("sub") else {}),   # テーマの中の区分（特許・商標など。topics_keywords.json の subs）
                 # 原審の裁判所（同じ日に出た判決を見分けるため。例：札幌高裁）
                 **({"gc": short_court(gc)} if (gc := (reader.get(h["hanreiId"]) or {}).get("genshinCourt")) else {}),
             })

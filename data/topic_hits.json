@@ -2003,10 +2003,29 @@
   },
   "chosakuken": {
     "label": "著作権・特許",
-    "lead": "著作物や発明をめぐる差止め・損害賠償と、特許庁の審決の当否。",
-    "count": 62,
-    "inName": 27,
+    "lead": "著作物・発明・ブランドをめぐる差止めや損害賠償と、特許庁の審決の当否。",
+    "count": 135,
+    "inName": 46,
     "hits": [
+      {
+        "hanreiId": "54792",
+        "date": "平成9年7月1日",
+        "sd": 19970701,
+        "caseNumber": "平成7(オ)1988",
+        "caseName": "特許権侵害差止等",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "差止",
+          "実施料"
+        ],
+        "count": 70,
+        "inName": true,
+        "score": 166,
+        "sub": "特許"
+      },
       {
         "hanreiId": "86543",
         "date": "平成29年2月28日",
@@ -2022,7 +2041,8 @@
         ],
         "count": 37,
         "inName": true,
-        "score": 163
+        "score": 163,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "36309",
@@ -2039,7 +2059,8 @@
         ],
         "count": 33,
         "inName": true,
-        "score": 163
+        "score": 163,
+        "sub": "特許"
       },
       {
         "hanreiId": "35509",
@@ -2056,7 +2077,8 @@
         ],
         "count": 55,
         "inName": true,
-        "score": 163
+        "score": 163,
+        "sub": "著作権"
       },
       {
         "hanreiId": "35371",
@@ -2073,7 +2095,27 @@
         ],
         "count": 54,
         "inName": true,
-        "score": 163
+        "score": 163,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "54776",
+        "date": "平成9年7月17日",
+        "sd": 19970717,
+        "caseNumber": "平成4(オ)1443",
+        "caseName": "著作権侵害差止等",
+        "division": "第一小法廷",
+        "matched": [
+          "著作権",
+          "商標権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 58,
+        "inName": true,
+        "score": 163,
+        "sub": "著作権"
       },
       {
         "hanreiId": "53130",
@@ -2090,7 +2132,27 @@
         ],
         "count": 52,
         "inName": true,
-        "score": 163
+        "score": 163,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52791",
+        "date": "平成9年3月11日",
+        "sd": 19970311,
+        "caseNumber": "平成6(オ)1102",
+        "caseName": "商標権侵害禁止等",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権",
+          "商標権"
+        ],
+        "support": [
+          "実施料"
+        ],
+        "count": 29,
+        "inName": true,
+        "score": 161,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "81846",
@@ -2105,7 +2167,8 @@
         "support": [],
         "count": 69,
         "inName": true,
-        "score": 160
+        "score": 160,
+        "sub": "著作権"
       },
       {
         "hanreiId": "81906",
@@ -2122,7 +2185,8 @@
         ],
         "count": 27,
         "inName": true,
-        "score": 157
+        "score": 157,
+        "sub": "著作権"
       },
       {
         "hanreiId": "52352",
@@ -2137,7 +2201,8 @@
         "support": [],
         "count": 26,
         "inName": true,
-        "score": 152
+        "score": 152,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "38058",
@@ -2154,7 +2219,8 @@
         ],
         "count": 24,
         "inName": true,
-        "score": 151
+        "score": 151,
+        "sub": "著作権"
       },
       {
         "hanreiId": "52335",
@@ -2172,7 +2238,27 @@
         ],
         "count": 24,
         "inName": true,
-        "score": 151
+        "score": 151,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "52717",
+        "date": "平成2年7月20日",
+        "sd": 19900720,
+        "caseNumber": "昭和60(オ)1576",
+        "caseName": "商標権侵害排除等参加",
+        "division": "第二小法廷",
+        "matched": [
+          "著作権",
+          "商標権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 22,
+        "inName": true,
+        "score": 147,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "52413",
@@ -2190,7 +2276,8 @@
         ],
         "count": 19,
         "inName": true,
-        "score": 144
+        "score": 144,
+        "sub": "特許"
       },
       {
         "hanreiId": "52293",
@@ -2205,7 +2292,8 @@
         "support": [],
         "count": 22,
         "inName": true,
-        "score": 144
+        "score": 144,
+        "sub": "著作権"
       },
       {
         "hanreiId": "86898",
@@ -2223,7 +2311,8 @@
         ],
         "count": 17,
         "inName": true,
-        "score": 140
+        "score": 140,
+        "sub": "特許"
       },
       {
         "hanreiId": "52186",
@@ -2238,7 +2327,26 @@
         "support": [],
         "count": 20,
         "inName": true,
-        "score": 140
+        "score": 140,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "52227",
+        "date": "平成11年7月16日",
+        "sd": 19990716,
+        "caseNumber": "平成10(オ)604",
+        "caseName": "特許権侵害予防請求事件",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 18,
+        "inName": true,
+        "score": 139,
+        "sub": "特許"
       },
       {
         "hanreiId": "52286",
@@ -2255,7 +2363,8 @@
         ],
         "count": 17,
         "inName": true,
-        "score": 137
+        "score": 137,
+        "sub": "著作権"
       },
       {
         "hanreiId": "93838",
@@ -2272,7 +2381,8 @@
         ],
         "count": 12,
         "inName": true,
-        "score": 127
+        "score": 127,
+        "sub": "特許"
       },
       {
         "hanreiId": "93839",
@@ -2289,7 +2399,8 @@
         ],
         "count": 12,
         "inName": true,
-        "score": 127
+        "score": 127,
+        "sub": "特許"
       },
       {
         "hanreiId": "86634",
@@ -2306,7 +2417,8 @@
         ],
         "count": 12,
         "inName": true,
-        "score": 127
+        "score": 127,
+        "sub": "特許"
       },
       {
         "hanreiId": "81813",
@@ -2323,7 +2435,8 @@
         ],
         "count": 12,
         "inName": true,
-        "score": 127
+        "score": 127,
+        "sub": "著作権"
       },
       {
         "hanreiId": "89686",
@@ -2338,7 +2451,8 @@
         "support": [],
         "count": 13,
         "inName": true,
-        "score": 126
+        "score": 126,
+        "sub": "特許"
       },
       {
         "hanreiId": "85145",
@@ -2355,7 +2469,8 @@
         ],
         "count": 10,
         "inName": true,
-        "score": 123
+        "score": 123,
+        "sub": "特許"
       },
       {
         "hanreiId": "85144",
@@ -2372,7 +2487,42 @@
         ],
         "count": 10,
         "inName": true,
-        "score": 123
+        "score": 123,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "52790",
+        "date": "平成10年2月24日",
+        "sd": 19980224,
+        "caseNumber": "平成6(オ)1083",
+        "caseName": "特許権侵害差止等",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 9,
+        "inName": true,
+        "score": 121,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "66388",
+        "date": "昭和42年1月26日",
+        "sd": 19670126,
+        "caseNumber": "昭和39(行ツ)53",
+        "caseName": "商標権の存続期間更新登録願書の不受理処分取消請求",
+        "division": "第一小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 10,
+        "inName": true,
+        "score": 120,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "54774",
@@ -2387,7 +2537,72 @@
         "support": [],
         "count": 9,
         "inName": true,
-        "score": 118
+        "score": 118,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "52085",
+        "date": "昭和48年4月20日",
+        "sd": 19730420,
+        "caseNumber": "昭和47(オ)395",
+        "caseName": "特許権の通常実施権設定登録等請求",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 9,
+        "inName": true,
+        "score": 118,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "74350",
+        "date": "昭和39年1月16日",
+        "sd": 19640116,
+        "caseNumber": "昭和36(オ)364",
+        "caseName": "商標権消滅確認請求",
+        "division": "第一小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 9,
+        "inName": true,
+        "score": 118,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "50159",
+        "date": "平成7年4月4日",
+        "sd": 19950404,
+        "caseNumber": "平成6(あ)582",
+        "caseName": "著作権法違反、猥せつ図画頒布、同所持",
+        "division": "第三小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [],
+        "count": 8,
+        "inName": true,
+        "score": 116,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "66525",
+        "date": "昭和45年9月22日",
+        "sd": 19700922,
+        "caseNumber": "昭和41(オ)157",
+        "caseName": "特許権侵害物に対する使用禁止ならびに発明部分廃棄請求",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 8,
+        "inName": true,
+        "score": 116,
+        "sub": "特許"
       },
       {
         "hanreiId": "81015",
@@ -2404,7 +2619,8 @@
         ],
         "count": 6,
         "inName": true,
-        "score": 115
+        "score": 115,
+        "sub": "著作権"
       },
       {
         "hanreiId": "81012",
@@ -2421,7 +2637,8 @@
         ],
         "count": 5,
         "inName": true,
-        "score": 113
+        "score": 113,
+        "sub": "著作権"
       },
       {
         "hanreiId": "62498",
@@ -2438,7 +2655,90 @@
         ],
         "count": 5,
         "inName": true,
-        "score": 113
+        "score": 113,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "53243",
+        "date": "昭和53年9月7日",
+        "sd": 19780907,
+        "caseNumber": "昭和50(オ)324",
+        "caseName": "著作権不存在等確認及び著作権損害賠償",
+        "division": "第一小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [],
+        "count": 6,
+        "inName": true,
+        "score": 112,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "53049",
+        "date": "昭和38年10月4日",
+        "sd": 19631004,
+        "caseNumber": "昭和36(オ)1388",
+        "caseName": "商標権侵害禁止請求",
+        "division": "第二小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 5,
+        "inName": true,
+        "score": 110,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "63023",
+        "date": "平成4年9月22日",
+        "sd": 19920922,
+        "caseNumber": "平成3(オ)1805",
+        "caseName": "商標権侵害差止",
+        "division": "第三小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 3,
+        "inName": true,
+        "score": 109,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52727",
+        "date": "昭和61年10月3日",
+        "sd": 19861003,
+        "caseNumber": "昭和61(オ)454",
+        "caseName": "先使用権確認等請求本訴、特許権・専用実施権に基づく差止・損害賠償請求反訴",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 4,
+        "inName": true,
+        "score": 108,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "73149",
+        "date": "平成5年3月30日",
+        "sd": 19930330,
+        "caseNumber": "平成4(オ)797",
+        "caseName": "著作権登録抹消等請求本訴、同反訴",
+        "division": "第三小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [],
+        "count": 3,
+        "inName": true,
+        "score": 106,
+        "sub": "著作権"
       },
       {
         "hanreiId": "65722",
@@ -2453,7 +2753,56 @@
         "support": [],
         "count": 2,
         "inName": true,
-        "score": 104
+        "score": 104,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "66777",
+        "date": "昭和49年6月28日",
+        "sd": 19740628,
+        "caseNumber": "昭和47(オ)659",
+        "caseName": "特許権侵害禁止等請求",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 1,
+        "inName": true,
+        "score": 102,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "65625",
+        "date": "昭和38年6月25日",
+        "sd": 19630625,
+        "caseNumber": "昭和33(オ)535",
+        "caseName": "特許権侵害行為禁止、損害賠償請求",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 1,
+        "inName": true,
+        "score": 102,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "74158",
+        "date": "昭和30年9月22日",
+        "sd": 19550922,
+        "caseNumber": "昭和28(オ)500",
+        "caseName": "商標権侵害行為禁止並びに損害賠償請求",
+        "division": "第一小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 1,
+        "inName": true,
+        "score": 102,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "62453",
@@ -2471,7 +2820,8 @@
         ],
         "count": 54,
         "inName": false,
-        "score": 66
+        "score": 66,
+        "sub": "特許"
       },
       {
         "hanreiId": "85064",
@@ -2488,7 +2838,8 @@
         ],
         "count": 30,
         "inName": false,
-        "score": 63
+        "score": 63,
+        "sub": "著作権"
       },
       {
         "hanreiId": "57041",
@@ -2505,7 +2856,8 @@
         ],
         "count": 101,
         "inName": false,
-        "score": 63
+        "score": 63,
+        "sub": "特許"
       },
       {
         "hanreiId": "62623",
@@ -2520,7 +2872,8 @@
         "support": [],
         "count": 51,
         "inName": false,
-        "score": 60
+        "score": 60,
+        "sub": "特許"
       },
       {
         "hanreiId": "52608",
@@ -2535,7 +2888,8 @@
         "support": [],
         "count": 30,
         "inName": false,
-        "score": 60
+        "score": 60,
+        "sub": "特許"
       },
       {
         "hanreiId": "53687",
@@ -2550,7 +2904,8 @@
         "support": [],
         "count": 30,
         "inName": false,
-        "score": 60
+        "score": 60,
+        "sub": "著作権"
       },
       {
         "hanreiId": "95904",
@@ -2567,7 +2922,8 @@
         ],
         "count": 23,
         "inName": false,
-        "score": 49
+        "score": 49,
+        "sub": "著作権"
       },
       {
         "hanreiId": "52324",
@@ -2585,7 +2941,8 @@
         ],
         "count": 21,
         "inName": false,
-        "score": 45
+        "score": 45,
+        "sub": "特許"
       },
       {
         "hanreiId": "52224",
@@ -2603,7 +2960,26 @@
         ],
         "count": 19,
         "inName": false,
-        "score": 44
+        "score": 44,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "52235",
+        "date": "平成11年4月16日",
+        "sd": 19990416,
+        "caseNumber": "平成10(受)153",
+        "caseName": "医薬品販売差止請求事件",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 19,
+        "inName": false,
+        "score": 41,
+        "sub": "特許"
       },
       {
         "hanreiId": "62467",
@@ -2619,7 +2995,8 @@
         "support": [],
         "count": 20,
         "inName": false,
-        "score": 40
+        "score": 40,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "81291",
@@ -2634,7 +3011,8 @@
         "support": [],
         "count": 19,
         "inName": false,
-        "score": 38
+        "score": 38,
+        "sub": "特許"
       },
       {
         "hanreiId": "52340",
@@ -2649,7 +3027,8 @@
         "support": [],
         "count": 19,
         "inName": false,
-        "score": 38
+        "score": 38,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "85467",
@@ -2666,7 +3045,8 @@
         ],
         "count": 16,
         "inName": false,
-        "score": 35
+        "score": 35,
+        "sub": "特許"
       },
       {
         "hanreiId": "62507",
@@ -2681,7 +3061,24 @@
         "support": [],
         "count": 16,
         "inName": false,
-        "score": 32
+        "score": 32,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52181",
+        "date": "昭和59年1月20日",
+        "sd": 19840120,
+        "caseNumber": "昭和58(オ)171",
+        "caseName": "書籍所有権侵害禁止",
+        "division": "第二小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [],
+        "count": 16,
+        "inName": false,
+        "score": 32,
+        "sub": "著作権"
       },
       {
         "hanreiId": "33671",
@@ -2699,7 +3096,8 @@
         ],
         "count": 13,
         "inName": false,
-        "score": 29
+        "score": 29,
+        "sub": "特許"
       },
       {
         "hanreiId": "52768",
@@ -2716,7 +3114,8 @@
         ],
         "count": 13,
         "inName": false,
-        "score": 29
+        "score": 29,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "52341",
@@ -2731,7 +3130,8 @@
         "support": [],
         "count": 14,
         "inName": false,
-        "score": 28
+        "score": 28,
+        "sub": "特許"
       },
       {
         "hanreiId": "52385",
@@ -2748,7 +3148,26 @@
         ],
         "count": 11,
         "inName": false,
-        "score": 25
+        "score": 25,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "52250",
+        "date": "平成11年10月22日",
+        "sd": 19991022,
+        "caseNumber": "平成10(行ヒ)43",
+        "caseName": "審決取消請求事件",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "審決取消"
+        ],
+        "count": 11,
+        "inName": false,
+        "score": 25,
+        "sub": "特許"
       },
       {
         "hanreiId": "37249",
@@ -2765,7 +3184,8 @@
         ],
         "count": 8,
         "inName": false,
-        "score": 19
+        "score": 19,
+        "sub": "特許"
       },
       {
         "hanreiId": "97135",
@@ -2780,7 +3200,8 @@
         "support": [],
         "count": 9,
         "inName": false,
-        "score": 18
+        "score": 18,
+        "sub": "著作権"
       },
       {
         "hanreiId": "76097",
@@ -2799,7 +3220,88 @@
         ],
         "count": 6,
         "inName": false,
-        "score": 18
+        "score": 18,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52628",
+        "date": "昭和47年12月14日",
+        "sd": 19721214,
+        "caseNumber": "昭和41(行ツ)1",
+        "caseName": "審決取消請求",
+        "division": "第一小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 9,
+        "inName": false,
+        "score": 18,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "70194",
+        "date": "昭和43年11月5日",
+        "sd": 19681105,
+        "caseNumber": "昭和40(行ツ)60",
+        "caseName": "商標登録無効抗告審判の審決取消請求",
+        "division": "第三小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 9,
+        "inName": false,
+        "score": 18,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "65556",
+        "date": "昭和36年6月23日",
+        "sd": 19610623,
+        "caseNumber": "昭和33(オ)1030",
+        "caseName": "商標登録無効審判の抗告審判審決取消請求",
+        "division": "第二小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 9,
+        "inName": false,
+        "score": 18,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "62750",
+        "date": "平成9年10月28日",
+        "sd": 19971028,
+        "caseNumber": "平成6(オ)2311",
+        "caseName": "損害賠償",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 8,
+        "inName": false,
+        "score": 16,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "62015",
+        "date": "昭和50年4月8日",
+        "sd": 19750408,
+        "caseNumber": "昭和45(行ツ)95",
+        "caseName": "審決取消請求",
+        "division": "第三小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 8,
+        "inName": false,
+        "score": 16,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "53686",
@@ -2814,7 +3316,8 @@
         "support": [],
         "count": 8,
         "inName": false,
-        "score": 16
+        "score": 16,
+        "sub": "著作権"
       },
       {
         "hanreiId": "89597",
@@ -2829,7 +3332,8 @@
         "support": [],
         "count": 7,
         "inName": false,
-        "score": 14
+        "score": 14,
+        "sub": "著作権"
       },
       {
         "hanreiId": "52267",
@@ -2844,7 +3348,44 @@
         "support": [],
         "count": 7,
         "inName": false,
-        "score": 14
+        "score": 14,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "52579",
+        "date": "平成11年3月9日",
+        "sd": 19990309,
+        "caseNumber": "平成7(行ツ)204",
+        "caseName": "審決取消",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "審決取消"
+        ],
+        "count": 5,
+        "inName": false,
+        "score": 13,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "63997",
+        "date": "昭和46年4月20日",
+        "sd": 19710420,
+        "caseNumber": "昭和43(オ)104",
+        "caseName": "専用実施権侵害行為差止請求",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 5,
+        "inName": false,
+        "score": 13,
+        "sub": "特許"
       },
       {
         "hanreiId": "91473",
@@ -2859,7 +3400,24 @@
         "support": [],
         "count": 6,
         "inName": false,
-        "score": 12
+        "score": 12,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "34324",
+        "date": "平成10年4月28日",
+        "sd": 19980428,
+        "caseNumber": "平成6(オ)2378",
+        "caseName": "",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 6,
+        "inName": false,
+        "score": 12,
+        "sub": "特許"
       },
       {
         "hanreiId": "62313",
@@ -2877,7 +3435,8 @@
         ],
         "count": 3,
         "inName": false,
-        "score": 12
+        "score": 12,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "36773",
@@ -2892,7 +3451,80 @@
         "support": [],
         "count": 5,
         "inName": false,
-        "score": 10
+        "score": 10,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "76090",
+        "date": "平成11年4月22日",
+        "sd": 19990422,
+        "caseNumber": "平成10(行ツ)81",
+        "caseName": "審決取消請求事件",
+        "division": "第一小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "審決取消"
+        ],
+        "count": 3,
+        "inName": false,
+        "score": 9,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "73147",
+        "date": "平成5年10月19日",
+        "sd": 19931019,
+        "caseNumber": "平成4(オ)364",
+        "caseName": "契約上の不作為義務に基づく差止等",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 3,
+        "inName": false,
+        "score": 9,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "56350",
+        "date": "昭和56年3月27日",
+        "sd": 19810327,
+        "caseNumber": "昭和55(行ツ)30",
+        "caseName": "審決取消",
+        "division": "第二小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [
+          "審決取消"
+        ],
+        "count": 3,
+        "inName": false,
+        "score": 9,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "54109",
+        "date": "昭和43年4月18日",
+        "sd": 19680418,
+        "caseNumber": "昭和42(行ツ)47",
+        "caseName": "登録実用新案の技術的範囲についての判定に対する行政不服審査法による異議申立についての裁決取消請求",
+        "division": "第一小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 3,
+        "inName": false,
+        "score": 9,
+        "sub": "特許"
       },
       {
         "hanreiId": "36604",
@@ -2907,7 +3539,8 @@
         "support": [],
         "count": 4,
         "inName": false,
-        "score": 8
+        "score": 8,
+        "sub": "特許"
       },
       {
         "hanreiId": "62588",
@@ -2922,7 +3555,8 @@
         "support": [],
         "count": 4,
         "inName": false,
-        "score": 8
+        "score": 8,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "52578",
@@ -2937,7 +3571,24 @@
         "support": [],
         "count": 4,
         "inName": false,
-        "score": 8
+        "score": 8,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "52782",
+        "date": "平成5年9月10日",
+        "sd": 19930910,
+        "caseNumber": "平成3(行ツ)103",
+        "caseName": "審決取消",
+        "division": "第二小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 4,
+        "inName": false,
+        "score": 8,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "53283",
@@ -2952,7 +3603,24 @@
         "support": [],
         "count": 4,
         "inName": false,
-        "score": 8
+        "score": 8,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "53766",
+        "date": "昭和37年12月7日",
+        "sd": 19621207,
+        "caseNumber": "昭和36(オ)464",
+        "caseName": "特許庁審決取消請求",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 4,
+        "inName": false,
+        "score": 8,
+        "sub": "特許"
       },
       {
         "hanreiId": "81841",
@@ -2967,7 +3635,8 @@
         "support": [],
         "count": 3,
         "inName": false,
-        "score": 6
+        "score": 6,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "62627",
@@ -2982,7 +3651,8 @@
         "support": [],
         "count": 3,
         "inName": false,
-        "score": 6
+        "score": 6,
+        "sub": "特許"
       },
       {
         "hanreiId": "62612",
@@ -2997,7 +3667,8 @@
         "support": [],
         "count": 3,
         "inName": false,
-        "score": 6
+        "score": 6,
+        "sub": "商標・不正競争"
       },
       {
         "hanreiId": "62550",
@@ -3012,7 +3683,568 @@
         "support": [],
         "count": 3,
         "inName": false,
-        "score": 6
+        "score": 6,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "55189",
+        "date": "昭和62年3月20日",
+        "sd": 19870320,
+        "caseNumber": "昭和57(行ツ)74",
+        "caseName": "損害賠償",
+        "division": "第二小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 3,
+        "inName": false,
+        "score": 6,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "54244",
+        "date": "昭和56年10月13日",
+        "sd": 19811013,
+        "caseNumber": "昭和54(オ)145",
+        "caseName": "不正競争防止法に基づく差止",
+        "division": "第三小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 3,
+        "inName": false,
+        "score": 6,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52630",
+        "date": "昭和47年12月14日",
+        "sd": 19721214,
+        "caseNumber": "昭和41(行ツ)46",
+        "caseName": "審決取消請求",
+        "division": "第一小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 3,
+        "inName": false,
+        "score": 6,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "50767",
+        "date": "昭和41年6月10日",
+        "sd": 19660610,
+        "caseNumber": "昭和40(あ)762",
+        "caseName": "商標法違反",
+        "division": "第三小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 3,
+        "inName": false,
+        "score": 6,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "51337",
+        "date": "昭和31年7月3日",
+        "sd": 19560703,
+        "caseNumber": "昭和29(あ)2229",
+        "caseName": "商標法違反",
+        "division": "第三小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [],
+        "count": 3,
+        "inName": false,
+        "score": 6,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "88888",
+        "date": "令和元年8月27日",
+        "sd": 20190827,
+        "caseNumber": "平成30(行ヒ)69",
+        "caseName": "審決取消請求事件",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [
+          "審決取消"
+        ],
+        "count": 1,
+        "inName": false,
+        "score": 5,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "52332",
+        "date": "平成16年2月13日",
+        "sd": 20040213,
+        "caseNumber": "平成13(受)866等",
+        "caseName": "製作販売差止等請求事件",
+        "division": "第二小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 1,
+        "inName": false,
+        "score": 5,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52254",
+        "date": "平成12年7月11日",
+        "sd": 20000711,
+        "caseNumber": "平成10(行ヒ)85",
+        "caseName": "審決取消請求事件",
+        "division": "第三小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [
+          "審決取消"
+        ],
+        "count": 1,
+        "inName": false,
+        "score": 5,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "63054",
+        "date": "平成10年9月10日",
+        "sd": 19980910,
+        "caseNumber": "平成7(オ)637",
+        "caseName": "不正競争行為禁止",
+        "division": "第一小法廷",
+        "matched": [
+          "商標権"
+        ],
+        "support": [
+          "差止"
+        ],
+        "count": 1,
+        "inName": false,
+        "score": 5,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52244",
+        "date": "平成12年2月29日",
+        "sd": 20000229,
+        "caseNumber": "平成10(行ツ)19",
+        "caseName": "審決取消請求事件",
+        "division": "第三小法廷",
+        "matched": [
+          "特許権"
+        ],
+        "support": [],
+        "count": 2,
+        "inName": false,
+        "score": 4,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "52429",
+        "date": "平成18年1月20日",
+        "sd": 20060120,
+        "caseNumber": "平成17(受)575",
+        "caseName": "名称使用差止等請求事件",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [
+          "差止"
+        ],
+        "count": 0,
+        "inName": false,
+        "score": 3,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "62471",
+        "date": "平成13年10月25日",
+        "sd": 20011025,
+        "caseNumber": "平成12(受)798",
+        "caseName": "出版差止等請求事件",
+        "division": "第一小法廷",
+        "matched": [],
+        "support": [
+          "差止"
+        ],
+        "count": 0,
+        "inName": false,
+        "score": 3,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "52763",
+        "date": "平成4年4月28日",
+        "sd": 19920428,
+        "caseNumber": "昭和63(行ツ)10",
+        "caseName": "審決取消",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [
+          "審決取消"
+        ],
+        "count": 0,
+        "inName": false,
+        "score": 3,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "52204",
+        "date": "昭和63年7月19日",
+        "sd": 19880719,
+        "caseNumber": "昭和61(オ)30",
+        "caseName": "模造品製造差止等請求事件",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [
+          "差止"
+        ],
+        "count": 0,
+        "inName": false,
+        "score": 3,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52663",
+        "date": "昭和59年5月29日",
+        "sd": 19840529,
+        "caseNumber": "昭和56(オ)1166",
+        "caseName": "不正競争行為差止等本訴、損害賠償反訴",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [
+          "差止"
+        ],
+        "count": 0,
+        "inName": false,
+        "score": 3,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "52268",
+        "date": "平成13年2月13日",
+        "sd": 20010213,
+        "caseNumber": "平成11(受)955",
+        "caseName": "損害賠償等請求事件",
+        "division": "第三小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [],
+        "count": 1,
+        "inName": false,
+        "score": 2,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "52700",
+        "date": "昭和61年5月30日",
+        "sd": 19860530,
+        "caseNumber": "昭和58(オ)516",
+        "caseName": "損害賠償",
+        "division": "第二小法廷",
+        "matched": [
+          "著作権"
+        ],
+        "support": [],
+        "count": 1,
+        "inName": false,
+        "score": 2,
+        "sub": "著作権"
+      },
+      {
+        "hanreiId": "90062",
+        "date": "令和3年3月1日",
+        "sd": 20210301,
+        "caseNumber": "平成30(あ)10",
+        "caseName": "不正競争防止法違反被告事件",
+        "division": "第一小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "88168",
+        "date": "平成30年12月3日",
+        "sd": 20181203,
+        "caseNumber": "平成30(あ)582",
+        "caseName": "不正競争防止法違反被告事件",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "81957",
+        "date": "平成24年2月2日",
+        "sd": 20120202,
+        "caseNumber": "平成21(受)2056",
+        "caseName": "損害賠償請求事件",
+        "division": "第一小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "62584",
+        "date": "平成16年6月8日",
+        "sd": 20040608,
+        "caseNumber": "平成15(行ヒ)265",
+        "caseName": "審決取消請求事件",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "62480",
+        "date": "平成13年7月6日",
+        "sd": 20010706,
+        "caseNumber": "平成12(行ヒ)172",
+        "caseName": "審決取消請求事件",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "73133",
+        "date": "平成5年2月16日",
+        "sd": 19930216,
+        "caseNumber": "平成3(オ)1007",
+        "caseName": "損害賠償",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "意匠"
+      },
+      {
+        "hanreiId": "52747",
+        "date": "平成3年3月8日",
+        "sd": 19910308,
+        "caseNumber": "昭和62(行ツ)3",
+        "caseName": "審決取消",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "62350",
+        "date": "昭和61年1月23日",
+        "sd": 19860123,
+        "caseNumber": "昭和60(行ツ)68",
+        "caseName": "審決取消",
+        "division": "第一小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "57784",
+        "date": "昭和58年10月7日",
+        "sd": 19831007,
+        "caseNumber": "昭和57(オ)658",
+        "caseName": "商号使用差止等",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "55187",
+        "date": "昭和57年11月12日",
+        "sd": 19821112,
+        "caseNumber": "昭和57(行ツ)15",
+        "caseName": "審決取消",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "64292",
+        "date": "昭和54年4月10日",
+        "sd": 19790410,
+        "caseNumber": "昭和53(行ツ)129",
+        "caseName": "審決取消",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "53231",
+        "date": "昭和52年10月13日",
+        "sd": 19771013,
+        "caseNumber": "昭和49(行ツ)107",
+        "caseName": "審決取消",
+        "division": "第一小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "53170",
+        "date": "昭和51年3月10日",
+        "sd": 19760310,
+        "caseNumber": "昭和42(行ツ)28",
+        "caseName": "審決取消請求",
+        "division": "大法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "62187",
+        "date": "昭和50年2月28日",
+        "sd": 19750228,
+        "caseNumber": "昭和48(行ツ)82",
+        "caseName": "審決取消請求",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "意匠"
+      },
+      {
+        "hanreiId": "52026",
+        "date": "昭和49年3月19日",
+        "sd": 19740319,
+        "caseNumber": "昭和45(行ツ)45",
+        "caseName": "審決取消請求",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "意匠"
+      },
+      {
+        "hanreiId": "51883",
+        "date": "昭和44年10月17日",
+        "sd": 19691017,
+        "caseNumber": "昭和41(オ)1360",
+        "caseName": "意匠権侵害排除、損害賠償請求",
+        "division": "第二小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "意匠"
+      },
+      {
+        "hanreiId": "54977",
+        "date": "昭和44年1月28日",
+        "sd": 19690128,
+        "caseNumber": "昭和39(行ツ)92",
+        "caseName": "審決取消請求",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "特許"
+      },
+      {
+        "hanreiId": "53940",
+        "date": "昭和43年2月27日",
+        "sd": 19680227,
+        "caseNumber": "昭和39(行ツ)110",
+        "caseName": "商標登録出願拒絶査定不服抗告審判審決取消請求事件",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "53833",
+        "date": "昭和38年12月5日",
+        "sd": 19631205,
+        "caseNumber": "昭和37(オ)953",
+        "caseName": "審決取消請求",
+        "division": "第一小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
+      },
+      {
+        "hanreiId": "53623",
+        "date": "昭和36年6月27日",
+        "sd": 19610627,
+        "caseNumber": "昭和33(オ)1104",
+        "caseName": "審決取消請求",
+        "division": "第三小法廷",
+        "matched": [],
+        "support": [],
+        "count": 0,
+        "inName": false,
+        "score": 0,
+        "sub": "商標・不正競争"
       }
     ]
   },
