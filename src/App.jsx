@@ -101,6 +101,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.72: 「このテーマの読み物」にWinny事件・NHK受信料訴訟・夫婦別姓の3本を追加。1〜2本のテーマは1列で内容の1文も出す。
 //   v1.0.71: テーマ別ページに「このテーマの読み物」（guides.json の topic）。記事ごとの「イメージ（AI生成）」をやめ、「このサイトについて」の編集方針にまとめて書いた。
 //   v1.0.70: 「事件をふり返る」に知財の3本（キルビー、オリンパス・日立＝職務発明、パロディ・モンタージュ）を挿絵つきで追加。第一審の判決4件と要約を手で足した。
 //   v1.0.69: 知財の判例に通称33件・問いと答え33件を追加（生ゴミ処理装置・ETNIES・箱尺・JASRAC〈独占禁止法〉など）。テーマ「著作権・特許」は141件に。
@@ -191,7 +192,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.71";
+const APP_VERSION = "v1.0.72";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -3336,21 +3337,28 @@ function TopicsView({ data, active, setActive, onOpenCase, openPage }) {
       {(() => {
         const reads = GUIDES.filter(g => g.topic === cur.slug);
         if (!reads.length) return null;
-        const cols = wide ? 2 : 1;
+        const few = reads.length <= 2;          // 1〜2本なら1列にして、内容の1文も出す
+        const cols = wide && !few ? 2 : 1;
+        const cardText = (g) => {
+          const [name, q] = g.title.split(" — "), h = g.hook || {};
+          return q ? { name, head: h.head || q, sub: h.sub }               // 「事件名 — 疑問」の題名
+            : { name: g.short, head: g.title, sub: (h.head || "") + (h.sub || "") };
+        };
         return (
           <section aria-labelledby="topic-reads" style={{ background: "white", border: "1px solid var(--line)", borderRadius: 10, padding: "18px 22px 8px", marginBottom: 16 }}>
             <h2 id="topic-reads" style={{ fontSize: 17, fontWeight: 700, color: "#0f172a", margin: "0 0 4px", lineHeight: 1.5 }}>このテーマの読み物</h2>
             <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, columnGap: 28 }}>
-              {reads.map((g, i) => (
+              {reads.map((g, i) => { const x = cardText(g); return (
                 <a key={g.slug} href={`/guide/${g.slug}`} onClick={spaClick(() => openPage && openPage("guide-" + g.slug))}
                   style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", textDecoration: "none", color: "#0f172a", borderTop: i >= cols ? "1px solid var(--line)" : "none" }}>
                   <GuideArt slug={g.slug} placement="side" />
                   <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--sub)", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}</span>
-                    <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.6 }}>{(g.hook && g.hook.head) || g.title.split(" — ")[1] || g.title}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+                    <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--sub)", lineHeight: 1.5 }}>{x.name}</span>
+                    <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.6 }}>{x.head}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
+                    {few && x.sub && <span style={{ display: "block", fontSize: 13.5, color: "#475569", lineHeight: 1.7 }}>{x.sub}</span>}
                   </span>
                 </a>
-              ))}
+              ); })}
             </div>
           </section>
         );

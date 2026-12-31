@@ -168,9 +168,10 @@ for (const t of topics) {
     : "";
 
   const reads = guides.filter((g) => g.topic === t.slug);
+  const readNote = (g) => { const h = g.hook || {}; return g.title.includes(" — ") ? h.sub || "" : (h.head || "") + (h.sub || ""); };
   const readsHtml = reads.length
     ? `<h2>このテーマの読み物</h2><ul>` + reads.map((g) =>
-      `<li><a href="${SITE_URL}/guide/${encodeURIComponent(g.slug)}">${esc(g.title)}</a>${g.hook && g.hook.sub ? `<br>${esc(g.hook.sub)}` : ""}</li>`).join("") + `</ul>`
+      `<li><a href="${SITE_URL}/guide/${encodeURIComponent(g.slug)}">${esc(g.title)}</a>${readNote(g) ? `<br>${esc(readNote(g))}` : ""}</li>`).join("") + `</ul>`
     : "";
 
   const bodyHtml =
