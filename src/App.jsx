@@ -1,5 +1,6 @@
 import NOTABLE_OPINIONS from "./notable_opinions.json";
 import GUIDES_RAW from "./guides.json";
+import { guideImage } from "./guide-images.js";
 import CASE_ALIASES from "./case_aliases.json"; // 判例の通称（Winny事件など）。判例ページの見出し・title・サイト内検索に使う
 import EDITORIAL from "./editorial.json"; // 運営者が書いた裁判官の紹介文・判例の「ここがポイント」
 import SITE_INFO from "./site_pages.json";
@@ -100,6 +101,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.67: 「事件をふり返る」15本とネットの逮捕歴の解説に紙細工の挿絵を追加。
 //   v1.0.66: 解説を4本公開（大阪空港公害訴訟・一票の格差31回・小法廷の個別意見・反対意見のその後）。解説の図を3つ追加（bars 横棒・issues 争点の切り替え・years 年と倍率）。
 //   v1.0.65: 「答え」の横の人数を、その問いへの人数にそろえた。反対意見の人数をそのまま出していたため、15人全員が違憲とした性別変更の手術要件が「12対3」などになっていた。
 //            有名な判例10件に「問いごとの答えと人数」を追加（性別変更・生活保護・夫婦別姓2015・再婚禁止期間・国籍法2件・空知太神社・在外選挙権・NHK受信料・2026年参院選の2件目）。
@@ -183,7 +185,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.66";
+const APP_VERSION = "v1.0.67";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -3757,6 +3759,7 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
       <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 1fr)", gap: 12 }}>
         {furikaeri.map(g => (
           <a key={g.slug} href={`/guide/${g.slug}`} onClick={spaClick(() => openPage && openPage("guide-" + g.slug))} style={{ ...card, display: "block", textDecoration: "none", color: "#0f172a" }}>
+            <GuideArt slug={g.slug} placement="home" />
             <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--sub)" }}>{g.title.split(" — ")[0]}</span>
             <span style={{ display: "block", fontSize: 17, fontWeight: 800, lineHeight: 1.5, margin: "4px 0 4px" }}>{(g.hook && g.hook.head) || g.title.split(" — ")[1] || g.title}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></span>
             {g.hook && g.hook.sub && <span style={{ display: "block", fontSize: 14, color: "#475569", lineHeight: 1.7 }}>{g.hook.sub}</span>}
@@ -5524,6 +5527,25 @@ function guideSnippet(x, terms) {
   }
   return null;
 }
+function GuideArt({ slug, placement }) {
+  const art = guideImage(slug);
+  if (!art) return null;
+  if (placement === "article") {
+    return (
+      <figure style={{ maxWidth: 640, margin: "0 auto 20px" }}>
+        <img src={art.src} srcSet={art.srcSet} sizes={art.sizes} width="1440" height="810"
+          alt={art.alt} decoding="async" style={{ width: "100%", height: "auto", display: "block", borderRadius: 8 }} />
+        <figcaption style={{ color: "var(--sub)", fontSize: 12, marginTop: 4 }}>イメージ（AI生成）</figcaption>
+      </figure>
+    );
+  }
+  const layout = placement === "row"
+    ? { float: "right", width: "min(31%, 152px)", margin: "2px 0 6px 12px" }
+    : { width: "100%", marginBottom: 10 };
+  return <img src={art.thumb} alt="" loading="lazy" decoding="async" width="640" height="360"
+    style={{ ...layout, height: "auto", display: "block", borderRadius: 6 }} />;
+}
+
 function GuideIndex({ openPage }) {
   const [q, setQ] = useState("");
   const groups = [];
@@ -5538,7 +5560,8 @@ function GuideIndex({ openPage }) {
   const row = (g, i, snip) => {
     const activate = () => openPage("guide-" + g.slug);
     return (
-      <div key={g.slug} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ padding: "12px 2px", cursor: "pointer", borderTop: i ? "1px solid var(--line)" : "none" }}>
+      <div key={g.slug} onClick={activate} role="button" tabIndex={0} onKeyDown={keyActivate(activate)} style={{ display: "flow-root", padding: "12px 2px", cursor: "pointer", borderTop: i ? "1px solid var(--line)" : "none" }}>
+        {snip === undefined && <GuideArt slug={g.slug} placement="row" />}
         {snip !== undefined && g.group && <div style={{ fontSize: 11.5, color: "var(--sub)", lineHeight: 1.5 }}>{g.group}</div>}
         <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", lineHeight: 1.5 }}>{g.title.split(" — ")[0]}<span className="go-mark" style={{ fontSize: 10, marginLeft: 6 }}>▶</span></div>
         {/* 事件名の下に、結論の意外性や比べるポイントを1文（guides.json の hook。v1.0.38 改善指示書08） */}
@@ -5689,6 +5712,7 @@ function StaticPage({ id, openPage, casesIndex, openCase, changeTab, vw }) {
         )}
         {dateLine && <div style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.7, marginBottom: 16 }}>{dateLine}</div>}
         {pg.lead && <p style={{ fontSize: 16.5, lineHeight: 1.85, color: "#0f172a", margin: "0 0 18px" }}>{pg.lead}</p>}
+        {pg.slug && <GuideArt slug={pg.slug} placement="article" />}
         {pg.points && pg.points.length > 0 && (
           <div style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 10, padding: "12px 16px", marginBottom: 20 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "var(--sub)", marginBottom: 4 }}>このページの要点</div>

@@ -14,6 +14,7 @@
 // 実行: vite build の後（package.json の build）。
 
 import fs from "node:fs";
+import { guideImage } from "../src/guide-images.js";
 import path from "node:path";
 import { withCrumbs } from "./breadcrumb.mjs";
 import { nameWithAlias } from "./case-alias.mjs"; // 一覧の見出しを「事件名（通称）」に
@@ -122,7 +123,7 @@ function blockHtml(b) {
   return "";
 }
 
-function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
+function headMeta({ title, desc, canonical, jsonld, art, type = "website" }) {
   return [
     `<meta name="description" content="${esc(desc)}">`,
     `<link rel="canonical" href="${esc(canonical)}">`,
@@ -131,7 +132,10 @@ function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${esc(canonical)}">`,
     `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
-    `<meta property="og:image" content="${esc(OG_IMAGE)}">`,
+    `<meta property="og:image" content="${esc(art ? SITE_URL + art.src : OG_IMAGE)}">`,
+    ...(art ? [`<meta property="og:image:alt" content="${esc(art.alt)}">`,
+      '<meta property="og:image:width" content="1440">',
+      '<meta property="og:image:height" content="810">'] : []),
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
@@ -139,13 +143,13 @@ function headMeta({ title, desc, canonical, jsonld, type = "website" }) {
   ].join("\n    ");
 }
 
-function render({ title, desc, canonical, jsonld, type, bodyHtml, noindex }) {
+function render({ title, desc, canonical, jsonld, type, art, bodyHtml, noindex }) {
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`);
   // 雛形（トップ用）の description / canonical / OGP が残っていれば外してから入れ直す
   html = html.replace(/\s*<meta name="description"[^>]*>/gi, "").replace(/\s*<link rel="canonical"[^>]*>/gi, "")
     .replace(/\s*<meta property="og:[^>]*>/gi, "").replace(/\s*<meta name="twitter:[^>]*>/gi, "");
-  html = html.replace(/<\/head>/i, `    ${headMeta({ title, desc, canonical, jsonld, type })}${noindex ? '\n    <meta name="robots" content="noindex,follow">' : ""}\n  </head>`);
+  html = html.replace(/<\/head>/i, `    ${headMeta({ title, desc, canonical, jsonld, type, art })}${noindex ? '\n    <meta name="robots" content="noindex,follow">' : ""}\n  </head>`);
   const seo = `<div data-seo-prerender>${bodyHtml}</div>`;
   if (/<div id="root">\s*<\/div>/i.test(html)) html = html.replace(/<div id="root">\s*<\/div>/i, `<div id="root">${seo}</div>`);
   else html = html.replace(/(<div id="root"[^>]*>)/i, `$1${seo}`);
@@ -189,16 +193,19 @@ for (const g of guidesAll) {
   const title = `${g.title}｜${SITE_NAME}`;
   const sections = g.sections.map(sec =>
     `<h2>${esc(sec.h)}</h2>` + (sec.blocks || []).map(blockHtml).join("") + (sec.p || []).map(t => `<p>${esc(t)}</p>`).join("")).join("");
+  const art = guideImage(g.slug);
   const isArticle = g.kind === "article";
   const bodyHtml = `<p><a href="${SITE_URL}/guide">基礎から知る</a>${g.group ? ` / ${esc(g.group)}` : ""}${g.series ? `（${esc(g.series)}）` : ""}</p><h1>${esc(g.title)}</h1>` +
     (isArticle && g.meta ? `<p>${esc(g.meta)}</p>` : "") +
     (guideDates(g) ? `<p>${esc(guideDates(g))}</p>` : "") +
     (g.lead ? `<p>${esc(g.lead)}</p>` : "") +
+    (art ? `<figure style="max-width:640px;margin:0 auto 20px"><img src="${art.src}" srcset="${art.srcSet}" sizes="${art.sizes}" width="1440" height="810" style="width:100%;height:auto;display:block;border-radius:8px" alt="${esc(art.alt)}"><figcaption>イメージ（AI生成）</figcaption></figure>` : "") +
     (g.points ? `<ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + sections + nextHtml(g);
   const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, url: canonical,
+    ...(art ? { image: SITE_URL + art.src } : {}),
     inLanguage: "ja", ...(g.updated ? { dateModified: g.updated } : {}), ...(g.published ? { datePublished: g.published } : {}),
     publisher: { "@type": "Organization", name: SITE_NAME } };
-  writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml, noindex: !!g.draft,
+  writePage(["guide", g.slug], render({ title, desc: g.desc, canonical, type: "article", bodyHtml, art, noindex: !!g.draft,
     jsonld: withCrumbs(jsonld, [[SITE_NAME, `${SITE_URL}/`], ["基礎から知る", `${SITE_URL}/guide`], [g.title.split(" — ")[0], canonical]]) }));
 }
 // ランキング（/ranking）。build_ranking.py が作る ranking.json から
