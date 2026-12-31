@@ -10,6 +10,10 @@ on:
         description: "先頭から何件だけ調べるか（空なら全件。試し実行用）"
         required: false
         default: ""
+      only_new:
+        description: "テーマに新しく入った判例だけを調べる（外すと全件を調べ直す。約40分）"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -28,6 +32,7 @@ jobs:
       - name: Check lower courts
         env:
           LIMIT: ${{ inputs.limit }}
+          ONLY_NEW: ${{ inputs.only_new && '1' || '' }}
           SLEEP: "1.0"
         run: python scripts/check_lower_courts.py
 

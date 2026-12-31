@@ -13,8 +13,9 @@
 出力: data/lower_courts_check.json（1判例1要素）と、標準出力に件数のまとめ
 
 環境変数:
-  SLEEP   リクエスト間隔秒（既定 1.0）
-  LIMIT   先頭から何件だけ調べるか（既定 全件。試し実行用）
+  SLEEP     リクエスト間隔秒（既定 1.0）
+  LIMIT     先頭から何件だけ調べるか（既定 全件。試し実行用）
+  ONLY_NEW  1 なら、前に調べた判例は前回の結果を使い、テーマに新しく入った判例だけを調べる
 """
 import json, os, re, sys, time
 from urllib.parse import urlencode
@@ -32,6 +33,7 @@ SEARCH = BASE + "/hanrei/search1/index.html"
 HEADERS = {"User-Agent": "Mozilla/5.0 (SupremeCourtWatch research bot)"}
 SLEEP = float(os.environ.get("SLEEP") or "1.0")
 LIMIT = int(os.environ.get("LIMIT") or "0")
+ONLY_NEW = os.environ.get("ONLY_NEW") == "1"
 
 # 検索フォームの「符号」の選択肢（2026-11-20 に search1 のフォームから取得）
 JIKEN_CODE = {
@@ -134,8 +136,16 @@ def main():
     if LIMIT:
         items = items[:LIMIT]
 
+    old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else []
+    known = {r["id"]: r for r in old} if ONLY_NEW else {}
+    if ONLY_NEW:
+        print(f"前に調べた判例を除き、{sum(1 for c in items if c['id'] not in known)}件を調べる", file=sys.stderr)
+
     results = []
     for i, c in enumerate(items, 1):
+        if c["id"] in known:
+            results.append(dict(known[c["id"]], topics=c["topics"]))
+            continue
         s1 = stage1.get(c["id"], {})
         rec = dict(c, genshinCourt=s1.get("genshinCourt"),
                    genshinCaseNumber=s1.get("genshinCaseNumber"),
@@ -176,7 +186,6 @@ def main():
 
     # テーマから外れた判例も、前に見つけた判決は残す（判例ページの「下級審の判決」が消えないように。例：95548）
     have = {r["id"] for r in results}
-    old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else []
     keep = [dict(r, topics=[]) for r in old if r["id"] not in have and (r.get("appeal") or r.get("first"))]
 
     with open(OUT, "w", encoding="utf-8") as f:

@@ -117,7 +117,7 @@ Actions がコミットするたびに手元は古くなる。作業前に必ず
 | やりたいこと | 編集するもの | その後 |
 |---|---|---|
 | お知らせを足す | `public/news.json` の先頭に1行。本文中に `[見出し](/guide/…)` と書くと、その部分がリンクになる。トップには最新3件、全件はお知らせのページ（`/news`）。日付を先の日にすると、その日（日本時間）になるまで表示しない（予約掲載） | push |
-| テーマを足す・調整する | `data/topics_keywords.json`（書き方は先頭の `_spec`）。語の回数で拾えない判例は `include` に判例IDを足す。`archive: true` で1999年以前の小法廷の判決も対象になる。`subs` でテーマの中を区分に分けると、画面に絞り込みのボタンが出る（`/topics/chosakuken?sub=著作権`）。区分が合わない判例は `fix` で直す | `build-topics` を実行 |
+| テーマを足す・調整する | `data/topics_keywords.json`（書き方は先頭の `_spec`）。語の回数で拾えない判例は `include` に、合わない判例は `omit` に判例IDを足す。`archive: true` で1999年以前の小法廷の判決も対象になる。`subs` でテーマの中を区分に分けると、画面に絞り込みのボタンが出る（`/topics/chosakuken?sub=著作権`）。区分が合わない判例は `fix` で直す | `build-topics` を実行 |
 | テーマの解説文 | `data/topics_essays.json` | `build-topics` を実行 |
 | 注目の個別意見（編集記事） | `src/notable_opinions.json` | push |
 | 解説（`/guide`）を足す・直す | `src/guides.json`（1本＝1要素。一覧・トップ・サイトマップ・静的HTMLに自動で載る。章（`sections`）が3つ以上あると目次が自動で付く＝広い画面は左に固定、スマホは本文の上。一覧の検索も本文・表まで自動で対象になる）。`"draft": true` を付けると下書き＝URLを直接開いたときだけ表示し、一覧・トップ・あわせて読む・サイトマップには出さず noindex。公開するときは `draft` を消す。`shohotei-kobetsu-iken` と `hantai-iken-sonogo` の数字は `python scripts/guide_numbers.py` で数え直せる（文章は手で直す） | push |
@@ -202,7 +202,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `check-review.yml` / `check-summary.yml` | 要チェック件数・要約の状態を表示するだけ |
 | `verify-summaries.yml` | 判例ページの要約・問い・個別意見の要約を判決の原文と照らし合わせて点検（`verify_summaries.py`・Sonnet 5.6）。`scope=priority` は通称のある判例・ランキング・原稿で扱う判例。結果は `data/verify_summaries.json` に保存するだけで表示は変えない。直すかは人が見て決める（下の 8-2） |
 | `count-topics.yml` | テーマのキーワードのヒット数を調べるだけ |
-| `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）を裁判所サイトで探し、判例ページの「下級審の判決」を更新（289件で約37分。上限は60分）。テーマに判例を足したら動かし、続けて `lower-court-summaries` を `direct` で動かす |
+| `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）を裁判所サイトで探し、判例ページの「下級審の判決」を更新。既定（`only_new`）ではテーマに新しく入った判例だけを調べる。外すと全件（約290件で約40分）。テーマに判例を足したら動かし、続けて `lower-court-summaries` を `direct` で動かす |
 | `judge-lower-courts.yml` | 裁判官出身の現職判事が最高裁に来る前に担当した下級審の判決を探し、裁判官ページの「経歴」に添える（毎月4日・手動実行も可。`only` に judgeId） |
 | `lower-court-summaries.yml` | 下級審判決の要約（訴え／判断）を未作成分だけAIで作り、判例ページに反映。`preview` は確認だけ |
 | `build-ranking.yml` | 毎日 20:43（日本時間）。GA4の閲覧数から「よく見られている判例」を作る。Secrets `GA4_PROPERTY_ID`・`GA4_SA_KEY` が必要（未設定なら何もしない） |

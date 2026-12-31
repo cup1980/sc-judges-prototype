@@ -7,7 +7,7 @@ text_index.jsonl.gz にトピック辞書を当て、該当判例を確定する
 
 v2からの変更点（2026-12-31。「著作権・特許」に BBS事件など1999年以前の判決が出ていなかったため）:
   - archive: true のテーマは、1999年以前の小法廷判決（text_archive.jsonl.gz）も同じ条件で調べる。
-  - include に書いた判例IDは、主要語の回数にかかわらず入れる（人が確かめて足す）。
+  - include に書いた判例IDは、主要語の回数にかかわらず入れる（人が確かめて足す）。omit に書いた判例IDは入れない。
   - subs があるテーマは、判例ごとに区分（特許・著作権・商標など）を付ける。
 
 v1からの変更点（誤爆対策）:
@@ -80,6 +80,8 @@ def judge(rec, topic):
     """1件がトピックに該当するか判定。該当しなければ None。include の判例は回数を問わない。"""
     body, name = rec["_body"], rec["_name"]
 
+    if rec["hanreiId"] in topic.get("omit", []):
+        return None
     for e in topic.get("_exc", []):
         if e in body:
             return None
