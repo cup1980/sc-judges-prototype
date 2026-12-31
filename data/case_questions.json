@@ -10806,5 +10806,85 @@
   "confident": true,
   "model": "hand",
   "fixed": "2026-12-31 手で作成（判決原文と照合。知財の有名事件をまとめて追加）"
+ },
+ "62589": {
+  "question": "漁業補償の個別見積額を記した公務文書に提出義務はあるか？",
+  "questionEasy": "役所側の漁業補償の個人分の見積書類は、裁判に出す義務がある？",
+  "answer": "提出義務はない",
+  "answerEasy": "裁判に出す義務はない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52363": {
+  "question": "在留資格のない外国人も国民健康保険の対象になり得るか？",
+  "questionEasy": "在留資格のない外国人も国保に入れる場合がある？",
+  "answer": "安定した定住が見込まれれば対象",
+  "answerEasy": "安定して住み続けそうなら入れる",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52391": {
+  "question": "最大5.06倍の格差がある参院の定数配分は違憲か？",
+  "questionEasy": "参院選で一票の重みに約5倍の差があるのは憲法違反？",
+  "answer": "違反するとはいえない（合憲）",
+  "answerEasy": "憲法違反とはいえない",
+  "confident": false,
+  "model": "claude-sonnet-5-6"
+ },
+ "76101": {
+  "question": "国鉄が採用候補選びで組合差別、新会社に責任はあるか？",
+  "questionEasy": "国鉄が組合員を差別して選んだら、新会社に責任はある？",
+  "answer": "責任を負わない",
+  "answerEasy": "新会社に責任はない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "57043": {
+  "question": "組合所属を理由とする採用拒否は不利益な取扱いか？",
+  "questionEasy": "組合を理由に雇わないのは、法が禁じる不利な扱い？",
+  "answer": "特段の事情がなければ当たらない",
+  "answerEasy": "特別な事情がなければ当たらない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52241": {
+  "question": "国税の告知書発出で譲渡担保を実行する合意は有効か？",
+  "questionEasy": "税の通知の発送時に担保を返済に充てる約束は有効？",
+  "answer": "有効ではない（効力を認めない）",
+  "answerEasy": "その約束は認められない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62463": {
+  "question": "建物の使用開始前に借地借家法で賃料減額を求められるか？",
+  "questionEasy": "建物を使い始める前に、法律に基づき家賃の値下げを求められる？",
+  "answer": "求められない（使用開始後に限る）",
+  "answerEasy": "求められない（使い始めた後だけ）",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52299": {
+  "question": "サブリース契約でも賃料の減額を請求できるか？",
+  "questionEasy": "一括で借りて又貸しする会社は家賃の値下げを求められる？",
+  "answer": "できる（減額請求の規定を適用）",
+  "answerEasy": "値下げを求めることはできる",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52366": {
+  "question": "所沢産葉物のダイオキシン高濃度汚染報道は真実と証明されたか？",
+  "questionEasy": "所沢の葉物がダイオキシン高濃度汚染との報道、本当と示された？",
+  "answer": "真実の証明があるとはいえない",
+  "answerEasy": "本当だと示されたとはいえない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52357": {
+  "question": "大学が講演会名簿を無断で警察に出すのはプライバシー侵害か？",
+  "questionEasy": "大学が講演会の参加学生の名簿を無断で警察に渡すのは違法？",
+  "answer": "当たる（不法行為になる）",
+  "answerEasy": "違法（プライバシーの侵害）",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
  }
 }
