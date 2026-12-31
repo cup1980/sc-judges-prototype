@@ -855,6 +855,28 @@
   "note": null
  },
  {
+  "id": "52418",
+  "name": "審決取消請求事件",
+  "date": "平成17年7月14日",
+  "topics": [
+   "chosakuken"
+  ],
+  "genshinCourt": "東京高等裁判所",
+  "genshinCaseNumber": "平成15(行ケ)83",
+  "appeal": {
+   "id": "10801",
+   "detailType": "7",
+   "line1": "平成15(行ケ)83",
+   "line2": "平成15年10月7日 東京高等裁判所",
+   "genshin": {
+    "court": "",
+    "caseNumber": ""
+   }
+  },
+  "first": null,
+  "note": null
+ },
+ {
   "id": "62588",
   "name": "審決取消請求事件",
   "date": "平成17年7月11日",
@@ -1658,6 +1680,19 @@
   "note": "原審情報なし"
  },
  {
+  "id": "52560",
+  "name": "審決取消",
+  "date": "平成7年3月7日",
+  "topics": [
+   "chosakuken"
+  ],
+  "genshinCourt": "東京高等裁判所",
+  "genshinCaseNumber": "平成4(行ケ)170",
+  "appeal": null,
+  "first": null,
+  "note": null
+ },
+ {
   "id": "73147",
   "name": "契約上の不作為義務に基づく差止等",
   "date": "平成5年10月19日",
@@ -1793,6 +1828,28 @@
   "note": null
  },
  {
+  "id": "52734",
+  "name": "審決取消",
+  "date": "平成元年11月10日",
+  "topics": [
+   "chosakuken"
+  ],
+  "genshinCourt": "東京高等裁判所",
+  "genshinCaseNumber": "昭和59(行ケ)285",
+  "appeal": {
+   "id": "14006",
+   "detailType": "7",
+   "line1": "昭和59(行ケ)285",
+   "line2": "昭和61年5月29日 東京高等裁判所",
+   "genshin": {
+    "court": "",
+    "caseNumber": ""
+   }
+  },
+  "first": null,
+  "note": null
+ },
+ {
   "id": "52204",
   "name": "模造品製造差止等請求事件",
   "date": "昭和63年7月19日",
@@ -1828,19 +1885,6 @@
   "note": null
  },
  {
-  "id": "55189",
-  "name": "損害賠償",
-  "date": "昭和62年3月20日",
-  "topics": [
-   "chosakuken"
-  ],
-  "genshinCourt": "福岡高等裁判所",
-  "genshinCaseNumber": "昭和55(行コ)22",
-  "appeal": null,
-  "first": null,
-  "note": null
- },
- {
   "id": "52727",
   "name": "先使用権確認等請求本訴、特許権・専用実施権に基づく差止・損害賠償請求反訴",
   "date": "昭和61年10月3日",
@@ -1854,6 +1898,28 @@
    "detailType": "7",
    "line1": "昭和59(ネ)164",
    "line2": "昭和60年12月24日 名古屋高等裁判所",
+   "genshin": {
+    "court": "",
+    "caseNumber": ""
+   }
+  },
+  "first": null,
+  "note": null
+ },
+ {
+  "id": "52735",
+  "name": "審決取消",
+  "date": "昭和61年7月17日",
+  "topics": [
+   "chosakuken"
+  ],
+  "genshinCourt": "東京高等裁判所",
+  "genshinCaseNumber": "昭和59(行ケ)211",
+  "appeal": {
+   "id": "14027",
+   "detailType": "7",
+   "line1": "昭和59(行ケ)211",
+   "line2": "昭和60年10月23日 東京高等裁判所",
    "genshin": {
     "court": "",
     "caseNumber": ""
@@ -2039,6 +2105,19 @@
   "note": null
  },
  {
+  "id": "53355",
+  "name": "実用新案権に基づく製作販売差止",
+  "date": "昭和56年6月30日",
+  "topics": [
+   "chosakuken"
+  ],
+  "genshinCourt": "福岡高等裁判所",
+  "genshinCaseNumber": "昭和53(ネ)78",
+  "appeal": null,
+  "first": null,
+  "note": null
+ },
+ {
   "id": "56350",
   "name": "審決取消",
   "date": "昭和56年3月27日",
@@ -2079,6 +2158,19 @@
     "caseNumber": ""
    }
   },
+  "first": null,
+  "note": null
+ },
+ {
+  "id": "53362",
+  "name": "審決取消",
+  "date": "昭和55年1月24日",
+  "topics": [
+   "chosakuken"
+  ],
+  "genshinCourt": "東京高等裁判所",
+  "genshinCaseNumber": "昭和51(行ケ)93",
+  "appeal": null,
   "first": null,
   "note": null
  },
@@ -2327,6 +2419,19 @@
   ],
   "genshinCourt": "東京高等裁判所",
   "genshinCaseNumber": "昭和32(行ナ)52",
+  "appeal": null,
+  "first": null,
+  "note": null
+ },
+ {
+  "id": "55088",
+  "name": "損害賠償請求",
+  "date": "昭和43年12月13日",
+  "topics": [
+   "chosakuken"
+  ],
+  "genshinCourt": "東京高等裁判所",
+  "genshinCaseNumber": "昭和38(ネ)2043",
   "appeal": null,
   "first": null,
   "note": null
