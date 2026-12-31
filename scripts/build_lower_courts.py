@@ -11,12 +11,16 @@ data/lower_courts_check.json（check_lower_courts.py の結果）から、
        "claim": "…何を訴えたか", "ruling": "…どう判断したか", "outcome": "請求棄却"},
       {"role": "控訴審", "court": "知的財産高等裁判所", ...}
   ] }
+
+自動では見つからない判決は data/lower_courts_manual.json に手で足す（例：BBS事件の第一審。
+控訴審の詳細ページに「原審」の欄が無いと、第一審までたどれない）。
 """
 import json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "lower_courts_check.json")
 SUMMARIES = os.path.join(ROOT, "data", "lower_court_summaries.json")  # lower_court_summaries.py の出力（無くてもよい）
+MANUAL = os.path.join(ROOT, "data", "lower_courts_manual.json")  # 手で足した判決（無くてもよい）
 OUT = os.path.join(ROOT, "public", "app-data", "lower_courts.json")
 
 DATE_RE = re.compile(r"(?:明治|大正|昭和|平成|令和)(?:\d+|元)年\d+月\d+日")
@@ -61,8 +65,20 @@ def add_summary(e, sums):
     return e
 
 
+def add_manual(rows):
+    """手で足した判決を重ねる。自動で見つかっている側はそのまま使う。"""
+    if not os.path.exists(MANUAL):
+        return rows
+    by = {r["id"]: r for r in rows}
+    for cid, m in json.load(open(MANUAL, encoding="utf-8"))["cases"].items():
+        r = by.setdefault(cid, {"id": cid})
+        for k in ("first", "appeal", "genshinCaseNumber"):
+            r[k] = r.get(k) or m.get(k)
+    return list(by.values())
+
+
 def main():
-    rows = json.load(open(SRC, encoding="utf-8"))
+    rows = add_manual(json.load(open(SRC, encoding="utf-8")))
     sums = json.load(open(SUMMARIES, encoding="utf-8")) if os.path.exists(SUMMARIES) else {}
     out = {}
     for r in rows:

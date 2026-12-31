@@ -5037,5 +5037,25 @@
   "appeal": null,
   "first": null,
   "note": null
+ },
+ {
+  "id": "95548",
+  "name": "地位確認等請求事件",
+  "date": "令和8年2月18日",
+  "topics": [],
+  "genshinCourt": "名古屋高等裁判所",
+  "genshinCaseNumber": "令和3(ネ)833",
+  "appeal": {
+   "id": "91666",
+   "detailType": "4",
+   "line1": "令和3(ネ)833 地位確認等請求控訴事件、同附帯控訴事件",
+   "line2": "令和4年11月15日 名古屋高等裁判所 棄却 岐阜地方裁判所",
+   "genshin": {
+    "court": "",
+    "caseNumber": ""
+   }
+  },
+  "first": null,
+  "note": null
  }
 ]

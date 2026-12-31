@@ -174,15 +174,20 @@ def main():
         print(f"[{i}/{len(items)}] {c['id']} 控訴審={'○' if rec['appeal'] else '×'} "
               f"第一審={'○' if rec['first'] else '×'} {rec['note'] or ''}", file=sys.stderr)
 
+    # テーマから外れた判例も、前に見つけた判決は残す（判例ページの「下級審の判決」が消えないように。例：95548）
+    have = {r["id"] for r in results}
+    old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else []
+    keep = [dict(r, topics=[]) for r in old if r["id"] not in have and (r.get("appeal") or r.get("first"))]
+
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(results, f, ensure_ascii=False, indent=1)
+        json.dump(results + keep, f, ensure_ascii=False, indent=1)
 
     total = len(results)
     with_g = sum(1 for r in results if r["genshinCaseNumber"])
     appeal = sum(1 for r in results if r["appeal"])
     first = sum(1 for r in results if r["first"])
     print(f"テーマ別の判例 {total}件 ／ 原審情報あり {with_g}件 ／ "
-          f"控訴審あり {appeal}件 ／ 第一審あり {first}件")
+          f"控訴審あり {appeal}件 ／ 第一審あり {first}件（ほかにテーマから外れた判例 {len(keep)}件を残した）")
     for t in topics:
         ids = {c["id"] for c in t["cases"]}
         rs = [r for r in results if r["id"] in ids]

@@ -1,0 +1,13 @@
+{
+ "_spec": "自動では見つからない下級審の判決。最高裁の判例ID → first（第一審）・appeal（控訴審）。id は裁判所サイトの判例ID、detailType は詳細ページの番号（/hanrei/<id>/detail7/）、line1 は事件番号と事件名、line2 は日付と裁判所名。build_lower_courts.py が重ねる。",
+ "cases": {
+  "54792": {
+   "first": {
+    "id": "13865",
+    "detailType": "7",
+    "line1": "平成4(ワ)16565",
+    "line2": "平成6年7月22日 東京地方裁判所"
+   }
+  }
+ }
+}

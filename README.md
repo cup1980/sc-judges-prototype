@@ -202,7 +202,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `check-review.yml` / `check-summary.yml` | 要チェック件数・要約の状態を表示するだけ |
 | `verify-summaries.yml` | 判例ページの要約・問い・個別意見の要約を判決の原文と照らし合わせて点検（`verify_summaries.py`・Sonnet 5.6）。`scope=priority` は通称のある判例・ランキング・原稿で扱う判例。結果は `data/verify_summaries.json` に保存するだけで表示は変えない。直すかは人が見て決める（下の 8-2） |
 | `count-topics.yml` | テーマのキーワードのヒット数を調べるだけ |
-| `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）を裁判所サイトで探し、判例ページの「下級審の判決」を更新 |
+| `check-lower-courts.yml` | テーマ別の判例の下級審判決（控訴審・第一審）を裁判所サイトで探し、判例ページの「下級審の判決」を更新（289件で約37分。上限は60分）。テーマに判例を足したら動かし、続けて `lower-court-summaries` を `direct` で動かす |
 | `judge-lower-courts.yml` | 裁判官出身の現職判事が最高裁に来る前に担当した下級審の判決を探し、裁判官ページの「経歴」に添える（毎月4日・手動実行も可。`only` に judgeId） |
 | `lower-court-summaries.yml` | 下級審判決の要約（訴え／判断）を未作成分だけAIで作り、判例ページに反映。`preview` は確認だけ |
 | `build-ranking.yml` | 毎日 20:43（日本時間）。GA4の閲覧数から「よく見られている判例」を作る。Secrets `GA4_PROPERTY_ID`・`GA4_SA_KEY` が必要（未設定なら何もしない） |
@@ -228,7 +228,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `verify_summaries.py` | — | 要約を判決の原文と照らし合わせて点検（MODE=preview / direct、SCOPE=priority / only） | `verify_summaries.json` |
 | `case_questions.py` | 6 | 問いと最高裁の答えの生成・反映（個別意見のある判例と、2022年以降の個別意見のない判例。`NO_OPINION_SINCE`。上告理由に当たらないとだけ述べる決定は除く） | `case_questions.json`、`app-data` |
 | `count_topics.py` / `build_topics.py` | — | テーマ別の集計／公開用データ。1999年以前の小法廷の判決は `archive` を付けたテーマ（いまは「著作権・特許」だけ）で調べる | `topic_hits.json`、`app-data/topics.json` |
-| `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す／サイト用データ | `lower_courts_check.json`、`app-data/lower_courts.json` |
+| `check_lower_courts.py` / `build_lower_courts.py` | — | テーマ別の判例の下級審判決を探す（テーマから外れた判例も、前に見つけた判決は残す）／手で足した判決を重ねてサイト用データを作る | `lower_courts_check.json`、`app-data/lower_courts.json` |
 | `judge_lower_courts.py` | — | 全文検索で氏名を探し、判決日・裁判所を経歴の時期・勤務先と照合、判決PDFの末尾の記名で役割（裁判長・裁判官）を確認。最高裁判事に就任した後の日付は除外 | `judge_lower_check.json`（判定理由）、`app-data/judge_lower.json` |
 | `reextract_from_text.py` | — | 保存済みの判決本文（text_index）から個別意見をいまの第3段の処理で取り直す（AI・PDF取得なし）。既定は「本文に個別意見の見出しがあるのにデータが空」の判例。`IDS` で指定も可。`KEEP_OLD=1` なら取り直しで出てこなかった既存の意見を残す。`opinion_manual.json` に指定のある判例は自動の抽出ではなくその指定を使う。後で `fix_judge_names.py` と app-data の作り直し | `opinions_detail.json` |
 | `opinion_manual.py` | — | `opinion_manual.json` の手指定で本文を切り分ける共通部品（単体では何も書き換えない）。書き出しが本文に見つからないときは止まる | — |
@@ -305,6 +305,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `topics_keywords.json` / `topics_essays.json` | テーマの辞書／解説文（手で編集） |
 | `topic_hits.json` | テーマ集計の調査用結果 |
 | `lower_courts_check.json` | テーマ別の判例ごとの下級審判決（控訴審・第一審）の有無と裁判所サイトのID（調査用） |
+| `lower_courts_manual.json` | 自動では見つからない下級審判決（手で編集。例：BBS事件の第一審）。書き方は先頭の `_spec`。直したら `python scripts/build_lower_courts.py` → `lower-court-summaries` |
 | `lower_court_summaries.json` | 下級審判決ごとの要約（claim＝訴え、ruling＝判断、outcome＝結論） |
 | `x_posts.json` | X に投稿したネタの記録（キー・投稿ID・問い）。同じネタを二度出さないために使う |
 | `batch_state.json` / `opinion_batch_state.json` / `question_batch_state.json` | 第4・5・6段のバッチの投入状態 |
