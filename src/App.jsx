@@ -101,6 +101,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //            判例ページは冒頭に問い・結論・人数（IssueVotes。PCは2列、丸1つ＝裁判官1人、色と模様）、ひとことで言うと（editorial.json の lead）、疑問形の見出し（whyHeading）。
 //            個別意見に「この問いへの立場」と原文の頁。解説の部品 votes・viewpoints、記事末尾の「次に読む」（guides.json の next）と事件名の下の1文（hook）。
 //            サイト内検索の解説はタイトル・通称の一致を先に。メニューを「判例・裁判官・解説・国民審査・判決くらべ」に、スマホは判例・裁判官をバーに出す。
+//   v1.0.70: 「事件をふり返る」に知財の3本（キルビー、オリンパス・日立＝職務発明、パロディ・モンタージュ）を挿絵つきで追加。第一審の判決4件と要約を手で足した。
 //   v1.0.69: 知財の判例に通称33件・問いと答え33件を追加（生ゴミ処理装置・ETNIES・箱尺・JASRAC〈独占禁止法〉など）。テーマ「著作権・特許」は141件に。
 //            テーマに入れた判例の下級審の判決と要約を足した（BBS事件は第一審・控訴審とも）。
 //   v1.0.68: 「事件をふり返る」に知財の4本（BBS・インクカートリッジ・中古ゲームソフト・ドワンゴ対FC2）を挿絵つきで追加。
@@ -189,7 +190,7 @@ import { buildRelatedContext, relatedFor, caseTopicsFor, caseTitle as relCaseTit
 //   v0.1.0 (v46): タイトル3段構成・トップから（非公式）削除・プリレンダー同規則。
 //   ※ 運用・SEO・パイプライン・環境変数の詳細は handoff メモ v5 に集約。
 
-const APP_VERSION = "v1.0.69";
+const APP_VERSION = "v1.0.70";
 
 // お知らせ（public/news.json）。日付が今日（日本時間）より先のものは、その日になるまで出さない（予約掲載）
 const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -3778,7 +3779,8 @@ function HomeFeed({ openCase, judges, onJudge, openPage, onOpinion, onAllOpinion
 
   // ---- 事件をふり返る（特集と重ならない3本）：事件名と、その事件ならではの疑問 ----
   const featHrefs = new Set(((features && features.items) || []).map(x => x.href));
-  const furikaeri = GUIDES.filter(g => g.group === "事件をふり返る" && !featHrefs.has(`/guide/${g.slug}`))
+  // 公開日の新しい順。同じ日なら、あとから足したもの（guides.json の下のほう）を先に出す
+  const furikaeri = GUIDES.filter(g => g.group === "事件をふり返る" && !featHrefs.has(`/guide/${g.slug}`)).reverse()
     .sort((a, b) => String(b.published || "").localeCompare(String(a.published || ""))).slice(0, 3);
   const nFurikaeri = GUIDES.filter(g => g.group === "事件をふり返る").length;
   const furikaeriEl = furikaeri.length > 0 && (

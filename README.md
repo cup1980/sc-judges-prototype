@@ -305,8 +305,8 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | `topics_keywords.json` / `topics_essays.json` | テーマの辞書／解説文（手で編集） |
 | `topic_hits.json` | テーマ集計の調査用結果 |
 | `lower_courts_check.json` | テーマ別の判例ごとの下級審判決（控訴審・第一審）の有無と裁判所サイトのID（調査用） |
-| `lower_courts_manual.json` | 自動では見つからない下級審判決（手で編集。例：BBS事件の第一審）。書き方は先頭の `_spec`。直したら `python scripts/build_lower_courts.py` → `lower-court-summaries` |
-| `lower_court_summaries.json` | 下級審判決ごとの要約（claim＝訴え、ruling＝判断、outcome＝結論） |
+| `lower_courts_manual.json` | 自動では見つからない下級審判決（手で編集。例：BBS事件の第一審）。書き方は先頭の `_spec`。直したら `python scripts/build_lower_courts.py` → `lower-court-summaries`（要約を手で書いたなら不要） |
+| `lower_court_summaries.json` | 下級審判決ごとの要約（claim＝訴え、ruling＝判断、outcome＝結論）。`model` が `hand` のものは手で書いた。書き足したら `python scripts/build_lower_courts.py` |
 | `x_posts.json` | X に投稿したネタの記録（キー・投稿ID・問い）。同じネタを二度出さないために使う |
 | `batch_state.json` / `opinion_batch_state.json` / `question_batch_state.json` | 第4・5・6段のバッチの投入状態 |
 | `review_list.csv` / `recheck_after_patch.json` / `opinion_extract_debug.json` | 要チェック一覧・やり直し対象・取りこぼしの記録 |
