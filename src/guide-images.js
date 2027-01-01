@@ -22,6 +22,7 @@ const illustrations = new Map([
   ["furikaeri-toden-ol", "扉の向こうに広がる街と手前の書類"],
   ["furikaeri-dna-fushi", "DNAの二重らせんと親子関係を表す書類"],
   ["furikaeri-nabari", "ぶどう酒の瓶と外れた王冠、空のグラス"],
+  ["yomu-fufu-bessei-2021", "二人の名札が並び、両方の四角に印が付いた届出用紙と、2本の判子、重なる二つの指輪"],
   ["yomu-taihoreki-sakujo", "検索画面を拡大する虫眼鏡と紙片に変わる投稿"],
 ]);
 
