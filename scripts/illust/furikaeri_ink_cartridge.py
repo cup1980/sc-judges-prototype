@@ -78,5 +78,4 @@ p.sheet(move(hx, 130, '<path d="M-20,92C-23,76 -15,62 -8,52C-10,70 -12,82 -9,100
 cartridge(196, 520, 0.56, "#c9785c")
 cartridge(330, 568, 0.50, "#e0a93b")
 cartridge(1048, 540, 0.56, "#5f9b93")
-p.blinds(0.085, 7, -32, 64, 150, -240, 15)
 p.save("furikaeri-ink-cartridge", out)

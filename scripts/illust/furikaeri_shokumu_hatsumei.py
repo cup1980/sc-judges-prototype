@@ -61,5 +61,4 @@ def coin(x, y, r, c, c2, hole=False):
 coin(1010, 704, 38, "#c98a62", "#b5744c")
 coin(1112, 722, 38, "#e6bb58", "#cf9a35", hole=True)
 coin(1214, 706, 42, "#dcdcd2", "#b9bbb3")
-p.blinds(0.075, 7, -32, 64, 150, -240, 15)
 p.save("furikaeri-shokumu-hatsumei", out)

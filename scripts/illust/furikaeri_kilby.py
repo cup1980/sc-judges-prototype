@@ -72,5 +72,4 @@ p.sheet(PR(poly((sx + 24, sy + 14), (sx + 40, sy + 92), (sx + 20, sy + 78), (sx 
 star = " ".join(f"{sx + (46 if i % 2 else 39) * math.cos(math.radians(i * 11.25)):.1f},{sy + (46 if i % 2 else 39) * math.sin(math.radians(i * 11.25)):.1f}" for i in range(32))
 p.sheet(PR(f'<polygon points="{star}"/>'), "#cf7d60", z=6, thick=3, color2="#bd6a4e")
 p.sheet(PR(ring(sx, sy, 29, 24)), "#f0d9b8", z=0.8, thick=0, rim=0.05)
-p.blinds(0.075, 7, -30, 62, 150, -250, 16)
 p.save("furikaeri-kilby", out)

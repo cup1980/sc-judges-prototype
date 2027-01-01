@@ -72,5 +72,4 @@ p.sheet(path(f"M{vx + 8},{by - 13}L{vx + 30},{by}L{vx + 8},{by + 13}Z"), "#f8f1d
 p.sheet(rect(vx + 52, by - 4, vw - 66, 8, 4), "#6d88ab", z=0, thick=0, rim=0)
 p.sheet(rect(vx + 52, by - 4, 250, 8, 4), "#e0a93b", z=0.6, thick=0, rim=0)
 p.sheet(circ(vx + 302, by, 10), "#f8f1de", z=2, thick=1.6)
-p.blinds(0.07, 7, -30, 60, 160, -260, 16)
 p.save("furikaeri-dwango-fc2", out)

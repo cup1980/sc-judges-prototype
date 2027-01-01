@@ -8,6 +8,7 @@
   python scripts/illust/furikaeri_bbs.py /tmp            試し書き（出力先を変える）
 必要なもの: numpy・scipy・Pillow と rsvg-convert（librsvg）。1枚10〜30秒。
 描いたら src/guide-images.js に名前と説明文（alt）を足す。
+画面を横切る斜めの影や光の帯は重ねない（運営者の指摘で v1.0.73 で外した）。
 """
 import subprocess, numpy as np
 from io import BytesIO
@@ -128,14 +129,6 @@ class Paper:
     def glow(self, body, k=0.2, blur=30, col=(1.0, 0.95, 0.82)):
         s = (gaussian_filter(raster(body), blur * SS) * k)[..., None]
         self.img = self.img * (1 - s) + np.array(col, np.float32) * s
-
-    def blinds(self, k=0.10, n=6, angle=-28, w=46, gap=92, x0=-200, blur=9, clip=None):
-        """窓から差す光の縞"""
-        bars = "".join(f'<rect x="{x0 + i * (w + gap)}" y="-900" width="{w}" height="2800"/>' for i in range(n))
-        s = gaussian_filter(raster(f'<g transform="rotate({angle} 720 405)">{bars}</g>'), blur * SS) * k
-        if clip is not None:
-            s = s * clip
-        self.img *= 1 - s[..., None] * (1 - np.array([0.16, 0.20, 0.34], np.float32))
 
     def save(self, slug, out):
         im = np.clip(self.img, 0, 1)

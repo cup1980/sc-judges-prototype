@@ -281,7 +281,7 @@ APIは使わず、週1回 Claude が内蔵ブラウザ（@sc_judges でログイ
 | ファイル | 用途 |
 |---|---|
 | `sync.sh` | git の取り込み・コミット・push を1コマンドで |
-| `illust/` | 解説の切り絵風の挿絵。部品は `paper.py`、絵は1枚1ファイル（例：`python scripts/illust/furikaeri_bbs.py`。後ろに出力先を付けると試し書き）。numpy・scipy・Pillow と `rsvg-convert` が要る。同じファイルからは同じ画像ができる |
+| `illust/` | 解説の切り絵風の挿絵。部品は `paper.py`、絵は1枚1ファイル（例：`python scripts/illust/furikaeri_bbs.py`。後ろに出力先を付けると試し書き）。numpy・scipy・Pillow と `rsvg-convert` が要る。同じファイルからは同じ画像ができる。画面を横切る斜めの影や光の帯は入れない |
 
 ### 3-3. データ
 
