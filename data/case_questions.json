@@ -10886,5 +10886,85 @@
   "answerEasy": "違法（プライバシーの侵害）",
   "confident": true,
   "model": "claude-sonnet-5-6"
+ },
+ "62401": {
+  "question": "在監者の信書の発受を制限する監獄法令は憲法違反か？",
+  "questionEasy": "在監者（収容中の人）の手紙の制限は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52345": {
+  "question": "依頼者の滞納税で弁護士名義の預金を差し押さえられるか？",
+  "questionEasy": "依頼者の税金滞納で弁護士名義の預金を差し押さえできる？",
+  "answer": "できない（預金は弁護士の債権）",
+  "answerEasy": "できない（弁護士の預金だから）",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62526": {
+  "question": "非嫡出子の相続分を嫡出子の半分とする規定は違憲か？",
+  "questionEasy": "非嫡出子（婚外子）の相続分が嫡出子の半分は憲法違反？",
+  "answer": "違反しない（合憲）",
+  "answerEasy": "憲法違反ではない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "52378": {
+  "question": "仮差押え後、同じ債権で別の財産も仮差押えを申し立てられるか？",
+  "questionEasy": "同じ支払い請求で、別の財産の仮の差押えも求められる？",
+  "answer": "完全な弁済に必要ならできる",
+  "answerEasy": "全額回収に必要ならできる",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "57851": {
+  "question": "公判開始後の検察官の令状による差押えは許されるか？",
+  "questionEasy": "裁判の途中で検察官が令状を取り物を差し押さえてよい？",
+  "answer": "証拠隠滅のおそれがあり許される",
+  "answerEasy": "証拠を隠したり壊す恐れがあり許される",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62508": {
+  "question": "県に代金請求した飲食業者の口座番号は非開示情報か？",
+  "questionEasy": "県に代金を請求した飲食店側の口座番号は非公開にできる？",
+  "answer": "判断を示さず（上告不受理）",
+  "answerEasy": "最高裁は判断しなかった",
+  "confident": false,
+  "model": "claude-sonnet-5-6"
+ },
+ "57038": {
+  "question": "特別送達の軽過失で国の責任を免除・制限するのは違憲か？",
+  "questionEasy": "裁判書類の郵便の軽いミス、国が償わないのは憲法違反？",
+  "answer": "違反する（違憲・無効）",
+  "answerEasy": "憲法違反である",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62439": {
+  "question": "司法書士会は震災支援の寄付金を会員から徴収できるか？",
+  "questionEasy": "司法書士の会が震災支援のお金を会員に出させてもよい？",
+  "answer": "徴収できる（決議は会員に及ぶ）",
+  "answerEasy": "会員に出させてもよい",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "62431": {
+  "question": "教義の判断が不可欠な建物明渡し訴訟は裁判できるか？",
+  "questionEasy": "宗教の教えに踏み込まないと決まらない立退き裁判はできる？",
+  "answer": "できない（法律上の争訟でない）",
+  "answerEasy": "裁判で解決することはできない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
+ },
+ "76091": {
+  "question": "組合員の税関職員への昇任等の差別で、国に賠償責任はあるか？",
+  "questionEasy": "組合員の昇進や昇給の差別で、国は職員に償う必要がある？",
+  "answer": "個人への賠償責任はない",
+  "answerEasy": "職員個人に償う必要はない",
+  "confident": true,
+  "model": "claude-sonnet-5-6"
  }
 }
