@@ -16,6 +16,10 @@ const APPDATA = path.join("dist", "app-data");
 const readJSON = (p, fb) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return fb; } };
 
 export const normJ = (s) => String(s || "").replace(/[\s　]/g, "");
+// 異体字をそろえた氏名。判決文の表記（金谷利廣・山崎敏充）と名簿の表記（金谷利広・山﨑敏充）が違っても同じ人として数えるため。
+// 対応表は gen-judge-cases.mjs の ITAIJI と同じ（直すときは両方）
+const ITAIJI = { "邉": "辺", "邊": "辺", "惠": "恵", "眞": "真", "槇": "槙", "德": "徳", "奧": "奥", "郞": "郎", "顯": "顕", "﨑": "崎", "濱": "浜", "澤": "沢", "齋": "斎", "齊": "斉", "廣": "広", "髙": "高", "圓": "円", "國": "国", "莊": "荘", "黑": "黒", "對": "対", "萬": "万", "與": "与", "縣": "県", "來": "来", "瀨": "瀬", "瀧": "滝", "龜": "亀", "寶": "宝", "鐵": "鉄", "學": "学", "廳": "庁", "樂": "楽", "拔": "抜", "盜": "盗", "顏": "顔", "臺": "台", "禮": "礼" };
+const foldJ = (s) => normJ(s).replace(/./gu, (c) => ITAIJI[c] || c);
 
 // ---- 日付 ----
 export function wareki(y, m, d) {
@@ -57,6 +61,9 @@ export function loadFacts() {
   const caseById = new Map(casesIndex.map((c) => [String(c.id), c]));
   const byNorm = new Map(judges.map((j) => [j.nameNormalized || normJ(j.name), j]));
   const byId = new Map(judges.map((j) => [j.judgeId, j]));
+  // 判決文の氏名 → 名簿の表記（nameNormalized）。名簿にない氏名はそのまま
+  const rosterName = new Map(judges.map((j) => [foldJ(j.name), j.nameNormalized || normJ(j.name)]));
+  const canonJ = (name) => rosterName.get(foldJ(name)) || normJ(name);
 
   // 判例本体（個別意見の見出し・裁判体）。50分割を一度だけ読む
   const shardCache = {};
@@ -73,7 +80,7 @@ export function loadFacts() {
   for (let n = 0; n < SHARDS; n++) {
     shardCache[n] ??= readJSON(path.join(APPDATA, "cases", `${n}.json`), {});
     for (const [id, c] of Object.entries(shardCache[n])) {
-      const names = (Array.isArray(c.panel) ? c.panel : []).map((p) => normJ(p && p.name)).filter(Boolean);
+      const names = (Array.isArray(c.panel) ? c.panel : []).map((p) => canonJ(p && p.name)).filter(Boolean);
       if (!names.length) continue;
       const sd = (caseById.get(id) || {}).sd || 0;
       for (const a of names) {
@@ -122,7 +129,7 @@ export function loadFacts() {
     const d = detailOf(caseId);
     if (!d) return null;
     for (const o of d.individualOpinions || []) {
-      const names = (o.judges && o.judges.length ? o.judges.map((x) => x.name) : [o.judge]).map(normJ);
+      const names = (o.judges && o.judges.length ? o.judges.map((x) => x.name) : [o.judge]).map(canonJ);
       if (names.includes(nn)) return { headline: o.headline || "", stance: o.stance || "" };
     }
     return null;
